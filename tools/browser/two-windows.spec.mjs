@@ -49,6 +49,22 @@ const renameFirstSeat = async (page) => {
   await page.getByRole('textbox', { name: 'Player name', exact: true }).press('Enter')
 }
 
+// The last event of the game as the database holds it. A change shows on screen before its write
+// has landed, and a reload closes the page on a write still on its way, which loses the change. A
+// window that hears proves the other's write by showing it. A deaf window announces nothing, and
+// nothing on its own screen says when its write has landed.
+const lastStored = (page) => page.evaluate(async () => {
+  const [{ name }] = await indexedDB.databases()
+  const request = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+  const db = await request(indexedDB.open(name))
+  try {
+    const [game] = await request(db.transaction('games').objectStore('games').getAll())
+    return game?.log.at(-1)
+  } finally {
+    db.close()
+  }
+})
+
 const deafWindow = async (context, url) => {
   const deaf = await context.newPage()
   await deaf.addInitScript(() => { delete window.BroadcastChannel })
@@ -78,6 +94,7 @@ test('a second window that never heard of the first window\'s edit cannot write 
   await deaf.keyboard.press('Escape')
   await renameFirstSeat(deaf)
   await expect(seat(deaf, 0)).toHaveAttribute('aria-label', /^Ana, /)
+  await expect.poll(() => lastStored(deaf)).toMatchObject({ kind: 'renameSeat', name: 'Ana' })
   await reload(deaf)
   await expect(seat(deaf, 0)).toHaveAttribute('aria-label', /^Ana, /)
   await deaf.close()
@@ -108,6 +125,7 @@ test('a deal in a window that never heard of an edit is dropped whole, then made
   await deaf.getByRole('button', { name: 'Setup', exact: true }).click()
   await deaf.getByRole('button', { name: 'Deal at random', exact: true }).click()
   await expect(seat(deaf, 0)).toHaveAttribute('aria-label', /^Ana, (?!no character)/)
+  await expect.poll(() => lastStored(deaf)).toMatchObject({ kind: 'setCharacter' })
   await reload(deaf)
   await expect(seat(deaf, 0)).toHaveAttribute('aria-label', /^Ana, (?!no character)/)
   await deaf.close()
