@@ -1,13 +1,13 @@
 import { memo } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { AbilityText } from '../AbilityText'
-import { IconButton, focusStyle, isFocused } from '../Button'
+import { IconButton, focusStyle, isFocused, isHovered } from '../Button'
 import { CharacterIcon } from '../CharacterIcon'
 import { Icon } from '../icons'
 import { useFocusVisible } from '../focus'
 import { PaperTexture } from '../PaperTexture'
 import type { Palette } from '../theme'
-import { motion, palette, tabular, type } from '../theme'
+import { hoverWash, motion, palette, tabular, type } from '../theme'
 import { readRowIcon, rowIcon, smallArt, styles } from './styles'
 import type { ScriptSheetJinx, ScriptSheetMode, ScriptSheetRow, ScriptSheetTeam } from './types'
 
@@ -26,6 +26,9 @@ export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTe
       {progress > 0 ? <View style={[styles.fill, { backgroundColor: color, width: `${progress * 100}%` }]} /> : null}
     </View>
   )
+  // Compose ticks a team at its usual count, so a finished band reads at a glance; the tick is
+  // the sign and the ink only follows it.
+  const full = !fills && group.add !== undefined && group.count !== undefined && group.count.of > 0 && group.count.have === group.count.of
   return (
     <View id={`script-sheet-band-${group.team}`} style={[styles.band, group.add ? styles.editableBand : null, { backgroundColor: p.parchment }]}>
       <PaperTexture />
@@ -35,16 +38,35 @@ export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTe
           {group.label}
         </Text>
         {group.count ? (
-          <Text style={[type.text.strong, tabular, { color: p.inkMuted }]} numberOfLines={1}>
-            {group.count.label}
-          </Text>
+          <View style={styles.bandCount}>
+            <Text style={[type.text.strong, tabular, { color: full ? p.ink : p.inkMuted }]} numberOfLines={1}>
+              {group.count.label}
+            </Text>
+            {full ? <Icon name="check" color={p.ink} size={16} /> : null}
+          </View>
         ) : null}
       </View>
-      {group.add ? (
-        <IconButton icon="add" label={group.add.label} onPress={group.add.onPress} surface="paper" style={styles.bandAdd} />
-      ) : null}
+      {group.add ? <BandAdd label={group.add.label} onPress={group.add.onPress} p={p} /> : null}
       {rule(Math.max(0, fill * 2 - 1))}
     </View>
+  )
+}
+
+// A ringed plus, so it reads as a button and not as part of the tally beside it. The ring is
+// smaller than the touch target, which the press area keeps.
+const BandAdd = ({ label, onPress, p }: { readonly label: string; readonly onPress: () => void; readonly p: Palette }) => {
+  const focusVisible = useFocusVisible()
+  return (
+    <div title={label} style={{ display: 'contents' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+        style={(state) => [styles.bandAdd, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+        {(state) => (
+          <View style={[styles.bandAddRing, { borderColor: p.parchmentShade, backgroundColor: isHovered(state) ? hoverWash.paper : p.paperInset }]}>
+            <Icon name="add" color={p.ink} size={20} />
+          </View>
+        )}
+      </Pressable>
+    </div>
   )
 }
 

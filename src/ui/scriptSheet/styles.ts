@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native'
 import { border, hairline, layout, radius, space, touch, type } from '../theme'
 
 // Fixed measures of the sheet's own parts, named once.
-const bandHeight = type.display.band.lineHeight! + 2 * space.sm
+export const bandHeight = type.display.band.lineHeight! + 2 * space.sm
 export const rowIcon = 88
 export const readRowIcon = 48
 const rowMinHeight = 56
@@ -37,7 +37,9 @@ export const styles = StyleSheet.create({
   // types lack sticky, which only the web draws.
   band: { height: bandHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, position: 'sticky', top: 0, zIndex: 1 } as object,
   editableBand: { minHeight: touch },
-  bandAdd: { marginLeft: -space.sm, marginRight: space.xs },
+  bandAdd: { width: touch, height: touch, marginLeft: -space.sm, marginRight: space.xs, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control },
+  bandAddRing: { width: 32, height: 32, borderRadius: 16, borderWidth: border, alignItems: 'center', justifyContent: 'center' },
+  bandCount: { flexDirection: 'row', alignItems: 'center', gap: space.xxs },
   offered: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', marginHorizontal: space.lg, marginTop: space.sm, paddingTop: space.xs, borderTopWidth: hairline },
   // Narrower than a text button, so the three fit one line of a phone.
   offer: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: touch, paddingHorizontal: space.sm, borderRadius: radius.control },

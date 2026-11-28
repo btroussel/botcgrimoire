@@ -5,22 +5,23 @@
 // The one rule it keeps: it is told what every word says and what a tap means. Read, compose
 // and deal are one sheet with different rows lit; the feature decides which and why.
 import type { ReactNode } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native'
+import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native'
 
 import type { Team } from '../content'
 import { IconButton, focusStyle, isFocused, isHovered } from './Button'
 import { CharacterIcon } from './CharacterIcon'
 import { useFocusVisible } from './focus'
 import { Icon } from './icons'
-import { useReducedMotion } from './motion'
+import { durationFor, useReducedMotion } from './motion'
 import { PaperTexture } from './PaperTexture'
 import { MenuItem, menuClass, menuSurface, togglePopover } from './popover'
 import { Band, JinxLine, Row } from './scriptSheet/CharacterRows'
 import { fitPrintedRoles, printCss } from './scriptSheet/print'
 import { CountTable, NightOrder, ReferenceRow, ReferenceTeam, SheetLogo } from './scriptSheet/Reference'
 import { RuleList, Rules } from './scriptSheet/Rules'
-import { styles } from './scriptSheet/styles'
+import { bandHeight, styles } from './scriptSheet/styles'
 import type { ScriptSheetProps, ScriptSheetRow } from './scriptSheet/types'
 import { hoverWash, motion, palette, type } from './theme'
 
@@ -54,6 +55,59 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   }, [])
 
   const rowsById = useMemo(() => new Map(teams.flatMap((g) => g.rows.map((r) => [r.id, r] as const))), [teams])
+
+  // A row added while the catalogue covers the foot is brought into the clear part of the paper,
+  // under the sticky band, so the Storyteller sees what the tap did. Only a new key starts it, so
+  // the inset settling afterwards scrolls nothing.
+  const scroll = useRef<ScrollViewInstance>(null)
+  const { reveal, bottomInset = 0 } = props
+  const revealed = useRef<number | undefined>(undefined)
+  const latest = useRef({ teams, onRemove: props.onRemoveCharacter, removeLabel: props.removeLabel })
+  useEffect(() => { latest.current = { teams, onRemove: props.onRemoveCharacter, removeLabel: props.removeLabel } })
+  const paper = () => scroll.current?.getScrollableNode() as HTMLElement | undefined
+  const button = (node: HTMLElement | undefined, label: string) => node?.querySelector<HTMLElement>(`[role="button"][aria-label="${CSS.escape(label)}"]`)
+  useEffect(() => {
+    if (!reveal || revealed.current === reveal.key) return
+    revealed.current = reveal.key
+    const node = paper()
+    const row = node?.querySelector<HTMLElement>(`#script-sheet-row-${CSS.escape(reveal.id)}`)
+    if (!node || !row) return
+    const top = row.getBoundingClientRect().top - node.getBoundingClientRect().top + node.scrollTop
+    const clear = node.clientHeight - bottomInset
+    if (top < node.scrollTop + bandHeight || top + row.offsetHeight > node.scrollTop + clear) {
+      scroll.current?.scrollTo({ y: Math.max(0, top - Math.max(bandHeight, (clear - row.offsetHeight) / 2)), animated: !reduced })
+    }
+    row.animate([{ backgroundColor: p.paperPressed }, { backgroundColor: 'transparent' }], { duration: durationFor(motion.duration.added, reduced, true), easing: motion.css.ease })
+    const name = rowsById.get(reveal.id)?.name
+    const { removeLabel } = latest.current
+    if (reveal.focus && name !== undefined && removeLabel) button(row, removeLabel(name))?.focus({ preventScroll: true })
+  }, [reveal, bottomInset, reduced, p, rowsById])
+
+  // A row removed from under keyboard focus hands it to the next row's remove control, else the
+  // one before, else its team's add control, so a screen reader keeps its place in the list.
+  const refocus = useRef<readonly string[] | undefined>(undefined)
+  const removeRow = useCallback((id: string) => {
+    const { teams: groups, onRemove, removeLabel } = latest.current
+    const row = paper()?.querySelector(`#script-sheet-row-${CSS.escape(id)}`)
+    const group = groups.find((g) => g.rows.some((r) => r.id === id))
+    if (row?.contains(document.activeElement) && group && removeLabel) {
+      const rows = group.rows.filter((r) => !r.implied)
+      const at = rows.findIndex((r) => r.id === id)
+      refocus.current = [...rows.slice(at + 1), ...rows.slice(0, at).reverse()].map((r) => removeLabel(r.name)).concat(group.add ? [group.add.label] : [])
+    }
+    onRemove?.(id)
+  }, [])
+  useEffect(() => {
+    const labels = refocus.current
+    if (!labels) return
+    refocus.current = undefined
+    const node = paper()
+    for (const label of labels) {
+      const target = button(node, label)
+      if (target) { target.focus(); return }
+    }
+  })
+
   const visibleJinxes = jinxes.filter((j) => rowsById.has(j.a) && rowsById.has(j.b))
   const jinxPartners = useMemo(() => {
     const partners = new Map<string, ScriptSheetRow[]>()
@@ -200,7 +254,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
                       onTap={onTapCharacter}
                       onTapIcon={onTapCharacter}
                       onLongPress={props.onLongPressCharacter}
-                      onRemove={props.onRemoveCharacter}
+                      onRemove={props.onRemoveCharacter ? removeRow : undefined}
                       removeLabel={props.removeLabel?.(row.name)}
                       onEdit={props.onEditCharacter}
                       editLabel={props.editLabel?.(row.name)}
@@ -310,13 +364,14 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
         {printCss}
       </style>
       {hasToolbar ? (
-        <View id="script-sheet-toolbar" style={styles.toolbar}>
+        <View id="script-sheet-toolbar" style={styles.toolbar} {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
           {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} surface="paper" /> : null}
           <View style={styles.grow} />
           {actions}
         </View>
       ) : null}
       <ScrollView
+        ref={scroll}
         id="script-sheet-scroll"
         showsVerticalScrollIndicator={false}
         style={styles.grow}

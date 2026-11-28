@@ -1,13 +1,15 @@
 // The sheet is the draft: selected characters and their jinxes. The catalogue stays separate
 // so adding several characters never hides the script among the whole roster. Save sits in the
-// toolbar, where the reader keeps its actions, and the one control floating at the foot opens the
-// catalogue, the thing done over and over while composing. A changed draft
-// is kept on the device until it is saved or discarded, and leaving it in the app asks first.
+// toolbar, where the reader keeps its actions. On a phone the catalogue is a drawer whose bar
+// rests at the foot of the sheet; at half height the sheet stays readable above it, so each
+// character added is seen to land. A changed draft is kept on the device until it is saved or
+// discarded, and leaving it in the app asks first.
 // A homebrew character written from the catalogue, or opened from its row on the sheet, is saved
 // to the Storyteller's list. A new one joins the draft; an edited one keeps its id, so the draft
 // and every saved script carrying it show the new words.
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
+import type { LayoutRectangle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { CharacterId, Homebrew, Team } from '../../content'
@@ -22,12 +24,14 @@ import { PaperTexture } from '../../ui/PaperTexture'
 import { ScriptSheet } from '../../ui/ScriptSheet'
 import { PageVelvet } from '../../ui/Velvet'
 import { useViewport } from '../../ui/Viewport'
-import { gutter, layout, palette, radius, space, touch, type } from '../../ui/theme'
+import { gutter, layout, palette, radius, shadows, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
 import { CharacterEditor } from './CharacterEditor'
 import { ScriptCharacterPicker } from './ScriptCharacterPicker'
 import type { Draft } from './compose'
-import { composeRoster, draftIds, draftNeedsBootlegger, draftProblem, fileOf, maxName, maxRules, orderIds, recordsOf, toggleId } from './compose'
+import { composeRoster, draftIds, draftNeedsBootlegger, draftProblem, fileOf, maxName, maxRules, orderIds, recordsOf, restoreIds, toggleId } from './compose'
+import type { Stop } from './drawerStops'
+import { fitStop, stopHeights } from './drawerStops'
 import { draftOfCharacter, limits } from './character'
 import type { KeptCharacter } from './drafts'
 import { keepScript, useKept } from './drafts'
@@ -54,11 +58,20 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const words = useSheetWords()
   const defaultName = t('scripts.defaultName')
   const [draft, setDraft] = useState<Draft>(() => resume ?? { ...initial, name: initial.name.trim() || defaultName })
-  const [picking, setPicking] = useState(false)
+  const [asked, setStop] = useState<Stop>('closed')
   const [leaving, setLeaving] = useState(false)
   const [team, setTeam] = useState<Team | 'all'>('all')
-  const openPicker = useCallback((team: Team | 'all') => { setTeam(team); setPicking(true) }, [])
-  const closePicker = useCallback(() => setPicking(false), [])
+  const openPicker = useCallback((team: Team | 'all') => { setTeam(team); setStop((s) => (s === 'closed' ? 'half' : s)) }, [])
+  // The phone drawer lies over the sheet's own frame, measured, so the picker keeps one place in
+  // the tree and its search and edition survive a change of layout. Full ends under the toolbar,
+  // and closed is the bar as it measures, its line wrapped in a long language.
+  const [frame, setFrame] = useState<LayoutRectangle>()
+  const [toolbar, setToolbar] = useState(touch)
+  const [bar, setBar] = useState(barEstimate)
+  const heights = useMemo(() => stopHeights(frame?.height ?? 0, toolbar, bar, insets.bottom), [frame?.height, toolbar, bar, insets.bottom])
+  // Half asked for on a window with no room for it, such as a phone on its side, opens full.
+  const stop = wide ? asked : fitStop(asked, heights)
+  const picking = stop !== 'closed'
   // The character editor: blank for a new character, or on the record of one already on the draft.
   const [writing, setWriting] = useState<{ readonly initial?: Homebrew; readonly resume?: CharacterDraft } | undefined>(
     () => resumeCharacter && { resume: resumeCharacter.draft, ...(resumeCharacter.initial ? { initial: resumeCharacter.initial } : {}) },
@@ -134,6 +147,8 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
     || draft.ids.some((id) => !initial.ids.includes(id))
     || (draft.rules ?? []).join('\n') !== (initial.rules ?? []).join('\n')
   useKept(keepScript, useMemo(() => (changed ? { draft, initial } : undefined), [changed, draft, initial]))
+  // A draft with no saved script behind it, a new one or a copy, has something to save from the start.
+  const unsaved = changed || initial.id === undefined
   const back = () => (changed ? setLeaving(true) : onBack())
   // Saved, the kept draft goes; failed, it stays, and so does the screen, saying so.
   const save = () => {
@@ -146,12 +161,67 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
     })
   }
   const toggle = useCallback((id: string) => setDraft((d) => ({ ...d, ids: toggleId(d.ids, id as CharacterId) })), [])
-  const remove = useCallback((id: string) => setDraft(d => ({ ...d, ids: d.ids.filter(chosen => chosen !== id) })), [])
+  // A cross on the sheet removes at once, and a line at the foot offers back everything removed
+  // while it shows, so a second tap landing on the cross that slid under the finger loses nothing.
+  const ids = useRef(draft.ids)
+  useEffect(() => { ids.current = draft.ids })
+  const [removed, setRemoved] = useState<readonly { readonly id: CharacterId; readonly index: number }[]>([])
+  const remove = useCallback((id: string) => {
+    const index = ids.current.indexOf(id as CharacterId)
+    setDraft(d => ({ ...d, ids: d.ids.filter(chosen => chosen !== id) }))
+    if (index >= 0) setRemoved(list => [...list, { id: id as CharacterId, index }])
+  }, [])
+  // A character added back from the catalogue is no longer the line's to offer back, and the line
+  // goes once it offers nothing.
+  if (removed.some(({ id }) => draft.ids.includes(id))) setRemoved(removed.filter(({ id }) => !draft.ids.includes(id)))
+  // The line waits while a finger, pointer or keyboard focus is on it.
+  const [held, setHeld] = useState({ focus: false, hover: false })
+  const holding = held.focus || held.hover
+  useEffect(() => {
+    if (removed.length === 0 || holding) return
+    const timer = setTimeout(() => setRemoved([]), undoFor)
+    return () => clearTimeout(timer)
+  }, [removed, holding])
+  const [seen, setSeen] = useState(draft.ids)
+  const [reveal, setReveal] = useState<{ readonly id: string; readonly key: number; readonly focus?: boolean }>()
+  const undo = () => {
+    const first = removed[0]
+    if (!first) return
+    const restored = restoreIds(draft.ids, removed)
+    setDraft(d => ({ ...d, ids: restored }))
+    setRemoved([])
+    setHeld({ focus: false, hover: false })
+    // Undo leaves with the line, so focus goes to the first row it brought back.
+    setSeen(restored)
+    setReveal(r => ({ id: first.id, key: (r?.key ?? 0) + 1, focus: true }))
+  }
+  const removedNames = useMemo(() => {
+    const names = removed.flatMap(({ id }) => roster.find(c => c.id === id)?.name ?? [])
+    return names.length > 0 ? new Intl.ListFormat(locale, { type: 'conjunction' }).format(names) : undefined
+  }, [removed, roster, locale])
+  const [undoHeight, setUndoHeight] = useState(touch)
+  // Whatever joins the draft, from the catalogue or the editor, is shown on the sheet.
+  if (seen !== draft.ids) {
+    setSeen(draft.ids)
+    const added = draft.ids.filter(id => !seen.includes(id)).at(-1)
+    if (added) setReveal(r => ({ id: added, key: (r?.key ?? 0) + 1 }))
+  }
+
+  // What the sheet scrolls clear of: the floating control beside a closed catalogue, or the
+  // drawer where it rests, which at full height still counts as half, the sheet being covered.
+  // The Undo line counts too, so nothing ever covers the last row.
+  const resting = stop === 'closed' || heights.half === undefined ? heights.closed : heights.half
+  const covered = wide ? touch + space.lg * 2 + insets.bottom : resting + space.lg
+  const undoBottom = wide ? (picking ? 0 : touch + space.sm) + space.lg + insets.bottom : resting + space.sm
+  // At full height the drawer covers the rows the line would offer back, so it waits under it.
+  const undoShown = removedNames !== undefined && (wide || stop !== 'full')
+  // A line that left under the pointer or with focus holds nothing any more.
+  if (!undoShown && holding) setHeld({ focus: false, hover: false })
 
   return (
     <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, padding: pad, paddingTop: insets.top + pad }]}>
       <PageVelvet />
-      <View style={styles.sheet}>
+      <View style={styles.sheet} onLayout={event => setFrame(event.nativeEvent.layout)}>
         <ScriptSheet teensyville={isTeensyville(counts)}
           mode="compose"
           {...(draft.logo ? { logo: { uri: draft.logo } } : editionArt.custom !== undefined ? { logo: editionArt.custom } : {})}
@@ -161,7 +231,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
             ...(draft.logo ? { own: { pick: t('scripts.chooseImage'), remove: t('scripts.removeLogo'), onRemove: removeLogo } } : {}),
             ...(logoError ? { error: t('scripts.imageUnreadable') } : {}),
           }}
-          bottomInset={touch + space.lg * 2 + insets.bottom}
+          bottomInset={covered + (undoShown ? undoHeight + space.sm : 0)}
+          onToolbarHeight={setToolbar}
+          {...(reveal ? { reveal } : {})}
           nameField={{
             value: draft.name,
             placeholder: defaultName,
@@ -193,10 +265,11 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           actions={
             <View style={styles.actions}>
               {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.danger }]}>{t('scripts.saveFailed')}</Text> : null}
+              {/* An outline while there is nothing to save, so the ink one means there is. */}
               <Button
                 label={t('scripts.saveScript')}
                 onPress={save}
-                variant="primary"
+                variant={unsaved ? 'primary' : 'secondary'}
                 surface="paper"
                 disabled={problem !== undefined || saving}
                 {...(problem ? { hintOnPress: t(`scripts.${problem}`), hintBelow: true } : {})}
@@ -204,8 +277,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
             </View>
           }
         />
-        {/* Beside the open catalogue there is nothing left for it to open. */}
-        {wide && picking ? null : (
+        {/* Beside the open catalogue there is nothing left for it to open. A phone has the
+            drawer's bar instead. */}
+        {!wide || picking ? null : (
           <View id="script-sheet-footer" pointerEvents="box-none" style={[styles.footer, { bottom: space.lg + insets.bottom }]}>
             <View style={{ backgroundColor: p.parchment, borderRadius: radius.control }}>
               <PaperTexture radius={radius.control} />
@@ -213,9 +287,25 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
             </View>
           </View>
         )}
+        {/* Mounted before anything is removed, so a screen reader hears the line when it comes. */}
+        <View accessibilityLiveRegion="polite" pointerEvents="box-none" style={[styles.undo, { bottom: undoBottom }]}>
+          {undoShown ? (
+            <div onFocus={() => setHeld(h => ({ ...h, focus: true }))} onBlur={() => setHeld(h => ({ ...h, focus: false }))}
+              onPointerEnter={() => setHeld(h => ({ ...h, hover: true }))} onPointerLeave={() => setHeld(h => ({ ...h, hover: false }))}
+              style={{ display: 'contents' }}>
+              <View id="script-sheet-undo" onLayout={event => setUndoHeight(event.nativeEvent.layout.height)} style={[styles.undoLine, { backgroundColor: p.ink }]}>
+                <Text style={[type.text.body, styles.grow, { color: p.parchment }]}>{t('scripts.removedCharacters', { names: removedNames })}</Text>
+                <Button label={t('common.undo')} onPress={undo} variant="text" />
+              </View>
+            </div>
+          ) : null}
+        </View>
       </View>
-      <View style={wide && picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker}>
-        <ScriptCharacterPicker visible={picking} wide={wide} roster={roster} selected={shown} counts={counts} target={target} team={team} onTeamChange={setTeam} onToggle={toggle} onClose={closePicker} onCreate={openCreator} />
+      <View pointerEvents="box-none" style={wide ? picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker
+        : [styles.drawerFrame, frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height } : styles.closedPicker]}>
+        {wide || frame ? (
+          <ScriptCharacterPicker stop={stop} onStop={setStop} wide={wide} heights={heights} onBarHeight={setBar} roster={roster} selected={shown} counts={counts} target={target} team={team} onTeamChange={setTeam} onToggle={toggle} onCreate={openCreator} />
+        ) : null}
       </View>
       {/* Escape does not close it: the editor's own back asks before a written character is lost.
           Web modals stack in the order they mount, so the editor mounts only when it opens, above
@@ -246,13 +336,24 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   )
 }
 
+// The bar's height before it has been measured: its grabber, the title and one line under it.
+const barEstimate = touch + space.xl + space.xs
+// Long enough to read the name and reach Undo, short enough not to linger over the rows.
+const undoFor = 5000
+
 const styles = StyleSheet.create({
   // The draft keeps the reader's paper cap, centred with the catalogue beside it when open.
   root: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
   sheet: { flex: 1, minWidth: 0, maxWidth: layout.contentMax, borderRadius: radius.tile, overflow: 'hidden' },
   picker: { width: 360, borderLeftWidth: 1, borderRadius: radius.tile, overflow: 'hidden', marginLeft: space.md },
   closedPicker: { width: 0 },
+  // Over the sheet, clipped to its corners; only the drawer in it takes taps.
+  drawerFrame: { position: 'absolute', borderRadius: radius.tile, overflow: 'hidden' },
+  undo: { position: 'absolute', left: space.sm, right: space.sm },
+  undoLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingLeft: space.lg, paddingRight: space.xs, borderRadius: radius.control, boxShadow: shadows.lifted },
+  grow: { flex: 1, minWidth: 0 },
   footer: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, minWidth: 0 },
+  // Save stands inside the toolbar, clear of the paper's rounded corner.
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, minWidth: 0, paddingTop: space.sm, paddingBottom: space.xs, paddingRight: space.xs },
   failed: { flexShrink: 1 },
 })

@@ -154,7 +154,7 @@ export interface IconButtonProps {
   readonly onPress: () => void
 
   readonly surface?: Surface
-  readonly quiet?: boolean // muted ink on paper, for a control repeated down every row of a list
+  readonly quiet?: boolean // muted ink and a smaller glyph on paper, for a control repeated down every row of a list
   readonly disabled?: boolean
   readonly style?: StyleProp<ViewStyle>
 }
@@ -181,11 +181,14 @@ export const IconButton = ({ icon, label, onPress, surface = 'felt', quiet, disa
           style,
         ]}
       >
-        <Icon name={icon} color={color} />
+        <Icon name={icon} color={color} {...(quiet && surface === 'paper' ? { size: quietGlyph } : {})} />
       </Pressable>
     </div>
   )
 }
+
+// A quiet glyph steps back from the rows it repeats down; the hit area stays the touch target.
+const quietGlyph = 18
 
 const styles = StyleSheet.create({
   ticket: { borderRadius: radius.control, borderWidth: 1, overflow: 'hidden' },
