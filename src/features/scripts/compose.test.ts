@@ -2,8 +2,8 @@ import type { CustomScript, Homebrew, ScriptId } from '../../content'
 import { asCharacterId, character, parseScript } from '../../content'
 import type { SavedScript, SavedScriptId } from '../../store'
 import { serializeScript } from '../../store'
-import { everyCharacter, listed, unknownIds } from '../../store/scriptSheet'
-import { composeRoster, copyOf, draftIds, draftNeedsBootlegger, draftOf, draftProblem, editionDraft, emptyDraft, fileName, fileOf, importLink, importText, matchesSearch, maxName, minCharacters, orderIds, recordsOf, searchCharacters, searchPick, toggleId } from './compose'
+import { everyCharacter, fullTarget, listed, unknownIds } from '../../store/scriptSheet'
+import { composeRoster, copyOf, draftIds, draftNeedsBootlegger, draftOf, draftProblem, editionDraft, emptyDraft, fileName, fileOf, importLink, importText, matchesSearch, maxName, minCharacters, orderIds, recordsOf, restoreIds, searchCharacters, searchPick, shortfall, toggleId } from './compose'
 
 const id = asCharacterId
 const teensyIds = ['imp', 'poisoner', 'washerwoman', 'librarian', 'chef', 'butler', 'drunk', 'spy', 'empath', 'fortuneteller', 'undertaker'].map(id)
@@ -188,6 +188,24 @@ describe('draftProblem', () => {
 test('toggleId adds an absent id and removes a present one', () => {
   expect(toggleId([], id('imp'))).toEqual(['imp'])
   expect(toggleId([id('imp'), id('chef')], id('imp'))).toEqual(['chef'])
+})
+
+test('restoreIds puts removed ids back where they were, the last removed first', () => {
+  const ids = [id('chef'), id('empath'), id('fortuneteller'), id('imp')]
+  // Empath leaves from 1, then Fortune Teller, which slid into its place, also from 1.
+  const removed = [{ id: id('empath'), index: 1 }, { id: id('fortuneteller'), index: 1 }]
+  expect(restoreIds([id('chef'), id('imp')], removed)).toEqual(ids)
+  expect(restoreIds([id('chef')], [{ id: id('monk'), index: 3 }])).toEqual(['chef', 'monk'])
+  const kept = [id('chef'), id('empath')]
+  expect(restoreIds(kept, [{ id: id('chef'), index: 1 }])).toBe(kept)
+})
+
+test('shortfall names each team under its usual count, in sheet order', () => {
+  expect(shortfall({ townsfolk: 11, outsider: 4, minion: 5 }, fullTarget)).toEqual([
+    { team: 'townsfolk', missing: 2 },
+    { team: 'demon', missing: 4 },
+  ])
+  expect(shortfall({ townsfolk: 13, outsider: 4, minion: 4, demon: 4, traveller: 2 }, fullTarget)).toEqual([])
 })
 
 test('orderIds puts Travellers after the Demons', () => {

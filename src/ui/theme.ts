@@ -381,6 +381,7 @@ export const motion = {
     sheetIn: 260, // a page step or a full-screen sheet rises into place
     drawer: 220, // the reference opens and closes on a tap
     mark: 160, // a chip placed, a mark set, gap markers armed: scale 0.8 to 1 with opacity
+    added: 1200, // a row just added to the script sheet fades from the selection wash, long enough to find it
     markStagger: 100, // a second mark that follows the first, the ghost vote after the token greys
     tint: 220, // a token's art crossfades to its other side
     fade: 120, // what every fade becomes under reduced motion

@@ -434,16 +434,48 @@ glyph, so there a saved script's copy and Print go in a More menu that writes th
 the pencil and Share stay in the bar.
 
 In compose the sheet lists only what the script holds, so every row is drawn as chosen, and a
-band says its count against the usual number in words: only the deal's band fills. Every band
-carries its team's add control. Travellers, Fabled and Loric have no usual count, so while they are empty they
-share one line of add controls under the teams and the empty sheet fits a phone. A homebrew row's
-words open its record, marked by a pencil after the name, so the row keeps one control at its end
-and stands no taller than the others. Save sits in the toolbar, and the one control floating at
-the foot opens the catalogue: it is opened for every character, where Save is pressed once.
+band says its count against the usual number in words: only the deal's band fills. A band at its
+usual count adds a tick, so a finished team reads at a glance. Every band carries its team's add
+control, a ringed plus so it reads as a button and not as part of the tally, which opens the
+catalogue on that team. Travellers, Fabled and Loric have no usual count, so while they are empty
+they share one line of add controls under the teams and the empty sheet fits a phone. A homebrew
+row's words open its record, marked by a pencil after the name, so the row keeps one control at its
+end and stands no taller than the others. That control is the remove cross, small and muted since
+it repeats down every row. A slip while scrolling is harmless: a line at the foot names what was
+removed for five seconds, waiting while a pointer or focus is on it, and its Undo puts it back
+where it was. Removing a row slides the next cross under the finger, so everything removed while
+the line shows comes back with one Undo, the names joined as the language joins a list. A screen
+reader hears the line. A row removed from the keyboard hands focus to the next row's cross, else
+the one before, else the team's add control, and Undo hands it to the row it brought back.
 
-The catalogue filters teams with a row of chips that carry each team's count, since on a phone it
-covers the sheet that shows them. Writing a new character waits at the end of the list and where a
-search found nothing, which opens the editor on the name searched for.
+Save sits in the toolbar, inside its padding and clear of the paper's corner. It is an outline
+only when there is nothing to save, a saved script unchanged; a new script or a copy has nothing
+saved behind it, so it is ink from the start, and the darkest thing on the page means a press
+does something.
+
+On a phone the catalogue is a drawer at the foot of the sheet, since a full-screen catalogue hid the
+script being built. Closed, it is a bar that says what the script still lacks, a team word and the
+number missing, so no language needs a plural for it. That line is the bar's point, so it wraps
+rather than being cut off, and the bar is measured, not assumed. It rests on three stops. Half
+leaves the sheet readable above it with no scrim, and a character added there scrolls into view on
+the sheet and is washed for a moment, so each tap is seen to land. Whether there is a half is the
+window's answer alone: half the sheet must hold a one-line bar, the search, the chips and a
+catalogue row. A window shorter than that, such as a phone on its side, has no half, and the
+drawer is closed or full. The bar as it measures never decides it, since a tick wraps or unwraps
+its line and the drawer would leap between stops under the finger; a tick changes only the bar's
+own height, and the list under it scrolls to keep its rows in place. Full stops under the toolbar so
+Back and Save stay in reach; a search takes it, as the keyboard would cover half, and it ends above
+the keyboard so every match stays reachable. Its head drags it, and it settles on the nearest stop
+the release speed carries it to; a drag the browser cancels goes back where it began. Dragging is
+never needed: a tap on the bar opens half, a second moves between half and full, the arrow keys
+step stops, and Done or Escape closes it, giving focus back to what opened it. While closed,
+nothing under the bar takes focus. The sheet's foot scrolls clear of the drawer where it rests, so
+it never covers a row. A window wide enough keeps the catalogue beside the sheet, opened from one
+control floating at the foot.
+
+The catalogue filters teams with a row of chips that carry each team's count, since at full height
+it covers the sheet that shows them. Writing a new character waits at the end of the list and where
+a search found nothing, which opens the editor on the name searched for.
 
 A script is listed the same way wherever it is listed, its author then its character count, so
 the list to play from and the library read as one list.

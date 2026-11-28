@@ -1,12 +1,13 @@
-// The character catalogue for the composer: beside the draft when both fit, over it on a
-// phone. It slides in from its edge and, as a full-screen sheet, back out again on Done.
-// Homebrew characters sit among the official ones and have their own edition filter. The team
-// filter is a row of chips that carry each team's count, so what the script still lacks shows
-// while choosing, when the sheet that says it is covered on a phone. Writing a new character
-// waits at the end of the list and where a search found nothing, the moment it is wanted.
+// The character catalogue for the composer: beside the draft when both fit, and on a phone a
+// drawer at the foot of the draft (CatalogueDrawer) whose bar opens it and says what the script
+// still lacks. Homebrew characters sit among the official ones and have their own edition filter.
+// The team filter is a row of chips that carry each team's count, so what the script still lacks
+// shows while choosing, when the drawer at full height covers the sheet that says it. Writing a
+// new character waits at the end of the list and where a search found nothing, the moment it is
+// wanted.
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import type { TextInputInstance } from 'react-native'
+import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import type { ScrollViewInstance, TextInputInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { CharacterId, Team } from '../../content'
@@ -17,18 +18,24 @@ import { sheetTeams } from '../../store/scriptSheet'
 import { AbilityText } from '../../ui/AbilityText'
 import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
-import { useFocusVisible } from '../../ui/focus'
+import { layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import { useViewport } from '../../ui/Viewport'
-import { searchCharacters, searchPick } from './compose'
+import { CatalogueDrawer } from './CatalogueDrawer'
+import { searchCharacters, searchPick, shortfall } from './compose'
+import type { Stop, StopHeights } from './drawerStops'
+import { tapStop } from './drawerStops'
 import { useSheetWords } from './useScripts'
 
 interface Props {
-  readonly visible: boolean
+  readonly stop: Stop // beside the sheet, any open stop shows the panel
+  readonly onStop: (stop: Stop) => void
   readonly wide: boolean
+  readonly heights: StopHeights // the phone drawer's stops
+  readonly onBarHeight: (height: number) => void
   readonly roster: readonly Listed[]
   readonly selected: readonly CharacterId[]
   readonly counts: Readonly<Partial<Record<Team, number>>> // on the script, by team
@@ -36,18 +43,19 @@ interface Props {
   readonly team: Team | 'all'
   readonly onTeamChange: (team: Team | 'all') => void
   readonly onToggle: (id: string) => void
-  readonly onClose: () => void
   readonly onCreate: (name?: string) => void // write a new homebrew character, named as the search that found nothing
 }
 
-export const ScriptCharacterPicker = ({ visible, wide, roster, selected, counts, target, team, onTeamChange, onToggle, onClose, onCreate }: Props) => {
+export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight, roster, selected, counts, target, team, onTeamChange, onToggle, onCreate }: Props) => {
   const { t, settings } = useStore()
   const { teams } = useSheetWords()
   const p = palette
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const reduced = useReducedMotion()
-  // The full-screen sheet stays mounted through its closing slide; the modal reports the end.
+  const visible = stop !== 'closed'
+  const onClose = () => onStop('closed')
+  // The drawer's list is built on its first opening, not with the composer, and kept after.
   const [mounted, setMounted] = useState(visible)
   if (visible && !mounted) setMounted(true)
   const [entry] = useState(() => new Animated.Value(0))
@@ -65,24 +73,86 @@ export const ScriptCharacterPicker = ({ visible, wide, roster, selected, counts,
   const focusVisible = useFocusVisible()
   const searchRef = useRef<TextInputInstance>(null)
   const teamGroup = useId()
+  const lackId = useId()
+  // A tick can wrap or unwrap the bar's line, which grows or shrinks the bar inside an open drawer
+  // of fixed height; the list scrolls by the same amount, so the row under the finger stays put.
+  const listRef = useRef<ScrollViewInstance>(null)
+  const lastBar = useRef<number | undefined>(undefined)
+  const barHeight = (height: number) => {
+    const node = listRef.current?.getScrollableNode() as HTMLElement | undefined
+    if (lastBar.current !== undefined && node) node.scrollTop += height - lastBar.current
+    lastBar.current = height
+    onBarHeight(height)
+  }
+  const [doneWidth, setDoneWidth] = useState(0)
   const chips = useRef<HTMLDivElement>(null)
-  // A band's add control opens the catalogue on its team, whose chip may lie past the edge.
+  // The list opens at its top, and a band's add control opens it on its team's top. That team's
+  // chip may lie past the edge of its row, so the row scrolls sideways to it, and only the row:
+  // scrollIntoView would also scroll the list, which on a phone opens while the drawer is still a
+  // bar's height, so the chip lies below it and the first characters would go under the filters.
   useEffect(() => {
-    if (visible) chips.current?.querySelector('input:checked')?.parentElement?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (!visible) return
+    const node = listRef.current?.getScrollableNode() as HTMLElement | undefined
+    if (node) node.scrollTop = 0
+    const row = chips.current
+    const chip = row?.querySelector('input:checked')?.parentElement
+    if (!row || !chip) return
+    const edge = row.getBoundingClientRect()
+    const box = chip.getBoundingClientRect()
+    const bleed = space.sm + space.xs
+    if (box.left < edge.left + bleed) row.scrollLeft -= edge.left + bleed - box.left
+    else if (box.right > edge.right - bleed) row.scrollLeft += box.right - (edge.right - bleed)
   }, [visible, team])
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose })
+  const drawer = useRef<HTMLDivElement>(null)
+  // Opening and closing are read from `visible` alone: crossing the width where the catalogue
+  // moves beside the sheet is neither, and must not hand focus back as a close would.
+  const isWide = useRef(wide)
+  useEffect(() => { isWide.current = wide })
+  // What opens the catalogue in the layout of the moment: the drawer's bar, or beside the sheet the
+  // composer's control at its foot, for focus whose control left with a layout.
+  const focusOpener = () => (isWide.current
+    ? document.querySelector<HTMLElement>('#script-sheet-footer [role="button"]')
+    : drawer.current?.querySelector<HTMLElement>('[aria-expanded]'))?.focus()
   useEffect(() => {
-    if (!visible || !wide) return
+    if (!visible) return
+    // Beside the sheet the search takes focus, the panel being where the keys go next. The
+    // drawer leaves focus on what opened it, since focusing the search would go to full height.
     const opener = document.activeElement
-    searchRef.current?.focus()
+    const frame = drawer.current
+    if (isWide.current) searchRef.current?.focus()
+    // Escape closes the catalogue, and not the character editor's window over it.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); onClose() }
+      if (event.key === 'Escape' && !event.defaultPrevented && !layerAbove()) { event.preventDefault(); close.current() }
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => {
       window.removeEventListener('keydown', onKeyDown, true)
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+      // Closing a drawer that held focus gives it back to its opener, or to what opens the
+      // catalogue now when the opener was the bar itself or has gone with a change of layout.
+      // Done has left the page by now, so focus that fell to the body was the drawer's too.
+      const active = document.activeElement
+      const held = active === null || active === document.body || frame?.contains(active) === true
+      if (!isWide.current && !held) return
+      const inside = opener instanceof Node && frame?.contains(opener) === true
+      if (opener instanceof HTMLElement && opener.isConnected && !inside) opener.focus()
+      else focusOpener()
     }
-  }, [visible, wide, onClose])
+  }, [visible])
+  // The catalogue is drawn anew in the other layout. A search that had focus takes it back; focus
+  // on a row, which fell to the body, goes to the search beside the sheet or to the drawer's bar,
+  // since the search would take the drawer to full height.
+  const searching = useRef(false)
+  useEffect(() => { searching.current = searchFocused })
+  const layout = useRef(wide)
+  useEffect(() => {
+    if (layout.current === wide) return
+    layout.current = wide
+    const lost = document.activeElement === null || document.activeElement === document.body
+    if (searching.current || (visible && lost && wide)) searchRef.current?.focus()
+    else if (visible && lost) focusOpener()
+  }, [wide, visible])
   const search = useMemo(() => searchCharacters(roster.filter(c =>
     (team === 'all' || c.team === team) &&
     (edition === 'all' || (c.homebrew ? 'homebrew' : characters.get(c.id)?.edition) === edition),
@@ -103,16 +173,10 @@ export const ScriptCharacterPicker = ({ visible, wide, roster, selected, counts,
   }
   const create = <Button label={t('scripts.createCharacter')} icon="add" onPress={() => onCreate(query.trim() || undefined)} surface="paper" />
 
-  if (wide ? !visible : !visible && !mounted) return null
+  if (wide && !visible) return null
 
-  const content = (
-    <View id="script-character-picker" style={[styles.panel, { backgroundColor: p.parchment, paddingTop: wide ? 0 : insets.top, paddingBottom: insets.bottom }]}>
-      <PaperTexture />
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={[type.display.title, styles.grow, { color: p.ink }]}>{t('scripts.addCharacters')}</Text>
-        <Button label={t('common.done')} onPress={onClose} surface="paper" variant="text" />
-      </View>
-      <ScrollView style={styles.grow} contentContainerStyle={styles.roster} keyboardShouldPersistTaps="handled">
+  const list = (
+      <ScrollView ref={listRef} style={styles.grow} contentContainerStyle={styles.roster} keyboardShouldPersistTaps="handled">
         {/* Search and the filters stick under the header so they stay in reach down the list. In a
             window too short for them and two rows, they scroll away with the rest instead. */}
         <View style={[styles.filters, pinned ? [styles.pinned, { backgroundColor: p.parchment }] : null]}>
@@ -124,7 +188,8 @@ export const ScriptCharacterPicker = ({ visible, wide, roster, selected, counts,
                 placeholder={t('scripts.searchCharacters')} placeholderTextColor={p.inkMuted} returnKeyType="search"
                 // Enter on a single match adds it, so typing a name and Enter builds a script quickly.
                 onSubmitEditing={() => { const pick = searchPick(search); if (pick) { onToggle(pick.id); setQuery('') } }} blurOnSubmit={false}
-                onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)}
+                // The keyboard would cover a half-height drawer, so a search takes the full one.
+                onFocus={() => { setSearchFocused(true); if (!wide && stop !== 'full') onStop('full') }} onBlur={() => setSearchFocused(false)}
                 style={[type.text.body, styles.searchInput, { color: p.ink }]} />
               {query !== '' ? <IconButton icon="close" label={t('scripts.clearSearch')} onPress={() => { setQuery(''); searchRef.current?.focus() }} surface="paper" /> : null}
             </View>
@@ -166,18 +231,57 @@ export const ScriptCharacterPicker = ({ visible, wide, roster, selected, counts,
           <View style={styles.last}>{create}</View>
         </>}
       </ScrollView>
-    </View>
   )
 
   if (wide) {
     const slide = entry.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 0 : space.xl, 0] })
-    return <Animated.View style={[styles.grow, { opacity: entry, transform: [{ translateX: slide }] }]}>{content}</Animated.View>
+    return (
+      <Animated.View style={[styles.grow, { opacity: entry, transform: [{ translateX: slide }] }]}>
+        <View id="script-character-picker" style={[styles.panel, { backgroundColor: p.parchment, paddingBottom: insets.bottom }]}>
+          <PaperTexture />
+          <View style={styles.header}>
+            <Text accessibilityRole="header" style={[type.display.title, styles.grow, { color: p.ink }]}>{t('scripts.addCharacters')}</Text>
+            <Button label={t('common.done')} onPress={onClose} surface="paper" variant="text" />
+          </View>
+          {list}
+        </View>
+      </Animated.View>
+    )
   }
+
+  // The bar says what the script still lacks, team word then number, so no language needs a
+  // plural for it, joined the way the language joins a list.
+  const short = shortfall(counts, target)
+  const lacking = short.length === 0 ? t('scripts.allFull') : t('scripts.stillShort', {
+    teams: new Intl.ListFormat(settings.locale, { style: 'short', type: 'unit' }).format(short.map(({ team: value, missing }) => t('scripts.shortTeam', { team: teams[value], n: missing }))),
+  })
+  // The line is the bar's point, so it wraps rather than cut off, under the title and Done both:
+  // a narrow phone in a long language needs the bar's whole width for it. The drawer measures the
+  // bar, so the stops and the sheet's inset follow its height.
+  const head = (
+    <View style={styles.bar}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
+        onPress={() => onStop(tapStop(stop, heights))}
+        style={state => [styles.open, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+        <View style={[styles.titleRow, visible ? { paddingRight: doneWidth } : null]}>
+          <View style={[styles.plus, { backgroundColor: p.ink }]}><Icon name="add" color={p.parchment} size={20} /></View>
+          <Text style={[type.text.strong, styles.grow, { color: p.ink }]}>{t('scripts.addCharacters')}</Text>
+        </View>
+        <Text id={lackId} style={[type.text.small, styles.lack, { color: p.inkMuted }]}>{lacking}</Text>
+      </Pressable>
+      {visible ? (
+        <View style={styles.done} onLayout={event => setDoneWidth(event.nativeEvent.layout.width)}>
+          <Button label={t('common.done')} onPress={onClose} surface="paper" variant="text" />
+        </View>
+      ) : null}
+    </View>
+  )
   return (
-    <Modal visible={visible} animationType={reduced ? 'fade' : 'slide'} onRequestClose={onClose} onDismiss={() => setMounted(false)}>
-      {/* The list ends above the keyboard, so every match stays reachable while searching. */}
-      <View style={[styles.grow, { maxHeight: viewport.height || undefined, top: viewport.top }]}>{content}</View>
-    </Modal>
+    <div ref={drawer} id="script-character-picker" style={{ display: 'contents' }}>
+      <CatalogueDrawer stop={stop} heights={heights} onStop={onStop} onHeadHeight={barHeight} bottomInset={insets.bottom} label={t('scripts.addCharacters')} head={head}>
+        {mounted ? list : null}
+      </CatalogueDrawer>
+    </div>
   )
 }
 
@@ -234,9 +338,21 @@ const PickerRow = memo(function PickerRow({ character, selected, label, onToggle
   )
 })
 
+// The bar's plus disc, which the title's first line centres on.
+const barDisc = 32
+
 const styles = StyleSheet.create({
   panel: { flex: 1, minHeight: 0, minWidth: 0 },
   grow: { flex: 1, minWidth: 0, minHeight: 0 },
+  bar: { paddingHorizontal: space.sm, paddingBottom: space.xs },
+  open: { flex: 1, minWidth: 0, minHeight: touch, paddingHorizontal: space.xs, paddingVertical: space.xs, borderRadius: radius.control },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: barDisc },
+  plus: { width: barDisc, height: barDisc, borderRadius: barDisc / 2, alignItems: 'center', justifyContent: 'center' },
+  // Under the title, past the plus, across the full width under Done.
+  lack: { paddingLeft: barDisc + space.md },
+  // Done's touch target ends with the title row, reaching up into the grabber's margin instead, so
+  // a tap on the line under it never closes the drawer.
+  done: { position: 'absolute', top: space.xs + barDisc - touch, right: space.sm },
   header: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm },
   // The top padding keeps the search's focus ring inside the scroll area.
   filters: { paddingHorizontal: space.xs, paddingTop: space.sm, gap: space.xs },

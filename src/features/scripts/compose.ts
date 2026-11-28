@@ -2,7 +2,7 @@
 // sheet edits, the official script file it saves as, and the read of a pasted or picked file.
 // Saving writes the same shape an import produces, so a composed script is the object an
 // imported one is and exporting either is `serializeScript`.
-import type { CharacterId, CustomScript, CustomScriptItem, Homebrew, Locale, ScriptId, ScriptMeta } from '../../content'
+import type { CharacterId, CustomScript, CustomScriptItem, Homebrew, Locale, ScriptId, ScriptMeta, Team } from '../../content'
 import { asCharacterId, characters, parseScript, scriptHomebrew, scriptMeta } from '../../content'
 import type { SavedScript, SavedScriptId } from '../../store'
 import { linkedScriptText } from '../../store/scriptLink'
@@ -99,6 +99,20 @@ export const composeRoster = (locale: Locale, records: Records): readonly Listed
 
 export const toggleId = (ids: readonly CharacterId[], id: CharacterId): readonly CharacterId[] =>
   ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]
+
+// Undo puts back every id removed while its line showed, each at the place it left. The last
+// removed goes back first, so each index meets the list as it was when that id left it; an index
+// past a list grown shorter puts the id at the end.
+export const restoreIds = (ids: readonly CharacterId[], removed: readonly { readonly id: CharacterId; readonly index: number }[]): readonly CharacterId[] =>
+  removed.reduceRight((list, { id, index }) => (list.includes(id) ? list : [...list.slice(0, index), id, ...list.slice(index)]), ids)
+
+// What the script still lacks against the usual counts, team by team in sheet order. A team over
+// its count is not short, and one without a usual count never is.
+export const shortfall = (counts: Readonly<Partial<Record<Team, number>>>, target: Readonly<Record<Team, number>>) =>
+  sheetTeams.flatMap((team) => {
+    const missing = target[team] - (counts[team] ?? 0)
+    return missing > 0 ? [{ team, missing }] : []
+  })
 
 // The official schema asks for five items at least; five characters is the smallest script that
 // seats a table, and the _meta item comes on top.

@@ -84,6 +84,11 @@ export interface ScriptSheetLogoField {
 export interface ScriptSheetProps {
   readonly scrollHeader?: ReactNode // introductory controls that scroll away with the paper
   readonly bottomInset?: number // space to scroll the last character clear of floating controls
+  // compose: a row just added, scrolled into the view above the bottom inset and washed for a
+  // moment; a new key repeats it for the same row. With focus, its remove control takes focus,
+  // as when the Undo that brought it back has gone.
+  readonly reveal?: { readonly id: string; readonly key: number; readonly focus?: boolean }
+  readonly onToolbarHeight?: (height: number) => void // what a drawer over the sheet stops under
 
   readonly mode: ScriptSheetMode
   readonly teensyville?: boolean // classified by the feature
