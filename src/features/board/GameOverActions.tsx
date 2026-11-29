@@ -12,12 +12,15 @@ import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { hoverWash, motion, palette, radius, space, touch, type, voteDock } from '../../ui/theme'
 
-// The room the actions take under the result: a gap, the main button and the row of two below it.
-export const actionsRoom = { width: 280, height: space.md + touch + space.xs + touch } as const
+// The room the actions take under the result: a gap, the reveal's hint, the main button and the
+// row of two below it. The hint's line is kept when it goes, so the words do not move.
+const hintHeight = 20
+export const actionsRoom = { width: 280, height: space.md + hintHeight + space.xs + touch + space.xs + touch } as const
 
-export const GameOverActions = ({ t, docked, onPlayAgain, onReplay, onHome, style }: {
+export const GameOverActions = ({ t, docked, hint, onPlayAgain, onReplay, onHome, style }: {
   readonly t: Translate
   readonly docked?: boolean // a compact row at the board's foot
+  readonly hint?: string | undefined // while tokens are still face down: how to reveal them
   readonly onPlayAgain: () => void
   readonly onReplay: () => void
   readonly onHome: () => void
@@ -27,11 +30,15 @@ export const GameOverActions = ({ t, docked, onPlayAgain, onReplay, onHome, styl
   return <View pointerEvents="box-none" style={style}>
     {/* The main action leads the docked row, and the other two set their words under their icons,
         so the row stays narrow enough for any phone. */}
-    {docked ? <Appear from={1} delay={motion.duration.winWordsDelay} style={styles.dock}>
-      {playAgain}
-      <DockButton icon="history" label={t('history.replay')} onPress={onReplay} />
-      <DockButton icon="home" label={t('common.home')} onPress={onHome} />
+    {docked ? <Appear from={1} delay={motion.duration.winWordsDelay} style={styles.docked}>
+      {hint ? <Text style={[type.text.small, styles.hint]}>{hint}</Text> : null}
+      <View style={styles.dock}>
+        {playAgain}
+        <DockButton icon="history" label={t('history.replay')} onPress={onReplay} />
+        <DockButton icon="home" label={t('common.home')} onPress={onHome} />
+      </View>
     </Appear> : <View style={styles.under}>
+      <Text style={[type.text.small, styles.hint, { minHeight: hintHeight }]} numberOfLines={2}>{hint ?? ''}</Text>
       {playAgain}
       <View style={styles.row}>
         <Button label={t('history.replay')} icon="history" variant="text" onPress={onReplay} />
@@ -53,6 +60,8 @@ const DockButton = ({ icon, label, onPress }: { readonly icon: IconName; readonl
 
 const styles = StyleSheet.create({
   under: { width: actionsRoom.width, gap: space.xs, paddingTop: space.md },
+  docked: { alignItems: 'center', gap: space.xs },
+  hint: { color: palette.muted, textAlign: 'center', lineHeight: hintHeight },
   row: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   // The vote dock's card, so the board's foot reads the same in every phase.
   dock: { flexDirection: 'row', alignItems: 'center', gap: space.xs, padding: space.xs, backgroundColor: voteDock.surface,

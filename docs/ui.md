@@ -365,7 +365,9 @@ The players' view is the board with nothing to tap: the velvet, the ring in the 
 layout and the plaque. A seat whose character is not shown is a face-down token, the bare disc, so
 a death still greys it as it does a dealt token. The count sits in the ring's middle, or where a
 laid-out room leaves space, with the nomination above a large total and the votes it needs below.
-Raised hands keep the brass ring and their numbers. The result shows as it does on the board.
+Raised hands keep the brass ring and their numbers. The result shows as it does on the board. A
+token turned up flips where it lies, the back turning to its edge and the face turning in from it,
+rather than being dealt again from the centre.
 
 ## History
 

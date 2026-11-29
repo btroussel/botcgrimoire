@@ -17,6 +17,7 @@
   "playersView": "Pelaajien näkymä",
   "revealAll": "Paljasta kaikki",
   "revealSeat": "Paljasta {name}",
+  "revealHint": "Napauta merkkiä paljastaaksesi sen pelaajille",
   "alive": "Elossa",
   "dead": "Kuollut",
   "markDead": "Merkitse kuolleeksi",

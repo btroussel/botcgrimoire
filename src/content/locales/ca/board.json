@@ -17,6 +17,7 @@
   "playersView": "Vista dels jugadors",
   "revealAll": "Revela-ho tot",
   "revealSeat": "Revela {name}",
+  "revealHint": "Toca una fitxa per revelar-la als jugadors",
   "alive": "Viu",
   "dead": "Mort",
   "markDead": "Marca com a mort",

@@ -17,6 +17,7 @@
   "playersView": "Vue des joueurs",
   "revealAll": "Tout révéler",
   "revealSeat": "Révéler {name}",
+  "revealHint": "Touchez un jeton pour le révéler aux joueurs",
   "alive": "En vie",
   "dead": "Mort",
   "markDead": "Marquer mort",

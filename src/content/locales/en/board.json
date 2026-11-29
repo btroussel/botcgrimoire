@@ -17,6 +17,7 @@
   "playersView": "Players' view",
   "revealAll": "Reveal all",
   "revealSeat": "Reveal {name}",
+  "revealHint": "Tap a token to reveal it to the players",
   "alive": "Alive",
   "dead": "Dead",
   "markDead": "Mark dead",

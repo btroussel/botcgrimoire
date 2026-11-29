@@ -5,13 +5,14 @@
 // everything else hangs off it in absolute positions, so the board places a seat by its token's
 // centre and never measures the rest. Identity markers arrive as ordinary chips; the feature
 // chooses which character goes on the disc and which goes beside it.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import type { Alignment } from '../content'
 import { AddBadge, ReminderChip } from './ReminderChip'
 import { AvailableRing, BlockMark, GhostVoteMark, NominationMark, SelectedRing } from './SeatMarks'
 import { Token } from './Token'
+import { useReducedMotion } from './motion'
 import { reminderStack } from './reminderStack'
 import { motion, palette, seatMetrics, seatNameStyle, space, touch } from './theme'
 
@@ -90,6 +91,36 @@ export const Seat = ({
   const nameStyle = seatNameStyle(size)
   const nameWidth = size + 2 * nameOverhang
 
+  // A face-down token turned up flips: the back turns to its edge, then the face turns in from it.
+  const [turning, setTurning] = useState<'back' | 'front'>()
+  const [wasDown, setWasDown] = useState(faceDown)
+  if (wasDown !== faceDown) {
+    setWasDown(faceDown)
+    setTurning(wasDown && !faceDown ? 'back' : undefined)
+  }
+  const disc = useRef<HTMLDivElement>(null)
+  const edge = useRef<Animation | undefined>(undefined)
+  const reduced = useReducedMotion()
+  useLayoutEffect(() => {
+    const element = disc.current
+    if (!turning) return
+    // Without animations the face simply shows.
+    if (!element || typeof element.animate !== 'function') { void Promise.resolve().then(() => setTurning(undefined)); return }
+    const back = turning === 'back'
+    const run = element.animate(reduced ? [{ opacity: back ? 1 : 0 }, { opacity: back ? 0 : 1 }] : [
+      { transform: `perspective(900px) rotateY(${back ? 0 : -90}deg)` },
+      { transform: `perspective(900px) rotateY(${back ? 90 : 0}deg)` },
+    ], { duration: reduced ? motion.duration.fade / 2 : back ? motion.duration.flipOut : motion.duration.flipIn,
+      easing: back ? motion.css.easeIn : motion.css.ease, fill: back ? 'forwards' : 'none' })
+    // The back holds at its edge until the face has started turning in over it.
+    if (back) edge.current = run
+    else { edge.current?.cancel(); edge.current = undefined }
+    let active = true
+    void run.finished.then(() => { if (active) setTurning(back ? 'front' : undefined) }).catch(() => { /* cancelled by unmount */ })
+    return () => { active = false; if (!back) run.cancel() }
+  }, [turning, reduced])
+  useEffect(() => () => edge.current?.cancel(), [])
+
   const [expanded, setExpanded] = useState(false)
   // Only a mouse reveals the plus: a tap would leave it showing, and touch uses the seat menu.
   const [pointing, setPointing] = useState(false)
@@ -141,21 +172,23 @@ export const Seat = ({
       onPointerEnter={event => { if (event.nativeEvent.pointerType === 'mouse') setPointing(true) }}
       onPointerLeave={() => setPointing(false)}>
       {pickable && !selected && !quietPick ? <AvailableRing size={size} /> : null}
+      <div ref={disc} style={{ width: size, height: size }}>
       <Token
         size={size}
         printName
         {...(characterName ? { name: characterName } : {})}
-        {...(character !== undefined ? { character } : {})}
+        {...(character !== undefined && turning !== 'back' ? { character } : {})}
         {...(alignment ? { alignment } : {})}
         {...(selected !== undefined ? { selected } : {})}
         dim={pickable === false && !selected && !quietPick}
         dead={dead ?? false}
         veiled={veiled}
-        faceDown={faceDown}
+        faceDown={faceDown || turning === 'back'}
         disabled={pickable === false}
         {...(onPress ? { onPress } : {})}
         accessibilityLabel={accessibilityLabel ?? name}
       />
+      </div>
       {dropTarget ? <SelectedRing size={size} /> : null}
       {onBlock ? <BlockMark size={size} /> : null}
       {dead && ghostVote ? <GhostVoteMark size={size} /> : null}

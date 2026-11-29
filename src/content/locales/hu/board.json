@@ -17,6 +17,7 @@
   "playersView": "Játékosnézet",
   "revealAll": "Összes felfedése",
   "revealSeat": "{name} felfedése",
+  "revealHint": "Koppints egy jelölőre, hogy felfedd a játékosoknak",
   "alive": "Élő",
   "dead": "Halott",
   "markDead": "Halottnak jelölés",

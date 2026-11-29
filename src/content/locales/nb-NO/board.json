@@ -17,6 +17,7 @@
   "playersView": "Spillervisning",
   "revealAll": "Vis alle",
   "revealSeat": "Vis {name}",
+  "revealHint": "Trykk på en brikke for å vise den til spillerne",
   "alive": "I live",
   "dead": "Død",
   "markDead": "Merk som død",

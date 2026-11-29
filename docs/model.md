@@ -58,14 +58,16 @@ Storyteller's: the window is a screen, not access control. What protects the gam
 window draws, which is decided in one place from an allowlist of what the table already knows:
 
 - Each seat's name, where it sits, whether it is dead and whether it still holds its ghost vote.
-- The day's nominations, the block and the latest count, as the Storyteller recorded it.
+  A death at night is news only once the Storyteller announces it, so by night each seat shows its
+  life as it was at dusk, and the night's deaths show when the Storyteller starts the day.
+- The day's nominations, the block and the count while it is open, as the Storyteller records it.
 - The phase and how many are alive.
 - A Traveller's character, which is announced when they join, in its team's colours, since their
   side is secret.
 
 Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller turns
-seats face up one by one, or all at once, and only then does a seat show its token, its side and
-its reminders, never the Storyteller's notes. Showing a token is display, so it records no event
+seats face up one by one, or all at once, and only then does a seat show its token and its side.
+Reminders stay off even then, so a seat dealt the Drunk shows the Townsfolk it believed it was. Showing a token is display, so it records no event
 and undo leaves it alone. A new fact for the table is added to the allowlist on purpose, never by
 drawing the Storyteller's board in a second place.
 

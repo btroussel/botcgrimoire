@@ -68,8 +68,12 @@ const Players = ({ id }: { readonly id: GameId }) => {
   const revealed = (open ? session?.game.revealed : undefined) ?? noSeats
   const locale = store.settings.locale
   const view = useMemo(() => (board && log ? boardView(board, log, locale) : undefined), [board, log, locale])
-  const seats = useMemo(() => (board && view ? playerSeats(board, view.seats, revealed) : []), [board, view, revealed])
-  const vote = useMemo(() => (board && log ? latestVote(board, log) : undefined), [board, log])
+  const seats = useMemo(() => (board && view && log ? playerSeats(board, log, view.seats, revealed) : []), [board, view, log, revealed])
+  // The count shows while the Storyteller's count is open, and goes when they end it.
+  const vote = useMemo(() => {
+    const latest = board && log ? latestVote(board, log) : undefined
+    return latest && !latest.closed ? latest : undefined
+  }, [board, log])
 
   const width = window.width - insets.left - insets.right
   const height = Math.max(0, window.height - insets.top - insets.bottom)
@@ -101,7 +105,7 @@ const Players = ({ id }: { readonly id: GameId }) => {
   const voteWidth = centrePanelWidth(ring.band.width, ring.size)
   const voteAt = vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
     : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined
-  const alive = board.seats.filter(seat => seat.alive).length
+  const alive = seats.filter(seat => !seat.dead).length
 
   return (
     <PageEnter>
@@ -112,7 +116,7 @@ const Players = ({ id }: { readonly id: GameId }) => {
             <View style={{ height: top }} />
             <View style={styles.ring}>
               <SeatRing seats={seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly
-                {...(vote && !vote.closed ? { hands: vote.hands } : {})} />
+                {...(vote ? { hands: vote.hands } : {})} />
             </View>
             {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
               boxes={centreBoxes(ring, seatMetrics, resultWidth)} band={ring.band} left={left} top={top} /> : null}

@@ -233,7 +233,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   // dealt, and its rank among those dealt together sets its place in the stagger. Kept as state
   // derived from the seats, so the ranks stand until the next change and a re-render mid-flight
   // leaves the motion alone.
-  const emptyNow = new Map(seats.map((s) => [s.id, s.character === '']))
+  // A face-down token is already dealt, so turning it up flips it in place rather than dealing it.
+  const emptyNow = new Map(seats.map((s) => [s.id, s.character === '' && !s.faceDown]))
   const [tracked, setTracked] = useState<Tracked>(() => ({
     empty: deal ? new Map(seats.map((s) => [s.id, true])) : emptyNow, ranks: new Map(), arrived: new Set() }))
   const changed = seats.length !== tracked.empty.size || seats.some((s) => tracked.empty.get(s.id) !== emptyNow.get(s.id))

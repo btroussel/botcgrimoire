@@ -17,6 +17,7 @@
   "playersView": "プレイヤー用画面",
   "revealAll": "すべて公開",
   "revealSeat": "{name}を公開",
+  "revealHint": "トークンをタップしてプレイヤーに公開",
   "alive": "生きている",
   "dead": "死んでいる",
   "markDead": "死亡にする",

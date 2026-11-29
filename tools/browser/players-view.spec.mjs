@@ -34,16 +34,20 @@ test('the players\' view follows the game, hides every character, and shows each
   for (const character of characters) expect(text).not.toContain(character)
   await expect(players.getByRole('button')).toHaveCount(0)
 
-  // The day, a death and a vote reach the players' window without a reload.
+  // The day, a death and a vote reach the players' window without a reload. A death at night
+  // waits for the day, when the Storyteller reads it out.
+  const players4 = players.locator('[data-seat-context-target]').nth(3).locator('[aria-label]').first()
   await button(page, 'Setup').click()
   await button(page, 'Start the first night').click()
   await seat(page, 3).click()
   await button(page, 'Mark dead').click()
   await page.keyboard.press('Escape')
+  await expect(players.getByText('Night 1', { exact: true })).toBeVisible()
+  await expect(players4).toHaveAttribute('aria-label', 'Seat 4')
   await button(page, 'Night 1').click()
   await button(page, 'Start the day').click()
   await expect(players.getByText('Day 1', { exact: true })).toBeVisible()
-  await expect(players.locator('[data-seat-context-target]').nth(3).locator('[aria-label]').first()).toHaveAttribute('aria-label', 'Seat 4, Dead')
+  await expect(players4).toHaveAttribute('aria-label', 'Seat 4, Dead')
 
   await seat(page, 0).click()
   await button(page, 'Nominate a player').click()
@@ -59,6 +63,8 @@ test('the players\' view follows the game, hides every character, and shows each
   await expect(count).toContainText('2votes')
   await button(page, 'Mark').click()
   await expect(players.locator('[data-seat-context-target]').nth(2).locator('[aria-label]').first()).toHaveAttribute('aria-label', /On the block/)
+  // Ending the count on the Storyteller's screen takes it off the players' one.
+  await expect(count).toHaveCount(0)
 
   // The ending: the result shows, and the tokens stay hidden until the Storyteller turns each up.
   await button(page, 'More').click()
@@ -68,6 +74,8 @@ test('the players\' view follows the game, hides every character, and shows each
   await expect(players.locator('[data-seat-context-target]').nth(0).locator('[aria-label]').first()).toHaveAttribute('aria-label', /^Seat 1(, |$)/)
   expect((await seatLabels(players)).some(label => characters.some(character => label.includes(character)))).toBe(false)
 
+  const hint = page.getByText('Tap a token to reveal it to the players', { exact: true })
+  await expect(hint).toBeVisible()
   await expect(seat(page, 1)).toHaveAttribute('aria-label', 'Reveal Seat 2')
   await seat(page, 1).click()
   await expect(seat(page, 1)).toHaveAttribute('aria-label', dealt[1])
@@ -76,6 +84,7 @@ test('the players\' view follows the game, hides every character, and shows each
 
   await button(page, 'Reveal all').click()
   await expect(button(page, 'Reveal all')).toBeDisabled()
+  await expect(hint).toHaveCount(0)
   await expect.poll(async () => (await seatLabels(players)).map(label => label.split(', ').slice(0, 2).join(', ')))
     .toEqual(dealt.map(label => label.split(', ').slice(0, 2).join(', ')))
 })

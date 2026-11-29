@@ -21,7 +21,7 @@ describe('the players\' view of the seats', () => {
       token('storyteller', 'note/', 'Dan', 'Saw the Imp'),
       kill('Eve'),
     ]).day([nominate('Ann', 'Bob')]).build()
-    const seats = playerSeats(g, boardView(g, log, 'en').seats, [])
+    const seats = playerSeats(g, log, boardView(g, log, 'en').seats, [])
     for (const seat of seats) {
       expect(seat).toMatchObject({ character: '', characterName: '', chips: [], untinted: true })
       expect(seat.veiled).toBeUndefined()
@@ -36,27 +36,37 @@ describe('the players\' view of the seats', () => {
 
   test('a Traveller shows their character, in its team\'s colours rather than their side', () => {
     const { g, log, id } = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'evil')]).build()
-    const gus = playerSeats(g, boardView(g, log, 'en').seats, []).find(seat => seat.id === id('Gus'))
+    const gus = playerSeats(g, log, boardView(g, log, 'en').seats, []).find(seat => seat.id === id('Gus'))
     expect(gus).toMatchObject({ character: 'gunslinger', characterName: 'Gunslinger', untinted: true, chips: [] })
   })
 
-  test('a revealed seat shows its token, side and reminders after the ending, never the notes', () => {
+  test('a revealed seat shows its token and side after the ending, without reminders or notes', () => {
     const { g, log, id } = table().night(1, [
       token('Bob', 'poisoner/Poisoned', 'Cat'),
       token('storyteller', 'note/', 'Cat', 'Probably the Drunk'),
     ]).add(() => ended).build()
     const view = boardView(g, log, 'en').seats
-    const seats = playerSeats(g, view, [id('Cat'), id('Bob')])
+    const seats = playerSeats(g, log, view, [id('Cat'), id('Bob')])
     expect(seats.find(seat => seat.id === id('Bob'))).toMatchObject({ character: 'poisoner', alignment: 'evil', untinted: false })
     const cat = seats.find(seat => seat.id === id('Cat'))!
     expect(cat.character).toBe('drunk')
-    expect(cat.chips.map(chip => chip.label)).toEqual(['Empath', 'Poisoned'])
+    expect(cat.chips).toEqual([])
     expect(seats.find(seat => seat.id === id('Ann'))?.character).toBe('')
+  })
+
+  test('a death at night shows once the Storyteller starts the day', () => {
+    const night = table().night(1).day([kill('Dan')]).night(2, [kill('Eve'), addTraveller('Gus', 'gunslinger', 5, 'evil')])
+    const { g, log, id } = night.build()
+    const seats = playerSeats(g, log, boardView(g, log, 'en').seats, [])
+    const life = (name: string) => seats.find(seat => seat.id === id(name))?.dead
+    expect([life('Dan'), life('Eve'), life('Gus')]).toEqual([true, false, false])
+    const dawn = night.day().build()
+    expect(playerSeats(dawn.g, dawn.log, boardView(dawn.g, dawn.log, 'en').seats, []).find(seat => seat.id === id('Eve'))?.dead).toBe(true)
   })
 
   test('a reveal counts only once the game is over', () => {
     const { g, log, id } = table().night(1).build()
-    expect(playerSeats(g, boardView(g, log, 'en').seats, [id('Ann')]).every(seat => seat.character === '')).toBe(true)
+    expect(playerSeats(g, log, boardView(g, log, 'en').seats, [id('Ann')]).every(seat => seat.character === '')).toBe(true)
   })
 })
 

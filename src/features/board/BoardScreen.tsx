@@ -374,7 +374,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onHistory={openHistory} historyDisabled={b.chapters.length === 0} onPlayers={openPlayers} onEnd={openEnd} onHome={askHome}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
-  const actions = <GameOverActions t={t} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
+  const revealHint = veiled.length > 0 ? t('board.revealHint') : undefined
+  const actions = <GameOverActions t={t} hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
 
   const table = (
     <View
@@ -492,7 +493,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           hint={seatCount > 1 ? chosenSeat !== undefined ? t('board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
             : t('board.arrangeHint') : undefined}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
-        {actionsDocked ? <GameOverActions t={t} docked onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
+        {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}
         {/* A finished game needs neither Show a card nor More: what it offers is under the result. */}
         {live && !over ? <View onLayout={event => {

@@ -17,6 +17,7 @@
   "playersView": "Widok dla graczy",
   "revealAll": "Odkryj wszystkie",
   "revealSeat": "Odkryj: {name}",
+  "revealHint": "Dotknij żetonu, aby odkryć go graczom",
   "alive": "Żyje",
   "dead": "Nie żyje",
   "markDead": "Uśmierć",

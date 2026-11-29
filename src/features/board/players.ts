@@ -3,10 +3,12 @@
 // knows: names, the layout, deaths, ghost votes, the day's nominations and the block. A
 // Traveller's character is announced when they join, so it shows, but in its team's colours,
 // since their side is secret. Anything else, characters, sides, reminders and notes, stays off
-// this view until the Storyteller turns a seat face up after the ending.
+// this view; after the ending the Storyteller turns seats face up, token and side alone. A death
+// at night stays unknown until the Storyteller announces it, so by night the view shows each
+// seat's life as it was when the night began.
 import { character, isEmptySeat } from '../../content'
 import type { Event, EventId, Grimoire, SeatId } from '../../engine'
-import { exileThreshold, nominationThresholds, today, votingOrder } from '../../engine'
+import { exileThreshold, nominationThresholds, reduce, today, votingOrder } from '../../engine'
 import type { SeatView } from './board'
 
 // The facts every seat shows, face up or not.
@@ -27,8 +29,7 @@ const publicFacts = (seat: SeatView): SeatView => ({
   ...(seat.place ? { place: seat.place } : {}),
 })
 
-// A seat turned face up shows what the grimoire shows, its reminders included, except the
-// Storyteller's own notes, which were never written for the table.
+// A seat turned face up shows its token and its side, without the reminders around it.
 const faceUp = (seat: SeatView): SeatView => ({
   ...publicFacts(seat),
   character: seat.character,
@@ -36,8 +37,18 @@ const faceUp = (seat: SeatView): SeatView => ({
   alignment: seat.alignment,
   untinted: false,
   faceDown: false,
-  chips: seat.chips.filter(chip => chip.character !== undefined),
 })
+
+// By night, each seat's life and ghost vote as they were at dusk: a seat added since keeps its own.
+// Start the day is when the Storyteller reads the deaths out, so that is when they show here.
+export const announcedLife = (g: Grimoire, log: readonly Event[]): ReadonlyMap<SeatId, { readonly alive: boolean; readonly ghostVote: boolean }> => {
+  const dusk = g.clock.phase === 'night' ? log.findLastIndex(e => e.kind === 'phase' && e.to === 'night') : -1
+  const board = dusk < 0 ? g : reduce(g.script, log.slice(0, dusk + 1))
+  return new Map(g.seats.map(seat => {
+    const then = board.seats.find(each => each.id === seat.id) ?? seat
+    return [seat.id, { alive: then.alive, ghostVote: then.ghostVote }]
+  }))
+}
 
 const isTraveller = (g: Grimoire, id: SeatId): boolean => {
   const seat = g.seats.find(each => each.id === id)
@@ -45,9 +56,12 @@ const isTraveller = (g: Grimoire, id: SeatId): boolean => {
 }
 
 // The seats as the table may see them. `revealed` counts only once the game is over.
-export const playerSeats = (g: Grimoire, seats: readonly SeatView[], revealed: readonly SeatId[]): readonly SeatView[] => {
+export const playerSeats = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: readonly SeatId[]): readonly SeatView[] => {
   const over = g.clock.phase === 'over'
-  return seats.map(seat => {
+  const life = announcedLife(g, log)
+  return seats.map(each => {
+    const known = life.get(each.id)
+    const seat = known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
     if (over && revealed.includes(seat.id)) return faceUp(seat)
     if (isTraveller(g, seat.id)) return { ...publicFacts(seat), character: seat.character, characterName: seat.characterName }
     return publicFacts(seat)

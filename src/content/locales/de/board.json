@@ -17,6 +17,7 @@
   "playersView": "Ansicht für die Spieler",
   "revealAll": "Alle aufdecken",
   "revealSeat": "{name} aufdecken",
+  "revealHint": "Tippe auf ein Plättchen, um es den Spielern zu zeigen",
   "alive": "Lebendig",
   "dead": "Tot",
   "markDead": "Als tot markieren",
