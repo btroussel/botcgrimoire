@@ -88,7 +88,7 @@ export interface SeatRingProps {
   readonly panelAt?: Point // where the centre panel sits on a laid-out board, clear of every seat
   readonly deal?: boolean // the game was dealt just before the ring opened
   readonly showCards?: boolean // a seat's menu offers Show a card: a game still running
-  readonly onReveal?: (seat: SeatId) => void // after the ending, a tap on a veiled token turns it face up
+  readonly onReveal?: (seat: SeatId, reminder?: EventId) => void // after the ending, a tap on a veiled token or reminder turns it up
   readonly hands?: readonly SeatId[] // the players' view: the hands raised, in the count's order
 }
 
@@ -273,8 +273,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   // Each seat is handed the same functions on every render, reading the ring's latest state
   // when called, so a seat whose own values are unchanged is left alone.
   const nominate = interaction.nominate
-  const latest = useRef({ tapSeat, onAddReminder, onRemoveReminder, onEditNote, nominate })
-  useLayoutEffect(() => { latest.current = { tapSeat, onAddReminder, onRemoveReminder, onEditNote, nominate } })
+  const latest = useRef({ tapSeat, onAddReminder, onRemoveReminder, onEditNote, nominate, onReveal })
+  useLayoutEffect(() => { latest.current = { tapSeat, onAddReminder, onRemoveReminder, onEditNote, nominate, onReveal } })
   // The nominee is picked on the ring. The nomination is recorded through the day's latest
   // handler, since an undo during the pick changes the log it numbers the vote from.
   const startNomination = (by: SeatId) => {
@@ -292,6 +292,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     addReminder: seatId => latest.current.onAddReminder?.(seatId),
     removeReminder: placedBy => latest.current.onRemoveReminder?.(placedBy),
     editNote: placedBy => latest.current.onEditNote?.(placedBy),
+    revealReminder: (seatId, placedBy) => latest.current.onReveal?.(seatId, placedBy),
     expand: (seatId, open) => setExpandedSeat(open ? seatId : undefined),
     landing: seatId => {
       const at = landing.current
@@ -415,6 +416,7 @@ interface SeatHandlers {
   readonly addReminder: (seatId: SeatId) => void
   readonly removeReminder: (placedBy: EventId) => void
   readonly editNote: (placedBy: EventId) => void
+  readonly revealReminder: (seatId: SeatId, placedBy: EventId) => void
   readonly expand: (seatId: SeatId, open: boolean) => void
   readonly landing: (seatId: SeatId) => Landing | undefined // where a dropped seat was let go, once
 }
@@ -473,7 +475,12 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
     ...(c.alignment ? { alignment: c.alignment } : {}),
     ...(canDrag && c.placedBy !== undefined ? { draggable: true } : {}),
     ...(lifted === c.key ? { lifted: true } : {}),
-    ...(c.placedBy !== undefined
+    ...(c.veiled ? { veiled: true } : {}),
+    // A grey reminder after the ending turns up on a tap, its seat with it, rather than coming off.
+    ...(c.veiled && c.placedBy !== undefined ? {
+      onPress: () => handlers.revealReminder(seat.id, c.placedBy!),
+      accessibilityLabel: t('board.revealReminder', { label: c.label }),
+    } : c.placedBy !== undefined
       ? canRemove ? c.character === undefined ? {
           onPress: () => handlers.editNote(c.placedBy!),
           accessibilityLabel: t('board.editNote', { note: c.label }),

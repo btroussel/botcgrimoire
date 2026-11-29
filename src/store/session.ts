@@ -2,7 +2,7 @@
 // board. Every operation returns a new Session; writing it is the React binding's job.
 import type { Locale, Script } from '../content'
 import { seatName } from '../content'
-import type { Event, Grimoire, Payload, SeatId } from '../engine'
+import type { Event, EventId, Grimoire, Payload, SeatId } from '../engine'
 import { apply, asEventId, emptyGrimoire, isBoardEdit } from '../engine'
 import { changeDayTimer, dayTimerAfterEvents, defaultDayTimer } from './dayTimer'
 import type { DayTimer, DayTimerAction } from './dayTimer'
@@ -23,23 +23,30 @@ export const openSession = (game: SavedGame): Session => ({ game, redo: [] })
 const isLookingBack = (s: Session): boolean => s.lookingAt !== undefined
 
 const withLog = (s: Session, log: readonly Event[], now: number): SavedGame => {
-  const { dayTimer, revealed, ...game } = s.game
+  const { dayTimer, revealed, revealedReminders, ...game } = s.game
   const changed = log.length < s.game.log.length ? s.game.log.slice(log.length) : log.slice(s.game.log.length)
   const timer = log.length < s.game.log.length && !changed.some(e => e.kind === 'phase' || e.kind === 'endGame')
     ? dayTimer : dayTimerAfterEvents(dayTimer, changed, now)
   // The reveal belongs to one ending: undoing it, or ending again, starts with every token face down.
-  const shown = changed.some(e => e.kind === 'endGame') ? undefined : revealed
-  return { ...game, log, updatedAt: now, ...(timer ? { dayTimer: timer } : {}), ...(shown ? { revealed: shown } : {}) }
+  const ended = changed.some(e => e.kind === 'endGame')
+  return { ...game, log, updatedAt: now, ...(timer ? { dayTimer: timer } : {}),
+    ...(revealed && !ended ? { revealed } : {}), ...(revealedReminders && !ended ? { revealedReminders } : {}) }
 }
 
-// After the ending the Storyteller turns tokens face up one by one, for the table to see. It is
-// display, like an open reference, so it records no event and undo leaves it alone.
-export const reveal = (s: Session, seats: readonly SeatId[]): Session => {
+// After the ending the Storyteller turns tokens face up one by one, for the table to see, and any
+// reminder they choose with them. It is display, like an open reference, so it records no event
+// and undo leaves it alone.
+export const reveal = (s: Session, seats: readonly SeatId[], reminders: readonly EventId[] = []): Session => {
   if (isLookingBack(s) || boardOf(s).clock.phase !== 'over') return s
-  const already = new Set(s.game.revealed ?? [])
-  const added = seats.filter(seat => !already.has(seat) && boardOf(s).seats.some(each => each.id === seat))
-  if (added.length === 0) return s
-  return { ...s, game: { ...s.game, revealed: [...already, ...new Set(added)] } }
+  const board = boardOf(s)
+  const shownSeats = new Set(s.game.revealed ?? [])
+  const shownReminders = new Set(s.game.revealedReminders ?? [])
+  const newSeats = seats.filter(seat => !shownSeats.has(seat) && board.seats.some(each => each.id === seat))
+  const newReminders = reminders.filter(id => !shownReminders.has(id) && board.seats.some(seat => seat.tokens.some(token => token.placedBy === id)))
+  if (newSeats.length === 0 && newReminders.length === 0) return s
+  return { ...s, game: { ...s.game,
+    ...(newSeats.length > 0 ? { revealed: [...shownSeats, ...new Set(newSeats)] } : {}),
+    ...(newReminders.length > 0 ? { revealedReminders: [...shownReminders, ...new Set(newReminders)] } : {}) } }
 }
 
 // The day's timer as the screen shows it: the saved one, or the untouched default.

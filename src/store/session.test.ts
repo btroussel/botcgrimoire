@@ -1,4 +1,4 @@
-import { asSeatId, reduce } from '../engine'
+import { asEventId, asSeatId, reduce } from '../engine'
 import { asCharacterId } from '../content'
 import { game, kill, nominate, token, vote } from '../engine/testing/board'
 import { deserialize, newGame, serialize } from './saved'
@@ -299,6 +299,17 @@ describe('the reveal after the ending', () => {
     expect(undo(edited, 1004).game.revealed).toEqual(['Ann'])
     expect(deserialize(serialize(edited.game)).revealed).toEqual(['Ann'])
     expect(undo(shown, 1005).game.revealed).toBeUndefined()
+  })
+
+  test('a reminder turns up only with its own tap, and goes with the ending', () => {
+    const marked = append(played(), { kind: 'placeToken', seat: asSeatId('Bob'), token: [asCharacterId('poisoner'), 'Poisoned'] }, 1002)
+    const ended = append(marked, { kind: 'endGame', winner: 'evil' }, 1003)
+    const placedBy = marked.game.log.at(-1)!.id
+    const shown = reveal(ended, [asSeatId('Bob')], [placedBy, asEventId(999)])
+    expect(shown.game.revealed).toEqual(['Bob'])
+    expect(shown.game.revealedReminders).toEqual([placedBy])
+    expect(reveal(shown, [], [placedBy])).toBe(shown)
+    expect(undo(shown, 1004).game.revealedReminders).toBeUndefined()
   })
 
   test('a saved list of anything but seat ids is refused', () => {

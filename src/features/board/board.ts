@@ -14,6 +14,7 @@ export interface ChipView {
   readonly character?: string // omitted for a note
   readonly alignment?: Alignment
   readonly placedBy?: EventId // placed reminders can be removed; identity chips open the seat menu
+  readonly veiled?: boolean // after the ending, a reminder the Storyteller has not revealed yet
 }
 
 export interface SeatView {
@@ -121,7 +122,7 @@ export const boardView = (g: Grimoire, log: readonly Event[], locale: Locale, bl
 }
 
 const sameChip = (a: ChipView, b: ChipView): boolean =>
-  a.key === b.key && a.label === b.label && a.character === b.character && a.alignment === b.alignment && a.placedBy === b.placedBy
+  a.key === b.key && a.label === b.label && a.character === b.character && a.alignment === b.alignment && a.placedBy === b.placedBy && a.veiled === b.veiled
 
 // Whether two views of a seat draw the same. The view is rebuilt on every edit, so the ring
 // compares by value to leave the seats an edit did not touch alone.

@@ -14,7 +14,7 @@ import { AvailableRing, BlockMark, GhostVoteMark, NominationMark, SelectedRing }
 import { Token } from './Token'
 import { useReducedMotion } from './motion'
 import { reminderStack } from './reminderStack'
-import { motion, palette, seatMetrics, seatNameStyle, space, touch } from './theme'
+import { motion, palette, seatMetrics, seatNameStyle, space, tokenMaterial, touch } from './theme'
 
 export interface SeatChip {
   readonly key: string
@@ -25,6 +25,7 @@ export interface SeatChip {
   readonly accessibilityLabel?: string
   readonly draggable?: boolean // tagged with data-chip, its key, for the board's drag
   readonly lifted?: boolean // being dragged: it stays in its place, faded, until it lands
+  readonly veiled?: boolean // after the ending, grey until the Storyteller reveals it
 }
 
 export interface SeatProps {
@@ -217,7 +218,8 @@ export const Seat = ({
           {chips.map((chip, i) => {
             const point = points[i]!
             return <div key={chip.key} {...(chip.draggable ? { 'data-chip': chip.key } : {})} style={{ position: 'absolute', left: point.x - minX - chipSlot.width / 2, top: point.y - minY - chipSlot.height / 2, width: chipSlot.width, height: chipSlot.height,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: layer(i), pointerEvents: 'none', opacity: chip.lifted ? motion.dimOpacity : 1 }}>
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: layer(i), pointerEvents: 'none', opacity: chip.lifted ? motion.dimOpacity : 1,
+              filter: chip.veiled ? tokenMaterial.veiled : 'none' }}>
               {/* A note's text fills its disc, so under another disc of a folded stack it shows
                   its initials rather than fragments. */}
               <ReminderChip size={chipSize} label={chip.label} discHitArea arrive disabled={chips.length > 1 && !expanded}

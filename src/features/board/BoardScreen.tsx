@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { emptySeat, scriptName } from '../../content'
 import type { EventId, SeatId } from '../../engine'
 import type { Chapter } from '../../store/chronicle'
+import type { SeatView } from './board'
 import { BoardInteractionProvider, useBoardInteraction } from '../../ui/BoardInteraction'
 import { boardLayoutFor, referenceTabWidth } from './boardLayout'
 import { Button } from '../../ui/Button'
@@ -362,9 +363,16 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   }
 
   // After the ending every token starts face down, greyed, until the Storyteller turns it up with a
-  // tap, or all at once, for the table to see.
+  // tap, or all at once, for the table to see. A reminder is turned up only by its own tap, since
+  // most are working notes, while one such as the Drunk's says who a player really was.
   const veiled = live && over ? view.seats.filter(seat => !b.revealed.includes(seat.id)).map(seat => seat.id) : []
-  const ringSeats = veiled.length > 0 ? view.seats.map(seat => veiled.includes(seat.id) ? { ...seat, veiled: true } : seat) : view.seats
+  const veil = (seat: SeatView): SeatView => {
+    const chips = seat.chips.some(chip => chip.character !== undefined && chip.placedBy !== undefined && !b.revealedReminders.includes(chip.placedBy))
+      ? seat.chips.map(chip => chip.character !== undefined && chip.placedBy !== undefined && !b.revealedReminders.includes(chip.placedBy) ? { ...chip, veiled: true } : chip)
+      : seat.chips
+    return veiled.includes(seat.id) || chips !== seat.chips ? { ...seat, chips, ...(veiled.includes(seat.id) ? { veiled: true } : {}) } : seat
+  }
+  const ringSeats = live && over ? view.seats.map(veil) : view.seats
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
@@ -420,7 +428,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
               {...(b.replay ? { lit: b.replay.steps[b.replay.at]!.seats } : {})}
               {...(turnAt ? { turnAt } : {})} turnDocked={turnDocked} onTurnSize={updateTurnSize}
               panelDocked={panelDocked} {...(panelAt ? { panelAt } : {})} deal={deal} showCards={live && !over}
-              {...(live && over ? { onReveal: (seat: SeatId) => b.reveal([seat]) } : {})}
+              {...(live && over ? { onReveal: (seat: SeatId, reminder?: EventId) => b.reveal([seat], reminder !== undefined ? [reminder] : []) } : {})}
               {...(live ? { onAddReminder: addReminder, onRemoveReminder: removeReminder, onEditNote: editNote } : {})}
               {...(reminderTarget !== undefined ? { ringed: reminderTarget } : {})}
               {...(live && !arranging ? { onMoveReminder: moveReminder } : {})} {...(arranging && live && seatCount < maxSeats ? { onGap: addSeat } : {})}

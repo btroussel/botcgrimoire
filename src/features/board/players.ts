@@ -3,7 +3,7 @@
 // knows: names, the layout, deaths, ghost votes, the day's nominations and the block. A
 // Traveller's character is announced when they join, so it shows, but in its team's colours,
 // since their side is secret. Anything else, characters, sides, reminders and notes, stays off
-// this view; after the ending the Storyteller turns seats face up, token and side alone. A death
+// this view; after the ending the Storyteller turns seats face up, with any reminder they pick. A death
 // at night stays unknown until the Storyteller announces it, so by night the view shows each
 // seat's life as it was when the night began.
 import { character, isEmptySeat } from '../../content'
@@ -29,14 +29,16 @@ const publicFacts = (seat: SeatView): SeatView => ({
   ...(seat.place ? { place: seat.place } : {}),
 })
 
-// A seat turned face up shows its token and its side, without the reminders around it.
-const faceUp = (seat: SeatView): SeatView => ({
+// A seat turned face up shows its token and its side, and only the reminders the Storyteller has
+// turned up too: never a note, which was never written for the table.
+const faceUp = (seat: SeatView, reminders: readonly EventId[]): SeatView => ({
   ...publicFacts(seat),
   character: seat.character,
   characterName: seat.characterName,
   alignment: seat.alignment,
   untinted: false,
   faceDown: false,
+  chips: seat.chips.filter(chip => chip.character !== undefined && chip.placedBy !== undefined && reminders.includes(chip.placedBy)),
 })
 
 // By night, each seat's life and ghost vote as they were at dusk: a seat added since keeps its own.
@@ -56,13 +58,15 @@ const isTraveller = (g: Grimoire, id: SeatId): boolean => {
 }
 
 // The seats as the table may see them. `revealed` counts only once the game is over.
-export const playerSeats = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: readonly SeatId[]): readonly SeatView[] => {
+export const playerSeats = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: readonly SeatId[],
+  reminders: readonly EventId[] = []): readonly SeatView[] => {
   const over = g.clock.phase === 'over'
   const life = announcedLife(g, log)
   return seats.map(each => {
     const known = life.get(each.id)
-    const seat = known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
-    if (over && revealed.includes(seat.id)) return faceUp(seat)
+    // The reveal shows the grimoire clean: deaths and ghost votes belong to the game just played.
+    const seat = over ? { ...each, dead: false, ghostVote: false } : known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
+    if (over && revealed.includes(seat.id)) return faceUp(seat, reminders)
     if (isTraveller(g, seat.id)) return { ...publicFacts(seat), character: seat.character, characterName: seat.characterName }
     return publicFacts(seat)
   })

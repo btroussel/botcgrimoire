@@ -240,9 +240,10 @@ stays, the way back from a wrong winner. Home leaves without asking, as there is
 
 Every token starts face down after the ending, grey on the Storyteller's board, so the table sees
 the grimoire turned up a seat at a time. A tap on a grey token turns it up; once it is up, a tap
-opens the seat's menu as before. Reveal all, in the toolbar's corner beside the players' view,
-turns up the rest. Under the result a line says a tap reveals a token, until none is left face
-down. The reveal is not an edit ([Model](model.md#the-players-view)).
+opens the seat's menu as before. A reminder is grey too, and a tap turns it up with its seat, after
+which a tap takes it off as ever. Reveal all, in the toolbar's corner beside the players' view,
+turns up the rest. Under the result a line says a tap reveals a token or a reminder, until no
+token is left face down. The reveal is not an edit ([Model](model.md#the-players-view)).
 
 Play again is how a group plays its next game without typing its names again. It opens New game
 on the script list with the finished game's players in the seats, in the order they sat and as
@@ -256,13 +257,15 @@ New game alone still starts every seat at its number.
 Players' view, in the toolbar between Show a card and More, and in a finished game's corner, opens the game's players' view in a window
 of its own, named for the game, so a second tap brings the same window forward. The Storyteller
 drags it to a screen the table watches. It shows what [Model](model.md#the-players-view) allows:
-the seats as face-down tokens, deaths and ghost votes, Travellers, the phase, the day's nominations
+the seats as face-down tokens, deaths and ghost votes, Travellers, the phase and the discussion
+timer once it is started, the day's nominations
 and the block, and the open count with its hands numbered as on the Storyteller's screen and the
 votes it needs. Which ballot is open lives in the Storyteller's tab, so the players' view reads
 the count from the log: it shows until a total is recorded after its last hand, which Done and
 Mark do. A death recorded at night shows once Start the day is tapped, the moment the Storyteller
 reads the night's deaths out. After the ending it shows the result and each token as the
-Storyteller turns it up.
+Storyteller turns it up, and any reminder the Storyteller taps after it: Reveal all turns up
+tokens alone, since most reminders were the Storyteller's working marks.
 
 The window follows the game as any other window of the app does, and edits nothing: it has no
 controls, records no play time and never writes, so it can never put an older copy back.

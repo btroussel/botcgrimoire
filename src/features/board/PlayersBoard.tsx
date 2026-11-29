@@ -5,11 +5,12 @@
 import { useKeepAwake } from 'expo-keep-awake'
 import { useIsFocused } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { scriptName } from '../../content'
-import type { SeatId } from '../../engine'
+import type { EventId, SeatId } from '../../engine'
 import type { GameId } from '../../store'
 import { useStore } from '../../store'
 import { phaseLabel } from '../../store/gameSummary'
@@ -31,18 +32,21 @@ import { VictoryAnnouncement } from './VictoryAnnouncement'
 // The Storyteller's corners hold controls; this view has none but the plaque.
 const noControl = { width: 0, height: 0 }
 const noSeats: readonly SeatId[] = []
+const noReminders: readonly EventId[] = []
 const noOrnaments = [] as const
 // As on the Storyteller's board.
 const resultWidth = 560
 const voteHeight = 150
 
-export const PlayersBoard = ({ id }: { readonly id: string }) => (
+// The route hands over the day's discussion timer, as it does to the Storyteller's board: it reads
+// the saved timer, so the table watches the same countdown.
+export const PlayersBoard = ({ id, timer }: { readonly id: string; readonly timer?: ReactNode }) => (
   <BoardInteractionProvider>
-    <Players id={id as GameId} />
+    <Players id={id as GameId} timer={timer} />
   </BoardInteractionProvider>
 )
 
-const Players = ({ id }: { readonly id: GameId }) => {
+const Players = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNode }) => {
   const store = useStore()
   const focused = useIsFocused()
   const insets = useSafeAreaInsets()
@@ -66,9 +70,10 @@ const Players = ({ id }: { readonly id: GameId }) => {
   const board = open ? store.board : undefined
   const log = open ? session?.game.log : undefined
   const revealed = (open ? session?.game.revealed : undefined) ?? noSeats
+  const reminders = (open ? session?.game.revealedReminders : undefined) ?? noReminders
   const locale = store.settings.locale
   const view = useMemo(() => (board && log ? boardView(board, log, locale) : undefined), [board, log, locale])
-  const seats = useMemo(() => (board && view && log ? playerSeats(board, log, view.seats, revealed) : []), [board, view, log, revealed])
+  const seats = useMemo(() => (board && view && log ? playerSeats(board, log, view.seats, revealed, reminders) : []), [board, view, log, revealed, reminders])
   // The count shows while the Storyteller's count is open, and goes when they end it.
   const vote = useMemo(() => {
     const latest = board && log ? latestVote(board, log) : undefined
@@ -105,7 +110,8 @@ const Players = ({ id }: { readonly id: GameId }) => {
   const voteWidth = centrePanelWidth(ring.band.width, ring.size)
   const voteAt = vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
     : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined
-  const alive = seats.filter(seat => !seat.dead).length
+  // The plaque keeps the count the game ended on, though the reveal draws every token clean.
+  const alive = board.clock.phase === 'over' ? board.seats.filter(seat => seat.alive).length : seats.filter(seat => !seat.dead).length
 
   return (
     <PageEnter>
@@ -129,7 +135,8 @@ const Players = ({ id }: { readonly id: GameId }) => {
           style={[styles.clock, { right: insets.right + space.md, bottom: insets.bottom + space.md }]}>
           <Clock width={geometry.clockWidth} phase={phaseLabel(board.clock, t)}
             phaseIcon={board.clock.phase === 'day' ? 'sun' : board.clock.phase === 'night' ? 'order' : 'setup'}
-            aliveLabel={t('board.aliveCount', { alive, total: board.seats.length })} />
+            aliveLabel={t('board.aliveCount', { alive, total: board.seats.length })}
+            timer={board.clock.phase === 'day' ? timer : null} />
         </View>
       </View>
     </PageEnter>

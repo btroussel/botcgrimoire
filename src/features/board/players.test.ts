@@ -51,6 +51,11 @@ describe('the players\' view of the seats', () => {
     const cat = seats.find(seat => seat.id === id('Cat'))!
     expect(cat.character).toBe('drunk')
     expect(cat.chips).toEqual([])
+    // A reminder turned up with its seat shows; a note never does, even if asked for.
+    const placed = (label: string) => view.find(seat => seat.id === id('Cat'))!.chips.find(chip => chip.label === label)!.placedBy!
+    const picked = playerSeats(g, log, view, [id('Cat')], [placed('Poisoned'), placed('Probably the Drunk')])
+    expect(picked.find(seat => seat.id === id('Cat'))!.chips.map(chip => chip.label)).toEqual(['Poisoned'])
+    expect(playerSeats(g, log, view, [], [placed('Poisoned')]).find(seat => seat.id === id('Cat'))!.chips).toEqual([])
     expect(seats.find(seat => seat.id === id('Ann'))?.character).toBe('')
   })
 
@@ -62,6 +67,11 @@ describe('the players\' view of the seats', () => {
     expect([life('Dan'), life('Eve'), life('Gus')]).toEqual([true, false, false])
     const dawn = night.day().build()
     expect(playerSeats(dawn.g, dawn.log, boardView(dawn.g, dawn.log, 'en').seats, []).find(seat => seat.id === id('Eve'))?.dead).toBe(true)
+  })
+
+  test('after the ending every seat is drawn clean, with no death or ghost vote', () => {
+    const { g, log } = table().night(1, [kill('Eve')]).day([kill('Dan')]).add(() => ended).build()
+    expect(playerSeats(g, log, boardView(g, log, 'en').seats, []).every(seat => !seat.dead && !seat.ghostVote)).toBe(true)
   })
 
   test('a reveal counts only once the game is over', () => {

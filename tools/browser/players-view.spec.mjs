@@ -48,6 +48,12 @@ test('the players\' view follows the game, hides every character, and shows each
   await button(page, 'Start the day').click()
   await expect(players.getByText('Day 1', { exact: true })).toBeVisible()
   await expect(players4).toHaveAttribute('aria-label', 'Seat 4, Dead')
+  // The discussion timer the Storyteller starts counts down on the players' screen too.
+  await expect(players.getByRole('timer')).toHaveCount(0)
+  await button(page, 'Day 1').click()
+  await button(page, 'Start').click()
+  await expect(players.getByRole('timer')).toBeVisible()
+  await page.keyboard.press('Escape')
 
   await seat(page, 0).click()
   await button(page, 'Nominate a player').click()
@@ -66,15 +72,29 @@ test('the players\' view follows the game, hides every character, and shows each
   // Ending the count on the Storyteller's screen takes it off the players' one.
   await expect(count).toHaveCount(0)
 
+  // A reminder on a seat with none dealt, which the players never see unless it is turned up.
+  const seats = page.locator('[data-seat-context-target]')
+  const bare = (await seats.evaluateAll(all => all.map(seat => seat.querySelectorAll('[data-chip]').length))).indexOf(0)
+  await seat(page, bare).click()
+  await button(page, 'Add a reminder').click()
+  await page.getByRole('dialog').getByRole('button', { name: /, / }).first().click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const chip = seats.nth(bare).locator('[data-chip] [role="button"]')
+  const reminder = (await chip.getAttribute('aria-label')).replace(/^Remove /, '')
+  const playersSeat = players.locator('[data-seat-context-target]').nth(bare)
+  await expect(playersSeat).not.toContainText(new RegExp(reminder, 'i'))
+
   // The ending: the result shows, and the tokens stay hidden until the Storyteller turns each up.
   await button(page, 'More').click()
   await button(page, 'End game').click()
   await page.getByRole('dialog', { name: 'End game' }).getByRole('button', { name: 'Evil wins', exact: true }).click()
   await expect(players.getByRole('status').filter({ hasText: 'Evil wins' })).toBeVisible()
+  // The reveal draws every token clean, the dead too.
+  await expect(players4).toHaveAttribute('aria-label', 'Seat 4')
   await expect(players.locator('[data-seat-context-target]').nth(0).locator('[aria-label]').first()).toHaveAttribute('aria-label', /^Seat 1(, |$)/)
   expect((await seatLabels(players)).some(label => characters.some(character => label.includes(character)))).toBe(false)
 
-  const hint = page.getByText('Tap a token to reveal it to the players', { exact: true })
+  const hint = page.getByText('Tap a token or a reminder to reveal it to the players', { exact: true })
   await expect(hint).toBeVisible()
   await expect(seat(page, 1)).toHaveAttribute('aria-label', 'Reveal Seat 2')
   await seat(page, 1).click()
@@ -82,7 +102,14 @@ test('the players\' view follows the game, hides every character, and shows each
   await expect(players.locator('[data-seat-context-target]').nth(1).locator('[aria-label]').first()).toHaveAttribute('aria-label', new RegExp(`^${dealt[1]}`))
   await expect(players.locator('[data-seat-context-target]').nth(0).locator('[aria-label]').first()).toHaveAttribute('aria-label', /^Seat 1$/)
 
+  // Revealing every token leaves the reminder face down; its own tap turns it up.
   await button(page, 'Reveal all').click()
+  await expect(players.locator('[data-seat-context-target]').nth(bare).locator('[aria-label]').first()).toHaveAttribute('aria-label', new RegExp(`^${dealt[bare]}`))
+  await expect(playersSeat).not.toContainText(new RegExp(reminder, 'i'))
+  await expect(chip).toHaveAttribute('aria-label', `Reveal ${reminder}`)
+  await chip.click()
+  await expect(playersSeat).toContainText(new RegExp(reminder, 'i'))
+  await expect(chip).toHaveAttribute('aria-label', `Remove ${reminder}`)
   await expect(button(page, 'Reveal all')).toBeDisabled()
   await expect(hint).toHaveCount(0)
   await expect.poll(async () => (await seatLabels(players)).map(label => label.split(', ').slice(0, 2).join(', ')))
