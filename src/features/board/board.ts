@@ -30,8 +30,8 @@ export interface SeatView {
   readonly ghostVote: boolean
   readonly chips: readonly ChipView[]
   readonly place?: Place // laid out off the circle
-  readonly veiled?: boolean // after the ending, a token the Storyteller has not revealed yet
-  readonly untinted?: boolean // drawn in its team's colours, as the players' view shows a Traveller
+  readonly veiled?: boolean // grey: after the ending until revealed, or a Traveller on the players' view
+  readonly untinted?: boolean // the players' view: drawn with no side of its own
   readonly faceDown?: boolean // the players' view: a token whose character is not shown
 }
 

@@ -260,7 +260,7 @@ export const tokenMaterial = {
   // A dead token fades rather than turning fully grey: alignment is the tint, and the Storyteller
   // still needs to tell a dead good player from a dead evil one.
   dead: 'saturate(0.3) brightness(0.78)',
-  // A token not yet turned face up after the ending: fully grey, so its side does not show yet.
+  // A token whose side must not show: fully grey. A dead one adds the dead fade, so it reads darker.
   veiled: 'grayscale(1) brightness(0.62)',
 } as const
 

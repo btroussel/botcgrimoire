@@ -257,7 +257,7 @@ New game alone still starts every seat at its number.
 Players' view, in the toolbar between Show a card and More, and in a finished game's corner, opens the game's players' view in a window
 of its own, named for the game, so a second tap brings the same window forward. The Storyteller
 drags it to a screen the table watches. It shows what [Model](model.md#the-players-view) allows:
-the seats as face-down tokens, deaths and ghost votes, Travellers, the phase and the discussion
+the seats as face-down tokens, deaths and ghost votes, Travellers in grey, the phase and the discussion
 timer once it is started, the day's nominations
 and the block, and the open count with its hands numbered as on the Storyteller's screen and the
 votes it needs. Which ballot is open lives in the Storyteller's tab, so the players' view reads

@@ -62,8 +62,8 @@ window draws, which is decided in one place from an allowlist of what the table 
   life as it was at dusk, and the night's deaths show when the Storyteller starts the day.
 - The day's nominations, the block and the count while it is open, as the Storyteller records it.
 - The phase, how many are alive and the day's discussion timer.
-- A Traveller's character, which is announced when they join, in its team's colours, since their
-  side is secret.
+- A Traveller's character, which is announced when they join, drawn grey: their side is secret,
+  and a Traveller's art comes only in a good or an evil colour.
 
 Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller turns
 seats face up one by one, or all at once, and only then does a seat show its token and its side.

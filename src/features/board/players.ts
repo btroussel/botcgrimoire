@@ -1,8 +1,8 @@
 // What the players' view may show of the board. The Storyteller's device draws it in a second
 // window for the table, so every seat is rebuilt from an allowlist of facts the table already
 // knows: names, the layout, deaths, ghost votes, the day's nominations and the block. A
-// Traveller's character is announced when they join, so it shows, but in its team's colours,
-// since their side is secret. Anything else, characters, sides, reminders and notes, stays off
+// Traveller's character is announced when they join, so it shows, but grey: its art comes only in
+// a good or an evil colour, and their side is secret. Anything else, characters, sides, reminders and notes, stays off
 // this view; after the ending the Storyteller turns seats face up, with any reminder they pick. A death
 // at night stays unknown until the Storyteller announces it, so by night the view shows each
 // seat's life as it was when the night began.
@@ -67,7 +67,7 @@ export const playerSeats = (g: Grimoire, log: readonly Event[], seats: readonly 
     // The reveal shows the grimoire clean: deaths and ghost votes belong to the game just played.
     const seat = over ? { ...each, dead: false, ghostVote: false } : known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
     if (over && revealed.includes(seat.id)) return faceUp(seat, reminders)
-    if (isTraveller(g, seat.id)) return { ...publicFacts(seat), character: seat.character, characterName: seat.characterName }
+    if (isTraveller(g, seat.id)) return { ...publicFacts(seat), character: seat.character, characterName: seat.characterName, veiled: true }
     return publicFacts(seat)
   })
 }

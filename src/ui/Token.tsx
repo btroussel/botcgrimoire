@@ -75,7 +75,7 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
     {...(ability !== undefined ? { ability } : {})}
     {...(emptyStyle !== undefined ? { emptyStyle } : {})} {...(add ? { add } : {})} {...(faceDown ? { faceDown } : {})} />
   // The fade sits on the face alone, so a dead voter's brass ring and focus outline keep their colour.
-  const face = dead === undefined && !veiled ? drawn : <div style={{ ...box, filter: veiled ? tokenMaterial.veiled : dead ? tokenMaterial.dead : 'none',
+  const face = dead === undefined && !veiled ? drawn : <div style={{ ...box, filter: veiled ? dead ? `${tokenMaterial.veiled} ${tokenMaterial.dead}` : tokenMaterial.veiled : dead ? tokenMaterial.dead : 'none',
     transition: `filter ${durationFor(motion.duration.tint, reduced, true)}ms ease-in-out` }}>{drawn}</div>
 
   const ringMark = selected ? <SelectedRing size={size} /> : null

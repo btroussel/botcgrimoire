@@ -34,10 +34,10 @@ describe('the players\' view of the seats', () => {
     for (const secret of ['imp', 'poisoner', 'drunk', 'empath', 'Poisoned', 'Saw the Imp', 'evil']) expect(text).not.toContain(secret)
   })
 
-  test('a Traveller shows their character, in its team\'s colours rather than their side', () => {
+  test('a Traveller shows their character in grey, since either colour would tell their side', () => {
     const { g, log, id } = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'evil')]).build()
     const gus = playerSeats(g, log, boardView(g, log, 'en').seats, []).find(seat => seat.id === id('Gus'))
-    expect(gus).toMatchObject({ character: 'gunslinger', characterName: 'Gunslinger', untinted: true, chips: [] })
+    expect(gus).toMatchObject({ character: 'gunslinger', characterName: 'Gunslinger', untinted: true, veiled: true, chips: [] })
   })
 
   test('a revealed seat shows its token and side after the ending, without reminders or notes', () => {
