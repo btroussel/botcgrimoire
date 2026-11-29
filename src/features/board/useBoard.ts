@@ -5,7 +5,7 @@ import { useIsFocused, useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { BoardColour, Translate } from '../../content'
-import type { Grimoire } from '../../engine'
+import type { Grimoire, SeatId } from '../../engine'
 import type { GameId } from '../../store'
 import { canUndo, useStore } from '../../store'
 import type { Chapter } from '../../store/chronicle'
@@ -37,6 +37,8 @@ export interface BoardBinding {
   readonly chapters: readonly Chapter[] // the live game's nights and days with something recorded
   readonly goHome: () => void
   readonly playAgain: () => void // a new game for the same players, from the script list
+  readonly revealed: readonly SeatId[] // after the ending, the seats turned face up for the table
+  readonly reveal: (seats: readonly SeatId[]) => void
 }
 
 export const useBoard = (raw: string, replay = false): BoardBinding => {
@@ -142,5 +144,9 @@ export const useBoard = (raw: string, replay = false): BoardBinding => {
     chapters,
     goHome,
     playAgain,
+    revealed: (open ? session?.game.revealed : undefined) ?? noSeats,
+    reveal: store.reveal,
   }
 }
+
+const noSeats: readonly SeatId[] = []

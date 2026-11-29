@@ -33,6 +33,8 @@ export interface SeatProps {
   readonly character?: string // the character displayed on the disc; an empty seat when omitted
   readonly alignment?: Alignment // the tint; the team's own side when omitted
   readonly dead?: boolean
+  readonly veiled?: boolean // after the ending, until the Storyteller reveals it
+  readonly faceDown?: boolean // in play, its character not shown: the bare disc, which greys when dead
   readonly onBlock?: boolean
   readonly ghostVote?: boolean // a dead seat shows its skull while it holds the vote
   readonly nominator?: boolean // has nominated today
@@ -64,6 +66,8 @@ export const Seat = ({
   characterName,
   alignment,
   dead,
+  veiled = false,
+  faceDown = false,
   onBlock,
   ghostVote,
   nominator,
@@ -146,6 +150,8 @@ export const Seat = ({
         {...(selected !== undefined ? { selected } : {})}
         dim={pickable === false && !selected && !quietPick}
         dead={dead ?? false}
+        veiled={veiled}
+        faceDown={faceDown}
         disabled={pickable === false}
         {...(onPress ? { onPress } : {})}
         accessibilityLabel={accessibilityLabel ?? name}

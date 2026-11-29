@@ -277,6 +277,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const openHistory = useCallback(() => setHistoryOpen(true), [])
   const openEnd = useCallback(() => setEndOpen(true), [])
   const askHome = useCallback(() => setConfirmHome(true), [])
+  // The players' view opens in a window of its own, named for the game, so asking again brings the
+  // same window forward rather than opening a second one. The Storyteller drags it to the screen
+  // the table watches.
+  const openPlayers = useCallback(() => { globalThis.open?.(`/game/${encodeURIComponent(id)}?players=1`, `botc-players-${id}`) }, [id])
   // One mode places new seats, turns the ring and moves single seats to where the players sat
   // down, after the draw or later, so the table can be laid out in one pass.
   const toggleArrange = useCallback(() => {
@@ -357,13 +361,17 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     if (back.length > 0 && live) e.appendAll(back)
   }
 
+  // After the ending every token starts face down, greyed, until the Storyteller turns it up with a
+  // tap, or all at once, for the table to see.
+  const veiled = live && over ? view.seats.filter(seat => !b.revealed.includes(seat.id)).map(seat => seat.id) : []
+  const ringSeats = veiled.length > 0 ? view.seats.map(seat => veiled.includes(seat.id) ? { ...seat, veiled: true } : seat) : view.seats
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
     onLoose={openLoose} looseDisabled={looseChoices(board.script).length === 0}
-    onHistory={openHistory} historyDisabled={b.chapters.length === 0} onEnd={openEnd} onHome={askHome}
+    onHistory={openHistory} historyDisabled={b.chapters.length === 0} onPlayers={openPlayers} onEnd={openEnd} onHome={askHome}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
   const actions = <GameOverActions t={t} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
@@ -407,10 +415,11 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
 
         <View style={{ paddingTop: geometry.fitted ? 0 : utilitiesHeight }}>
           <View style={styles.ring}>
-            <SeatRing seats={view.seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly={b.lookingBack}
+            <SeatRing seats={ringSeats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly={b.lookingBack}
               {...(b.replay ? { lit: b.replay.steps[b.replay.at]!.seats } : {})}
               {...(turnAt ? { turnAt } : {})} turnDocked={turnDocked} onTurnSize={updateTurnSize}
               panelDocked={panelDocked} {...(panelAt ? { panelAt } : {})} deal={deal} showCards={live && !over}
+              {...(live && over ? { onReveal: (seat: SeatId) => b.reveal([seat]) } : {})}
               {...(live ? { onAddReminder: addReminder, onRemoveReminder: removeReminder, onEditNote: editNote } : {})}
               {...(reminderTarget !== undefined ? { ringed: reminderTarget } : {})}
               {...(live && !arranging ? { onMoveReminder: moveReminder } : {})} {...(arranging && live && seatCount < maxSeats ? { onGap: addSeat } : {})}
@@ -491,6 +500,14 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           setToolbarSize(sameSize({ width, height }))
         }}
           style={[styles.floatingToolbar, { top: insets.top + space.md, right: insets.right + space.md }]}>{toolbar}</View> : null}
+        {/* A finished game keeps the players' view and the reveal in the toolbar's corner. */}
+        {live && over ? <View onLayout={event => {
+          const { width, height } = event.nativeEvent.layout
+          setToolbarSize(sameSize({ width, height }))
+        }} style={[styles.floatingToolbar, styles.edge, { top: insets.top + space.md, right: insets.right + space.md }]}>
+          <EdgeButton icon="players" label={t('board.playersView')} onPress={openPlayers} />
+          <EdgeButton icon="show" label={t('board.revealAll')} onPress={() => b.reveal(veiled)} disabled={veiled.length === 0} />
+        </View> : null}
         {/* Alone in its corner, away from Show a card and More: nothing puts an undone action
             back, so a tap aimed at another control must never land here. */}
         {live ? <View style={[styles.floatingToolbar, styles.undo, { top: insets.top + space.md, left: insets.left + space.md }]}>
@@ -624,6 +641,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   // Above the reference, so the first tap on a toolbar control acts while the paper is out.
   floatingToolbar: { position: 'absolute', zIndex: 6 },
+  // The toolbar's frame, around the finished game's two controls.
+  edge: { flexDirection: 'row', alignItems: 'center', padding: space.xxs, borderRadius: radius.control,
+    backgroundColor: palette.ink, borderWidth: hairline, borderColor: palette.inkMuted, boxShadow: shadows.lifted },
   // The toolbar's frame around one control.
   undo: { padding: space.xxs, borderRadius: radius.control, backgroundColor: palette.ink, borderWidth: hairline,
     borderColor: palette.inkMuted, boxShadow: shadows.lifted },

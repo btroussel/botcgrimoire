@@ -88,6 +88,8 @@ export interface SeatRingProps {
   readonly panelAt?: Point // where the centre panel sits on a laid-out board, clear of every seat
   readonly deal?: boolean // the game was dealt just before the ring opened
   readonly showCards?: boolean // a seat's menu offers Show a card: a game still running
+  readonly onReveal?: (seat: SeatId) => void // after the ending, a tap on a veiled token turns it face up
+  readonly hands?: readonly SeatId[] // the players' view: the hands raised, in the count's order
 }
 
 // A lifted reminder is drawn a little larger, raised off the board. A lifted seat is drawn a
@@ -121,7 +123,7 @@ interface Landing {
 
 export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry, free = false, obstacles = noObstacles, t, onAddReminder, onRemoveReminder, onMoveReminder,
   onEditNote, onGap, onTurn, onArrangeDone, onBackToCircle, turnAt, turnDocked = false, onTurnSize, onMoveSeat, onPlaceSeat, chosenSeat, onChooseSeat, ringed,
-  readOnly = false, lit = noSeats, panelDocked = false, panelAt, deal = false, showCards = false }: SeatRingProps) {
+  readOnly = false, lit = noSeats, panelDocked = false, panelAt, deal = false, showCards = false, onReveal, hands }: SeatRingProps) {
   const interaction = useBoardInteraction()
   const e = useEdits()
   const openSeat = useOpenSeatCard()
@@ -264,6 +266,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
       else { onMoveSeat?.(mover.id, seatId); onChooseSeat?.(undefined) }
     } else if (pick) { closeContext(); interaction.pickSeat(seatId) }
     else if (action) { closeContext(); if (allowed) action.onTap(seatId) }
+    else if (onReveal && seats.find(seat => seat.id === seatId)?.veiled) { closeContext(); onReveal(seatId) }
     else setContextSeat(contextSeat === seatId ? undefined : seatId)
   }
   // Each seat is handed the same functions on every render, reading the ring's latest state
@@ -324,7 +327,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           const reminderAngle = free ? at.angle : stackAngle(at, centre, geometry.rx, geometry.ry, { size, chip: chipSize })
           const inPick = pick !== undefined || action !== undefined
           const allowed = pick ? pick.allowed.includes(seat.id) : action?.allowed.includes(seat.id) ?? false
-          const place = (action?.marked.indexOf(seat.id) ?? -1) + 1
+          const place = ((action ? action.marked : hands)?.indexOf(seat.id) ?? -1) + 1
           const chosen = place > 0 || pick?.chosen === seat.id
           // While a seat is picked up every other seat is a place it can go.
           const swapTarget = !!mover && mover.id !== seat.id
@@ -333,7 +336,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
             angle={reminderAngle} raised={expandedSeat === seat.id} rank={tracked.ranks.get(seat.id)}
             stagger={tracked.ranks.has(seat.id) ? stagger : 0} arrived={tracked.arrived.has(seat.id)} seatCount={seats.length} index={i}
             placed={seat.place ? `${seat.place.x},${seat.place.y}` : ''}
-            selected={inPick ? chosen : arranging ? liftedSeat === undefined && mover?.id === seat.id : contextPlayer?.id === seat.id || drawerSeat === seat.id || undefined}
+            selected={inPick ? chosen : arranging ? liftedSeat === undefined && mover?.id === seat.id : contextPlayer?.id === seat.id || drawerSeat === seat.id || place > 0 || undefined}
             pickable={inPick ? allowed : swapTarget || undefined} allowed={allowed}
             quietPick={!!vote && !pick} readOnly={readOnly} editChips={editable}
             canRemove={!!onRemoveReminder && editable} canAdd={!!onAddReminder && editable}
@@ -342,7 +345,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
             dropTarget={lifted?.target === seat.id || lit.includes(seat.id)} swapping={liftedSeat !== undefined && lifted?.target === seat.id}
             swapLabel={swapTarget ? t('board.swapWith', { name: mover.name }) : undefined}
             pickLabel={pick?.label && allowed ? pick.label(seat.id, seat.name) : undefined}
-            marked={place > 0 ? place : undefined} markedLabel={place > 0 ? action?.markedLabel(place) : undefined}
+            marked={place > 0 ? place : undefined} markedLabel={place > 0 ? action ? action.markedLabel(place) : t('day.voteNumber', { n: place }) : undefined}
+            revealLabel={seat.veiled && onReveal ? t('board.revealSeat', { name: seat.name }) : undefined}
             t={t} handlers={handlers} />
         })}
         {liftedChip ? <div ref={ghost} aria-hidden style={{ position: 'absolute', left: 0, top: 0, zIndex: 20, pointerEvents: 'none' }}>
@@ -447,6 +451,7 @@ interface RingSeatProps {
   readonly pickLabel: string | undefined // what a tap on this seat does during a pick that says so
   readonly marked: number | undefined // a recorded hand's place in the count, shown on its badge
   readonly markedLabel: string | undefined // and read with the seat's own name
+  readonly revealLabel: string | undefined // a veiled token, which a tap turns face up
   readonly t: Translate
   readonly handlers: SeatHandlers
 }
@@ -457,7 +462,7 @@ const sameRingSeat = (a: RingSeatProps, b: RingSeatProps) =>
   (Object.keys(a) as (keyof RingSeatProps)[]).every(key => key === 'seat' ? sameSeat(a.seat, b.seat) : a[key] === b[key])
 
 const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raised, rank, stagger, arrived, seatCount, index, placed, selected, pickable, allowed,
-  quietPick, readOnly, editChips, canRemove, canDrag, lifted, dropTarget, seatLifted, parted, swapping, swapLabel, canAdd, pickLabel, marked, markedLabel, t, handlers }: RingSeatProps) {
+  quietPick, readOnly, editChips, canRemove, canDrag, lifted, dropTarget, seatLifted, parted, swapping, swapLabel, canAdd, pickLabel, marked, markedLabel, revealLabel, t, handlers }: RingSeatProps) {
   const reduced = useReducedMotion()
   const empty = seat.character === ''
   const chips: readonly SeatChip[] = seat.chips.map((c) => ({
@@ -477,14 +482,17 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
         } : {}
       : editChips ? { onPress: () => handlers.openMenu(seat.id) } : {}),
   }))
-  const label = empty
+  // The players' view never had a character to tell, so a hidden seat reads as its name and life.
+  const label = revealLabel ?? (empty && seat.untinted
+    ? seat.dead ? `${seat.name}, ${t('board.dead')}` : seat.name
+    : empty
     ? t('board.seatEmpty', { name: seat.name })
     : seat.dead
       ? t(seat.ghostVote ? 'board.seatA11yDeadUnspent' : 'board.seatA11yDeadSpent', { name: seat.name, character: seat.characterName })
       : t('board.seatA11y', {
           name: seat.name,
           character: seat.characterName,
-        })
+        }))
   return (
     <Dealt raised={raised} size={size} x={x} y={y} cx={cx} cy={cy} {...(rank !== undefined ? { rank } : {})}
       stagger={stagger} arrived={arrived} seatCount={seatCount} index={index} placed={placed} landing={() => handlers.landing(seat.id)}>
@@ -494,8 +502,10 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
 
         size={size}
         name={seat.name}
-        {...(empty ? {} : { character: seat.character, characterName: seat.characterName, alignment: seat.alignment })}
+        {...(empty ? {} : { character: seat.character, characterName: seat.characterName, ...(seat.untinted ? {} : { alignment: seat.alignment }) })}
         dead={seat.dead}
+        veiled={seat.veiled === true}
+        faceDown={seat.faceDown === true}
         onBlock={seat.onBlock === true}
         ghostVote={seat.ghostVote}
         nominator={seat.nominator === true}

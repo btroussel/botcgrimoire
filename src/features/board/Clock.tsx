@@ -54,7 +54,8 @@ export const Clock = ({ width, phase, phaseIcon = 'setup', aliveLabel, startedAt
   const elapsed = elapsedMs ?? (startedAt !== undefined ? current - startedAt : undefined)
   // A long reading or a long phase name ("Préparation") takes its own line rather than truncating.
   const stacked = (elapsed ?? 0) >= 3_600_000 || phase.length > 9
-  const elapsedText = <Text style={[type.text.small, styles.elapsed, tabular, { color: p.muted }]}>{formatElapsed(elapsed ?? 0)}</Text>
+  // The players' view gives no play time, so it has no elapsed line.
+  const elapsedText = elapsed === undefined ? null : <Text style={[type.text.small, styles.elapsed, tabular, { color: p.muted }]}>{formatElapsed(elapsed)}</Text>
   // The chevron turns to point where the window is, rather than swapping glyphs.
   const chevron = onPress ? <div aria-hidden style={{ display: 'flex', transform: expanded ? 'rotate(180deg)' : 'none',
     transition: `transform ${durationFor(motion.duration.mark, reduced)}ms ${motion.css.ease}` }}>

@@ -8,7 +8,7 @@ import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 
 export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
-  onLoose, looseDisabled, onHistory, historyDisabled, onEnd, onHome }: {
+  onLoose, looseDisabled, onHistory, historyDisabled, onPlayers, onEnd, onHome }: {
   readonly t: Translate
   readonly arranging: boolean
   readonly arrangeDisabled: boolean
@@ -18,6 +18,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   readonly looseDisabled: boolean
   readonly onHistory: () => void
   readonly historyDisabled: boolean // nothing is recorded yet
+  readonly onPlayers: () => void // opens the players' view in a window of its own
   readonly onEnd: () => void
   readonly onHome: () => void
 }) {
@@ -36,6 +37,8 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   return <>
     <View style={styles.edge}>
       <EdgeButton icon="show" label={t('board.show')} onPress={onShow} />
+      {/* At the edge rather than in More, which a phone on its side has no room to lengthen. */}
+      <EdgeButton icon="players" label={t('board.playersView')} onPress={onPlayers} />
       <div ref={trigger}>
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>

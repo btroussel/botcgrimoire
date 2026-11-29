@@ -38,7 +38,11 @@ test.describe('on a tablet', () => {
     await expect(button(page, 'More')).toHaveCount(0)
     await expect(button(page, 'Show a card')).toHaveCount(0)
     await expect(button(page, 'Undo')).toBeVisible()
-    // Nor does a seat's menu offer a card: nothing is left to show.
+    // Nor does a seat's menu offer a card: nothing is left to show. The first tap on a token turns
+    // it face up for the table, and the next opens its menu.
+    await expect(seat(page, 0)).toHaveAttribute('aria-label', /^Reveal Seat 1$/)
+    await seat(page, 0).click()
+    await expect(seat(page, 0)).not.toHaveAttribute('aria-label', /^Reveal /)
     await seat(page, 0).click()
     const menu = page.locator('[role="group"][data-layer]')
     await expect(menu).toBeVisible()

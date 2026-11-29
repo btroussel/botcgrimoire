@@ -48,8 +48,26 @@ for new edits.
 ## One offline device
 
 A game needs no account, server or network, and a future account stays optional for play. The
-Storyteller is the only viewer: the event audience field is metadata, not access control, and a
-shared view would need its own privacy design first.
+Storyteller is the only user: the event audience field is metadata, not access control.
+
+## The players' view
+
+The one shared view is a second window on the Storyteller's own device, put on a screen the table
+watches. It reaches no other device, so it needs no network, and the device stays the
+Storyteller's: the window is a screen, not access control. What protects the game is what the
+window draws, which is decided in one place from an allowlist of what the table already knows:
+
+- Each seat's name, where it sits, whether it is dead and whether it still holds its ghost vote.
+- The day's nominations, the block and the latest count, as the Storyteller recorded it.
+- The phase and how many are alive.
+- A Traveller's character, which is announced when they join, in its team's colours, since their
+  side is secret.
+
+Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller turns
+seats face up one by one, or all at once, and only then does a seat show its token, its side and
+its reminders, never the Storyteller's notes. Showing a token is display, so it records no event
+and undo leaves it alone. A new fact for the table is added to the allowlist on purpose, never by
+drawing the Storyteller's board in a second place.
 
 ## Boundaries
 

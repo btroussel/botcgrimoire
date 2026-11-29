@@ -31,3 +31,12 @@ export const onTheBlock = (g: Grimoire): SeatId | undefined => {
   const nominee = leaders.length === 1 ? leaders[0]?.of : undefined
   return g.seats.find(seat => seat.id === nominee)?.id
 }
+
+// The recorded hands in the order the count reaches them: clockwise from the seat after the
+// nominee, whose own hand closes the round. The Storyteller, who sits at no seat when an Atheist
+// is nominated, starts the count at the first seat. A hand taken back drops out and the rest close up.
+export const votingOrder = (seats: readonly string[], nominee: string, votes: readonly string[]): readonly string[] => {
+  const start = seats.indexOf(nominee)
+  const along = (seat: string) => (seats.indexOf(seat) - start + seats.length - 1) % seats.length
+  return votes.filter(seat => seats.includes(seat)).sort((a, b) => along(a) - along(b))
+}

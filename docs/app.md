@@ -32,7 +32,7 @@ features.
 | --- | --- | --- |
 | `/`, `/[lang]` | `home` | Resume or start a game, scripts, history, settings; `/fr` and the like for search |
 | `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
-| `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects |
+| `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?players=1` the players' view |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
 | `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#script=` link opens its script |
 | `/settings` | `settings` | Language, grimoire colour, feedback and About |
@@ -234,9 +234,14 @@ block. It ends with Done alone: the Storyteller records the death.
 
 End game asks who won, good or evil. The app never detects a win.
 
-A finished game offers three things and nothing else: Play again, Replay and Home. Show a card, in
+A finished game offers three things under the result: Play again, Replay and Home. Show a card, in
 the toolbar and in a seat's menu, and More go, since nothing is left to show or arrange, and Undo
 stays, the way back from a wrong winner. Home leaves without asking, as there is nothing to resume.
+
+Every token starts face down after the ending, grey on the Storyteller's board, so the table sees
+the grimoire turned up a seat at a time. A tap on a grey token turns it up; once it is up, a tap
+opens the seat's menu as before. Reveal all, in the toolbar's corner beside the players' view,
+turns up the rest. The reveal is not an edit ([Model](model.md#the-players-view)).
 
 Play again is how a group plays its next game without typing its names again. It opens New game
 on the script list with the finished game's players in the seats, in the order they sat and as
@@ -244,6 +249,20 @@ many seats as they took, so the Storyteller picks a script and goes on as usual.
 is a place rather than a player, so it takes the number of its new seat, and a bigger table
 numbers its extra seats. Nothing carries over from a game the Storyteller did not ask to repeat:
 New game alone still starts every seat at its number.
+
+### The players' view
+
+Players' view, in the toolbar between Show a card and More, and in a finished game's corner, opens the game's players' view in a window
+of its own, named for the game, so a second tap brings the same window forward. The Storyteller
+drags it to a screen the table watches. It shows what [Model](model.md#the-players-view) allows:
+the seats as face-down tokens, deaths and ghost votes, Travellers, the phase, the day's nominations
+and the block, and the latest count with its hands numbered as on the Storyteller's screen and the
+votes it needs. Which ballot is open lives in the Storyteller's tab, so the players' view reads
+the count from the log: it is open until a total is recorded after its last hand. After the
+ending it shows the result and each token as the Storyteller turns it up.
+
+The window follows the game as any other window of the app does, and edits nothing: it has no
+controls, records no play time and never writes, so it can never put an older copy back.
 
 ## Saved games and replay
 

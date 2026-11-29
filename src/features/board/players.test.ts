@@ -1,0 +1,87 @@
+import type { Payload } from '../../engine'
+import { asEventId } from '../../engine'
+import { addTraveller, exile, game, kill, nominate, token, vote } from '../../engine/testing/board'
+import { boardView } from './board'
+import { latestVote, playerSeats } from './players'
+
+const table = () =>
+  game()
+    .seat('Ann', 'imp')
+    .seat('Bob', 'poisoner')
+    .seat('Cat', 'drunk', { shown: 'empath' })
+    .seat('Dan', 'chef')
+    .seat('Eve', 'monk')
+
+const ended: Payload = { kind: 'endGame', winner: 'good' }
+
+describe('the players\' view of the seats', () => {
+  test('a seat shows only what the table knows: its name, its place and its states', () => {
+    const { g, log, id } = table().night(1, [
+      token('Bob', 'poisoner/Poisoned', 'Cat'),
+      token('storyteller', 'note/', 'Dan', 'Saw the Imp'),
+      kill('Eve'),
+    ]).day([nominate('Ann', 'Bob')]).build()
+    const seats = playerSeats(g, boardView(g, log, 'en').seats, [])
+    for (const seat of seats) {
+      expect(seat).toMatchObject({ character: '', characterName: '', chips: [], untinted: true })
+      expect(seat.veiled).toBeUndefined()
+    }
+    expect(seats.find(seat => seat.id === id('Eve'))).toMatchObject({ name: 'Eve', dead: true, ghostVote: true })
+    expect(seats.find(seat => seat.id === id('Ann'))?.nominator).toBe(true)
+    expect(seats.find(seat => seat.id === id('Bob'))?.nominee).toBe(true)
+    // Nothing secret is carried along unseen, whatever field it hid in.
+    const text = JSON.stringify(seats)
+    for (const secret of ['imp', 'poisoner', 'drunk', 'empath', 'Poisoned', 'Saw the Imp', 'evil']) expect(text).not.toContain(secret)
+  })
+
+  test('a Traveller shows their character, in its team\'s colours rather than their side', () => {
+    const { g, log, id } = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'evil')]).build()
+    const gus = playerSeats(g, boardView(g, log, 'en').seats, []).find(seat => seat.id === id('Gus'))
+    expect(gus).toMatchObject({ character: 'gunslinger', characterName: 'Gunslinger', untinted: true, chips: [] })
+  })
+
+  test('a revealed seat shows its token, side and reminders after the ending, never the notes', () => {
+    const { g, log, id } = table().night(1, [
+      token('Bob', 'poisoner/Poisoned', 'Cat'),
+      token('storyteller', 'note/', 'Cat', 'Probably the Drunk'),
+    ]).add(() => ended).build()
+    const view = boardView(g, log, 'en').seats
+    const seats = playerSeats(g, view, [id('Cat'), id('Bob')])
+    expect(seats.find(seat => seat.id === id('Bob'))).toMatchObject({ character: 'poisoner', alignment: 'evil', untinted: false })
+    const cat = seats.find(seat => seat.id === id('Cat'))!
+    expect(cat.character).toBe('drunk')
+    expect(cat.chips.map(chip => chip.label)).toEqual(['Empath', 'Poisoned'])
+    expect(seats.find(seat => seat.id === id('Ann'))?.character).toBe('')
+  })
+
+  test('a reveal counts only once the game is over', () => {
+    const { g, log, id } = table().night(1).build()
+    expect(playerSeats(g, boardView(g, log, 'en').seats, [id('Ann')]).every(seat => seat.character === '')).toBe(true)
+  })
+})
+
+describe('the vote the players watch', () => {
+  test('the day\'s latest nomination shows its hands in the count\'s order, its total and what it needs', () => {
+    const { g, log, id } = table().night(1).day([nominate('Ann', 'Cat'), vote('Bob'), vote('Eve'), vote('Dan')]).build()
+    expect(latestVote(g, log)).toEqual({ by: id('Ann'), of: id('Cat'), exile: false, hands: [id('Dan'), id('Eve'), id('Bob')],
+      count: 3, needed: 3, closed: false })
+  })
+
+  test('the count closes once a total is recorded after its last hand, and opens again with a new hand', () => {
+    const counted = table().night(1).day([nominate('Ann', 'Cat'), vote('Bob')])
+      .add((_seat, ctx) => ({ kind: 'setVoteTotal', nomination: asEventId(ctx.log.length - 2), total: 1 }))
+    const { g, log } = counted.build()
+    expect(latestVote(g, log)?.closed).toBe(true)
+    const reopened = counted.add(vote('Dan')).build()
+    expect(latestVote(reopened.g, reopened.log)?.closed).toBe(false)
+  })
+
+  test('an exile needs half the living, and nothing shows at night or before a nomination', () => {
+    const { g, log } = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'evil')]).day([exile('Gus')]).build()
+    expect(latestVote(g, log)).toMatchObject({ exile: true, by: 'storyteller', needed: 3 })
+    const quiet = table().night(1).day().build()
+    expect(latestVote(quiet.g, quiet.log)).toBeUndefined()
+    const night = table().night(1).day([nominate('Ann', 'Cat')]).night(2).build()
+    expect(latestVote(night.g, night.log)).toBeUndefined()
+  })
+})
