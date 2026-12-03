@@ -1,7 +1,7 @@
 // Reduced motion, read from the browser once and watched. Under it every duration becomes 0
 // except a fade, which becomes 120 ms so a change is still seen to happen. Web only, so the
 // media query is the source; the RN accessibility API answers nothing useful on the web.
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Animated } from 'react-native'
 
 import { motion } from './theme'
@@ -40,7 +40,10 @@ export const usePresence = (visible: boolean) => {
   const [mounted, setMounted] = useState(visible)
   if (visible && !mounted) setMounted(true)
   const [shown] = useState(() => new Animated.Value(0))
+  const everShown = useRef(visible)
   useEffect(() => {
+    if (!visible && !everShown.current) return
+    everShown.current = true
     const animation = Animated.timing(shown, {
       toValue: visible ? 1 : 0,
       duration: durationFor(motion.duration.mark, reduced, true),

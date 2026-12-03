@@ -4,7 +4,7 @@
 // screen from here. A share link lands here too, its script in the fragment. Which script is
 // open is this screen's own state; the scripts themselves live in the store, and an editor's
 // unsaved work is kept beside them until it is saved or discarded.
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
@@ -65,11 +65,12 @@ const reopened = async (): Promise<Open> => {
 
 export const ScriptsScreen = () => {
   const router = useRouter()
-  const scripts = useScripts()
+  const focused = useIsFocused()
+  const [open, setOpen] = useState<Open>({ kind: 'list' })
+  const scripts = useScripts(focused && open.kind === 'list')
   const { ready, showScript } = useStore()
   const { t } = scripts
   const p = palette
-  const [open, setOpen] = useState<Open>({ kind: 'list' })
   // The script on screen lends the registry its own homebrew records, so a file's art shows before
   // it is saved. They go in before the state that shows them, so no icon opens on its team's art.
   const view = (next: Open) => {

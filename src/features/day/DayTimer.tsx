@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useIsFocused } from 'expo-router'
+import { useContext, useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useStore } from '../../store'
@@ -8,33 +9,48 @@ import { dayTimerOf } from '../../store/session'
 import { IconButton } from '../../ui/Button'
 import { formatElapsed } from '../../ui/elapsed'
 import { Icon } from '../../ui/icons'
+import { PanelVisibilityContext } from '../../ui/Panel'
 import { boardBlock, palette, radius, space, tabular, type } from '../../ui/theme'
 
-// The reading shows whole seconds, so it wakes only when the shown second changes, and last at
-// zero, when the finished state takes over.
-const useRemaining = (timer: DayTimer | undefined) => {
+// The reading shows whole seconds, so it wakes only when the shown second changes, pauses while
+// hidden or off screen, and stops at zero when the finished state takes over.
+const useRemaining = (timer: DayTimer | undefined, active: boolean) => {
   const [now, setNow] = useState(Date.now)
   const deadline = timer?.deadline
   useEffect(() => {
-    if (deadline === undefined) return
+    if (!active || deadline === undefined) return
     let wake: ReturnType<typeof setTimeout> | undefined
+    const stop = () => {
+      clearTimeout(wake)
+      wake = undefined
+    }
     const tick = () => {
       const at = Date.now()
       setNow(at)
       const left = deadline - at
       if (left > 0) wake = setTimeout(tick, left % 1000 || 1000)
     }
-    tick()
-    return () => clearTimeout(wake)
-  }, [deadline])
+    const sync = () => {
+      stop()
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') tick()
+    }
+    sync()
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', sync)
+    return () => {
+      stop()
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', sync)
+    }
+  }, [deadline, active])
   return timer ? remainingDayTime(timer, now) : 0
 }
 
 export const DayTimerSummary = () => {
   const { board, session, t } = useStore()
+  const focused = useIsFocused()
   const timer = session?.game.dayTimer
-  const remaining = useRemaining(timer)
-  if (!timer || board?.clock.phase !== 'day' || session?.lookingAt !== undefined) return null
+  const visible = !!timer && board?.clock.phase === 'day' && session?.lookingAt === undefined
+  const remaining = useRemaining(timer, focused && visible)
+  if (!visible) return null
   const time = formatElapsed(Math.ceil(remaining / 1000) * 1000)
   const paused = timer.deadline === undefined && remaining > 0
   const status = remaining === 0 ? t('day.timerFinished') : undefined
@@ -50,9 +66,12 @@ export const DayTimerSummary = () => {
 
 export const DayTimerControls = () => {
   const { session, t, updateDayTimer } = useStore()
+  const focused = useIsFocused()
+  const visibility = useContext(PanelVisibilityContext)
   // Ready from the day's first moment, with no step to add it.
   const timer = session ? dayTimerOf(session) : undefined
-  const remaining = useRemaining(timer)
+  const active = focused && (visibility?.open ?? true) && !!timer && session?.lookingAt === undefined
+  const remaining = useRemaining(timer, active)
   if (!timer || session?.lookingAt !== undefined) return null
   const running = timer.deadline !== undefined && remaining > 0
   const time = formatElapsed(Math.ceil(remaining / 1000) * 1000)

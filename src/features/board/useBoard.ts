@@ -22,6 +22,7 @@ import { replayStart } from '../../store/replay'
 export interface BoardBinding {
   readonly boardColour: BoardColour
   readonly t: Translate
+  readonly focused: boolean
   readonly missing: boolean // the store has no game under this id
   readonly board?: Grimoire // undefined while the game opens
   readonly view?: BoardView
@@ -127,6 +128,7 @@ export const useBoard = (raw: string, replay = false): BoardBinding => {
   return {
     boardColour: store.settings.boardColour,
     t,
+    focused,
     missing,
     ...(board ? { board } : {}),
     ...(view ? { view } : {}),

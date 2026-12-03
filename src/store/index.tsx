@@ -197,6 +197,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     }
   }, [reread])
 
+  const resetCheckpoint = useRef<(() => void) | undefined>(undefined)
+
   // Every change to the session is shown at once and swapped into the games list in place:
   // re-reading the database here would hand every other saved game a new identity on each
   // appended event, and the home rows behind the board would reduce their logs again for nothing.
@@ -210,6 +212,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       const made = make(current)
       const next = active?.id === current.game.id ? { ...made, game: recordPlayTime(made.game, active.start, Date.now()) } : made
       if (next === current) return
+      if (active?.id === current.game.id) resetCheckpoint.current?.()
       replace(next)
       setGames((gs) => gs.map((g) => (g.id === next.game.id ? next.game : g)).sort((a, b) => b.updatedAt - a.updatedAt))
       const id = current.game.id
@@ -255,30 +258,50 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const lookingBack = session?.lookingAt !== undefined
   useEffect(() => {
     if (!sessionId || playingId !== sessionId || phase === 'over' || lookingBack) return
-    const resume = () => {
-      pause()
-      if (document.visibilityState === 'visible') {
-        const start = Date.now()
-        activePlay.current = { id: sessionId, start }
-        setPlayStartedAt(start)
-        // A window coming back may have missed another window's message.
-        reread(sessionId)
-      }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const stopTimer = () => {
+      clearTimeout(timer)
+      timer = undefined
     }
-    resume()
     // Checkpoints have an end time, never a persisted running clock. An abrupt exit
     // may lose the uncheckpointed tail; it cannot add hours while the app is closed.
-    const timer = setInterval(() => {
-      if (activePlay.current && live.current) change((s) => s)
-    }, 30_000)
+    const armTimer = () => {
+      stopTimer()
+      if (document.visibilityState !== 'visible') return
+      timer = setTimeout(() => {
+        timer = undefined
+        if (activePlay.current && live.current) change((s) => s)
+        else armTimer()
+      }, 60_000)
+    }
+    resetCheckpoint.current = armTimer
+    const suspend = () => {
+      stopTimer()
+      pause()
+    }
+    const resume = () => {
+      if (document.visibilityState !== 'visible') {
+        suspend()
+        return
+      }
+      if (activePlay.current?.id === sessionId) return
+      pause()
+      const start = Date.now()
+      activePlay.current = { id: sessionId, start }
+      setPlayStartedAt(start)
+      armTimer()
+      // A window coming back may have missed another window's message.
+      reread(sessionId)
+    }
+    resume()
     document.addEventListener('visibilitychange', resume)
-    window.addEventListener('pagehide', pause)
+    window.addEventListener('pagehide', suspend)
     window.addEventListener('pageshow', resume)
     return () => {
-      pause()
-      clearInterval(timer)
+      if (resetCheckpoint.current === armTimer) resetCheckpoint.current = undefined
+      suspend()
       document.removeEventListener('visibilitychange', resume)
-      window.removeEventListener('pagehide', pause)
+      window.removeEventListener('pagehide', suspend)
       window.removeEventListener('pageshow', resume)
     }
   }, [sessionId, playingId, phase, lookingBack, change, pause, reread])
@@ -418,8 +441,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
 
   // Present for as long as the game is open and gone with it. The pin never changes while a
   // game is open, so this is one report per open, on the game's own content record.
-  const game = session?.game
-  const mismatch = useMemo(() => (game ? contentMismatch(game) : undefined), [game])
+  const gameContent = session?.game.content
+  const mismatch = useMemo(() => (gameContent ? contentMismatch({ content: gameContent }) : undefined), [gameContent])
   const locale: Locale = settings.locale
   const t = useCallback((key: string, values?: Values) => translate(locale, key, values), [locale])
   const board = useMemo(() => (session ? cursor.inLocale(cursor.boardOf(session), locale) : undefined), [session, locale])

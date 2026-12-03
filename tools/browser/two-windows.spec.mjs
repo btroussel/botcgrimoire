@@ -159,7 +159,7 @@ test('a game deleted in one window leaves the other window\'s board', async ({ p
   await expect(page).toHaveURL(/\/history$/)
   await expect(page.locator('.history-row')).toHaveCount(0)
 
-  // Within moments of the delete: the play-time checkpoint every 30 seconds would find the game
+  // Within moments of the delete: the play-time checkpoint every 60 seconds would find the game
   // gone too, so a longer wait could pass on the checkpoint alone.
   await expect(other.getByText('This game is not on this device. It may have been deleted.', { exact: true })).toBeVisible({ timeout: 3_000 })
   await expect(other.locator('[data-seat-context-target]')).toHaveCount(0)

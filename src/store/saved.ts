@@ -59,7 +59,7 @@ export interface ContentMismatch {
   readonly current: ContentPin
 }
 
-export const contentMismatch = (game: SavedGame): ContentMismatch | undefined =>
+export const contentMismatch = (game: Pick<SavedGame, 'content'>): ContentMismatch | undefined =>
   game.content.release === contentPin.release && game.content.translations === contentPin.translations
     ? undefined
     : { saved: game.content, current: contentPin }

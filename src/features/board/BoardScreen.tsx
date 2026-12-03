@@ -1,6 +1,5 @@
 // References reserve board width only when there is room for both. On smaller screens
 // the paper overlays the board, without shrinking the seating circle to an unusable strip.
-import { useKeepAwake } from 'expo-keep-awake'
 import type { ComponentType, ReactNode, RefObject } from 'react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -27,6 +26,7 @@ import type { Size } from '../../ui/theme'
 import { Token } from '../../ui/Token'
 import { Velvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
+import { useWakeLock } from '../../ui/wakeLock'
 import { looseChoices } from './board'
 import { BluffPicker, BoardBluffs } from './BoardBluffs'
 import { evilLearnsTeam } from './nightReference'
@@ -290,9 +290,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const updateTurnSize = useCallback((size: Size) =>
     setTurnSize(previous => previous && previous.width === size.width && previous.height === size.height ? previous : size), [])
 
-  // A locked phone mid-night is worse than a bright one. On the web the lock is refused while the
-  // tab is hidden, and releasing a lock that never took would otherwise throw on unmount.
-  useKeepAwake(undefined, { suppressDeactivateWarnings: true })
+  // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
+  // on screen and active, and release it once the game ends, enters replay or loses focus.
+  useWakeLock(b.focused && !b.missing && !!b.board && !b.lookingBack && b.board.clock.phase !== 'over')
 
   if (b.missing) {
     return (
