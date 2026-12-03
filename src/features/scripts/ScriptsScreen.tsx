@@ -11,7 +11,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import type { CustomScript, Homebrew, Script } from '../../content'
 import { editionAuthor, gameText, isCustom, scriptAuthor } from '../../content'
 import type { SavedScript } from '../../store'
-import { serializeScript, useStore } from '../../store'
+import { sameScriptFile, useStore } from '../../store'
 import { isWeb, pickTextFile } from '../../store/browser'
 import { linkKey } from '../../store/scriptLink'
 import { artIds } from '../../store/scriptSheet'
@@ -177,11 +177,16 @@ export const ScriptsScreen = () => {
     else show({ kind: 'received', script: read.script })
   }
 
+  const receivedSame = useMemo(
+    () => (open.kind === 'received' ? scripts.custom.find((c) => sameScriptFile(c.saved.script, open.script))?.saved : undefined),
+    [open, scripts.custom],
+  )
+
   if (open.kind === 'received') {
     // The same script already on this device reads as that one, so a link or file opened twice
     // or a double tap on Save keeps one copy.
     const shared = open.script
-    const same = scripts.custom.find((c) => serializeScript(c.saved.script) === serializeScript(shared))?.saved
+    const same = receivedSame
     const leave = () => {
       forgetLink()
       void reopened().then(show)

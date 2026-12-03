@@ -68,6 +68,29 @@ export const draftOfCharacter = (h?: Homebrew, homebrew: readonly Homebrew[] = [
   jinxReason: h?.jinxes?.[0]?.reason ?? '',
 })
 
+const sameImage = (a: Homebrew['image'], b: Homebrew['image']): boolean => {
+  if (a === b) return true
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
+  return a.every((item, i) => item === b[i])
+}
+
+export const sameCharacterDraft = (a: CharacterDraft, b: CharacterDraft): boolean =>
+  a === b || (
+    a.name === b.name
+    && a.team === b.team
+    && a.ability === b.ability
+    && a.setup === b.setup
+    && a.firstNight === b.firstNight
+    && a.firstNightReminder === b.firstNightReminder
+    && a.otherNight === b.otherNight
+    && a.otherNightReminder === b.otherNightReminder
+    && a.jinxWith === b.jinxWith
+    && a.jinxReason === b.jinxReason
+    && a.reminders.length === b.reminders.length
+    && a.reminders.every((r, i) => r === b.reminders[i])
+    && sameImage(a.image, b.image)
+  )
+
 // A draft kept by an older version holds a position rather than a step.
 export const draftWake = (night: 'first' | 'other', kept: unknown): string | undefined =>
   typeof kept === 'string' ? kept : typeof kept === 'number' && kept > 0 ? stepBefore(night, kept) : undefined

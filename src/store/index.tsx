@@ -23,8 +23,8 @@ import type { Settings } from './settings'
 import { defaultSettings, withDefaults } from './settings'
 
 export type { SavedScript, SavedScriptId } from './customScripts'
-export { mintScriptId, serializeScript } from './customScripts'
-export { getDraft, putDraft } from './db'
+export { mintScriptId, sameScriptFile, serializeScript } from './customScripts'
+export { flushDraftSync, getDraft, putDraft } from './db'
 export type { Draw, DrawToken } from './draw'
 export type { SavedCharacter } from './homebrew'
 export { mintCharacterId } from './homebrew'
@@ -50,7 +50,7 @@ export interface Store {
   readonly close: () => void
   readonly setPlaying: (id: GameId | undefined) => void
   readonly playStartedAt?: number // the current active interval, never persisted without an end
-  readonly create: (script: Script) => Promise<GameId>
+  readonly create: (script: Script, initial?: { readonly payloads?: readonly Payload[]; readonly draw?: Draw }) => Promise<GameId>
   readonly remove: (id: GameId) => Promise<void>
   readonly importGame: (text: string) => Promise<GameId>
   readonly append: (payload: Payload) => void
@@ -165,15 +165,24 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     if (current?.game.id !== stored.id || db.sameRecord(stored, current.game)) return
     // A look back stays on its step while the log still reaches it.
     replace({ ...cursor.openSession(stored), ...(current.lookingAt !== undefined && current.lookingAt <= stored.log.length ? { lookingAt: current.lookingAt } : {}) })
-    setGames((gs) => gs.map((g) => (g.id === stored.id ? stored : g)))
+    const nextGames = held.current.games.map((g) => (g.id === stored.id ? stored : g))
+    if (stored.updatedAt !== current.game.updatedAt) nextGames.sort((a, b) => b.updatedAt - a.updatedAt)
+    held.current = { ...held.current, games: nextGames }
+    setGames(nextGames)
   }, [replace])
   // The game is deleted, here or in another window, or saved by a newer version: nothing here may
-  // be written over it, so the window lets the game go and lists what is stored.
+  // be written over it, so the window lets the game go and drops it from the list.
   const leave = useCallback((id: GameId) => {
     base.current.delete(id)
     if (live.current?.game.id === id) replace(undefined)
-    return refresh()
-  }, [replace, refresh])
+    const nextGames = held.current.games.filter((g) => g.id !== id)
+    if (nextGames.length !== held.current.games.length) {
+      held.current = { ...held.current, games: nextGames }
+      register()
+      setGames(nextGames)
+    }
+    return Promise.resolve()
+  }, [replace, register])
   // Reads the stored copy and shows it, unless changes made on the current screen are still to be
   // written: their writes compare against the old `base` and show the stored copy themselves.
   const reread = useCallback((id: GameId) => inTurn(async () => {
@@ -202,19 +211,22 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   // Every change to the session is shown at once and swapped into the games list in place:
   // re-reading the database here would hand every other saved game a new identity on each
   // appended event, and the home rows behind the board would reduce their logs again for nothing.
-  // `refresh` is for the writes that change which games exist. While the clock runs, a change
-  // also records play time up to now.
+  // While the clock runs, a change also records play time up to now.
   const change = useCallback(
     (make: (s: Session) => Session) => {
       const current = live.current
       if (!current) return
       const active = activePlay.current
       const made = make(current)
-      const next = active?.id === current.game.id ? { ...made, game: recordPlayTime(made.game, active.start, Date.now()) } : made
-      if (next === current) return
+      const recorded = active?.id === current.game.id ? recordPlayTime(made.game, active.start, Date.now()) : made.game
+      if (made === current && recorded === current.game) return
+      const next = recorded === made.game ? made : { ...made, game: recorded }
       if (active?.id === current.game.id) resetCheckpoint.current?.()
       replace(next)
-      setGames((gs) => gs.map((g) => (g.id === next.game.id ? next.game : g)).sort((a, b) => b.updatedAt - a.updatedAt))
+      const nextGames = held.current.games.map((g) => (g.id === next.game.id ? next.game : g))
+      if (next.game.updatedAt !== current.game.updatedAt) nextGames.sort((a, b) => b.updatedAt - a.updatedAt)
+      held.current = { ...held.current, games: nextGames }
+      setGames(nextGames)
       const id = current.game.id
       const entry = { id, game: next.game }
       waiting.current = [...waiting.current, entry]
@@ -327,16 +339,23 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   }, [replace, pause])
 
   const create = useCallback(
-    async (script: Script) => {
+    async (script: Script, initial?: { readonly payloads?: readonly Payload[]; readonly draw?: Draw }) => {
       pause()
-      const game = newGame(script, Date.now())
+      const now = Date.now()
+      let opened = cursor.openSession(newGame(script, now))
+      if (initial?.payloads && initial.payloads.length > 0) opened = cursor.appendAll(opened, initial.payloads, now)
+      if (initial?.draw) opened = cursor.setDraw(opened, initial.draw)
+      const game = opened.game
       await db.putGame(game)
       base.current.set(game.id, game)
-      await refresh()
-      replace(cursor.openSession(game))
+      const nextGames = [game, ...held.current.games.filter((g) => g.id !== game.id)].sort((a, b) => b.updatedAt - a.updatedAt)
+      held.current = { ...held.current, games: nextGames }
+      register()
+      setGames(nextGames)
+      replace(opened)
       return game.id
     },
-    [replace, refresh, pause],
+    [replace, register, pause],
   )
 
   const remove = useCallback(
@@ -350,44 +369,60 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
 
   const saveScript = useCallback(
     async (script: SavedScript) => {
-      await db.putScript(script)
-      await refresh()
+      const nextScripts = await db.putScript(script)
+      held.current = { ...held.current, scripts: nextScripts }
+      register()
+      setScripts(nextScripts)
     },
-    [refresh],
+    [register],
   )
   const removeScript = useCallback(
     async (id: SavedScriptId) => {
-      await db.deleteScript(id)
-      await refresh()
+      const nextScripts = await db.deleteScript(id)
+      held.current = { ...held.current, scripts: nextScripts }
+      register()
+      setScripts(nextScripts)
     },
-    [refresh],
+    [register],
   )
 
   // A saved script carries a copy of each character it uses, so it follows the edit; a game keeps
   // the copy it was created with.
   const saveCharacter = useCallback(
     async (character: Homebrew) => {
-      await db.putCharacter({ character, updatedAt: Date.now() })
-      await refresh()
+      const { characters: nextCharacters, scripts: nextScripts } = await db.putCharacter({ character, updatedAt: Date.now() })
+      held.current = {
+        ...held.current,
+        characters: nextCharacters,
+        ...(nextScripts ? { scripts: nextScripts } : {}),
+      }
+      register()
+      setCharacters(nextCharacters)
+      if (nextScripts) setScripts(nextScripts)
     },
-    [refresh],
+    [register],
   )
   const removeCharacter = useCallback(
     async (id: string) => {
-      await db.deleteCharacter(id)
-      await refresh()
+      const nextCharacters = await db.deleteCharacter(id)
+      held.current = { ...held.current, characters: nextCharacters }
+      register()
+      setCharacters(nextCharacters)
     },
-    [refresh],
+    [register],
   )
 
   const importGame = useCallback(
     async (text: string) => {
-      const id = await db.importGame(text)
-      announce(id)
-      await refresh()
-      return id
+      const game = await db.importGameRecord(text)
+      announce(game.id)
+      const nextGames = [game, ...held.current.games.filter((g) => g.id !== game.id)].sort((a, b) => b.updatedAt - a.updatedAt)
+      held.current = { ...held.current, games: nextGames }
+      register()
+      setGames(nextGames)
+      return game.id
     },
-    [refresh, announce],
+    [register, announce],
   )
 
   const append = useCallback(

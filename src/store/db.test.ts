@@ -13,6 +13,7 @@ import {
   purgeDeleted,
   putGame,
   putGameOn,
+  sameRecord,
 } from './db'
 import { asCharacterId } from '../content'
 import { InvalidSavedGame, newGame, serialize } from './saved'
@@ -29,6 +30,14 @@ const edited = (game: SavedGame, characters: readonly string[], now: number): Sa
   append(openSession(game), { kind: 'setBluffs', characters: characters.map(asCharacterId) }, now).game
 
 describe('two windows writing one game', () => {
+  test('sameRecord matches JSON equality including absent vs undefined optional fields', () => {
+    const start = newGame('tb', 1)
+    const withUndefined = { ...start, dayTimer: undefined, draw: undefined, deletedAt: undefined } as unknown as SavedGame
+    expect(sameRecord(start, withUndefined)).toBe(true)
+    const different = edited(start, ['chef'], 1)
+    expect(sameRecord(start, different)).toBe(false)
+  })
+
   test('a write lands while the stored copy is the one the window built on, and each landing moves that on', async () => {
     const start = newGame('tb', 1)
     await putGame(start)

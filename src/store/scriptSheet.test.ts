@@ -11,6 +11,7 @@ import {
   listed,
   listHomebrew,
   nightOrders,
+  scriptCharacterCount,
   sheetGroups,
   sheetTeams,
   teamCounts,
@@ -55,6 +56,7 @@ describe('listed', () => {
   test('an edition lists every character printed under its name, Travellers included, no Fabled', () => {
     const tb = listed('tb', 'en')
     expect(tb.length).toBe(27)
+    expect(scriptCharacterCount('tb')).toBe(tb.length)
     expect(tb.map((c) => c.id)).toContain('scapegoat')
     expect(tb.every((c) => sheetTeams.includes(c.team))).toBe(true)
   })
@@ -62,6 +64,7 @@ describe('listed', () => {
   test('a custom script keeps the file order and speaks the locale', () => {
     const en = listed(teensy, 'en')
     expect(en.map((c) => c.id)).toEqual(teensy.items.slice(1))
+    expect(scriptCharacterCount(teensy)).toBe(en.length)
     const fr = listed(teensy, 'fr')
     expect(fr[0]?.name).not.toBe(en[0]?.name)
     expect(fr[0]?.englishName).toBe('Washerwoman')
@@ -75,6 +78,7 @@ describe('listed', () => {
     }
     const baker = listed(script, 'en')[1]
     expect(baker).toMatchObject({ id: 'baker', team: 'outsider', name: 'Baker', ability: 'You bake.', homebrew: true, reminders: [], ordinals: {} })
+    expect(scriptCharacterCount(script)).toBe(listed(script, 'en').length)
   })
 
   test('the art to warm gives a homebrew character, with none bundled, its team\'s icon', () => {
@@ -85,6 +89,7 @@ describe('listed', () => {
   test('an id this build does not know is left off the sheet and named apart', () => {
     const later: CustomScript = { ...teensy, items: [...teensy.items, 'nightowl', { id: 'baker', name: 'Baker', team: 'outsider', ability: 'x' }] }
     expect(listed(later, 'en').map((c) => c.id)).toEqual([...teensy.items.slice(1), 'baker', 'bootlegger'])
+    expect(scriptCharacterCount(later)).toBe(listed(later, 'en').length)
     expect(unknownIds(later)).toEqual(['nightowl'])
     expect(unknownIds(teensy)).toEqual([])
     expect(unknownIds('tb')).toEqual([])

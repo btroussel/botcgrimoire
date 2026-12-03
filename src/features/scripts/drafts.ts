@@ -6,7 +6,8 @@
 import { useEffect, useRef } from 'react'
 
 import type { Homebrew } from '../../content'
-import { getDraft, putDraft } from '../../store'
+import type { DraftSlot } from '../../store/db'
+import { flushDraftSync, getDraft, putDraft } from '../../store'
 import type { CharacterDraft } from './character'
 import { draftWake } from './character'
 import type { Draft } from './compose'
@@ -26,20 +27,82 @@ export interface Kept {
   readonly character?: KeptCharacter
 }
 
+const draftDelay = 150
+const timers: Partial<Record<DraftSlot, ReturnType<typeof setTimeout>>> = {}
+const pending: Partial<Record<DraftSlot, { readonly value: unknown }>> = {}
+const chains: Record<DraftSlot, Promise<void>> = { script: Promise.resolve(), character: Promise.resolve() }
+
+const writeSlot = (slot: DraftSlot, value: unknown) => {
+  chains[slot] = chains[slot].then(() => putDraft(slot, value)).catch(() => {})
+}
+
+const cancelSlot = (slot: DraftSlot) => {
+  clearTimeout(timers[slot])
+  delete timers[slot]
+  delete pending[slot]
+}
+
+const flushSlotSync = (slot: DraftSlot) => {
+  const queued = pending[slot]
+  if (!queued) return
+  cancelSlot(slot)
+  flushDraftSync(slot, queued.value)
+}
+
+const scheduleSlot = (slot: DraftSlot, value: unknown) => {
+  clearTimeout(timers[slot])
+  pending[slot] = { value }
+  timers[slot] = setTimeout(() => {
+    const queued = pending[slot]
+    delete timers[slot]
+    delete pending[slot]
+    if (queued) writeSlot(slot, queued.value)
+  }, draftDelay)
+}
+
 // A failed write leaves the previous record, and the editor keeps working either way.
-export const keepScript = (kept: KeptScript | undefined) => void putDraft('script', kept).catch(() => {})
-export const keepCharacter = (kept: KeptCharacter | undefined) => void putDraft('character', kept).catch(() => {})
+const writeNow = (slot: DraftSlot, value: unknown) => {
+  cancelSlot(slot)
+  writeSlot(slot, value)
+}
+
+export const keepScript = (kept: KeptScript | undefined) => writeNow('script', kept)
+export const keepCharacter = (kept: KeptCharacter | undefined) => writeNow('character', kept)
+
+const slotFor = (keep: unknown): DraftSlot | undefined =>
+  keep === keepScript ? 'script' : keep === keepCharacter ? 'character' : undefined
 
 // Keeps an editor's record while it differs from what it opened as, and clears it once it no
 // longer does. An editor that opens unchanged leaves the slot alone, so it never wipes a record
-// the screen has not reopened yet.
+// the screen has not reopened yet. Typing is debounced and flushed synchronously on hide/unload.
 export const useKept = <T>(keep: (kept: T | undefined) => void, kept: T | undefined) => {
   const holding = useRef(false)
+  const slot = slotFor(keep)
   useEffect(() => {
-    if (kept !== undefined) keep(kept)
-    else if (holding.current) keep(undefined)
+    if (kept !== undefined) {
+      if (slot) scheduleSlot(slot, kept)
+      else keep(kept)
+    } else if (holding.current) {
+      keep(undefined)
+    }
     holding.current = kept !== undefined
-  }, [keep, kept])
+  }, [keep, kept, slot])
+  useEffect(() => {
+    if (!slot) return
+    const flush = () => flushSlotSync(slot)
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush() }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', flush)
+      const queued = pending[slot]
+      if (queued) {
+        cancelSlot(slot)
+        writeSlot(slot, queued.value)
+      }
+    }
+  }, [slot])
 }
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === 'object' && value !== null && !Array.isArray(value)

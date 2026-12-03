@@ -17,7 +17,7 @@ import type { Draft } from './compose'
 import { fileName, fileOf } from './compose'
 import { downloadText } from '../../store/browser'
 import type { CountRowLabels, TeamLabels } from '../../store/scriptSheet'
-import { listed, sheetLabels, sheetTeams, teamLabels } from '../../store/scriptSheet'
+import { scriptCharacterCount, sheetLabels, sheetTeams, teamLabels } from '../../store/scriptSheet'
 
 export interface EditionRow {
   readonly id: ScriptId
@@ -73,7 +73,7 @@ export const useScripts = (active = true): Scripts => {
         (e): EditionRow => ({
           id: e.id as ScriptId,
           name: gameText(locale).edition(e.id).name,
-          count: listed(e.id as ScriptId, locale).length,
+          count: scriptCharacterCount(e.id as ScriptId),
           ...logoOf(e.id as ScriptId),
         }),
       ),
@@ -93,7 +93,7 @@ export const useScripts = (active = true): Scripts => {
       (saved): CustomRow => ({
         saved,
         name: saved.script.name,
-        count: listed(saved.script, locale).length,
+        count: scriptCharacterCount(saved.script),
         edited: editedWords(relativeTime(saved.updatedAt, now, t, locale)),
         ...logoOf(saved.script),
       }),
