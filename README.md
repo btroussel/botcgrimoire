@@ -25,8 +25,9 @@ The Pandemonium Institute.
 - Record nominations and votes, then replay any game.
 - Write, import, share and print your own scripts.
 
-It's available in English, French, German, Spanish (Spain and Latin America), Polish, Swedish,
-Finnish, Norwegian Bokmål and Hungarian.
+It's available in English, French, German, Spanish (Spain and Latin America), Catalan, Polish,
+Swedish, Finnish, Norwegian Bokmål, Hungarian, Russian, Japanese, Korean, Simplified Chinese and
+Thai.
 
 ## Playing offline
 
