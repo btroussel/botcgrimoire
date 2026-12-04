@@ -78,11 +78,12 @@ export const ScriptsScreen = () => {
     setOpen(next)
   }
   useEffect(() => () => showScript(undefined), [showScript])
-  const { editions, custom, locale } = scripts
-  const art = useMemo(() => (open.kind === 'read' || open.kind === 'received' ? [open.script] : open.kind === 'list' ? [
-    ...editions.map(e => e.id), ...custom.map(c => c.saved.script),
-  ] : []).flatMap(s => artIds(s, locale)), [open, editions, custom, locale])
-  useEffect(() => preloadArt(art), [art])
+  const { locale } = scripts
+  const art = useMemo(
+    () => (open.kind === 'read' || open.kind === 'received' ? artIds(open.script, locale) : []),
+    [open, locale],
+  )
+  useEffect(() => (art.length > 0 ? preloadArt(art) : undefined), [art])
   const [deleting, setDeleting] = useState<SavedScript | undefined>(undefined)
   const [deletingCharacter, setDeletingCharacter] = useState<Homebrew | undefined>(undefined)
   const [importing, setImporting] = useState(false)

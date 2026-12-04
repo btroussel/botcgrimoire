@@ -1,6 +1,6 @@
 // Binds language and grimoire style to the settings screen.
 import { useRouter } from 'expo-router'
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import type { BoardColour, Locale, Translate } from '../../content'
 import { boardColours, locales, t as translate } from '../../content'
@@ -28,11 +28,18 @@ export const useSettings = (): SettingsView => {
   const router = useRouter()
   const { t, settings } = store
 
-  const localeOptions = locales.map((locale) => ({
-    locale,
-    name: translate(locale, 'common.localeName'),
-    selected: locale === settings.locale,
-  }))
+  const localeOptions = useMemo(
+    () => locales.map((locale) => ({
+      locale,
+      name: translate(locale, 'common.localeName'),
+      selected: locale === settings.locale,
+    })),
+    [settings.locale],
+  )
+  const colourOptions = useMemo(
+    () => boardColours.map((key) => ({ key, name: t(`common.velvet_${key}`), selected: settings.boardColour === key })),
+    [t, settings.boardColour],
+  )
 
   const setLocale = useCallback((locale: Locale) => store.setSettings({ locale }), [store])
   const setBoardColour = useCallback((boardColour: BoardColour) => store.setSettings({ boardColour }), [store])
@@ -44,7 +51,7 @@ export const useSettings = (): SettingsView => {
     locale: settings.locale,
     localeOptions,
     setLocale,
-    colourOptions: boardColours.map((key) => ({ key, name: t(`common.velvet_${key}`), selected: settings.boardColour === key })),
+    colourOptions,
     setBoardColour,
     back,
   }

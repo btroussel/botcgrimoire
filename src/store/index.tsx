@@ -157,9 +157,10 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     queue.current = queue.current.then(task).catch(() => {})
   }, [])
   const show = useCallback((stored: SavedGame) => {
-    base.current.set(stored.id, stored)
     const current = live.current
-    if (current?.game.id !== stored.id || db.sameRecord(stored, current.game)) return
+    if (current?.game.id !== stored.id) return
+    base.current.set(stored.id, stored)
+    if (db.sameRecord(stored, current.game)) return
     // A look back stays on its step while the log still reaches it.
     replace({ ...cursor.openSession(stored), ...(current.lookingAt !== undefined && current.lookingAt <= stored.log.length ? { lookingAt: current.lookingAt } : {}) })
     const nextGames = held.current.games.map((g) => (g.id === stored.id ? stored : g))
@@ -171,7 +172,10 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   // be written over it, so the window lets the game go and drops it from the list.
   const leave = useCallback((id: GameId) => {
     base.current.delete(id)
-    if (live.current?.game.id === id) replace(undefined)
+    if (live.current?.game.id === id) {
+      replace(undefined)
+      cursor.releaseSessionCache('all')
+    }
     const nextGames = held.current.games.filter((g) => g.id !== id)
     if (nextGames.length !== held.current.games.length) {
       held.current = { ...held.current, games: nextGames }
@@ -236,7 +240,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
           const outcome = prior ? await db.putGameOn(entry.game, prior) : { written: false as const, stored: await db.getGame(id).catch(() => undefined) }
           if (outcome.written) {
             waiting.current = waiting.current.filter((w) => w !== entry)
-            base.current.set(id, entry.game)
+            if (live.current?.game.id === id || waiting.current.some((w) => w.id === id)) base.current.set(id, entry.game)
+            else base.current.delete(id)
             announce(id)
             return
           }
@@ -325,7 +330,9 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   // In turn with the writes, so the copy opened is never older than one this window wrote.
   const open = useCallback(
     (id: GameId) => {
+      const prevId = live.current?.game.id
       pause()
+      if (prevId && prevId !== id && !waiting.current.some((w) => w.id === prevId)) base.current.delete(prevId)
       return new Promise<boolean>((resolve) => inTurn(async () => {
         const game = await db.getGame(id).catch(() => undefined)
         if (!game) { resolve(false); return }
@@ -339,14 +346,19 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   )
 
   const close = useCallback(() => {
+    const closedId = live.current?.game.id
     pause()
     justLoaded.current = undefined
     replace(undefined)
+    cursor.releaseSessionCache('all')
+    if (closedId !== undefined && !waiting.current.some((w) => w.id === closedId)) base.current.delete(closedId)
   }, [replace, pause])
 
   const create = useCallback(
     async (script: Script, initial?: { readonly payloads?: readonly Payload[]; readonly draw?: Draw }) => {
+      const prevId = live.current?.game.id
       pause()
+      if (prevId && !waiting.current.some((w) => w.id === prevId)) base.current.delete(prevId)
       const now = Date.now()
       let opened = cursor.openSession(newGame(script, now))
       if (initial?.payloads && initial.payloads.length > 0) opened = cursor.appendAll(opened, initial.payloads, now)
@@ -478,6 +490,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     change((s) => cursor.setDraw(s, draw))
   }, [change])
   const returnToPresent = useCallback(() => {
+    cursor.releaseSessionCache('looked')
     if (live.current) replace(cursor.returnToPresent(live.current))
   }, [replace])
 

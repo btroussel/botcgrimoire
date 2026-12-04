@@ -39,12 +39,9 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
   const router = useRouter()
   const [script, setScript] = useState(preset)
   const locale = store.settings.locale
-  const savedScripts = store.scripts
   const games = store.games
-  const art = useMemo(() => (script ? [script] : [
-    ...editions.map(e => e.id as ScriptId), ...savedScripts.map(s => s.script),
-  ]).flatMap(s => artIds(s, locale)), [script, savedScripts, locale])
-  useEffect(() => preloadArt(art), [art])
+  const art = useMemo(() => (script ? artIds(script, locale) : []), [script, locale])
+  useEffect(() => (art.length > 0 ? preloadArt(art) : undefined), [art])
   // A group usually meets at the same size, so the last table is the best guess for this one.
   const lastTable = useMemo(() => {
     const latest = games.reduce<SavedGame | undefined>((a, g) => !a || g.createdAt > a.createdAt ? g : a, undefined)

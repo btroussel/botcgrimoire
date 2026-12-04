@@ -46,6 +46,7 @@ export interface RawTranslation {
 }
 
 export const rawRoles = rolesJson as readonly RawRole[]
+export const rawRoleById: ReadonlyMap<string, RawRole> = new Map(rawRoles.map((r) => [r.id, r]))
 export const rawNightsheet = nightsheetJson as {
   readonly firstNight: readonly string[]
   readonly otherNight: readonly string[]
