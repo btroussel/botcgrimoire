@@ -9,12 +9,25 @@ const navigable = (response) => response.redirected ? new Response(response.body
   status: response.status, statusText: response.statusText, headers: response.headers,
 }) : response
 
+const hashOf = async (bytes) => {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  return btoa(String.fromCharCode(...digest))
+}
+
 const matchesHash = async (response, hash) => {
   if (!response?.ok || response.status === 206) return false
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer()))
-  let binary = ''
-  for (let i = 0; i < digest.length; i++) binary += String.fromCharCode(digest[i])
-  return btoa(binary) === hash
+  return await hashOf(await response.arrayBuffer()) === hash
+}
+
+// Reads a response once, checks its SHA-256 and returns a fresh non-redirected Response backed
+// by the verified bytes so Cache.put writes directly without teeing the network stream.
+const verified = async (response, hash) => {
+  if (!response?.ok || response.status === 206) return undefined
+  const bytes = await response.arrayBuffer()
+  if (await hashOf(bytes) !== hash) return undefined
+  return new Response(bytes, {
+    status: response.status, statusText: response.statusText, headers: response.headers,
+  })
 }
 
 // Code, fonts and art carry a content hash in their file name, so they share one immutable
@@ -24,11 +37,11 @@ const hashedName = (url) => url.startsWith('/assets/') || url.startsWith('/_expo
 
 const download = async (url, hash) => {
   if (hashedName(url)) {
-    const cached = await fetch(new Request(url))
-    if (await matchesHash(cached, hash)) return cached
+    const cached = await verified(await fetch(new Request(url)), hash)
+    if (cached) return cached
   }
-  const response = await fetch(new Request(url, { cache: 'reload' }))
-  if (!await matchesHash(response, hash)) throw new Error(`Incomplete build: ${url}`)
+  const response = await verified(await fetch(new Request(url, { cache: 'reload' })), hash)
+  if (!response) throw new Error(`Incomplete build: ${url}`)
   return response
 }
 
@@ -36,37 +49,58 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const shellCache = await caches.open(CACHE)
     const assetCache = await caches.open(ASSET_CACHE)
+    // Index existing hashed assets once so fresh installs skip hundreds of empty cache lookups.
+    const existingAssets = new Set((await assetCache.keys()).map((request) => new URL(request.url).pathname))
     const previous = await Promise.all((await caches.keys())
       .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE && name !== ASSET_CACHE)
       .reverse().map((name) => caches.open(name)))
     const addedAssets = []
     let next = 0
+    let aborted = false
     const copy = async () => {
-      while (next < PRECACHE.length) {
-        const [url, hash] = PRECACHE[next++]
-        if (hashedName(url)) {
-          // Verify in place so updates never duplicate unchanged art, fonts or chunks.
-          if (await matchesHash(await assetCache.match(url), hash)) continue
+      let writeError
+      let writing = Promise.resolve()
+      const flushWrite = async () => {
+        await writing
+        if (writeError) throw writeError
+      }
+      const startWrite = (promise) => {
+        writing = promise.catch((error) => { writeError ??= error })
+      }
+      try {
+        while (!aborted && next < PRECACHE.length) {
+          const [url, hash] = PRECACHE[next++]
+          if (hashedName(url)) {
+            // Verify in place so updates never duplicate unchanged art, fonts or chunks.
+            if (existingAssets.has(url) && await matchesHash(await assetCache.match(url), hash)) continue
+            let response
+            for (const old of previous) {
+              const candidate = await verified(await old.match(url), hash)
+              if (candidate) { response = candidate; break }
+            }
+            if (!response) response = await download(url, hash)
+            await flushWrite()
+            if (aborted) break
+            if (!existingAssets.has(url)) addedAssets.push(url)
+            startWrite(assetCache.put(url, response))
+            continue
+          }
           let response
+          // Verify bytes, even for stable URLs and builds made before hashes were recorded.
           for (const old of previous) {
-            const candidate = await old.match(url)
-            if (await matchesHash(candidate, hash)) { response = candidate; break }
+            const candidate = await verified(await old.match(url), hash)
+            if (candidate) { response = candidate; break }
           }
           if (!response) response = await download(url, hash)
-          await assetCache.put(url, response)
-          addedAssets.push(url)
-          continue
+          await flushWrite()
+          if (aborted) break
+          startWrite(shellCache.put(url, response))
         }
-        let response
-        // Verify bytes, even for stable URLs and builds made before hashes were recorded.
-        for (const old of previous) {
-          const candidate = await old.match(url)
-          if (await matchesHash(candidate, hash)) { response = candidate; break }
-        }
-        if (!response) response = await download(url, hash)
-        // The host redirects .html URLs. Navigation rejects their redirect history, even
-        // when the bytes are correct, including responses reused from an older cache.
-        await shellCache.put(url, navigable(response))
+        await flushWrite()
+      } catch (error) {
+        aborted = true
+        await writing
+        throw error
       }
     }
     // Bound downloads so installation leaves room for the screen the user is opening.

@@ -158,8 +158,8 @@ test('exported HTML exposes every language\'s Home to search and excludes workin
   // Home's window shows the board capture, so the offline download carries it. Crawler and
   // build-only files stay out of the offline download.
   assert.match(script, /\["\/share\.jpg",/)
-  for (const excluded of ['/search.jpg', '/robots.txt', '/sitemap.xml', '/_sitemap.html', '/icons/favicon.png']) {
-    assert.doesNotMatch(script, new RegExp(`\\["${excluded.replace('.', '\\.')}",`), excluded)
+  for (const excluded of ['/search.jpg', '/robots.txt', '/sitemap.xml', '/_sitemap.html', '/icons/favicon.png', '/_expo/.routes.json']) {
+    assert.doesNotMatch(script, new RegExp(`\\["${excluded.replaceAll('.', '\\.')}",`), excluded)
   }
   for (const a of alternates) assert.match(a.split(' ')[0], /^([a-z]{2}(-[A-Z][a-z]{3})?(-[A-Z]{2})?|x-default)$/)
   assert.equal(homes.get(`${site}/`).lang, 'en')
@@ -425,7 +425,7 @@ test('unrelated caches and corrupt cached bytes cannot supply an update', async 
 })
 
 test('failed or mismatched downloads discard the partial build after all writes finish', async () => {
-  const files = new Map(Array.from({ length: 8 }, (_, n) => [`/${n}.js`, `code ${n}`]))
+  const files = new Map(Array.from({ length: 24 }, (_, n) => [`/${n}.js`, `code ${n}`]))
   for (const kind of ['offline', 'mismatch', 'missing']) {
     const downloads = new Map(files)
     if (kind === 'mismatch') downloads.set('/0.js', 'wrong release')
@@ -437,6 +437,8 @@ test('failed or mismatched downloads discard the partial build after all writes 
     assert.equal(w.storage.get('botc-grimoire-old').get('/old.js').toString(), 'working build')
     assert.equal(w.skipped(), false)
     assert.ok(w.peak() <= 4)
+    // Once one entry fails, sibling workers stop pulling the rest of the manifest.
+    assert.ok(w.network.length < files.size)
   }
 })
 

@@ -25,7 +25,7 @@ for (const file of ['404.html', '_sitemap.html']) {
 // Crawler and build-only files stay out of the offline download.
 const excluded = new Set([
   'sw.js', '_headers', '_redirects', 'search.jpg',
-  'robots.txt', 'sitemap.xml', '_sitemap.html', 'icons/favicon.png',
+  'robots.txt', 'sitemap.xml', '_sitemap.html', 'icons/favicon.png', '_expo/.routes.json',
 ])
 const files = (await readdir(root, { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile())
