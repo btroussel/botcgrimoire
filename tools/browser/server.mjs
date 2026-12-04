@@ -25,7 +25,7 @@ const server = createServer(async (request, response) => {
     if (url.pathname === '/sw.js') {
       let script = original.replace(/\$\{CACHE_PREFIX\}[^`]+/, '${CACHE_PREFIX}' + release)
       if (release === 'broken') script = script.replace('const PRECACHE = [',
-        'const PRECACHE = [{"url":"/__test__/missing.js","hash":"' + '0'.repeat(64) + '"},')
+        'const PRECACHE = [["/__test__/missing.js","' + '0'.repeat(44) + '"],')
       response.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' })
       response.end(script); return
     }

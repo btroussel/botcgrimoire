@@ -67,10 +67,12 @@ never fixed by rewriting the log.
 ## Offline build recovery
 
 A service worker precaches the whole build, and the cache must never mix files from two builds.
-Every file is checked against the SHA-256 hash `tools/build-pwa.mjs` recorded for it after the
-export; a copy from an older cache or the browser's HTTP cache is reused only when its bytes
-match. A build that is incomplete or does not match never activates, and the previous one keeps
-running.
+Immutable hashed assets (bundles, fonts and art) live in a shared cache so updates verify them in
+place without duplicating them on disk; pages and other stable URLs live in a versioned shell
+cache. Every file is checked against the SHA-256 hash `tools/build-pwa.mjs` recorded for it after
+the export, and a worker serves only URLs in its own precache list, pruning obsolete assets on
+activation. A build that is incomplete or does not match never activates, rolls back any newly
+written entries, and leaves the previous build running.
 
 The host redirects `.html` addresses and browsers refuse a cached page with redirect history, so
 the worker strips it. Game addresses use exported route templates, since game ids exist only on
