@@ -4,12 +4,12 @@
 // announced when they join, so it shows, but with its art in grey: the art comes only in a good or
 // an evil colour, and their side is secret. The seat carries no side at all, so the same drawing
 // is greyed for a good Traveller and an evil one, and its shade tells nothing. Characters, sides, reminders and notes stay off this view until the
-// Storyteller turns the grimoire up after the ending. A death at night stays unknown until the
+// Storyteller turns a token up after the ending. A death at night stays unknown until the
 // Storyteller announces it, so by night the view shows each seat's life as it was when the night
 // began.
 import { character, isEmptySeat } from '../../content'
 import type { Event, EventId, Grimoire, SeatId } from '../../engine'
-import { exileThreshold, nominationThresholds, reduce, today, votingOrder } from '../../engine'
+import { exileThreshold, nominationThresholds, playerIdentity, reduce, today, votingOrder } from '../../engine'
 import type { SeatView } from './board'
 
 // The facts every seat shows, face up or not. A face-down seat draws no side, so the one it
@@ -30,7 +30,7 @@ const publicFacts = (seat: SeatView): SeatView => ({
   ...(seat.place ? { place: seat.place } : {}),
 })
 
-// The grimoire turned up: each token, its side and the reminders beside it, as a paper grimoire
+// A token turned up: its character, its side and the reminders beside it, as a paper grimoire
 // shows them. A note was written for the Storyteller alone, so it never shows.
 const faceUp = (seat: SeatView): SeatView => ({
   ...publicFacts(seat),
@@ -57,15 +57,29 @@ const isTraveller = (g: Grimoire, id: SeatId): boolean => {
   return !!seat && !seat.shown && !isEmptySeat(seat.character) && character(seat.character).team === 'traveller'
 }
 
-// The seats as a spectator may see them. `revealed` counts only once the game is over.
-export const spectatorSeats = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: boolean): readonly SeatView[] => {
+// A player's own token, as they believe it: a Drunk sees the character they were shown, and a
+// Lunatic or a Marionette the side they think they are on. The true token must never come here,
+// so the name of a shown character is read from its own chip and not from the seat.
+const ownToken = (g: Grimoire, seat: SeatView): SeatView => {
+  const identity = playerIdentity(g, seat.id)
+  if (!identity) return publicFacts(seat)
+  const name = identity.character === seat.character ? seat.characterName : seat.chips.find(chip => chip.key === 'shown')?.label ?? ''
+  return { ...publicFacts(seat), faceDown: false, character: identity.character, characterName: name, alignment: identity.alignment }
+}
+
+// The seats as a spectator may see them, or as one player may: `player` adds that seat's own
+// token to what everyone sees, and nothing else. `revealed` counts only once the game is over.
+export const spectatorSeats = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: readonly SeatId[],
+  player?: SeatId): readonly SeatView[] => {
   const over = g.clock.phase === 'over'
   const life = announcedLife(g, log)
   return seats.map(each => {
     const known = life.get(each.id)
-    // After the ending the grimoire is drawn clean: deaths and ghost votes belong to the game just played.
-    const seat = over ? { ...each, dead: false, ghostVote: false } : known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
-    if (over && revealed) return faceUp(seat)
+    // After the ending the deaths and ghost votes stay as the game left them, so the table reads
+    // who was alive at the end while the tokens are turned up.
+    const seat = known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
+    if (over && revealed.includes(seat.id)) return faceUp(seat)
+    if (seat.id === player) return ownToken(g, seat)
     if (isTraveller(g, seat.id)) return { ...publicFacts(seat), faceDown: false, character: seat.character, characterName: seat.characterName, veiled: true }
     return publicFacts(seat)
   })

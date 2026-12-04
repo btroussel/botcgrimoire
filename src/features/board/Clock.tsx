@@ -74,8 +74,7 @@ export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', al
   }, [startedAt, elapsedMs])
   // A long reading or a long phase name ("Préparation") takes its own line rather than truncating.
   const stacked = (elapsedMs !== undefined ? elapsedMs >= oneHour : overHour) || phase.length > 9
-  // The spectator view gives no play time, so it has no elapsed line.
-  const elapsedText = startedAt === undefined && elapsedMs === undefined ? null : <ElapsedReading startedAt={startedAt} elapsedMs={elapsedMs} />
+  const elapsedText = <ElapsedReading startedAt={startedAt} elapsedMs={elapsedMs} />
   // The chevron turns to point where the window is, rather than swapping glyphs.
   const chevron = onPress ? <div aria-hidden style={{ display: 'flex', transform: expanded ? 'rotate(180deg)' : 'none',
     transition: `transform ${durationFor(motion.duration.mark, reduced)}ms ${motion.css.ease}` }}>

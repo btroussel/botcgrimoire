@@ -53,7 +53,8 @@ import { useBoard } from './useBoard'
 import { useEdits } from './useEdits'
 import { EndGame } from './EndGame'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
-import { GameOverActions, actionsRoom } from './GameOverActions'
+import { watchSpectators } from '../../store/spectators'
+import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 
 export interface BoardHistoryProps {
@@ -79,6 +80,8 @@ const resultWidth = 560
 // The vote controls' height with a two-line title, which a laid-out room must leave clear at its
 // middle before they go there rather than dock at the foot.
 const votePanelHeight = 200
+const noSeats: readonly SeatId[] = []
+
 // Undo, the toolbar, the plaque and the bluffs hold the four corners of a live board. Replay has
 // no undo, so its corner keeps the ornament, and Exit replay stands where the toolbar was.
 const replayOrnaments = ['topLeft'] as const
@@ -251,8 +254,18 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // side then gives its foot up to them as a portrait one always does.
   const over = b.board?.clock.phase === 'over' && !b.lookingBack
   const winner = b.board?.clock.phase === 'over' ? b.board.result?.winner : undefined
+  // A finished game offers the reveal only while a spectator window is open on it, so a board
+  // nobody is watching stays as any finished game.
+  const [watched, setWatched] = useState(false)
+  useEffect(() => {
+    if (!over) return
+    const stop = watchSpectators(id, setWatched)
+    return () => { stop(); setWatched(false) }
+  }, [id, over])
+  const revealing = over && watched
+  const resultRoom = useMemo(() => revealing ? { width: actionsRoom.width, height: actionsRoom.height + revealHintRoom } : actionsRoom, [revealing])
   const actionsCentred = useMemo(() => over && !!winner && !phone
-    && fitsUnder(centreBoxes(placed(opened.ring), seatMetrics, resultWidth), actionsRoom), [over, winner, phone, placed, opened])
+    && fitsUnder(centreBoxes(placed(opened.ring), seatMetrics, resultWidth), resultRoom), [over, winner, phone, placed, opened, resultRoom])
   const actionsDocked = over && !actionsCentred
   const footDocked = actionsDocked && landscape
   const geometry = useMemo(() => footDocked ? boardGeometry({ ...measures, foot: true }) : opened, [footDocked, measures, opened])
@@ -302,6 +315,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // A second window needs a desktop to drag it on. A device with only a touch screen shows one
   // page at a time, and mirroring it would put the grimoire on the table's screen.
   const [secondWindow] = useState(() => globalThis.matchMedia?.('(any-pointer: fine)').matches === true)
+  const { reveal } = b
+  const revealSeat = useCallback((seat: SeatId) => reveal([seat]), [reveal])
+  const revealRest = useCallback(() => reveal('all'), [reveal])
   // One mode places new seats, turns the ring and moves single seats to where the players sat
   // down, after the draw or later, so the table can be laid out in one pass.
   const toggleArrange = useCallback(() => {
@@ -382,6 +398,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     if (back.length > 0 && live) e.appendAll(back)
   }
 
+  // After the ending a tap on a token shows it to the spectators, once, and its ring goes.
+  const unrevealed = live && over ? view.seats.filter(seat => !b.revealed.includes(seat.id)).map(seat => seat.id) : noSeats
+  const revealHint = revealing ? unrevealed.length > 0 ? t('board.revealHint') : '' : undefined
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
@@ -389,10 +408,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
-    onSpectators={secondWindow ? openSpectators : undefined} over={over} onReveal={b.reveal} revealed={b.revealed}
+    onSpectators={secondWindow ? openSpectators : undefined} over={over} onReveal={revealRest} revealed={unrevealed.length === 0}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
-  const actions = <GameOverActions t={t} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
+  const actions = <GameOverActions t={t} hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
 
   const table = (
     <View
@@ -437,6 +456,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
               {...(b.replay ? { lit: b.replay.steps[b.replay.at]!.seats } : {})}
               {...(turnAt ? { turnAt } : {})} turnDocked={turnDocked} onTurnSize={updateTurnSize}
               panelDocked={panelDocked} {...(panelAt ? { panelAt } : {})} deal={deal} showCards={live && !over}
+              {...(live && revealing ? { unrevealed, onReveal: revealSeat } : {})}
               {...(live ? { onAddReminder: addReminder, onRemoveReminder: removeReminder, onEditNote: editNote } : {})}
               {...(reminderTarget !== undefined ? { ringed: reminderTarget } : {})}
               {...(live && !arranging ? { onMoveReminder: moveReminder } : {})} {...(arranging && live && seatCount < maxSeats ? { onGap: addSeat } : {})}
@@ -446,7 +466,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           </View>
           {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
             boxes={resultBoxes} band={ring.band} left={(columnWidth - geometry.band.width) / 2}
-            {...(actionsCentred ? { actions: { node: actions, room: actionsRoom } } : {})}
+            {...(actionsCentred ? { actions: { node: actions, room: resultRoom } } : {})}
             top={geometry.fitted ? 0 : utilitiesHeight} /> : null}
         </View>
 
@@ -509,11 +529,11 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           hint={seatCount > 1 ? chosenSeat !== undefined ? t('board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
             : t('board.arrangeHint') : undefined}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
-        {actionsDocked ? <GameOverActions t={t} docked onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
+        {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}
         {/* A finished game offers what it has under the result. Its corner keeps More only where a
-            spectator view can be had, for that view and its reveal. */}
-        {live && (!over || secondWindow) ? <View onLayout={event => {
+            spectator view can be had or is open, for that view and its reveal. */}
+        {live && (!over || secondWindow || watched) ? <View onLayout={event => {
           const { width, height } = event.nativeEvent.layout
           setToolbarSize(sameSize({ width, height }))
         }}

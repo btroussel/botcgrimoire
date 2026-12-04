@@ -12,7 +12,7 @@ const seatLabels = page => page.locator('[data-seat-context-target]').evaluateAl
 // The spectator view is a second window the Storyteller opens for the table. It follows the game
 // as it is played and shows nothing the table does not know until the Storyteller turns the
 // grimoire up.
-test('the spectator view follows the game, hides every character, and shows the grimoire once it is revealed', async ({ page, context }) => {
+test('the spectator view follows the game, hides every character, and shows each token as it is revealed', async ({ page, context }) => {
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
   await button(page, 'Shuffle characters').click()
@@ -38,6 +38,16 @@ test('the spectator view follows the game, hides every character, and shows the 
   for (const character of characters) expect(text).not.toContain(character)
   await expect(spectators.getByRole('button')).toHaveCount(0)
 
+  // One player's view is the spectators' with their own token turned up, and nothing to tap.
+  const player = await context.newPage()
+  await open(player, `${new URL(page.url()).pathname}?view=player2`)
+  await expect(player.locator('[data-seat-context-target]')).toHaveCount(7)
+  const seen = await seatLabels(player)
+  expect(seen[1]).toMatch(/^Seat 2, ./)
+  expect(seen.filter((_, i) => i !== 1)).toEqual([1, 3, 4, 5, 6, 7].map(n => `Seat ${n}`))
+  await expect(player.getByRole('button')).toHaveCount(0)
+  await player.close()
+
   // The day, a death and a vote reach the spectators' window without a reload. A death at night
   // waits for the day, when the Storyteller reads it out.
   const theirSeat = index => spectators.locator('[data-seat-context-target]').nth(index).locator('[aria-label]').first()
@@ -47,6 +57,8 @@ test('the spectator view follows the game, hides every character, and shows the 
   await button(page, 'Mark dead').click()
   await page.keyboard.press('Escape')
   await expect(spectators.getByText('Night 1', { exact: true })).toBeVisible()
+  // The plaque reads how long the game has run, as the Storyteller's does.
+  await expect(spectators.getByText(/^\d+:\d\d$/)).toBeVisible()
   await expect(theirSeat(3)).toHaveAttribute('aria-label', 'Seat 4')
   await button(page, 'Night 1').click()
   await button(page, 'Start the day').click()
@@ -93,24 +105,48 @@ test('the spectator view follows the game, hides every character, and shows the 
   const theirs = spectators.locator('[data-seat-context-target]').nth(bare)
   await expect(theirs).not.toContainText(new RegExp(reminder, 'i'))
 
-  // The ending: the result shows, and the tokens stay face down, drawn clean, the dead too.
+  // The ending: the result shows, the tokens stay face down, and the dead stay dead.
   await button(page, 'More').click()
   await button(page, 'End game').click()
   await page.getByRole('dialog', { name: 'End game' }).getByRole('button', { name: 'Evil wins', exact: true }).click()
   await expect(spectators.getByRole('status').filter({ hasText: 'Evil wins' })).toBeVisible()
-  expect(await seatLabels(spectators)).toEqual(Array.from({ length: 7 }, (_, i) => `Seat ${i + 1}`))
-  // The Storyteller's own board is as any finished game: in its colours, and a tap opens the seat's menu.
-  await expect(seat(page, 1)).toHaveAttribute('aria-label', dealt[1])
+  expect(await seatLabels(spectators)).toEqual(Array.from({ length: 7 }, (_, i) => i === 3 ? 'Seat 4, Dead' : `Seat ${i + 1}`))
+  // While the spectators' window is open, the Storyteller's board says a tap reveals a token.
+  // Its tokens keep their colours and their reminders stay as they are.
+  const hint = page.getByText('Tap a token to reveal it to the spectators', { exact: true })
+  await expect(hint).toBeVisible()
+  await expect(seat(page, 1)).toHaveAttribute('aria-label', `${dealt[1]}. Reveal Seat 2`)
   await expect(chip).toHaveAttribute('aria-label', `Remove ${reminder}`)
 
-  // One action turns the grimoire up, reminders with it, and it is done once.
+  // A tap shows that one token, and from then on a tap opens the seat's menu.
+  await seat(page, 1).click()
+  await expect(seat(page, 1)).toHaveAttribute('aria-label', dealt[1])
+  await expect(theirSeat(1)).toHaveAttribute('aria-label', new RegExp(`^${dealt[1]}`))
+  await expect(theirSeat(0)).toHaveAttribute('aria-label', 'Seat 1')
+  await seat(page, 1).click()
+  await expect(page.locator('[role="group"][data-layer]')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  // More shows all that are left, reminders with their tokens, and then has nothing to reveal.
   await button(page, 'More').click()
   await button(page, 'Reveal to spectators').click()
   await expect.poll(async () => (await seatLabels(spectators)).map(label => label.split(', ').slice(0, 2).join(', ')))
     .toEqual(dealt.map(label => label.split(', ').slice(0, 2).join(', ')))
   await expect(theirs).toContainText(new RegExp(reminder, 'i'))
+  await expect(hint).toHaveCount(0)
   await button(page, 'More').click()
   await expect(button(page, 'Reveal to spectators')).toBeDisabled()
+  await page.keyboard.press('Escape')
+
+  // Once the spectators' window closes the board is as any finished game.
+  await spectators.close()
+  await button(page, 'Undo').click()
+  await button(page, 'More').click()
+  await button(page, 'End game').click()
+  await page.getByRole('dialog', { name: 'End game' }).getByRole('button', { name: 'Evil wins', exact: true }).click()
+  await expect(button(page, 'Play again')).toBeVisible()
+  await expect(seat(page, 1)).toHaveAttribute('aria-label', dealt[1])
+  await expect(hint).toHaveCount(0)
 })
 
 test.describe('on a phone', () => {

@@ -16,6 +16,8 @@
   "evilWins": "De onda vinner",
   "spectatorView": "Åskådarvy",
   "revealToSpectators": "Visa för åskådare",
+  "revealSeat": "Visa {name}",
+  "revealHint": "Tryck på en bricka för att visa den för åskådarna",
   "alive": "Levande",
   "dead": "Död",
   "markDead": "Markera död",

@@ -62,22 +62,25 @@ already knows:
   A death at night is news only once the Storyteller announces it, so by night each seat shows its
   life as it was at dusk, and the night's deaths show when the Storyteller starts the day.
 - The day's nominations, the block and the count while the Storyteller has it open.
-- The phase, how many are alive and the day's discussion timer.
+- The phase, how long the game has run, how many are alive and the day's discussion timer.
 - A Traveller's character, which is announced when they join, with its art in grey on an
   ordinary token: their side is secret, and a Traveller's art comes only in a good or an evil
   colour. The same drawing is greyed whatever the side, since the grey of the blue one is lighter
   than the grey of the red one.
 
-Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller can
-turn the grimoire up, all of it at once, and only then does a seat show its token, its side and
-its reminders; a note never shows. The grimoire turned up is drawn clean, with no death or ghost
-vote, as it is laid out when a game is talked over. Showing it is display, so it records no event
-and undo leaves it alone. A new fact for the table is added to the allowlist on purpose, never by
+Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller
+turns seats face up one by one, or the rest at once, and only then does a seat show its token,
+its side and its reminders; a note never shows. The deaths and ghost votes stay as the game left
+them, so the table reads who was alive at the end. Showing a token is display,
+so it records no event and undo leaves it alone. A new fact for the table is added to the allowlist on purpose, never by
 drawing the Storyteller's board in a second place.
 
-A spectator is the audience an event calls `all`. A view for one player would be that allowlist
-plus what the events addressed to their seat told them, under an address of its own, which is why
-this one is named for spectators and not for players.
+One player's view is the same allowlist with one addition, their own token as they believe it:
+a Drunk sees the character they were shown, and a Lunatic or a Marionette the side they think
+they are on, as on the draw and the cards. It adds nothing else. What a player is told at night
+is not recorded, every event's audience is the Storyteller, and who else is evil is for the
+Storyteller to tell, so none of that can show. It is a window on the Storyteller's device like
+the spectators', reached by its address alone until a player's own device can open it.
 
 ## Boundaries
 

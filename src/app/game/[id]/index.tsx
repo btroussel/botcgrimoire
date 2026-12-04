@@ -45,8 +45,11 @@ export default function GameRoute() {
     setDealing(!away && deal === '1')
   }
   // The spectator view is a second window on the same game, for a screen the table watches. The
-  // parameter names whose view it is, so one player's view can take another value later.
-  if (view === 'spectator') return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={timer} /></Suspense>
+  // parameter names whose view it is: `spectator`, or `player3` for the player in the third seat.
+  const player = /^player([1-9]\d?)$/.exec(view ?? '')?.[1]
+  if (view === 'spectator' || player) {
+    return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={timer} {...(player ? { player: Number(player) } : {})} /></Suspense>
+  }
   if (discovery) return <Suspense fallback={null}><DiscoveryScreen key={id} id={id} cursor={discovery} /></Suspense>
   if (draw) return <Suspense fallback={null}><DrawScreen key={id} id={id} cursor={draw} /></Suspense>
   return (

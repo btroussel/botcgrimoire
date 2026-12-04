@@ -16,6 +16,8 @@
   "evilWins": "Evil wins",
   "spectatorView": "Spectator view",
   "revealToSpectators": "Reveal to spectators",
+  "revealSeat": "Reveal {name}",
+  "revealHint": "Tap a token to reveal it to the spectators",
   "alive": "Alive",
   "dead": "Dead",
   "markDead": "Mark dead",

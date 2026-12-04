@@ -1,5 +1,5 @@
 import type { Payload } from '../../engine'
-import { asEventId } from '../../engine'
+import { asEventId, asSeatId } from '../../engine'
 import { addTraveller, exile, game, kill, nominate, token, vote } from '../../engine/testing/board'
 import { boardView } from './board'
 import { openVote, spectatorSeats } from './spectator'
@@ -21,7 +21,7 @@ describe('the spectator view of the seats', () => {
       token('storyteller', 'note/', 'Dan', 'Saw the Imp'),
       kill('Eve'),
     ]).day([nominate('Ann', 'Bob')]).build()
-    const seats = spectatorSeats(g, log, boardView(g, log, 'en').seats, false)
+    const seats = spectatorSeats(g, log, boardView(g, log, 'en').seats, [])
     for (const seat of seats) {
       expect(seat).toMatchObject({ character: '', characterName: '', chips: [], faceDown: true })
       expect(seat.veiled).toBeUndefined()
@@ -36,52 +36,80 @@ describe('the spectator view of the seats', () => {
 
   test('a Traveller shows their character in grey, since either colour would tell their side', () => {
     const { g, log, id } = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'evil')]).build()
-    const gus = spectatorSeats(g, log, boardView(g, log, 'en').seats, false).find(seat => seat.id === id('Gus'))
+    const gus = spectatorSeats(g, log, boardView(g, log, 'en').seats, []).find(seat => seat.id === id('Gus'))
     expect(gus).toMatchObject({ character: 'gunslinger', characterName: 'Gunslinger', faceDown: false, veiled: true, chips: [] })
     expect(JSON.stringify(gus)).not.toContain('evil')
     // The grey of the good drawing is lighter than the grey of the evil one, so both sides must
     // reach the screen as the very same seat.
     const good = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'good')]).build()
-    expect(spectatorSeats(good.g, good.log, boardView(good.g, good.log, 'en').seats, false).find(seat => seat.id === good.id('Gus'))).toEqual(gus)
+    expect(spectatorSeats(good.g, good.log, boardView(good.g, good.log, 'en').seats, []).find(seat => seat.id === good.id('Gus'))).toEqual(gus)
   })
 
-  test('the grimoire turned up shows every token, its side and its reminders, and never a note', () => {
+  test('a token turned up shows its character, its side and its reminders, and never a note', () => {
     const { g, log, id } = table().night(1, [
       token('Bob', 'poisoner/Poisoned', 'Cat'),
       token('storyteller', 'note/', 'Cat', 'Probably the Drunk'),
       addTraveller('Gus', 'gunslinger', 5, 'evil'),
     ]).add(() => ended).build()
     const view = boardView(g, log, 'en').seats
-    const seats = spectatorSeats(g, log, view, true)
-    expect(seats.every(seat => seat.faceDown === false && seat.veiled === undefined)).toBe(true)
-    expect(seats.find(seat => seat.id === id('Bob'))).toMatchObject({ character: 'poisoner', alignment: 'evil' })
-    expect(seats.find(seat => seat.id === id('Gus'))).toMatchObject({ character: 'gunslinger', alignment: 'evil' })
+    const seats = spectatorSeats(g, log, view, [id('Bob'), id('Cat'), id('Gus')])
+    expect(seats.find(seat => seat.id === id('Bob'))).toMatchObject({ character: 'poisoner', alignment: 'evil', faceDown: false })
+    expect(seats.find(seat => seat.id === id('Gus'))).toMatchObject({ character: 'gunslinger', alignment: 'evil', faceDown: false })
+    expect(seats.find(seat => seat.id === id('Gus'))?.veiled).toBeUndefined()
     // The Drunk shows who they thought they were, and the reminder placed on them.
     const cat = seats.find(seat => seat.id === id('Cat'))!
     expect(cat.character).toBe('drunk')
     expect(cat.chips.map(chip => chip.label)).toEqual(['Empath', 'Poisoned'])
-    // Until then the ending shows nothing more than the game did.
-    expect(spectatorSeats(g, log, view, false).filter(seat => seat.character !== '').map(seat => seat.name)).toEqual(['Gus'])
+    // A seat not turned up yet stays as it was, and so does every seat until one is.
+    expect(seats.find(seat => seat.id === id('Ann'))).toMatchObject({ character: '', faceDown: true, chips: [] })
+    expect(spectatorSeats(g, log, view, []).filter(seat => seat.character !== '').map(seat => seat.name)).toEqual(['Gus'])
   })
 
   test('a death at night shows once the Storyteller starts the day', () => {
     const night = table().night(1).day([kill('Dan')]).night(2, [kill('Eve'), addTraveller('Gus', 'gunslinger', 5, 'evil')])
     const { g, log, id } = night.build()
-    const seats = spectatorSeats(g, log, boardView(g, log, 'en').seats, false)
+    const seats = spectatorSeats(g, log, boardView(g, log, 'en').seats, [])
     const life = (name: string) => seats.find(seat => seat.id === id(name))?.dead
     expect([life('Dan'), life('Eve'), life('Gus')]).toEqual([true, false, false])
     const dawn = night.day().build()
-    expect(spectatorSeats(dawn.g, dawn.log, boardView(dawn.g, dawn.log, 'en').seats, false).find(seat => seat.id === id('Eve'))?.dead).toBe(true)
+    expect(spectatorSeats(dawn.g, dawn.log, boardView(dawn.g, dawn.log, 'en').seats, []).find(seat => seat.id === id('Eve'))?.dead).toBe(true)
   })
 
-  test('after the ending every seat is drawn clean, with no death or ghost vote', () => {
-    const { g, log } = table().night(1, [kill('Eve')]).day([kill('Dan')]).add(() => ended).build()
-    expect(spectatorSeats(g, log, boardView(g, log, 'en').seats, false).every(seat => !seat.dead && !seat.ghostVote)).toBe(true)
+  test('after the ending the deaths and ghost votes stay, on a token face down or turned up', () => {
+    const { g, log, id } = table().night(1, [kill('Eve')]).day([kill('Dan')]).add(() => ended).build()
+    const seats = spectatorSeats(g, log, boardView(g, log, 'en').seats, [id('Dan')])
+    expect(seats.filter(seat => seat.dead).map(seat => seat.name)).toEqual(['Dan', 'Eve'])
+    expect(seats.find(seat => seat.id === id('Dan'))).toMatchObject({ character: 'chef', faceDown: false, dead: true, ghostVote: true })
+    expect(seats.find(seat => seat.id === id('Eve'))).toMatchObject({ character: '', faceDown: true, dead: true, ghostVote: true })
   })
 
   test('a reveal counts only once the game is over', () => {
-    const { g, log } = table().night(1).build()
-    expect(spectatorSeats(g, log, boardView(g, log, 'en').seats, true).every(seat => seat.character === '')).toBe(true)
+    const { g, log, id } = table().night(1).build()
+    expect(spectatorSeats(g, log, boardView(g, log, 'en').seats, [id('Ann')]).every(seat => seat.character === '')).toBe(true)
+  })
+})
+
+describe('one player\'s view', () => {
+  test('adds their own token as they believe it, and nothing else', () => {
+    const { g, log, id } = table().night(1, [token('Bob', 'poisoner/Poisoned', 'Cat')]).build()
+    const view = boardView(g, log, 'en').seats
+    const public_ = spectatorSeats(g, log, view, [])
+    const ann = spectatorSeats(g, log, view, [], id('Ann'))
+    expect(ann.find(seat => seat.id === id('Ann'))).toMatchObject({ character: 'imp', characterName: 'Imp', alignment: 'evil', faceDown: false, chips: [] })
+    expect(ann.filter(seat => seat.id !== id('Ann'))).toEqual(public_.filter(seat => seat.id !== id('Ann')))
+    // The Drunk sees the character they were shown and its side: never the Drunk, nor a reminder on them.
+    const cat = spectatorSeats(g, log, view, [], id('Cat')).find(seat => seat.id === id('Cat'))
+    expect(cat).toMatchObject({ character: 'empath', characterName: 'Empath', alignment: 'good', faceDown: false, chips: [] })
+    expect(JSON.stringify(cat)).not.toMatch(/drunk|poison/i)
+  })
+
+  test('a seat that is not at the table adds nothing, and the reveal shows their true token', () => {
+    const playing = table().night(1).build()
+    const view = boardView(playing.g, playing.log, 'en').seats
+    expect(spectatorSeats(playing.g, playing.log, view, [], asSeatId('nobody'))).toEqual(spectatorSeats(playing.g, playing.log, view, []))
+    const { g, log, id } = table().night(1).add(() => ended).build()
+    const cat = spectatorSeats(g, log, boardView(g, log, 'en').seats, [id('Cat')], id('Cat')).find(seat => seat.id === id('Cat'))
+    expect(cat).toMatchObject({ character: 'drunk', faceDown: false })
   })
 })
 

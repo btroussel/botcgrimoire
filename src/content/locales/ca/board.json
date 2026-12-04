@@ -16,6 +16,8 @@
   "evilWins": "Guanyen els malvats",
   "spectatorView": "Vista d'espectador",
   "revealToSpectators": "Revela als espectadors",
+  "revealSeat": "Revela {name}",
+  "revealHint": "Toca una fitxa per revelar-la als espectadors",
   "alive": "Viu",
   "dead": "Mort",
   "markDead": "Marca com a mort",

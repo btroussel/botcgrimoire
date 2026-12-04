@@ -19,6 +19,7 @@ import {
   sameRecord,
 } from './db'
 import { asCharacterId } from '../content'
+import { asSeatId } from '../engine'
 import { InvalidSavedGame, newGame, serialize } from './saved'
 import type { SavedGame } from './saved'
 import { append, openSession } from './session'
@@ -40,7 +41,8 @@ describe('two windows writing one game', () => {
     const different = edited(start, ['chef'], 1)
     expect(sameRecord(start, different)).toBe(false)
     // The reveal moves no other field, so it has to count by itself for a second window to follow it.
-    expect(sameRecord(start, { ...start, revealed: true })).toBe(false)
+    expect(sameRecord(start, { ...start, revealed: [asSeatId('Ann')] })).toBe(false)
+    expect(sameRecord({ ...start, revealed: [asSeatId('Ann')] }, { ...start, revealed: [asSeatId('Ann')] })).toBe(true)
   })
 
   test('a write lands while the stored copy is the one the window built on, and each landing moves that on', async () => {

@@ -16,6 +16,8 @@
   "evilWins": "Le Mal gagne",
   "spectatorView": "Vue spectateur",
   "revealToSpectators": "Révéler aux spectateurs",
+  "revealSeat": "Révéler {name}",
+  "revealHint": "Touchez un jeton pour le révéler aux spectateurs",
   "alive": "En vie",
   "dead": "Mort",
   "markDead": "Marquer mort",

@@ -16,6 +16,8 @@
   "evilWins": "Ganan los malvados",
   "spectatorView": "Vista de espectador",
   "revealToSpectators": "Revelar a los espectadores",
+  "revealSeat": "Revelar a {name}",
+  "revealHint": "Toca una ficha para revelarla a los espectadores",
   "alive": "Vivo",
   "dead": "Muerto",
   "markDead": "Marcar muerto",

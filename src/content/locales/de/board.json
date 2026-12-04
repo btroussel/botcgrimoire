@@ -16,6 +16,8 @@
   "evilWins": "Böse gewinnt",
   "spectatorView": "Zuschaueransicht",
   "revealToSpectators": "Für Zuschauer aufdecken",
+  "revealSeat": "{name} aufdecken",
+  "revealHint": "Tippe auf ein Plättchen, um es den Zuschauern zu zeigen",
   "alive": "Lebendig",
   "dead": "Tot",
   "markDead": "Als tot markieren",

@@ -14,7 +14,9 @@ import type { SeatId } from '../../engine'
 import type { GameId } from '../../store'
 import { useStore } from '../../store'
 import { phaseLabel } from '../../store/gameSummary'
+import { elapsedClockStart, elapsedPlayTime, gameClock } from '../../store/gameTiming'
 import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
+import { announceSpectator } from '../../store/spectators'
 import { BoardInteractionProvider } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
@@ -32,6 +34,7 @@ import { VictoryAnnouncement } from './VictoryAnnouncement'
 
 // The Storyteller's corners hold controls; this view has none but the plaque.
 const noControl = { width: 0, height: 0 }
+const noSeats: readonly SeatId[] = []
 const noOrnaments = [] as const
 // As on the Storyteller's board.
 const resultWidth = 560
@@ -39,15 +42,19 @@ const voteHeight = 150
 
 // The route hands over the day's discussion timer, as it does to the Storyteller's board: it reads
 // the saved timer, so the table watches the same countdown.
-export const SpectatorBoard = ({ id, timer }: { readonly id: string; readonly timer?: ReactNode }) => (
+// `player` is a seat's number round the ring: the view of the player who sits there, which is
+// the spectators' with their own token turned up. A number no seat has shows the spectators' view.
+export const SpectatorBoard = ({ id, timer, player }: { readonly id: string; readonly timer?: ReactNode; readonly player?: number }) => (
   <BoardInteractionProvider>
-    <Spectator id={id as GameId} timer={timer} />
+    <Spectator id={id as GameId} timer={timer} player={player} />
   </BoardInteractionProvider>
 )
 
 const noBallot = () => undefined
+// The Storyteller's window saves play time every 30 seconds; a little longer than that without a save is a pause.
+const playTimeSilence = 45_000
 
-const Spectator = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNode }) => {
+const Spectator = ({ id, timer, player }: { readonly id: GameId; readonly timer: ReactNode; readonly player: number | undefined }) => {
   const store = useStore()
   const focused = useIsFocused()
   const insets = useSafeAreaInsets()
@@ -70,14 +77,34 @@ const Spectator = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNo
   const t = store.t
   const board = open ? store.board : undefined
   const log = open ? session?.game.log : undefined
-  const revealed = open && session?.game.revealed === true
+  const revealed = (open ? session?.game.revealed : undefined) ?? noSeats
+  // The Storyteller's board offers the reveal only while a window like this one is open on the game.
+  useEffect(() => announceSpectator(id), [id])
   // The count shows while the Storyteller has it open, which their window says as it changes.
   const watchBallot = useCallback((changed: () => void) => watchOpenBallot(id, changed), [id])
   const ballot = useSyncExternalStore(watchBallot, () => readOpenBallot(id), noBallot)
   const locale = store.settings.locale
   const view = useMemo(() => (board && log ? boardView(board, log, locale) : undefined), [board, log, locale])
-  const seats = useMemo(() => (board && view && log ? spectatorSeats(board, log, view.seats, revealed) : []), [board, view, log, revealed])
+  const own = player !== undefined ? board?.seats[player - 1]?.id : undefined
+  const seats = useMemo(() => (board && view && log ? spectatorSeats(board, log, view.seats, revealed, own) : []), [board, view, log, revealed, own])
+  // The ring that says which seat is theirs.
+  const mine = useMemo(() => (own !== undefined ? [own] : noSeats), [own])
   const vote = useMemo(() => (board ? openVote(board, ballot) : undefined), [board, ballot])
+
+  // How long the game has run, as the Storyteller's plaque reads it. This window records no play
+  // time: the Storyteller's saves it at least every half minute while the game is on their screen,
+  // so the reading here ticks on from the last save, and stops once none has come for longer than
+  // that, which means their clock is paused.
+  const game = open ? session?.game : undefined
+  const savedAt = game?.playTime.at(-1)?.end
+  const [stalledAt, setStalledAt] = useState<number>()
+  useEffect(() => {
+    if (savedAt === undefined) return
+    const handle = setTimeout(() => setStalledAt(savedAt), Math.max(0, savedAt + playTimeSilence - Date.now()))
+    return () => clearTimeout(handle)
+  }, [savedAt])
+  const played = useMemo(() => (game && log ? elapsedPlayTime(game, log, gameClock(log).endedAt) : undefined), [game, log])
+  const playingSince = game && savedAt !== undefined && stalledAt !== savedAt ? elapsedClockStart(game, savedAt) : undefined
 
   const width = window.width - insets.left - insets.right
   const height = Math.max(0, window.height - insets.top - insets.bottom)
@@ -109,8 +136,12 @@ const Spectator = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNo
   const voteWidth = centrePanelWidth(ring.band.width, ring.size)
   const voteAt = vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
     : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined
-  // The plaque keeps the count the game ended on, though a finished game draws every token clean.
-  const alive = board.clock.phase === 'over' ? board.seats.filter(seat => seat.alive).length : seats.filter(seat => !seat.dead).length
+  const alive = seats.filter(seat => !seat.dead).length
+  // As on the Storyteller's plaque: the result is on the board, so the plaque keeps the phase the game ended in.
+  const ended = winner ? log?.findLast(event => event.kind === 'phase' && event.to !== 'over') : undefined
+  const status = winner ? ended?.kind === 'phase' && ended.to !== 'over' ? ended.to : 'setup' : board.clock.phase
+  const statusLabel = status === 'over' ? phaseLabel(board.clock, t) : status === 'setup' ? t('board.setup')
+    : t(status === 'day' ? 'board.day' : 'board.night', { n: board.clock.night })
 
   return (
     <PageEnter>
@@ -120,7 +151,7 @@ const Spectator = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNo
           <View style={{ width: geometry.columnWidth, height }}>
             <View style={{ height: top }} />
             <View style={styles.ring}>
-              <SeatRing seats={seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly
+              <SeatRing seats={seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly lit={mine}
                 {...(vote ? { hands: vote.hands } : {})} />
             </View>
             {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
@@ -132,9 +163,10 @@ const Spectator = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNo
         </View>
         <View onLayout={event => setClockHeight(event.nativeEvent.layout.height)}
           style={[styles.clock, { right: insets.right + space.md, bottom: insets.bottom + space.md }]}>
-          <Clock width={geometry.clockWidth} phase={phaseLabel(board.clock, t)}
-            phaseIcon={board.clock.phase === 'day' ? 'sun' : board.clock.phase === 'night' ? 'order' : 'setup'}
+          <Clock width={geometry.clockWidth} phase={statusLabel}
+            phaseIcon={status === 'day' ? 'sun' : status === 'night' ? 'order' : 'setup'}
             aliveLabel={t('board.aliveCount', { alive, total: board.seats.length })}
+            {...(playingSince !== undefined ? { startedAt: playingSince } : { elapsedMs: played ?? 0 })}
             timer={board.clock.phase === 'day' ? timer : null} />
         </View>
       </View>

@@ -282,27 +282,27 @@ describe('the reveal after the ending', () => {
   const played = () => appendAll(start(), seats, 1001)
   const over = () => append(played(), { kind: 'endGame', winner: 'good' }, 1002)
 
-  test('turns the grimoire up only once the game is over, once, and records no event', () => {
+  test('turns seats face up only once the game is over, each once, and only seats at the table', () => {
     const playing = played()
-    expect(reveal(playing)).toBe(playing)
+    expect(reveal(playing, [asSeatId('Ann')])).toBe(playing)
     const ended = over()
-    const shown = reveal(ended)
-    expect(shown.game.revealed).toBe(true)
+    const shown = reveal(reveal(ended, [asSeatId('Ann')]), [asSeatId('Ann'), asSeatId('Bob'), asSeatId('Zed')])
+    expect(shown.game.revealed).toEqual(['Ann', 'Bob'])
     expect(shown.game.log).toBe(ended.game.log)
-    expect(reveal(shown)).toBe(shown)
+    expect(reveal(shown, [asSeatId('Bob')])).toBe(shown)
   })
 
   test('survives edits after the ending and a save, and goes with the ending it belongs to', () => {
-    const shown = reveal(over())
+    const shown = reveal(over(), [asSeatId('Ann')])
     const edited = append(shown, { kind: 'renameSeat', seat: asSeatId('Bob'), name: 'Rob' }, 1003)
-    expect(edited.game.revealed).toBe(true)
-    expect(undo(edited, 1004).game.revealed).toBe(true)
-    expect(deserialize(serialize(edited.game)).revealed).toBe(true)
+    expect(edited.game.revealed).toEqual(['Ann'])
+    expect(undo(edited, 1004).game.revealed).toEqual(['Ann'])
+    expect(deserialize(serialize(edited.game)).revealed).toEqual(['Ann'])
     expect(undo(shown, 1005).game.revealed).toBeUndefined()
   })
 
-  test('a saved reveal that is anything but the flag is refused', () => {
-    expect(() => deserialize(serialize({ ...over().game, revealed: ['Ann'] as unknown as true }))).toThrow()
+  test('a saved list of anything but seat ids is refused', () => {
+    expect(() => deserialize(serialize({ ...over().game, revealed: [asSeatId('')] }))).toThrow()
   })
 })
 

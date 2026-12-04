@@ -16,6 +16,8 @@
   "evilWins": "Paha voittaa",
   "spectatorView": "Katsojanäkymä",
   "revealToSpectators": "Paljasta katsojille",
+  "revealSeat": "Paljasta {name}",
+  "revealHint": "Napauta merkkiä paljastaaksesi sen katsojille",
   "alive": "Elossa",
   "dead": "Kuollut",
   "markDead": "Merkitse kuolleeksi",
