@@ -1,6 +1,6 @@
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, HTMLAttributes, ReactNode, SetStateAction } from 'react'
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import type { TextStyle } from 'react-native'
 
 import type { CharacterId, NightMarker, Team } from '../../content'
@@ -8,6 +8,7 @@ import { asCharacterId, character, gameText, scriptName, scriptRules } from '../
 import { useStore } from '../../store'
 import { jinxesAmong, listed, nightOrders, sheetTeams, teamLabels } from '../../store/scriptSheet'
 import { AbilityText } from '../../ui/AbilityText'
+import { Art } from '../../ui/Art'
 import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { referenceCompactWidth, referenceTabWidth } from './boardLayout'
@@ -79,11 +80,17 @@ const tabTuck = 6
 // The sheet and its tabs round their outer corners alike.
 const paperRadius = 7
 const phoneRoleName = { fontSize: 14, lineHeight: 20 }
+
+// One ResizeObserver shared by every row in the open reference sheet instead of one per row.
+type ObserveResize = (elements: readonly HTMLElement[], onResize: () => void) => () => void
+const ResizeRegistryContext = createContext<ObserveResize | undefined>(undefined)
+
 // Descriptions begin beyond the compact opening, so the paper's edge reveals them naturally.
 const ReferenceDescription = ({ expansion, width, children }: {
   readonly expansion: number; readonly width: number; readonly children: ReactNode
 }) => {
   const content = useRef<HTMLDivElement>(null)
+  const observe = useContext(ResizeRegistryContext)
   const [heights, setHeights] = useState({ compact: 42, full: 42 })
   useLayoutEffect(() => {
     const text = content.current
@@ -95,11 +102,12 @@ const ReferenceDescription = ({ expansion, width, children }: {
       setHeights(previous => previous.compact === compact && previous.full === full ? previous : { compact, full })
     }
     measure()
+    if (observe) return observe([text, identity], measure)
     const observer = new ResizeObserver(measure)
     observer.observe(text)
     observer.observe(identity)
     return () => observer.disconnect()
-  }, [])
+  }, [observe])
   // Start at the space the identity already needs. Only the extra description height grows.
   const height = heights.compact + (heights.full - heights.compact) * expansion
   return <div aria-hidden={expansion === 0} style={{ width, boxSizing: 'border-box', flexShrink: 0, minWidth: 0, height,
@@ -126,10 +134,11 @@ interface Player {
   readonly alive: boolean
 }
 
-// The sheet stays mounted while closed and its store re-renders it on every edit, so each row
-// redraws only when its own text, players or the paper's opening change.
+const noPlayers: readonly Player[] = []
+
+// Each row redraws only when its own text, players or the paper's opening change.
 const samePlayers = (a: readonly Player[], b: readonly Player[]) =>
-  a.length === b.length && a.every((player, i) => player.id === b[i]!.id && player.name === b[i]!.name && player.alive === b[i]!.alive)
+  a === b || (a.length === b.length && a.every((player, i) => player.id === b[i]!.id && player.name === b[i]!.name && player.alive === b[i]!.alive))
 const sameLayout = (a: RowLayout, b: RowLayout) => (Object.keys(a) as (keyof RowLayout)[]).every(key => a[key] === b[key])
 const sameRow = <P extends { readonly layout: RowLayout; readonly players: readonly Player[] }>(a: P, b: P) =>
   (Object.keys(a) as (keyof P)[]).every(key => key === 'players' ? samePlayers(a.players, b.players)
@@ -194,7 +203,7 @@ const CharacterRow = memo(function CharacterRow({ layout, id, team, name, abilit
   return <Row layout={layout} picked={picked} onPress={() => onPick(id)}
     identity={<>
       <View style={[styles.art, { width: layout.artSize }]}>
-        <CharacterIcon id={id} team={team} size={layout.artSize} />
+        <CharacterIcon id={id} team={team} size={layout.artSize} lazy />
       </View>
       <Name label={name} color={palette.teamOnPaper[team]} players={players} deadLabel={deadLabel} phone={layout.phone} />
     </>}
@@ -218,14 +227,14 @@ interface NightRowProps {
 }
 
 const NightRow = memo(function NightRow({ layout, id: entry, label, character: id, marker, instruction, players, deadLabel, picked, onPick }: NightRowProps) {
-  const parts = nightInstruction(instruction).filter(part => part.kind !== 'reminder')
+  const parts = useMemo(() => nightInstruction(instruction).filter(part => part.kind !== 'reminder'), [instruction])
   const art = marker !== undefined ? nightMarkerArt[marker] : undefined
   const { artSize } = layout
   return <Row layout={layout} picked={picked} onPress={() => onPick(entry)}
     identity={<>
       <View style={[styles.art, { width: artSize }]}>
-        {id ? <CharacterIcon id={id} size={artSize} /> : art !== undefined ?
-          <Image source={art} style={{ width: artSize, height: artSize }} /> : null}
+        {id ? <CharacterIcon id={id} size={artSize} lazy /> : art !== undefined ?
+          <Art source={art} style={{ width: artSize, height: artSize }} /> : null}
       </View>
       <Name label={label} color={id ? palette.teamOnPaper[character(id).team] : palette.ink} players={players} deadLabel={deadLabel} phone={layout.phone} />
     </>}
@@ -262,6 +271,7 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
   const [lastTab, setLastTab] = useState<ReferenceTab>('characters')
   if (tab && tab !== lastTab) setLastTab(tab)
   const shownTab = tab ?? lastTab
+  const open = tab !== null || width > 0
   const close = useCallback(() => {
     if (tab) tabElements.current?.querySelector<HTMLElement>(`[id="${tabId}-${tab}"]`)?.focus()
     onTabChange(null)
@@ -279,18 +289,68 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
     document.addEventListener('keydown', dismiss, true)
     return () => document.removeEventListener('keydown', dismiss, true)
   }, [tab, close])
+
+  // One shared ResizeObserver for all description rows while the sheet is open.
+  const resizeCallbacks = useRef(new Map<Element, () => void>())
+  const resizeObserver = useRef<ResizeObserver | undefined>(undefined)
+  useEffect(() => () => {
+    resizeObserver.current?.disconnect()
+    resizeObserver.current = undefined
+    resizeCallbacks.current.clear()
+  }, [])
+  const observeResize = useCallback<ObserveResize>((elements, onResize) => {
+    if (!resizeObserver.current) {
+      resizeObserver.current = new ResizeObserver(entries => {
+        const fired = new Set<() => void>()
+        for (const entry of entries) {
+          const cb = resizeCallbacks.current.get(entry.target)
+          if (cb && !fired.has(cb)) { fired.add(cb); cb() }
+        }
+      })
+    }
+    const observer = resizeObserver.current
+    for (const el of elements) {
+      resizeCallbacks.current.set(el, onResize)
+      observer.observe(el)
+    }
+    return () => {
+      for (const el of elements) {
+        resizeCallbacks.current.delete(el)
+        observer.unobserve(el)
+      }
+    }
+  }, [])
+
   const script = board?.script
   const locale = settings.locale
-  const text = useMemo(() => gameText(locale), [locale])
-  const list = useMemo(() => script ? listed(script, locale) : [], [script, locale])
-  const rules = useMemo(() => script ? scriptRules(script) : [], [script])
-  const recorded = useMemo(() => board ? recordedCharacters(board) : new Set<CharacterId>(), [board])
+  const text = useMemo(() => (open ? gameText(locale) : undefined), [open, locale])
+  const list = useMemo(() => (open && script ? listed(script, locale) : []), [open, script, locale])
+  const rules = useMemo(() => (open && script ? scriptRules(script) : []), [open, script])
+  const recorded = useMemo(() => (open && board ? recordedCharacters(board) : new Set<CharacterId>()), [open, board])
   const shownList = useMemo(() => filters.characters === 'all' ? list : list.filter(row => recorded.has(row.id)), [filters.characters, list, recorded])
-  const jinxes = useMemo(() => jinxesAmong(shownList, locale), [shownList, locale])
+  const jinxes = useMemo(() => (open && shownTab === 'characters' ? jinxesAmong(shownList, locale) : []), [open, shownTab, shownList, locale])
   const teams = useMemo(() => teamLabels(t), [t])
-  const orders = useMemo(() => script ? nightOrders(script, list, locale, marker => t(markerKeys[marker])) : { first: [], other: [] }, [script, list, locale, t])
+  const orders = useMemo(() => (open && shownTab !== 'characters' && script
+    ? nightOrders(script, list, locale, marker => t(markerKeys[marker]))
+    : { first: [], other: [] }), [open, shownTab, script, list, locale, t])
   const night = shownTab === 'other' ? 'other' : 'first'
-  const entries = useMemo(() => board ? nightEntries(board, night, orders, text, filters.night) : [], [board, night, orders, text, filters.night])
+  const entries = useMemo(() => (open && shownTab !== 'characters' && board && text
+    ? nightEntries(board, night, orders, text, filters.night)
+    : []), [open, shownTab, board, night, orders, text, filters.night])
+  const seats = board?.seats
+  const playersByChar = useMemo(() => {
+    const map = new Map<CharacterId, Player[]>()
+    if (!open || !seats) return map
+    for (const seat of seats) {
+      const player: Player = { id: seat.id, name: seat.name, alive: seat.alive }
+      for (const id of seatCharacters(seat)) {
+        const listForChar = map.get(id)
+        if (listForChar) listForChar.push(player)
+        else map.set(id, [player])
+      }
+    }
+    return map
+  }, [open, seats])
   const pick = useCallback((id: string) =>
     setPicked(previous => ({ ...previous, [shownTab]: previous[shownTab] === id ? undefined : id })), [shownTab])
   // A place in one night says nothing about the next, so a new phase clears the nights' rows.
@@ -312,9 +372,7 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
   const pickedRow = picked[shownTab]
   const sheet = shownTab === 'characters' ? 'characters' : 'night'
   const headingWidth = Math.max(0, Math.min(maximumWidth, Math.max(compactWidth, width)) - 2 * space.md - 2)
-  const playersOf = (id: string): readonly Player[] => board.seats
-    .filter(seat => seatCharacters(seat).includes(id as CharacterId))
-    .map(seat => ({ id: seat.id, name: seat.name, alive: seat.alive }))
+  const playersOf = (id: CharacterId): readonly Player[] => playersByChar.get(id) ?? noPlayers
 
   return <View style={styles.root}>
     <div ref={tabElements} {...dragHandlers} style={{ display: 'flex', touchAction: 'none', userSelect: 'none', cursor: dragging ? 'grabbing' : 'ew-resize' }}>
@@ -365,6 +423,7 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
       // The paper is wider than its opening, and focus on a row would scroll the rest into view.
       onScroll={event => { event.currentTarget.scrollLeft = 0 }}
       style={{ width, display: 'flex', overflow: 'hidden', minHeight: 0, touchAction: 'pan-y', userSelect: 'none' }}>
+    {open ? <ResizeRegistryContext.Provider value={observeResize}>
     <View style={[styles.paper, { width: maximumWidth }]}>
       <PaperTexture />
       {/* The filter reads as the sheet's heading on all three sheets, so its state is visible in
@@ -389,22 +448,23 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
                 {...(entry.id === 'bootlegger' ? { rules, rulesLabel: t('scripts.rules') } : {})} />)}
             </View>
           })}
-          {jinxes.length ? <View style={styles.team}>
+          {jinxes.length && text ? <View style={styles.team}>
             <Text accessibilityRole="header" style={[type.display.title, styles.ink, styles.jinxes]}>{t('scripts.jinxes')}</Text>
             {jinxes.map(jinx => {
               const key = `${jinx.a}:${jinx.b}`
               return <Row key={key} layout={row} picked={pickedRow === key} onPress={() => pick(key)}
                 identity={<View style={styles.jinxArt} accessibilityLabel={`${text.role(asCharacterId(jinx.a)).name}, ${text.role(asCharacterId(jinx.b)).name}`}>
-                  <CharacterIcon id={jinx.a} size={32} /><CharacterIcon id={jinx.b} size={32} />
+                  <CharacterIcon id={jinx.a} size={32} lazy /><CharacterIcon id={jinx.b} size={32} lazy />
                 </View>}
                 text={() => <Text style={[type.text.small, styles.ink]}>{jinx.reason}</Text>} />
             })}
           </View> : null}
         </> : entries.map(entry => <NightRow key={entry.id} layout={row} id={entry.id} label={entry.label} character={entry.character} marker={entry.marker}
-          instruction={entry.instruction} players={entry.character ? playersOf(entry.character) : []} deadLabel={t('board.dead')}
+          instruction={entry.instruction} players={entry.character ? playersOf(entry.character) : noPlayers} deadLabel={t('board.dead')}
           picked={pickedRow === entry.id} onPick={pick} />)}
       </ScrollView>
     </View>
+    </ResizeRegistryContext.Provider> : null}
     </div>
   </View>
 }

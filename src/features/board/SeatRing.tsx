@@ -165,6 +165,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   }
   // Where a dropped seat was let go, so it lands from there rather than from its old place.
   const landing = useRef<Landing | undefined>(undefined)
+  // Cached once per drag lift so pointermove never forces synchronous layout reflow.
+  const bandRect = useRef<DOMRect | undefined>(undefined)
   const { lifted, root, ghost, handlers: dragHandlers } = useBoardDrag<DropTarget>(pressed => {
     const seat = pressed.closest('[data-seat-context-target]')?.getAttribute('data-seat-context-target') as SeatId | null | undefined
     if (!seat) return undefined
@@ -172,7 +174,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     const chip = canDrag ? pressed.closest('[data-chip]')?.getAttribute('data-chip') : undefined
     return chip ? { seat, chip } : undefined
   }, (clientX, clientY, touch, grab, travel) => {
-    const origin = domElement(bandView.current)?.getBoundingClientRect()
+    const origin = bandRect.current ?? domElement(bandView.current)?.getBoundingClientRect()
     const x = clientX - (origin?.left ?? 0)
     // On touch the piece rides above the finger, so the finger never hides it or its target.
     const y = clientY - (origin?.top ?? 0) - (touch ? grab.chip === undefined ? size * seatReach : chipSize : 0)
@@ -189,6 +191,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     if (target === undefined && grab.chip === undefined && onPlaceSeat && x >= 0 && y >= 0 && x <= band.width && y <= band.height) target = velvet
     return { x, y, ...(target !== undefined ? { target } : {}) }
   }, (grab, to, at) => {
+    bandRect.current = undefined
     if (grab.chip === undefined) {
       landing.current = { seat: grab.seat, x: at.x, y: at.y }
       if (to === velvet) onPlaceSeat?.(grab.seat, clearSpot(at, grab.seat))
@@ -198,7 +201,10 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     }
     const placedBy = seats.find(s => s.id === grab.seat)?.chips.find(c => c.key === grab.chip)?.placedBy
     if (placedBy !== undefined && typeof to === 'string' && to !== velvet) onMoveReminder?.(placedBy, to)
-  }, canDrag || arranging)
+  }, canDrag || arranging, () => {
+    bandRect.current = domElement(bandView.current)?.getBoundingClientRect()
+  })
+  useEffect(() => { if (!lifted) bandRect.current = undefined }, [lifted])
   const liftedSeat = lifted && lifted.grab.chip === undefined ? lifted.grab.seat : undefined
   // A seat lifted by a drag takes over from one picked up by a tap.
   useEffect(() => {
@@ -317,6 +323,10 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   const panel = panelAt ?? centre
   const ghostSeat = Math.round(size * seatLiftScale)
 
+  const reminderAngles = useMemo(() => positions.map((at) =>
+    free ? at.angle : stackAngle(at, { x: band.width / 2, y: band.height / 2 }, geometry.rx, geometry.ry, { size, chip: chipSize })),
+  [free, positions, band.width, band.height, geometry.rx, geometry.ry, size, chipSize])
+
   return (
     <div ref={root} {...dragHandlers} style={{ width: viewport.width, height: viewport.height, overflow: band.height > viewport.height || band.width > viewport.width ? 'auto' : 'visible',
       ...(lifted && !lifted.touch ? { cursor: 'grabbing' } : {}) }}>
@@ -326,7 +336,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           const at = positions[i]
           if (!at) return null
           // A laid-out seat's reminders face the middle of the room, which its angle points away from.
-          const reminderAngle = free ? at.angle : stackAngle(at, centre, geometry.rx, geometry.ry, { size, chip: chipSize })
+          const reminderAngle = reminderAngles[i] ?? at.angle
           const inPick = pick !== undefined || action !== undefined
           const allowed = pick ? pick.allowed.includes(seat.id) : action?.allowed.includes(seat.id) ?? false
           const place = ((action ? action.marked : hands)?.indexOf(seat.id) ?? -1) + 1
@@ -351,13 +361,13 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
             revealLabel={seat.veiled && onReveal ? t('board.revealSeat', { name: seat.name }) : undefined}
             t={t} handlers={handlers} />
         })}
-        {liftedChip ? <div ref={ghost} aria-hidden style={{ position: 'absolute', left: 0, top: 0, zIndex: 20, pointerEvents: 'none' }}>
+        {liftedChip ? <div ref={ghost} aria-hidden style={{ position: 'absolute', left: 0, top: 0, zIndex: 20, pointerEvents: 'none', willChange: 'transform' }}>
           <Appear from={1 / liftScale} style={{ position: 'absolute', left: -ghostSlot.width / 2, top: -ghostSlot.height / 2, filter: `drop-shadow(${shadows.lifted})` }}>
             <ReminderChip size={ghostSize} label={liftedChip.label} {...(liftedChip.character !== undefined ? { character: liftedChip.character } : {})}
               {...(liftedChip.alignment ? { alignment: liftedChip.alignment } : {})} />
           </Appear>
         </div> : null}
-        {liftedSeat !== undefined && mover ? <div ref={ghost} aria-hidden style={{ position: 'absolute', left: 0, top: 0, zIndex: 20, pointerEvents: 'none' }}>
+        {liftedSeat !== undefined && mover ? <div ref={ghost} aria-hidden style={{ position: 'absolute', left: 0, top: 0, zIndex: 20, pointerEvents: 'none', willChange: 'transform' }}>
           {/* The disc alone: its name would print over the name of the seat it is over. */}
           <Appear from={1 / seatLiftScale} style={{ position: 'absolute', left: -ghostSeat / 2, top: -ghostSeat / 2, filter: `drop-shadow(${shadows.lifted})` }}>
             <Token size={ghostSeat} printName dead={mover.dead}

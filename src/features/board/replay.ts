@@ -34,7 +34,27 @@ const drawn = (view: BoardView) => ({
 })
 
 type DrawnSeat = ReturnType<typeof drawnSeat>
-const chipName = (chip: DrawnSeat['chips'][number]) => JSON.stringify([chip.label, chip.character, chip.identity])
+type DrawnView = ReturnType<typeof drawn>
+type DrawnChip = DrawnSeat['chips'][number]
+
+const chipName = (chip: DrawnChip) => `${chip.label}\0${chip.character ?? ''}\0${chip.identity ? '1' : '0'}`
+const sameDrawnChip = (a: DrawnChip, b: DrawnChip): boolean =>
+  a.label === b.label && a.character === b.character && a.alignment === b.alignment && a.identity === b.identity
+const sameDrawnSeat = (a: DrawnSeat | undefined, b: DrawnSeat | undefined): boolean => {
+  if (a === b) return true
+  if (!a || !b) return false
+  return a.id === b.id && a.name === b.name && a.character === b.character && a.characterName === b.characterName &&
+    a.alignment === b.alignment && a.dead === b.dead && a.onBlock === b.onBlock && a.nominator === b.nominator &&
+    a.nominee === b.nominee && a.ghostVote === b.ghostVote && a.place?.x === b.place?.x && a.place?.y === b.place?.y &&
+    a.chips.length === b.chips.length && a.chips.every((chip, i) => sameDrawnChip(chip, b.chips[i]!))
+}
+const sameStrings = (a: readonly string[], b: readonly string[]): boolean =>
+  a === b || (a.length === b.length && a.every((v, i) => v === b[i]))
+const sameDrawnView = (a: DrawnView, b: DrawnView): boolean =>
+  a.seats.length === b.seats.length && a.seats.every((seat, i) => sameDrawnSeat(seat, b.seats[i])) &&
+  sameStrings(a.bluffs, b.bluffs) && sameStrings(a.loose, b.loose) &&
+  a.grants.length === b.grants.length && a.grants.every((g, i) => g.character === b.grants[i]!.character && g.from === b.grants[i]!.from)
+
 // What is in `a` and not in `b`, counting repeats, since a seat can carry the same reminder twice.
 const without = <T>(a: readonly T[], b: readonly T[]): T[] => {
   const left = [...b]
@@ -73,7 +93,7 @@ const seatChanges = (was: DrawnSeat | undefined, now: DrawnSeat | undefined): Re
 }
 
 // The changes between two drawn boards, seat by seat round the ring, then off the ring.
-const changesBetween = (was: ReturnType<typeof drawn>, now: ReturnType<typeof drawn>, locale: Locale): { seats: SeatId[]; changes: ReplayChange[] } => {
+const changesBetween = (was: DrawnView, now: DrawnView, locale: Locale): { seats: SeatId[]; changes: ReplayChange[] } => {
   const text = gameText(locale)
   const named = (ids: readonly CharacterId[]) => ids.map(id => text.role(id).name)
   const before = new Map(was.seats.map(seat => [seat.id, seat]))
@@ -84,7 +104,7 @@ const changesBetween = (was: ReturnType<typeof drawn>, now: ReturnType<typeof dr
     const a = before.get(id)
     const b = after.get(id)
     // A seat is lit only for a change worth a line: the day's marks going at nightfall are not.
-    const own = JSON.stringify(a) === JSON.stringify(b) ? [] : seatChanges(a, b)
+    const own = sameDrawnSeat(a, b) ? [] : seatChanges(a, b)
     if (b && own.length > 0) seats.push(id)
     changes.push(...own)
   }
@@ -102,7 +122,7 @@ const changesBetween = (was: ReturnType<typeof drawn>, now: ReturnType<typeof dr
   const by = nominees.length === 1 && nominators.length === 1 ? nominators[0] : undefined
   for (const seat of [...nominators, ...nominees]) if (!seats.includes(seat.id)) seats.push(seat.id)
   for (const of of nominees) changes.push(by ? { key: 'day.nominationArrow', values: { by: by.name, of: of.name } } : { key: 'history.nominated', values: { name: of.name } })
-  if (JSON.stringify(was.bluffs) !== JSON.stringify(now.bluffs))
+  if (!sameStrings(was.bluffs, now.bluffs))
     changes.push(now.bluffs.length > 0 ? { key: 'history.bluffsSet', values: { characters: named(now.bluffs).join(', ') } } : { key: 'history.bluffsCleared', values: {} })
   for (const id of without(now.loose, was.loose)) changes.push({ key: 'history.looseIn', values: { character: text.role(id).name } })
   for (const id of without(was.loose, now.loose)) changes.push({ key: 'history.looseOut', values: { character: text.role(id).name } })
@@ -124,7 +144,7 @@ export const replaySteps = (log: readonly Event[], script: Script, locale: Local
   const viewOf = () => {
     const demon = board.seats.find(seat => character(seat.character).team === 'demon')
     const view = drawn(boardView(board, [], locale, chosen ?? (demon ? shown.get(demon.id) : undefined) ?? []))
-    return { phase: board.clock.phase, night: board.clock.night, view, drawn: JSON.stringify(view) }
+    return { phase: board.clock.phase, night: board.clock.night, view }
   }
   let last = viewOf()
   const steps: ReplayStep[] = []
@@ -138,7 +158,7 @@ export const replaySteps = (log: readonly Event[], script: Script, locale: Local
     const continuing = event.batch !== undefined && log[index + 1]?.batch === event.batch
     if (index + 1 > start && continuing && event.kind !== 'phase' && event.kind !== 'endGame') continue
     const now = viewOf()
-    const changed = now.phase !== last.phase || now.night !== last.night || now.drawn !== last.drawn
+    const changed = now.phase !== last.phase || now.night !== last.night || !sameDrawnView(last.view, now.view)
     if (index + 1 > start && (changed || event.kind === 'phase')) steps.push({ cursor: index + 1, ...changesBetween(last.view, now.view, locale) })
     last = now
   }

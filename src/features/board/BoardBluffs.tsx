@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { CharacterId } from '../../content'
 import type { Grimoire } from '../../engine'
@@ -6,6 +6,7 @@ import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button, IconButton } from '../../ui/Button'
 import { Drawer, useOnOpen } from '../../ui/Drawer'
 import { Token } from '../../ui/Token'
+import type { TokenKeyGroup } from '../../ui/TokenKeys'
 import { TokenKeys } from '../../ui/TokenKeys'
 import { boardBlock, boardWell, palette, space, tabular, touch, type } from '../../ui/theme'
 import { bluffCount, openPicks, shufflePicks, tapPick } from './bluffPicks'
@@ -26,14 +27,14 @@ const useShowBluffs = () => {
 
 // The tray's wells open the drawer the board owns, since a not-in-play card with no bluffs saved
 // opens the same drawer, and a small game shows no tray.
-export const BoardBluffs = ({ bluffs, boardWidth, clockWidth, canEdit, titled, onOpen }: {
+export const BoardBluffs = memo(function BoardBluffs({ bluffs, boardWidth, clockWidth, canEdit, titled, onOpen }: {
   readonly bluffs: readonly CharacterId[]
   readonly boardWidth: number // the plaque shares the bottom edge from the far corner
   readonly clockWidth: number
   readonly canEdit: boolean
   readonly titled: boolean // the title over the wells; a short landscape board keeps its height for the ring
   readonly onOpen: () => void
-}) => {
+}) {
   const e = useEdits()
   const t = e.t
   const showBluffs = useShowBluffs()
@@ -57,28 +58,43 @@ export const BoardBluffs = ({ bluffs, boardWidth, clockWidth, canEdit, titled, o
             </View>
           </View>
   )
-}
+})
+
+const emptyBluffData: { readonly choices: readonly CharacterId[]; readonly groups: readonly TokenKeyGroup[] } = { choices: [], groups: [] }
 
 // Selecting bluffs stays separate from showing them, but the drawer also shows them: the
 // Storyteller often chooses at the Demon's wake and shows at once, and once chosen they are shown
 // far more often than changed. It opens with what is saved, never a random draw, since taking
 // random picks back off cost a hand pick two or three taps. The ticked keys are the picks: at a
 // size that reads, a second row of the same three tokens under them said nothing new.
-export const BluffPicker = ({ board, bluffs, canEdit, showFirst, visible, onClose }: {
+export const BluffPicker = memo(function BluffPicker({ board, bluffs, canEdit, showFirst, visible, onClose }: {
   readonly board: Grimoire
   readonly bluffs: readonly CharacterId[]
   readonly canEdit: boolean
   readonly showFirst: boolean // opened on the way to the not-in-play card, so Show is the button that leads
   readonly visible: boolean
   readonly onClose: () => void
-}) => {
+}) {
   const e = useEdits()
   const t = e.t
   const p = palette
   const showBluffs = useShowBluffs()
-  const choices = bluffChoices(board)
   const [picks, setPicks] = useState(() => openPicks(bluffs))
   useOnOpen(visible, () => setPicks(openPicks(bluffs)))
+
+  const [shown, setShown] = useState<{ readonly board: Grimoire; readonly bluffs: readonly CharacterId[] } | undefined>(
+    () => (visible ? { board, bluffs } : undefined),
+  )
+  if (visible && (shown?.board !== board || shown?.bluffs !== bluffs)) setShown({ board, bluffs })
+  const keyGroups = e.keyGroups
+  const { choices, groups } = useMemo(() => {
+    if (!shown) return emptyBluffData
+    const nextChoices = bluffChoices(shown.board)
+    // A saved bluff that has since come into play keeps its key, ticked: what the Demon was shown
+    // is not undone by a later character change. Only new picks and Shuffle keep to the choices.
+    const nextGroups = keyGroups(byTeam([...nextChoices, ...shown.bluffs.filter((id) => !nextChoices.includes(id))]))
+    return { choices: nextChoices, groups: nextGroups }
+  }, [shown, keyGroups])
 
   const save = () => {
     if (canEdit) e.append(edits.setBluffs(picks))
@@ -90,9 +106,6 @@ export const BluffPicker = ({ board, bluffs, canEdit, showFirst, visible, onClos
     showBluffs(picks)
   }
 
-  // A saved bluff that has since come into play keeps its key, ticked: what the Demon was shown
-  // is not undone by a later character change. Only new picks and Shuffle keep to the choices.
-  const groups = e.keyGroups(byTeam([...choices, ...bluffs.filter((id) => !choices.includes(id))]))
   return (
     <Drawer visible={visible} title={t('board.bluffsTitle')} onClose={onClose} closeLabel={t('common.close')}
       // Away from Save, so a shuffle is never a tap meant to keep the set.
@@ -110,7 +123,7 @@ export const BluffPicker = ({ board, bluffs, canEdit, showFirst, visible, onClos
       <TokenKeys groups={groups} chosen={picks} full={picks.length >= bluffCount} onPress={(k) => setPicks(tapPick(picks, k.id as CharacterId))} />
     </Drawer>
   )
-}
+})
 
 const styles = StyleSheet.create({
   bluffs: { flexShrink: 0, alignItems: 'center' },

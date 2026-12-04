@@ -5,7 +5,7 @@ import type { Character, CharacterId, Jinx } from './types'
 import { rawJinxes, rawNightsheet, rawRoles } from './upstream'
 
 export type { Locale, Translate, Values } from './i18n'
-export { isDefaultSeat, locales, seatName, t } from './i18n'
+export { appNames, homeLocalePayload, homeLocaleScriptId, isDefaultSeat, isLocaleLoaded, loadLocale, localeNames, locales, seatName, t } from './i18n'
 export { gameText } from './gameText'
 export { boardColours } from './appearance'
 export type { BoardColour } from './appearance'
@@ -23,29 +23,27 @@ export const isEmptySeat = (id: CharacterId): boolean => id === emptySeat
 
 
 // Position in a night array is the ordinal, and absence means the character does not wake.
-const ordinalIn = (list: readonly string[], id: string): number | undefined => {
-  const at = list.indexOf(id)
-  return at === -1 ? undefined : at
-}
+const firstOrdinals = new Map(rawNightsheet.firstNight.map((id, i) => [id, i]))
+const otherOrdinals = new Map(rawNightsheet.otherNight.map((id, i) => [id, i]))
 
 // The four steps that are not characters, at their position on each sheet.
 export const nightMarkers = {
   first: {
-    dusk: rawNightsheet.firstNight.indexOf('dusk'),
-    minionInfo: rawNightsheet.firstNight.indexOf('minioninfo'),
-    demonInfo: rawNightsheet.firstNight.indexOf('demoninfo'),
-    dawn: rawNightsheet.firstNight.indexOf('dawn'),
+    dusk: firstOrdinals.get('dusk') ?? -1,
+    minionInfo: firstOrdinals.get('minioninfo') ?? -1,
+    demonInfo: firstOrdinals.get('demoninfo') ?? -1,
+    dawn: firstOrdinals.get('dawn') ?? -1,
   },
   other: {
-    dusk: rawNightsheet.otherNight.indexOf('dusk'),
-    dawn: rawNightsheet.otherNight.indexOf('dawn'),
+    dusk: otherOrdinals.get('dusk') ?? -1,
+    dawn: otherOrdinals.get('dawn') ?? -1,
   },
 } as const
 export type NightMarker = keyof typeof nightMarkers.first
 
 const join = (raw: (typeof rawRoles)[number]): Character => {
-  const first = ordinalIn(rawNightsheet.firstNight, raw.id)
-  const other = ordinalIn(rawNightsheet.otherNight, raw.id)
+  const first = firstOrdinals.get(raw.id)
+  const other = otherOrdinals.get(raw.id)
   return {
     id: raw.id as CharacterId,
     team: raw.team,

@@ -50,35 +50,46 @@ export const useBoardDrag = <T extends string | number>(
   locate: (clientX: number, clientY: number, touch: boolean, grab: Grab, travel: number) => DragPoint<T>,
   onDrop: (grab: Grab, to: T, at: { readonly x: number; readonly y: number }) => void,
   enabled: boolean,
+  onLift?: () => void,
 ) => {
   const [lifted, setLifted] = useState<Lifted<T>>()
   const root = useRef<HTMLDivElement>(null)
   const ghost = useRef<HTMLDivElement>(null)
   const press = useRef<Press | undefined>(undefined)
   const point = useRef<DragPoint<T> | undefined>(undefined)
+  const frame = useRef<number | undefined>(undefined)
+  const pendingMove = useRef<{ x: number; y: number } | undefined>(undefined)
   // The click that follows a drag belongs to nothing it landed on: it would take a reminder off,
   // pick a seat or end the arrangement.
   const swallowClick = useRef(false)
-  const latest = useRef({ grab, locate, onDrop })
-  useLayoutEffect(() => { latest.current = { grab, locate, onDrop } })
+  const latest = useRef({ grab, locate, onDrop, onLift })
+  useLayoutEffect(() => { latest.current = { grab, locate, onDrop, onLift } })
+
+  const cancelFrame = () => {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current)
+    frame.current = undefined
+    pendingMove.current = undefined
+  }
 
   const follow = (clientX: number, clientY: number) => {
     const p = press.current
     if (!p) return
     const at = latest.current.locate(clientX, clientY, p.touch, p.grab, Math.hypot(clientX - p.x, clientY - p.y))
     point.current = at
-    if (ghost.current) ghost.current.style.transform = `translate(${at.x}px, ${at.y}px)`
+    if (ghost.current) ghost.current.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`
     setLifted(current => current && current.target !== at.target ? { ...current, target: at.target } : current)
   }
   const lift = (p: Press) => {
     p.lifted = true
     clearTimeout(p.timer)
+    latest.current.onLift?.()
     // Capture keeps a mouse drag attached once it leaves the ring.
     try { root.current?.setPointerCapture(p.pointer) } catch { /* the pointer has already gone */ }
     setLifted({ grab: p.grab, target: undefined, touch: p.touch })
     follow(p.last.x, p.last.y)
   }
   const end = (drop: boolean) => {
+    cancelFrame()
     const p = press.current
     press.current = undefined
     if (!p) return
@@ -96,12 +107,16 @@ export const useBoardDrag = <T extends string | number>(
 
   // The lifted piece is drawn where the pointer is before its first paint.
   useLayoutEffect(() => {
-    if (lifted && ghost.current && point.current) ghost.current.style.transform = `translate(${point.current.x}px, ${point.current.y}px)`
+    if (lifted && ghost.current && point.current) ghost.current.style.transform = `translate3d(${point.current.x}px, ${point.current.y}px, 0)`
   }, [lifted])
   useEffect(() => { if (!enabled) endRef.current(false) }, [enabled])
-  useEffect(() => () => clearTimeout(press.current?.timer), [])
+  useEffect(() => () => {
+    clearTimeout(press.current?.timer)
+    cancelFrame()
+  }, [])
   // Any new press, anywhere, starts a new gesture; a second finger is a pinch.
   useEffect(() => {
+    if (!enabled) return
     const another = (event: PointerEvent) => {
       swallowClick.current = false
       if (press.current && event.pointerId !== press.current.pointer) endRef.current(false)
@@ -113,7 +128,7 @@ export const useBoardDrag = <T extends string | number>(
       document.removeEventListener('pointerdown', another, true)
       document.removeEventListener('keydown', keyed, true)
     }
-  }, [])
+  }, [enabled])
   // The click is stopped on the window, ahead of every listener on the page: the board's own
   // click-away listeners would otherwise hear it before the ring could.
   useEffect(() => {
@@ -126,16 +141,16 @@ export const useBoardDrag = <T extends string | number>(
     window.addEventListener('click', swallow, true)
     return () => window.removeEventListener('click', swallow, true)
   }, [])
+  const isLifted = lifted !== undefined
   // Browsers only let a page stop a scroll from a listener that is neither passive nor added
-  // mid-gesture, so this one stays on the ring and acts only while a piece is lifted.
+  // mid-gesture, so this one stays attached while drag is enabled and detaches otherwise.
   useEffect(() => {
     const node = root.current
-    if (!node) return
+    if (!node || (!enabled && !isLifted)) return
     const still = (event: TouchEvent) => { if (press.current?.lifted) event.preventDefault() }
     node.addEventListener('touchmove', still, { passive: false })
     return () => node.removeEventListener('touchmove', still)
-  }, [])
-  const isLifted = lifted !== undefined
+  }, [enabled, isLifted])
   useEffect(() => {
     if (!isLifted) return
     const cancel = (event: Event) => {
@@ -166,7 +181,18 @@ export const useBoardDrag = <T extends string | number>(
     onPointerMove: event => {
       const p = press.current
       if (!p || event.pointerId !== p.pointer) return
-      if (p.lifted) { follow(event.clientX, event.clientY); return }
+      if (p.lifted) {
+        pendingMove.current = { x: event.clientX, y: event.clientY }
+        if (frame.current === undefined) {
+          frame.current = requestAnimationFrame(() => {
+            frame.current = undefined
+            const move = pendingMove.current
+            pendingMove.current = undefined
+            if (move) follow(move.x, move.y)
+          })
+        }
+        return
+      }
       p.last = { x: event.clientX, y: event.clientY }
       const moved = Math.hypot(event.clientX - p.x, event.clientY - p.y)
       if (p.touch) { if (moved > touchSlop) end(false) } // a pan or a pinch, the board's own
@@ -176,6 +202,7 @@ export const useBoardDrag = <T extends string | number>(
     onPointerUp: event => {
       const p = press.current
       if (!p || event.pointerId !== p.pointer) return
+      cancelFrame()
       if (p.lifted) follow(event.clientX, event.clientY)
       end(true)
     },

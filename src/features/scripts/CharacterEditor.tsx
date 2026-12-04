@@ -28,7 +28,7 @@ import { PrintedName } from '../../ui/Token'
 import { TokenDisc } from '../../ui/TokenDisc'
 import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
-import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, shownImage, teamWords } from './character'
+import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, sameCharacterDraft, shownImage, teamWords } from './character'
 import { composeRoster, recordsOf } from './compose'
 import { keepCharacter, useKept } from './drafts'
 import { iconFromFile } from './image'
@@ -76,7 +76,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
   )
 
   const problem = characterProblem(draft)
-  const changed = JSON.stringify(draft) !== JSON.stringify(start)
+  const changed = !sameCharacterDraft(draft, start)
   useKept(keepCharacter, useMemo(() => (changed ? { draft, ...(initial ? { initial } : {}) } : undefined), [changed, draft, initial]))
   const back = () => (changed ? setLeaving(true) : onBack())
   // Saved, the kept draft goes; failed, it stays, and so does the editor, saying so.

@@ -2,7 +2,6 @@
 // ships and every glyph shares one weight. A piece picks the colour (text on felt, ink on
 // paper, onAccent on brass); the icon is the shape and nothing else.
 import { memo } from 'react'
-import Svg, { Circle, Path } from 'react-native-svg'
 
 export type IconName =
   | 'back'
@@ -121,15 +120,16 @@ export interface IconProps {
   readonly size?: number
 }
 
-// react-native-svg redraws an unchanged icon at real cost, and most icons never change.
+const svgStyle = { display: 'block', flexShrink: 0 } as const
+
 export const Icon = memo(function Icon({ name, color, size = 24 }: IconProps) {
   const g = glyphs[name]
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden style={svgStyle}>
       {g.d.map((d) => (
-        <Path key={d} d={d} stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+        <path key={d} d={d} stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
       ))}
-      {g.circle ? <Circle cx={g.circle[0]} cy={g.circle[1]} r={g.circle[2]} stroke={color} strokeWidth={1.75} /> : null}
-    </Svg>
+      {g.circle ? <circle cx={g.circle[0]} cy={g.circle[1]} r={g.circle[2]} stroke={color} strokeWidth={1.75} /> : null}
+    </svg>
   )
 })

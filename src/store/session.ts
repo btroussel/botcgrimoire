@@ -197,6 +197,13 @@ export const boardOf = (s: Session): Grimoire => {
   return board
 }
 
+// Drop module-level strong references when closing a game or leaving replay so old logs and
+// reduced boards can be collected.
+export const releaseSessionCache = (scope: 'all' | 'looked' = 'all'): void => {
+  looked = undefined
+  if (scope === 'all') latest = undefined
+}
+
 // The board as a screen shows it, with default seat names in the UI locale.
 export const inLocale = (board: Grimoire, locale: Locale): Grimoire => {
   const seats = board.seats.map((seat) => {

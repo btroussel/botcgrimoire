@@ -8,7 +8,7 @@ import type { CustomScript, Homebrew, Locale, NightMarker, ScriptId } from '../.
 import { editions, gameText } from '../../content'
 import type { SavedCharacter, SavedScript, SavedScriptId } from '../../store'
 import { mintScriptId, serializeScript, useStore } from '../../store'
-import { minuteClock, relativeTime } from './relativeTime'
+import { minuteClock, nextRelativeTick, relativeTime } from './relativeTime'
 import type { ArtSource } from '../../ui/Art'
 import { listedLogo } from '../../ui/ScriptListRow'
 import type { ScriptSheetLabels } from '../../ui/ScriptSheet'
@@ -17,7 +17,7 @@ import type { Draft } from './compose'
 import { fileName, fileOf } from './compose'
 import { downloadText } from '../../store/browser'
 import type { CountRowLabels, TeamLabels } from '../../store/scriptSheet'
-import { listed, sheetLabels, sheetTeams, teamLabels } from '../../store/scriptSheet'
+import { scriptCharacterCount, sheetLabels, sheetTeams, teamLabels } from '../../store/scriptSheet'
 
 export interface EditionRow {
   readonly id: ScriptId
@@ -60,7 +60,9 @@ const logoOf = (script: ScriptId | CustomScript): { readonly logo?: ArtSource } 
   return logo === undefined ? {} : { logo }
 }
 
-export const useScripts = (): Scripts => {
+const idleClock = () => () => {}
+
+export const useScripts = (active = true): Scripts => {
   const store = useStore()
   const { t, saveScript, removeScript, characters, saveCharacter, removeCharacter } = store
   const locale = store.settings.locale
@@ -71,14 +73,19 @@ export const useScripts = (): Scripts => {
         (e): EditionRow => ({
           id: e.id as ScriptId,
           name: gameText(locale).edition(e.id).name,
-          count: listed(e.id as ScriptId, locale).length,
+          count: scriptCharacterCount(e.id as ScriptId),
           ...logoOf(e.id as ScriptId),
         }),
       ),
     [locale],
   )
 
-  const now = useSyncExternalStore(minuteClock.subscribe, minuteClock.now, minuteClock.now)
+  const subscribeClock = useMemo(() => {
+    if (!active || store.scripts.length === 0) return idleClock
+    const timestamps = store.scripts.map((s) => s.updatedAt)
+    return (onTick: () => void) => minuteClock.subscribe(onTick, (at) => nextRelativeTick(timestamps, at))
+  }, [active, store.scripts])
+  const now = useSyncExternalStore(subscribeClock, minuteClock.now, minuteClock.now)
   const custom = useMemo(() => {
     // "Just now" is capitalised to stand alone, so mid-sentence it needs its own phrase.
     const editedWords = (time: string) => time === t('common.justNow') ? t('scripts.editedJustNow') : t('scripts.edited', { time })
@@ -86,7 +93,7 @@ export const useScripts = (): Scripts => {
       (saved): CustomRow => ({
         saved,
         name: saved.script.name,
-        count: listed(saved.script, locale).length,
+        count: scriptCharacterCount(saved.script),
         edited: editedWords(relativeTime(saved.updatedAt, now, t, locale)),
         ...logoOf(saved.script),
       }),

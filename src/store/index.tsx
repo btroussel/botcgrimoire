@@ -6,7 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import type { Homebrew, Locale, Script, Translate, Values } from '../content'
-import { registerHomebrew, t as translate } from '../content'
+import { isLocaleLoaded, loadLocale, registerHomebrew, t as translate } from '../content'
 import type { EventId, Grimoire, Payload, SeatId } from '../engine'
 import type { SavedScript, SavedScriptId } from './customScripts'
 import * as db from './db'
@@ -14,7 +14,7 @@ import type { SavedCharacter } from './homebrew'
 import { registryOf } from './homebrew'
 import type { DayTimerAction } from './dayTimer'
 import type { Draw } from './draw'
-import { gameClock, recordPlayTime } from './gameTiming'
+import { isGameOver, recordPlayTime } from './gameTiming'
 import type { ContentMismatch, GameId, SavedGame } from './saved'
 import { contentMismatch, newGame } from './saved'
 import * as cursor from './session'
@@ -23,8 +23,8 @@ import type { Settings } from './settings'
 import { defaultSettings, withDefaults } from './settings'
 
 export type { SavedScript, SavedScriptId } from './customScripts'
-export { mintScriptId, serializeScript } from './customScripts'
-export { getDraft, putDraft } from './db'
+export { mintScriptId, sameScriptFile, serializeScript } from './customScripts'
+export { flushDraftSync, getDraft, getDrafts, putDraft } from './db'
 export type { Draw, DrawToken } from './draw'
 export type { SavedCharacter } from './homebrew'
 export { mintCharacterId } from './homebrew'
@@ -50,7 +50,7 @@ export interface Store {
   readonly close: () => void
   readonly setPlaying: (id: GameId | undefined) => void
   readonly playStartedAt?: number // the current active interval, never persisted without an end
-  readonly create: (script: Script) => Promise<GameId>
+  readonly create: (script: Script, initial?: { readonly payloads?: readonly Payload[]; readonly draw?: Draw }) => Promise<GameId>
   readonly remove: (id: GameId) => Promise<void>
   readonly importGame: (text: string) => Promise<GameId>
   readonly append: (payload: Payload) => void
@@ -76,6 +76,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const [scripts, setScripts] = useState<readonly SavedScript[]>([])
   const [characters, setCharacters] = useState<readonly SavedCharacter[]>([])
   const [settings, setSettingsState] = useState<Settings>(() => defaultSettings(page))
+  const [localeVersion, setLocaleVersion] = useState(0)
+  const localeSeq = useRef(0)
   const [session, setSession] = useState<Session | undefined>(undefined)
   // The session as of the last change, not the last render: an append made right after another
   // in the same tick, or right after `create`, builds on the log those left rather than the one
@@ -84,6 +86,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const [playingId, setPlaying] = useState<GameId>()
   const [playStartedAt, setPlayStartedAt] = useState<number>()
   const activePlay = useRef<{ id: GameId; start: number } | undefined>(undefined)
+  // Tracks a game just loaded by open/create so the immediate board mount skips a redundant reread.
+  const justLoaded = useRef<GameId | undefined>(undefined)
   // What the homebrew registry is built from, as of the last write rather than the last render.
   // Registering happens beside each state change, never during a render, so a screen reads the
   // records its new state needs and the art pieces subscribed to the registry hear of it.
@@ -105,43 +109,63 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     setSession(next)
   }, [register])
 
-  const refresh = useCallback(async () => {
-    const [saved, custom, own] = await Promise.all([db.listGames(), db.listScripts(), db.listCharacters()])
-    held.current = { games: saved, scripts: custom, characters: own }
-    register()
-    setGames(saved)
-    setScripts(custom)
-    setCharacters(own)
-  }, [register])
-
   useEffect(() => {
     let alive = true
     void (async () => {
+      const pageLocale = initialPage.current
+      const preloadPage = pageLocale && !isLocaleLoaded(pageLocale) ? loadLocale(pageLocale).catch(() => {}) : undefined
+      let targetLocale = defaultSettings(pageLocale).locale
       try {
-        const [saved] = await Promise.all([db.getSettings(), db.purgeDeleted(Date.now())])
+        const initial = await db.loadInitial(Date.now())
         if (!alive) return
-        const loaded = withDefaults(saved, initialPage.current)
+        const loaded = withDefaults(initial.settings, pageLocale)
+        targetLocale = loaded.locale
+        const neededChunk = !isLocaleLoaded(targetLocale)
+        if (targetLocale === pageLocale && preloadPage) await preloadPage
+        else if (neededChunk) await loadLocale(targetLocale).catch(() => {})
+        if (!alive) return
+        // Keep the first language across later visits without blocking initial readiness.
+        if (loaded.locale !== initial.settings?.locale) void db.putSettings(loaded).catch(() => {})
+        held.current = { games: initial.games, scripts: initial.scripts, characters: initial.characters }
+        register()
         setSettingsState(loaded)
-        // Keep the first language across later visits, including launches at the PWA root.
-        if (loaded.locale !== saved?.locale) await db.putSettings(loaded)
-        await refresh()
+        if (neededChunk) setLocaleVersion((v) => v + 1)
+        setGames(initial.games)
+        setScripts(initial.scripts)
+        setCharacters(initial.characters)
       } catch {
         // Storage refused, as in some private windows: keep the defaults and an empty list, so
         // screens waiting on `ready` still open instead of waiting forever.
+        const neededChunk = !isLocaleLoaded(targetLocale)
+        if (preloadPage) await preloadPage
+        else if (neededChunk) await loadLocale(targetLocale).catch(() => {})
+        if (alive && neededChunk) setLocaleVersion((v) => v + 1)
       }
       if (alive) setReady(true)
     })()
     return () => {
       alive = false
     }
-  }, [refresh])
+  }, [register])
 
   const setSettings = useCallback((patch: Partial<Settings>) => {
-    setSettingsState((current) => {
-      const next = { ...current, ...patch }
-      void db.putSettings(next)
-      return next
-    })
+    const commit = (loadedChunk: boolean) => {
+      setSettingsState((current) => {
+        const next = { ...current, ...patch }
+        void db.putSettings(next)
+        return next
+      })
+      if (loadedChunk) setLocaleVersion((v) => v + 1)
+    }
+    if (patch.locale && !isLocaleLoaded(patch.locale)) {
+      const seq = ++localeSeq.current
+      void loadLocale(patch.locale).catch(() => {}).then(() => {
+        if (localeSeq.current === seq) commit(true)
+      })
+      return
+    }
+    if (patch.locale) localeSeq.current++
+    commit(false)
   }, [])
 
   // Windows of the app on one device share the database and each writes a game whole, so a window
@@ -161,20 +185,33 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     queue.current = queue.current.then(task).catch(() => {})
   }, [])
   const show = useCallback((stored: SavedGame) => {
-    base.current.set(stored.id, stored)
     const current = live.current
-    if (current?.game.id !== stored.id || db.sameRecord(stored, current.game)) return
+    if (current?.game.id !== stored.id) return
+    base.current.set(stored.id, stored)
+    if (db.sameRecord(stored, current.game)) return
     // A look back stays on its step while the log still reaches it.
     replace({ ...cursor.openSession(stored), ...(current.lookingAt !== undefined && current.lookingAt <= stored.log.length ? { lookingAt: current.lookingAt } : {}) })
-    setGames((gs) => gs.map((g) => (g.id === stored.id ? stored : g)))
+    const nextGames = held.current.games.map((g) => (g.id === stored.id ? stored : g))
+    if (stored.updatedAt !== current.game.updatedAt) nextGames.sort((a, b) => b.updatedAt - a.updatedAt)
+    held.current = { ...held.current, games: nextGames }
+    setGames(nextGames)
   }, [replace])
   // The game is deleted, here or in another window, or saved by a newer version: nothing here may
-  // be written over it, so the window lets the game go and lists what is stored.
+  // be written over it, so the window lets the game go and drops it from the list.
   const leave = useCallback((id: GameId) => {
     base.current.delete(id)
-    if (live.current?.game.id === id) replace(undefined)
-    return refresh()
-  }, [replace, refresh])
+    if (live.current?.game.id === id) {
+      replace(undefined)
+      cursor.releaseSessionCache('all')
+    }
+    const nextGames = held.current.games.filter((g) => g.id !== id)
+    if (nextGames.length !== held.current.games.length) {
+      held.current = { ...held.current, games: nextGames }
+      register()
+      setGames(nextGames)
+    }
+    return Promise.resolve()
+  }, [replace, register])
   // Reads the stored copy and shows it, unless changes made on the current screen are still to be
   // written: their writes compare against the old `base` and show the stored copy themselves.
   const reread = useCallback((id: GameId) => inTurn(async () => {
@@ -198,21 +235,27 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     }
   }, [reread])
 
+  const resetCheckpoint = useRef<(() => void) | undefined>(undefined)
+
   // Every change to the session is shown at once and swapped into the games list in place:
   // re-reading the database here would hand every other saved game a new identity on each
   // appended event, and the home rows behind the board would reduce their logs again for nothing.
-  // `refresh` is for the writes that change which games exist. While the clock runs, a change
-  // also records play time up to now.
+  // While the clock runs, a change also records play time up to now.
   const change = useCallback(
-    (make: (s: Session) => Session) => {
+    (make: (s: Session) => Session, options?: { readonly quietGames?: boolean }) => {
       const current = live.current
       if (!current) return
       const active = activePlay.current
       const made = make(current)
-      const next = active?.id === current.game.id ? { ...made, game: recordPlayTime(made.game, active.start, Date.now()) } : made
-      if (next === current) return
+      const recorded = active?.id === current.game.id ? recordPlayTime(made.game, active.start, Date.now()) : made.game
+      if (made === current && recorded === current.game) return
+      const next = recorded === made.game ? made : { ...made, game: recorded }
+      if (active?.id === current.game.id) resetCheckpoint.current?.()
       replace(next)
-      setGames((gs) => gs.map((g) => (g.id === next.game.id ? next.game : g)).sort((a, b) => b.updatedAt - a.updatedAt))
+      const nextGames = held.current.games.map((g) => (g.id === next.game.id ? next.game : g))
+      if (next.game.updatedAt !== current.game.updatedAt) nextGames.sort((a, b) => b.updatedAt - a.updatedAt)
+      held.current = { ...held.current, games: nextGames }
+      if (!options?.quietGames) setGames(nextGames)
       const id = current.game.id
       const entry = { id, game: next.game }
       waiting.current = [...waiting.current, entry]
@@ -225,7 +268,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
           const outcome = prior ? await db.putGameOn(entry.game, prior) : { written: false as const, stored: await db.getGame(id).catch(() => undefined) }
           if (outcome.written) {
             waiting.current = waiting.current.filter((w) => w !== entry)
-            base.current.set(id, entry.game)
+            if (live.current?.game.id === id || waiting.current.some((w) => w.id === id)) base.current.set(id, entry.game)
+            else base.current.delete(id)
             announce(id)
             return
           }
@@ -247,51 +291,81 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
 
   const pause = useCallback(() => {
     if (activePlay.current && live.current) change((s) => s)
+    setGames(held.current.games)
     activePlay.current = undefined
     setPlayStartedAt(undefined)
   }, [change])
 
   const sessionId = session?.game.id
-  const phase = session ? gameClock(session.game.log).state : undefined
+  const over = session ? isGameOver(session.game.log) : false
   const lookingBack = session?.lookingAt !== undefined
   useEffect(() => {
-    if (!sessionId || playingId !== sessionId || phase === 'over' || lookingBack) return
-    const resume = () => {
+    if (!sessionId || playingId !== sessionId || over || lookingBack) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const stopTimer = () => {
+      clearTimeout(timer)
+      timer = undefined
+    }
+    // Checkpoints have an end time, never a persisted running clock. An abrupt exit
+    // may lose the uncheckpointed tail; it cannot add hours while the app is closed.
+    const armTimer = () => {
+      stopTimer()
+      if (document.visibilityState !== 'visible') return
+      timer = setTimeout(() => {
+        timer = undefined
+        if (activePlay.current && live.current) change((s) => s, { quietGames: true })
+        else armTimer()
+      }, 60_000)
+    }
+    resetCheckpoint.current = armTimer
+    const suspend = () => {
+      stopTimer()
       pause()
-      if (document.visibilityState === 'visible') {
-        const start = Date.now()
-        activePlay.current = { id: sessionId, start }
-        setPlayStartedAt(start)
-        // A window coming back may have missed another window's message.
+    }
+    const resume = (fromEvent: boolean) => {
+      if (document.visibilityState !== 'visible') {
+        suspend()
+        return
+      }
+      if (activePlay.current?.id === sessionId) return
+      pause()
+      const start = Date.now()
+      activePlay.current = { id: sessionId, start }
+      setPlayStartedAt(start)
+      armTimer()
+      // A window coming back may have missed another window's message, while a game just read by
+      // open/create already holds the current stored copy.
+      if (!fromEvent && justLoaded.current === sessionId) {
+        justLoaded.current = undefined
+      } else {
         reread(sessionId)
       }
     }
-    resume()
-    // Checkpoints have an end time, never a persisted running clock. An abrupt exit
-    // may lose the uncheckpointed tail; it cannot add hours while the app is closed.
-    const timer = setInterval(() => {
-      if (activePlay.current && live.current) change((s) => s)
-    }, 30_000)
-    document.addEventListener('visibilitychange', resume)
-    window.addEventListener('pagehide', pause)
-    window.addEventListener('pageshow', resume)
+    const onReturn = () => resume(true)
+    resume(false)
+    document.addEventListener('visibilitychange', onReturn)
+    window.addEventListener('pagehide', suspend)
+    window.addEventListener('pageshow', onReturn)
     return () => {
-      pause()
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', resume)
-      window.removeEventListener('pagehide', pause)
-      window.removeEventListener('pageshow', resume)
+      if (resetCheckpoint.current === armTimer) resetCheckpoint.current = undefined
+      suspend()
+      document.removeEventListener('visibilitychange', onReturn)
+      window.removeEventListener('pagehide', suspend)
+      window.removeEventListener('pageshow', onReturn)
     }
-  }, [sessionId, playingId, phase, lookingBack, change, pause, reread])
+  }, [sessionId, playingId, over, lookingBack, change, pause, reread])
 
   // In turn with the writes, so the copy opened is never older than one this window wrote.
   const open = useCallback(
     (id: GameId) => {
+      const prevId = live.current?.game.id
       pause()
+      if (prevId && prevId !== id && !waiting.current.some((w) => w.id === prevId)) base.current.delete(prevId)
       return new Promise<boolean>((resolve) => inTurn(async () => {
         const game = await db.getGame(id).catch(() => undefined)
         if (!game) { resolve(false); return }
         base.current.set(id, game)
+        justLoaded.current = id
         replace(cursor.openSession(game))
         resolve(true)
       }))
@@ -300,21 +374,35 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   )
 
   const close = useCallback(() => {
+    const closedId = live.current?.game.id
     pause()
+    justLoaded.current = undefined
     replace(undefined)
+    cursor.releaseSessionCache('all')
+    if (closedId !== undefined && !waiting.current.some((w) => w.id === closedId)) base.current.delete(closedId)
   }, [replace, pause])
 
   const create = useCallback(
-    async (script: Script) => {
+    async (script: Script, initial?: { readonly payloads?: readonly Payload[]; readonly draw?: Draw }) => {
+      const prevId = live.current?.game.id
       pause()
-      const game = newGame(script, Date.now())
+      if (prevId && !waiting.current.some((w) => w.id === prevId)) base.current.delete(prevId)
+      const now = Date.now()
+      let opened = cursor.openSession(newGame(script, now))
+      if (initial?.payloads && initial.payloads.length > 0) opened = cursor.appendAll(opened, initial.payloads, now)
+      if (initial?.draw) opened = cursor.setDraw(opened, initial.draw)
+      const game = opened.game
       await db.putGame(game)
       base.current.set(game.id, game)
-      await refresh()
-      replace(cursor.openSession(game))
+      justLoaded.current = game.id
+      const nextGames = [game, ...held.current.games.filter((g) => g.id !== game.id)].sort((a, b) => b.updatedAt - a.updatedAt)
+      held.current = { ...held.current, games: nextGames }
+      register()
+      setGames(nextGames)
+      replace(opened)
       return game.id
     },
-    [replace, refresh, pause],
+    [replace, register, pause],
   )
 
   const remove = useCallback(
@@ -328,44 +416,60 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
 
   const saveScript = useCallback(
     async (script: SavedScript) => {
-      await db.putScript(script)
-      await refresh()
+      const nextScripts = await db.putScript(script)
+      held.current = { ...held.current, scripts: nextScripts }
+      register()
+      setScripts(nextScripts)
     },
-    [refresh],
+    [register],
   )
   const removeScript = useCallback(
     async (id: SavedScriptId) => {
-      await db.deleteScript(id)
-      await refresh()
+      const nextScripts = await db.deleteScript(id)
+      held.current = { ...held.current, scripts: nextScripts }
+      register()
+      setScripts(nextScripts)
     },
-    [refresh],
+    [register],
   )
 
   // A saved script carries a copy of each character it uses, so it follows the edit; a game keeps
   // the copy it was created with.
   const saveCharacter = useCallback(
     async (character: Homebrew) => {
-      await db.putCharacter({ character, updatedAt: Date.now() })
-      await refresh()
+      const { characters: nextCharacters, scripts: nextScripts } = await db.putCharacter({ character, updatedAt: Date.now() })
+      held.current = {
+        ...held.current,
+        characters: nextCharacters,
+        ...(nextScripts ? { scripts: nextScripts } : {}),
+      }
+      register()
+      setCharacters(nextCharacters)
+      if (nextScripts) setScripts(nextScripts)
     },
-    [refresh],
+    [register],
   )
   const removeCharacter = useCallback(
     async (id: string) => {
-      await db.deleteCharacter(id)
-      await refresh()
+      const nextCharacters = await db.deleteCharacter(id)
+      held.current = { ...held.current, characters: nextCharacters }
+      register()
+      setCharacters(nextCharacters)
     },
-    [refresh],
+    [register],
   )
 
   const importGame = useCallback(
     async (text: string) => {
-      const id = await db.importGame(text)
-      announce(id)
-      await refresh()
-      return id
+      const game = await db.importGameRecord(text)
+      announce(game.id)
+      const nextGames = [game, ...held.current.games.filter((g) => g.id !== game.id)].sort((a, b) => b.updatedAt - a.updatedAt)
+      held.current = { ...held.current, games: nextGames }
+      register()
+      setGames(nextGames)
+      return game.id
     },
-    [refresh, announce],
+    [register, announce],
   )
 
   const append = useCallback(
@@ -417,16 +521,35 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     change((s) => cursor.reveal(s, seats, reminders))
   }, [change])
   const returnToPresent = useCallback(() => {
+    cursor.releaseSessionCache('looked')
     if (live.current) replace(cursor.returnToPresent(live.current))
   }, [replace])
 
   // Present for as long as the game is open and gone with it. The pin never changes while a
   // game is open, so this is one report per open, on the game's own content record.
-  const game = session?.game
-  const mismatch = useMemo(() => (game ? contentMismatch(game) : undefined), [game])
+  const gameContent = session?.game.content
+  const mismatch = useMemo(() => (gameContent ? contentMismatch({ content: gameContent }) : undefined), [gameContent])
   const locale: Locale = settings.locale
-  const t = useCallback((key: string, values?: Values) => translate(locale, key, values), [locale])
-  const board = useMemo(() => (session ? cursor.inLocale(cursor.boardOf(session), locale) : undefined), [session, locale])
+  const t = useCallback((key: string, values?: Values) => {
+    void localeVersion
+    return translate(locale, key, values)
+  }, [locale, localeVersion])
+  const sessionScript = session?.game.script
+  const sessionLog = session?.game.log
+  const sessionLookingAt = session?.lookingAt
+  const board = useMemo(
+    () => {
+      void localeVersion
+      return sessionScript !== undefined && sessionLog !== undefined
+        ? cursor.inLocale(cursor.boardOf({
+            game: { script: sessionScript, log: sessionLog } as SavedGame,
+            redo: [],
+            ...(sessionLookingAt !== undefined ? { lookingAt: sessionLookingAt } : {}),
+          }), locale)
+        : undefined
+    },
+    [sessionScript, sessionLog, sessionLookingAt, locale, localeVersion],
+  )
 
   const value = useMemo<Store>(
     () => ({

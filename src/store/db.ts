@@ -5,7 +5,7 @@ import type { SavedScript, SavedScriptId } from './customScripts'
 import type { SavedCharacter } from './homebrew'
 import { scriptWithWakeSteps, withHomebrew, withWakeSteps } from './homebrew'
 import type { GameId, SavedGame } from './saved'
-import { deserialize, migrate, mintGameId, serialize } from './saved'
+import { deserialize, migrate, mintGameId, SAVED_VERSION } from './saved'
 import type { Settings } from './settings'
 
 // Not 'botc-grimoire': the app this one replaced at botcgrimoire.com left a database of that
@@ -37,6 +37,7 @@ const done = (tx: IDBTransaction): Promise<void> =>
   })
 
 let opening: Promise<IDBDatabase> | undefined
+let opened: IDBDatabase | undefined
 
 const openDb = (): Promise<IDBDatabase> => {
   opening ??= new Promise((resolve, reject) => {
@@ -46,8 +47,14 @@ const openDb = (): Promise<IDBDatabase> => {
       if (!db.objectStoreNames.contains('games')) db.createObjectStore('games', { keyPath: 'id' })
       if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings')
     }
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
+    req.onsuccess = () => {
+      opened = req.result
+      resolve(req.result)
+    }
+    req.onerror = () => {
+      opening = undefined
+      reject(req.error)
+    }
   })
   return opening
 }
@@ -58,6 +65,7 @@ export const closeDb = async () => {
   const db = await opening
   db.close()
   opening = undefined
+  opened = undefined
 }
 
 let persistenceAsked = false
@@ -70,6 +78,59 @@ const askPersistence = () => {
   persistenceAsked = true
   if (typeof navigator !== 'undefined' && navigator.storage?.persist) void navigator.storage.persist().catch(() => false)
 }
+
+// Zero-allocation structural comparison matching JSON.stringify semantics: undefined own properties
+// equal absent properties, and arrays check from the tail where logs and play-time spans diverge.
+export const sameValue = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true
+  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false
+    for (let i = a.length - 1; i >= 0; i--) {
+      if (!sameValue(a[i], b[i])) return false
+    }
+    return true
+  }
+  if (Array.isArray(b)) return false
+  const ao = a as Record<string, unknown>
+  const bo = b as Record<string, unknown>
+  for (const key in ao) {
+    if (!Object.prototype.hasOwnProperty.call(ao, key)) continue
+    const av = ao[key]
+    if (av === undefined) {
+      if (bo[key] !== undefined) return false
+    } else if (!sameValue(av, bo[key])) {
+      return false
+    }
+  }
+  for (const key in bo) {
+    if (!Object.prototype.hasOwnProperty.call(bo, key)) continue
+    if (bo[key] !== undefined && ao[key] === undefined) return false
+  }
+  return true
+}
+
+const sameGameIgnoringDeleted = (a: SavedGame, b: SavedGame): boolean =>
+  a === b || (
+    a.id === b.id
+    && a.version === b.version
+    && a.mode === b.mode
+    && a.createdAt === b.createdAt
+    && a.updatedAt === b.updatedAt
+    && a.log.length === b.log.length
+    && a.playTime.length === b.playTime.length
+    && sameValue(a.content, b.content)
+    && sameValue(a.dayTimer, b.dayTimer)
+    && sameValue(a.draw, b.draw)
+    && sameValue(a.playTime, b.playTime)
+    && sameValue(a.log, b.log)
+    && sameValue(a.script, b.script)
+  )
+
+// Whole records, as the database returns them: compared once per write without stringifying
+// embedded scripts or art. Cheap fields and tails go first, since differing copies diverge there.
+export const sameRecord = (a: SavedGame, b: SavedGame): boolean =>
+  a === b || (a.deletedAt === b.deletedAt && sameGameIgnoringDeleted(a, b))
 
 export const putGame = async (game: SavedGame): Promise<void> => {
   const db = await openDb()
@@ -93,9 +154,22 @@ export const putGameOn = async (game: SavedGame, base: SavedGame): Promise<{ rea
   // window's write can fall between the comparison and the write.
   const read = store.get(game.id)
   read.onsuccess = () => {
-    if (read.result === undefined) return
+    const raw: unknown = read.result
+    if (raw === undefined) return
+    // `base` is already validated at SAVED_VERSION. Matching the raw copy directly avoids
+    // re-validating every event on the common path where no other window wrote since.
+    if (
+      typeof raw === 'object' && raw !== null
+      && (raw as { version?: unknown }).version === SAVED_VERSION
+      && base.version === SAVED_VERSION
+      && sameRecord(raw as SavedGame, base)
+    ) {
+      store.put(game)
+      outcome = { written: true }
+      return
+    }
     let stored: SavedGame
-    try { stored = migrate(read.result) } catch { return }
+    try { stored = migrate(raw) } catch { return }
     if (sameRecord(stored, base)) {
       store.put(game)
       outcome = { written: true }
@@ -105,12 +179,6 @@ export const putGameOn = async (game: SavedGame, base: SavedGame): Promise<{ rea
   if (outcome.written) askPersistence()
   return outcome
 }
-
-// Whole records, as the database returns them: a few kilobytes, compared once per write. The
-// cheap fields first, since two copies that differ nearly always differ there.
-export const sameRecord = (a: SavedGame, b: SavedGame): boolean =>
-  a === b || (a.updatedAt === b.updatedAt && a.log.length === b.log.length && a.playTime.length === b.playTime.length
-    && JSON.stringify(a) === JSON.stringify(b))
 
 export const getGame = async (id: GameId): Promise<SavedGame | undefined> => {
   const db = await openDb()
@@ -163,12 +231,80 @@ export const purgeDeleted = async (now: number): Promise<number> => {
 // same file imported twice is one game, and importing a deleted one restores it). A different
 // game under that id is a copy from another device that went on being played, so the imported
 // one gets a fresh id and both are kept.
-export const importGame = async (text: string): Promise<GameId> => {
+export const importGameRecord = async (text: string): Promise<SavedGame> => {
   const imported = deserialize(text)
   const existing = await getGame(imported.id)
-  const game = existing && serialize(existing) !== serialize(imported) ? { ...imported, id: mintGameId() } : imported
+  const game = existing && !sameGameIgnoringDeleted(existing, imported) ? { ...imported, id: mintGameId() } : imported
   await putGame(game)
-  return game.id
+  return game
+}
+
+export const importGame = async (text: string): Promise<GameId> => (await importGameRecord(text)).id
+
+// Reads settings, saved lists and every game in one readonly transaction on startup, so cold start
+// never scans the games store twice or waits on serial transaction waves. Legacy deletions and
+// migrations finish asynchronously in the background without blocking first interaction.
+export const loadInitial = async (now: number): Promise<{
+  readonly settings: Partial<Settings> | undefined
+  readonly games: readonly SavedGame[]
+  readonly scripts: readonly SavedScript[]
+  readonly characters: readonly SavedCharacter[]
+}> => {
+  const db = await openDb()
+  const tx = db.transaction(['settings', 'games'], 'readonly')
+  const settingsStore = tx.objectStore('settings')
+  const gamesStore = tx.objectStore('games')
+  const [savedSettings, rawScripts, rawCharacters, rawGames] = await Promise.all([
+    request<Partial<Settings> | undefined>(settingsStore.get(SETTINGS_KEY)),
+    request<unknown>(settingsStore.get(SCRIPTS_KEY)),
+    request<unknown>(settingsStore.get(CHARACTERS_KEY)),
+    request<unknown[]>(gamesStore.getAll()),
+  ])
+
+  const games: SavedGame[] = []
+  const expired: GameId[] = []
+  const migrated: SavedGame[] = []
+  for (const raw of rawGames) {
+    const maybe = raw as { id?: GameId; deletedAt?: number; version?: number }
+    if (maybe.deletedAt !== undefined && now - maybe.deletedAt > PURGE_AFTER_MS && maybe.id) {
+      expired.push(maybe.id)
+      continue
+    }
+    try {
+      const game = migrate(raw)
+      if (maybe.version !== game.version) migrated.push(game)
+      if (game.deletedAt === undefined) games.push(game)
+    } catch {
+      // kept as is, invisible until a later version can read it
+    }
+  }
+  games.sort((a, b) => b.updatedAt - a.updatedAt)
+
+  const scriptList: readonly SavedScript[] = Array.isArray(rawScripts) ? newestFirst(rawScripts as SavedScript[]) : []
+  const scripts = scriptsNow(scriptList)
+  const scriptsChanged = scripts.some((item, i) => item !== scriptList[i])
+
+  const characterList: readonly SavedCharacter[] = Array.isArray(rawCharacters) ? newestFirst(rawCharacters as SavedCharacter[]) : []
+  const characters = charactersNow(characterList)
+  const charactersChanged = characters.some((item, i) => item !== characterList[i])
+
+  if (expired.length > 0 || migrated.length > 0) {
+    void (async () => {
+      try {
+        const writeTx = db.transaction('games', 'readwrite')
+        const store = writeTx.objectStore('games')
+        for (const id of expired) store.delete(id)
+        for (const game of migrated) store.put(game)
+        await done(writeTx)
+      } catch {
+        // Background cleanup can retry on a later launch.
+      }
+    })()
+  }
+  if (scriptsChanged) void updateLists([SCRIPTS_KEY], ([stored = []]) => [scriptsNow(stored)]).catch(() => {})
+  if (charactersChanged) void updateLists([CHARACTERS_KEY], ([stored = []]) => [charactersNow(stored)]).catch(() => {})
+
+  return { settings: savedSettings, games, scripts, characters }
 }
 
 export const getSettings = async (): Promise<Partial<Settings> | undefined> => {
@@ -183,30 +319,38 @@ export const putSettings = async (settings: Settings): Promise<void> => {
   await done(tx)
 }
 
+const newestFirst = <T extends { readonly updatedAt: number }>(list: readonly T[]): readonly T[] =>
+  [...list].sort((a, b) => b.updatedAt - a.updatedAt)
+
 const readList = async <T extends { readonly updatedAt: number }>(key: string): Promise<readonly T[]> => {
   const db = await openDb()
   const raw: unknown = await request(db.transaction('settings').objectStore('settings').get(key))
-  return Array.isArray(raw) ? (raw as T[]).sort((a, b) => b.updatedAt - a.updatedAt) : []
+  return Array.isArray(raw) ? newestFirst(raw as T[]) : []
 }
 
 // Read lists and write their replacements in one transaction, so two saves that overlap cannot
 // each write a list as they found it and drop the other's change. The writes go out from the
 // last read's callback: a transaction closes as soon as it has nothing left to do.
 type Lists = readonly (readonly unknown[])[]
-const updateLists = async (keys: readonly string[], change: (lists: Lists) => readonly (readonly unknown[] | undefined)[]): Promise<void> => {
+const updateLists = async (keys: readonly string[], change: (lists: Lists) => readonly (readonly unknown[] | undefined)[]): Promise<readonly (readonly unknown[] | undefined)[]> => {
   const db = await openDb()
   const tx = db.transaction('settings', 'readwrite')
   const store = tx.objectStore('settings')
   const lists: (readonly unknown[])[] = []
+  let written: readonly (readonly unknown[] | undefined)[] = []
   keys.forEach((key, i) => {
     const req = store.get(key)
     req.onsuccess = () => {
       lists[i] = Array.isArray(req.result) ? req.result : []
-      if (i === keys.length - 1) change(lists).forEach((list, j) => { if (list) store.put(list, keys[j]) })
+      if (i === keys.length - 1) {
+        written = change(lists)
+        written.forEach((list, j) => { if (list) store.put(list, keys[j]) })
+      }
     }
   })
   await done(tx)
   askPersistence()
+  return written
 }
 
 // Through the wake migration, so a record from an older editor names the step it wakes after.
@@ -231,18 +375,22 @@ const listNow = async <T extends { readonly updatedAt: number }>(key: string, no
 export const listScripts = (): Promise<readonly SavedScript[]> => listNow(SCRIPTS_KEY, scriptsNow)
 
 // Saving under an id the list holds replaces that script; a new id joins the list.
-export const putScript = (script: SavedScript): Promise<void> =>
-  updateLists([SCRIPTS_KEY], ([scripts = []]) => [[script, ...scriptsNow(scripts).filter((s) => s.id !== script.id)]])
+export const putScript = async (script: SavedScript): Promise<readonly SavedScript[]> => {
+  const [next = []] = await updateLists([SCRIPTS_KEY], ([scripts = []]) => [[script, ...scriptsNow(scripts).filter((s) => s.id !== script.id)]])
+  return newestFirst(next as readonly SavedScript[])
+}
 
-export const deleteScript = (id: SavedScriptId): Promise<void> =>
-  updateLists([SCRIPTS_KEY], ([scripts = []]) => [scriptsNow(scripts).filter((s) => s.id !== id)])
+export const deleteScript = async (id: SavedScriptId): Promise<readonly SavedScript[]> => {
+  const [next = []] = await updateLists([SCRIPTS_KEY], ([scripts = []]) => [scriptsNow(scripts).filter((s) => s.id !== id)])
+  return newestFirst(next as readonly SavedScript[])
+}
 
 export const listCharacters = (): Promise<readonly SavedCharacter[]> => listNow(CHARACTERS_KEY, charactersNow)
 
 // A saved script carries a copy of each character it uses, so saving the character replaces that
 // copy in the same write, and no script is left behind if the page closes in between.
-export const putCharacter = (saved: SavedCharacter): Promise<void> =>
-  updateLists([CHARACTERS_KEY, SCRIPTS_KEY], ([own = [], scripts = []]) => {
+export const putCharacter = async (saved: SavedCharacter): Promise<{ readonly characters: readonly SavedCharacter[]; readonly scripts?: readonly SavedScript[] }> => {
+  const [nextCharacters = [], nextScripts] = await updateLists([CHARACTERS_KEY, SCRIPTS_KEY], ([own = [], scripts = []]) => {
     const before = scriptsNow(scripts)
     const after = before.map((s) => {
       const script = withHomebrew(s.script, saved.character)
@@ -253,9 +401,16 @@ export const putCharacter = (saved: SavedCharacter): Promise<void> =>
       after.some((s, i) => s !== before[i]) ? after : undefined,
     ]
   })
+  return {
+    characters: newestFirst(nextCharacters as readonly SavedCharacter[]),
+    ...(nextScripts ? { scripts: newestFirst(nextScripts as readonly SavedScript[]) } : {}),
+  }
+}
 
-export const deleteCharacter = (id: string): Promise<void> =>
-  updateLists([CHARACTERS_KEY], ([own = []]) => [charactersNow(own).filter((c) => c.character.id !== id)])
+export const deleteCharacter = async (id: string): Promise<readonly SavedCharacter[]> => {
+  const [next = []] = await updateLists([CHARACTERS_KEY], ([own = []]) => [charactersNow(own).filter((c) => c.character.id !== id)])
+  return newestFirst(next as readonly SavedCharacter[])
+}
 
 // What each scripts-screen editor has written and not yet saved, kept as it changes so a reload,
 // an automatic update or a closed tab gives it back. The screen that writes a draft reads it
@@ -268,12 +423,40 @@ export const getDraft = async (slot: DraftSlot): Promise<unknown> => {
   return request(db.transaction('settings').objectStore('settings').get(draftKey(slot)))
 }
 
-// Nothing to keep clears the slot.
-export const putDraft = async (slot: DraftSlot, draft: unknown): Promise<void> => {
+export const getDrafts = async (): Promise<{ readonly script: unknown; readonly character: unknown }> => {
   const db = await openDb()
+  const store = db.transaction('settings', 'readonly').objectStore('settings')
+  const [script, character] = await Promise.all([
+    request<unknown>(store.get(draftKey('script'))),
+    request<unknown>(store.get(draftKey('character'))),
+  ])
+  return { script, character }
+}
+
+const writeDraftTx = (db: IDBDatabase, slot: DraftSlot, draft: unknown): IDBTransaction => {
   const tx = db.transaction('settings', 'readwrite')
   if (draft === undefined) tx.objectStore('settings').delete(draftKey(slot))
   else tx.objectStore('settings').put(draft, draftKey(slot))
-  await done(tx)
+  return tx
+}
+
+// Nothing to keep clears the slot.
+export const putDraft = async (slot: DraftSlot, draft: unknown): Promise<void> => {
+  const db = await openDb()
+  await done(writeDraftTx(db, slot, draft))
   askPersistence()
+}
+
+// Starts a draft write synchronously inside pagehide/visibilitychange when the connection is
+// already open, so an immediate reload commits before the page tears down.
+export const flushDraftSync = (slot: DraftSlot, draft: unknown): void => {
+  if (opened) {
+    try {
+      writeDraftTx(opened, slot, draft)
+      return
+    } catch {
+      // Fall back to opening the database if the cached handle closed.
+    }
+  }
+  void putDraft(slot, draft).catch(() => {})
 }

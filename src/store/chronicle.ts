@@ -167,12 +167,23 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
       for (const seat of before.seats) if (!seatById(after, seat.id)) record({ kind: 'leaves', player: playerOf(seat) })
       if (playing) meet(after)
       if (chapter || !playing) {
-        const had = new Set(before.seats.flatMap(seat => seat.tokens.map(token => token.placedBy)))
+        let tokensChanged = false
         for (const seat of after.seats) {
-          for (const token of seat.tokens) {
-            if (had.has(token.placedBy)) continue
-            if (chapter) chapter.placed.push(token.placedBy)
-            else setup.add(token.placedBy)
+          const was = seatById(before, seat.id)
+          if (seat.tokens.length > 0 && seat.tokens !== was?.tokens) {
+            tokensChanged = true
+            break
+          }
+        }
+        if (tokensChanged) {
+          const had = new Set<EventId>()
+          for (const seat of before.seats) for (const token of seat.tokens) had.add(token.placedBy)
+          for (const seat of after.seats) {
+            for (const token of seat.tokens) {
+              if (had.has(token.placedBy)) continue
+              if (chapter) chapter.placed.push(token.placedBy)
+              else setup.add(token.placedBy)
+            }
           }
         }
       }
@@ -226,4 +237,46 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
     players,
     setup,
   }
+}
+
+// Whether the log contains at least one chapter with a recorded fact or surviving reminder,
+// short-circuiting during setup or on the first unambiguous in-play fact so the live board
+// avoids running a full chronicle reduction on every edit while History is closed.
+export const hasRecordedHistory = (log: readonly Event[], script: Script): boolean => {
+  let inChapter = false
+  let maybe = false
+  for (const event of log) {
+    if (event.kind === 'phase') {
+      inChapter = event.to === 'night' || event.to === 'day'
+      continue
+    }
+    if (event.kind === 'endGame') {
+      inChapter = false
+      continue
+    }
+    if (!inChapter) continue
+    switch (event.kind) {
+      case 'addSeat':
+      case 'removeSeat':
+        return true
+      case 'kill':
+      case 'revive':
+      case 'setCharacter':
+      case 'setAlignment':
+      case 'placeToken':
+      case 'nominate':
+      case 'markForExecution':
+      case 'execute':
+      case 'exile':
+      case 'nightProgress':
+      case 'dayAction':
+      case 'resolveDecision':
+      case 'override':
+        maybe = true
+        break
+      default:
+        break
+    }
+  }
+  return maybe && chronicleOf(log, script).chapters.length > 0
 }

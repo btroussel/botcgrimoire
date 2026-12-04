@@ -1,4 +1,4 @@
-import { bundles, locales, seatName, t } from './i18n'
+import { appNames, bundles, homeLocalePayload, loadLocale, localeNames, locales, seatName, t } from './i18n'
 import { characters, gameText, jinxes, nightMarkers } from './index'
 import enJson from '../../assets/data/raw/translations/game/en.json'
 import { rawRoles, rawJinxes, rawTranslations, type RawTranslation } from './upstream'
@@ -87,5 +87,20 @@ describe('locales', () => {
 
   test.each(locales)('%s has no em or en dash in a UI string', (locale) => {
     expect(entriesOf(locale).filter(([, entry]) => /[–—]/.test(JSON.stringify(entry))).map(([key]) => key)).toEqual([])
+  })
+
+  test('eager locale metadata matches every bundle and Home payload embeds only common and home', async () => {
+    for (const locale of locales) {
+      expect(localeNames[locale]).toBe(t(locale, 'common.localeName'))
+      expect(appNames[locale]).toBe(t(locale, 'common.appName'))
+    }
+    expect(homeLocalePayload('en')).toBeUndefined()
+    const payload = homeLocalePayload('fr')
+    expect(payload).toBeDefined()
+    expect(payload).not.toContain('<')
+    const parsed = JSON.parse(payload!) as { locale: string; ui: Record<string, unknown> }
+    expect(parsed.locale).toBe('fr')
+    expect(Object.keys(parsed.ui).sort()).toEqual(['common', 'home'])
+    await expect(loadLocale('fr')).resolves.toBeUndefined()
   })
 })

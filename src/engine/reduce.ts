@@ -91,7 +91,17 @@ const applyManual = (g: Grimoire, e: Event): Grimoire => {
       // Rewritten in place, so the note keeps its spot in the seat's stack.
       const note = e.note.trim()
       if (!note) return g
-      return { ...g, seats: g.seats.map((s) => ({ ...s, tokens: s.tokens.map((t) => t.placedBy === e.placedBy && t.note !== undefined ? { ...t, note } : t) })) }
+      let seats: Seat[] | undefined
+      for (let i = 0; i < g.seats.length; i++) {
+        const s = g.seats[i]!
+        const idx = s.tokens.findIndex((t) => t.placedBy === e.placedBy && t.note !== undefined && t.note !== note)
+        if (idx < 0) continue
+        const tokens = s.tokens.slice()
+        tokens[idx] = { ...tokens[idx]!, note }
+        seats ??= g.seats.slice()
+        seats[i] = { ...s, tokens }
+      }
+      return seats ? { ...g, seats } : g
     }
     case 'addSeat': {
       const seat: Seat = {
@@ -139,12 +149,25 @@ const applyManual = (g: Grimoire, e: Event): Grimoire => {
       if (e.seat === 'storyteller') return { ...g, storyteller: { abilities: [...g.storyteller.abilities, grant] } }
       return patchSeat(g, e.seat, (s) => ({ ...s, abilities: [...s.abilities, grant] }))
     }
-    case 'revoke':
+    case 'revoke': {
+      const nextSt = g.storyteller.abilities.filter((a) => a.grantedBy !== e.grantedBy)
+      const stChanged = nextSt.length !== g.storyteller.abilities.length
+      let seats: Seat[] | undefined
+      for (let i = 0; i < g.seats.length; i++) {
+        const s = g.seats[i]!
+        if (s.abilities.length === 0) continue
+        const nextAbilities = s.abilities.filter((a) => a.grantedBy !== e.grantedBy)
+        if (nextAbilities.length === s.abilities.length) continue
+        seats ??= g.seats.slice()
+        seats[i] = { ...s, abilities: nextAbilities }
+      }
+      if (!stChanged && !seats) return g
       return {
         ...g,
-        storyteller: { abilities: g.storyteller.abilities.filter((a) => a.grantedBy !== e.grantedBy) },
-        seats: g.seats.map((s) => ({ ...s, abilities: s.abilities.filter((a) => a.grantedBy !== e.grantedBy) })),
+        ...(stChanged ? { storyteller: { abilities: nextSt } } : {}),
+        ...(seats ? { seats } : {}),
       }
+    }
     case 'wake':
     case 'nightProgress':
     case 'choice':

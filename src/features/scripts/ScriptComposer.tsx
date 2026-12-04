@@ -119,9 +119,10 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const onSheet = useMemo(() => orderIds(shown, records).flatMap((id) => records.get(id) ?? []), [shown, records])
   // A new character, under the name the catalogue was searched for when nothing matched it.
   const openCreator = useCallback((name?: string) => setWriting(name ? { resume: { ...draftOfCharacter(undefined, onSheet), name: name.slice(0, limits.name) } } : {}), [onSheet])
-  const chosen = useMemo(() => roster.filter((c) => shown.includes(c.id)), [roster, shown])
+  const shownSet = useMemo(() => new Set(shown), [shown])
+  const chosen = useMemo(() => roster.filter((c) => shownSet.has(c.id)), [roster, shownSet])
   const counts = useMemo(() => teamCounts(chosen), [chosen])
-  const target = composeTarget(counts)
+  const target = useMemo(() => composeTarget(counts), [counts])
   const teams = useMemo(
     () =>
       sheetGroups(chosen, words.teams, {
@@ -137,6 +138,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const jinxes = useMemo(() => jinxesAmong(chosen, locale), [chosen, locale])
   const djinn = useMemo(() => djinnText(locale), [locale])
   const unknown = useMemo(() => unknownNotice(fileOf(draft, own), t), [draft, own, t])
+  const conjunction = useMemo(() => new Intl.ListFormat(locale, { type: 'conjunction' }), [locale])
 
   const namedDraft = { ...draft, name: draft.name.trim() || defaultName }
   const problem = draftProblem(namedDraft)
@@ -197,8 +199,8 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   }
   const removedNames = useMemo(() => {
     const names = removed.flatMap(({ id }) => roster.find(c => c.id === id)?.name ?? [])
-    return names.length > 0 ? new Intl.ListFormat(locale, { type: 'conjunction' }).format(names) : undefined
-  }, [removed, roster, locale])
+    return names.length > 0 ? conjunction.format(names) : undefined
+  }, [removed, roster, conjunction])
   const [undoHeight, setUndoHeight] = useState(touch)
   // Whatever joins the draft, from the catalogue or the editor, is shown on the sheet.
   if (seen !== draft.ids) {
@@ -218,10 +220,13 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   // A line that left under the pointer or with focus holds nothing any more.
   if (!undoShown && holding) setHeld({ focus: false, hover: false })
 
+  const updateFrame = useCallback((next: LayoutRectangle) => setFrame((prev) =>
+    prev && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height ? prev : next), [])
+
   return (
     <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, padding: pad, paddingTop: insets.top + pad }]}>
       <PageVelvet />
-      <View style={styles.sheet} onLayout={event => setFrame(event.nativeEvent.layout)}>
+      <View style={styles.sheet} onLayout={event => updateFrame(event.nativeEvent.layout)}>
         <ScriptSheet teensyville={isTeensyville(counts)}
           mode="compose"
           {...(draft.logo ? { logo: { uri: draft.logo } } : editionArt.custom !== undefined ? { logo: editionArt.custom } : {})}

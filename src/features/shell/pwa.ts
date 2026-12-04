@@ -21,6 +21,8 @@ const askForUpdate = () => { if (quiet()) registration?.waiting?.postMessage('AP
 let settling: ReturnType<typeof setTimeout> | undefined
 const applyPwaUpdate = () => {
   clearTimeout(settling)
+  settling = undefined
+  if (!registration?.waiting) return
   if (document.visibilityState === 'hidden') askForUpdate()
   else settling = setTimeout(askForUpdate, 2_000)
 }
@@ -30,15 +32,39 @@ export function registerPwa() {
   route = window.location.pathname
   let disposed = false
   let hadController = !!navigator.serviceWorker.controller
+  let interval: number | undefined
   const changed = () => {
     if (hadController) window.location.reload()
     else { hadController = true; publish('ready') }
   }
-  const check = () => { if (document.visibilityState === 'visible') void registration?.update().catch(() => {}) }
-  const visibility = () => { applyPwaUpdate(); check() }
+  const check = () => {
+    if (document.visibilityState !== 'visible' || navigator.onLine === false || registration?.installing) return
+    void registration?.update().catch(() => {})
+  }
+  const stopPolling = () => {
+    if (interval !== undefined) {
+      window.clearInterval(interval)
+      interval = undefined
+    }
+  }
+  const startPolling = () => {
+    if (interval === undefined && document.visibilityState === 'visible') {
+      interval = window.setInterval(check, 60_000)
+    }
+  }
+  const visibility = () => {
+    applyPwaUpdate()
+    if (document.visibilityState === 'visible') {
+      startPolling()
+      check()
+    } else {
+      stopPolling()
+    }
+  }
   navigator.serviceWorker.addEventListener('controllerchange', changed)
   document.addEventListener('visibilitychange', visibility)
-  const interval = window.setInterval(check, 60_000)
+  window.addEventListener('online', check)
+  startPolling()
   publish('downloading')
   void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((result) => {
     if (disposed) return
@@ -65,8 +91,10 @@ export function registerPwa() {
   return () => {
     disposed = true
     clearTimeout(settling)
+    settling = undefined
     navigator.serviceWorker.removeEventListener('controllerchange', changed)
-    window.clearInterval(interval)
+    stopPolling()
     document.removeEventListener('visibilitychange', visibility)
+    window.removeEventListener('online', check)
   }
 }

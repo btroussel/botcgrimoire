@@ -1,4 +1,8 @@
 // The editions and the custom scripts (docs/app.md): the sheet to read, compose and share.
-import { ScriptsScreen } from '../features/scripts/ScriptsScreen'
+import { lazy, Suspense } from 'react'
 
-export default ScriptsScreen
+const ScriptsScreen = lazy(() => import('../features/scripts/ScriptsScreen').then((m) => ({ default: m.ScriptsScreen })))
+
+export default function ScriptsRoute() {
+  return <Suspense fallback={null}><ScriptsScreen /></Suspense>
+}

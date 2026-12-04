@@ -92,14 +92,38 @@ const grantView = (grant: Grant, g: Grimoire): GrantView => ({
   ...(grant.source === 'storyteller' || grant.source === 'self' ? {} : { from: g.seats.find((s) => s.id === grant.source)?.name ?? grant.source }),
 })
 
+interface DuskSnapshot {
+  readonly script: Script
+  readonly index: number
+  readonly prev: Event | undefined
+  readonly alive: ReadonlySet<SeatId>
+}
+
+// Cached by the dusk phase event object so night edits do not re-reduce the entire prefix log.
+const duskAliveCache = new WeakMap<Event, DuskSnapshot>()
+
 // What the Storyteller announces at dawn: whoever was alive when the night began and is dead now,
 // so a death taken back during the night is not announced and the day's execution never is.
 const diedTonight = (g: Grimoire, log: readonly Event[]): readonly SeatId[] => {
   if (g.clock.phase !== 'night') return []
   const dusk = log.findLastIndex(e => e.kind === 'phase' && e.to === 'night')
   if (dusk < 0) return []
-  const before = reduce(g.script, log.slice(0, dusk + 1))
-  return g.seats.filter(s => !s.alive && before.seats.some(b => b.id === s.id && b.alive)).map(s => s.id)
+  const duskEvent = log[dusk]!
+  const prev = dusk > 0 ? log[dusk - 1] : undefined
+  let cached = duskAliveCache.get(duskEvent)
+  if (!cached || cached.script !== g.script || cached.index !== dusk || cached.prev !== prev) {
+    const before = reduce(g.script, log.slice(0, dusk + 1))
+    cached = {
+      script: g.script,
+      index: dusk,
+      prev,
+      alive: new Set(before.seats.filter(b => b.alive).map(b => b.id)),
+    }
+    duskAliveCache.set(duskEvent, cached)
+  }
+  const dead: SeatId[] = []
+  for (const s of g.seats) if (!s.alive && cached.alive.has(s.id)) dead.push(s.id)
+  return dead
 }
 
 // The bluffs come from the log unless the caller has followed them already.
@@ -110,10 +134,18 @@ export const boardView = (g: Grimoire, log: readonly Event[], locale: Locale, bl
   // reference: a second nomination still records. An exile is no nomination, and the
   // Storyteller holds no seat to mark.
   const day = g.clock.phase === 'day' ? today(g) : undefined
-  const nominations = day && !day.closed ? day.nominations.filter(n => !n.exile) : []
+  let nominators: Set<SeatId> | undefined
+  let nominees: Set<SeatId> | undefined
+  if (day && !day.closed) {
+    for (const n of day.nominations) {
+      if (n.exile) continue
+      if (n.by !== 'storyteller') (nominators ??= new Set()).add(n.by)
+      if (n.of !== 'storyteller') (nominees ??= new Set()).add(n.of)
+    }
+  }
   return {
     seats: g.seats.map((s) => ({ ...seatView(s, g, text), onBlock: s.id === blocked,
-      nominator: nominations.some(n => n.by === s.id), nominee: nominations.some(n => n.of === s.id) })),
+      nominator: nominators?.has(s.id) ?? false, nominee: nominees?.has(s.id) ?? false })),
     bluffs,
     loose: g.loose,
     grants: g.storyteller.abilities.map((a) => grantView(a, g)),

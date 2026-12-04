@@ -108,7 +108,8 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
     }
   })
 
-  const visibleJinxes = jinxes.filter((j) => rowsById.has(j.a) && rowsById.has(j.b))
+  const selectedSet = useMemo(() => new Set(selected), [selected])
+  const visibleJinxes = useMemo(() => jinxes.filter((j) => rowsById.has(j.a) && rowsById.has(j.b)), [jinxes, rowsById])
   const jinxPartners = useMemo(() => {
     const partners = new Map<string, ScriptSheetRow[]>()
     for (const { a, b } of jinxes) {
@@ -126,7 +127,9 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
 
   const children: ReactNode[] = props.scrollHeader ? [<View key="intro">{props.scrollHeader}</View>] : []
   const teamOf = (team: Team) => teams.find((group) => group.team === team && group.rows.length > 0)
-  const npcs = [teamOf('fabled'), teamOf('loric')].flatMap((group) => group?.rows ?? [])
+  // Print-only duplicates belong to the printable sheet reader; compose and deal never print.
+  const printable = mode === 'read'
+  const npcs = printable ? [teamOf('fabled'), teamOf('loric')].flatMap((group) => group?.rows ?? []) : []
 
   // The deal supplies its own introduction instead of a logo and title; an
   // empty head would still take its padding.
@@ -250,7 +253,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
                       jinxPartners={jinxPartners.get(row.id)}
                       color={color}
                       mode={mode}
-                      selected={selected.includes(row.id)}
+                      selected={selectedSet.has(row.id)}
                       onTap={onTapCharacter}
                       onTapIcon={onTapCharacter}
                       onLongPress={props.onLongPressCharacter}
@@ -327,8 +330,9 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   // lists them on this page instead, and print hides their bands. Like the official sheet, the
   // Fabled and Loric need no heading there; the Travellers, being optional, sit under a band.
   // The Bootlegger's rules follow it, read only.
-  const paperRules = (props.rules ?? props.rulesField?.values ?? []).filter((rule) => rule.trim() !== '')
+  const paperRules = printable ? (props.rules ?? props.rulesField?.values ?? []).filter((rule) => rule.trim() !== '') : []
   const onPaper = (team: Team) => {
+    if (!printable) return null
     const group = teamOf(team)
     const rows = group?.rows.filter((row) => !(djinn && row.id === 'djinn')) ?? []
     return group && rows.length > 0 ? (

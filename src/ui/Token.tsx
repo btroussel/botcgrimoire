@@ -6,7 +6,6 @@
 import { memo, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StyleProp, TextInstance, ViewStyle } from 'react-native'
-import Svg, { Defs, Path, Text as SvgText, TextPath } from 'react-native-svg'
 
 import type { Alignment } from '../content'
 import { asCharacterId, character } from '../content'
@@ -206,25 +205,26 @@ export const PrintedName = memo(function PrintedName({ name, size, color, outlin
   const fit = estimate > capacity ? capacity / estimate : 1
 
   return (
-    <Svg width={size} height={size} style={styles.fill} pointerEvents="none" aria-hidden>
-      <Defs>
-        <Path id={pathId} d={d} />
-      </Defs>
-      {outline ? <SvgText fill="none" stroke={outline} strokeWidth={size * 0.013} strokeLinejoin="round" fontFamily={printed.fontFamily ?? font.display.bold} fontSize={baseSize * fit} letterSpacing={baseSpacing * fit} textAnchor="middle">
-        <TextPath href={`#${pathId}`} startOffset="50%">{text}</TextPath>
-      </SvgText> : null}
-      <SvgText fill={color} fontFamily={printed.fontFamily ?? font.display.bold} fontSize={baseSize * fit} letterSpacing={baseSpacing * fit} textAnchor="middle">
-        <TextPath href={`#${pathId}`} startOffset="50%">
+    <svg width={size} height={size} style={arcSvgStyle} aria-hidden>
+      <defs>
+        <path id={pathId} d={d} />
+      </defs>
+      {outline ? <text fill="none" stroke={outline} strokeWidth={size * 0.013} strokeLinejoin="round" fontFamily={printed.fontFamily ?? font.display.bold} fontSize={baseSize * fit} letterSpacing={baseSpacing * fit} textAnchor="middle">
+        <textPath href={`#${pathId}`} startOffset="50%">{text}</textPath>
+      </text> : null}
+      <text fill={color} fontFamily={printed.fontFamily ?? font.display.bold} fontSize={baseSize * fit} letterSpacing={baseSpacing * fit} textAnchor="middle">
+        <textPath href={`#${pathId}`} startOffset="50%">
           {text}
-        </TextPath>
-      </SvgText>
-    </Svg>
+        </textPath>
+      </text>
+    </svg>
   )
 })
 
+const arcSvgStyle = { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' } as const
+
 const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center' },
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
   centre: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   empty: { borderWidth: border, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
 })

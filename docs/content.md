@@ -116,6 +116,7 @@ originals, so the lossy step happens once. [UI](ui.md) owns how the art sits on 
 
 - `art.ts`: a static `require` per image in `assets/art`, so Metro bundles it. The paper and velvet
   textures are required where they're drawn instead.
-- `locales.ts`: the locale registry.
+- `locales.ts`, `locales-initial*.ts`, `locale-<tag>.ts`: the locale registry, tiny cross-locale
+  metadata, and one chunk per non-English language so the browser loads only the active locale.
 - `nightText.ts`: the English text of the non-character night steps, so the English translation
   file isn't bundled.

@@ -3,15 +3,15 @@
 // language and the board's phase after load.
 import type { ReactElement } from 'react'
 
-import { locales, t as translate } from '../../content'
+import { appNames, locales } from '../../content'
 import type { Translate } from '../../content'
 import { homePath } from '../../ui/homePath'
 import { homeOf, searchLanguage, site } from './homePages'
 
 // Search engines show this name for the whole site, from the root's structured data. One name
 // covers every Home, so a language that names the app its own way offers that as an alternate.
-const name = translate('en', 'common.appName')
-const alternateName = [...new Set(locales.map((l) => translate(l, 'common.appName')))].filter((n) => n !== name)
+const name = appNames.en
+const alternateName = [...new Set(locales.map((l) => appNames[l]))].filter((n) => n !== name)
 const siteData = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name, alternateName, url: `${site}/` })
 // Left to choose, a search result's thumbnail took the largest picture Home draws: a blank token
 // disc. The square board reads at thumbnail size, which the wide sharing image with its text does not.

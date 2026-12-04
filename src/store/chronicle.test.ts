@@ -3,7 +3,7 @@ import { asEventId } from '../engine'
 import type { Step } from '../engine/testing/board'
 import { addTraveller, execute, exile, game, kill, nominate, removeSeat, removeToken, revive, setAlignment, setCharacter, token, vote } from '../engine/testing/board'
 import type { Fact } from './chronicle'
-import { chronicleOf } from './chronicle'
+import { chronicleOf, hasRecordedHistory } from './chronicle'
 
 // The edits the day window records around a vote, as the board's own steps do.
 const mark = (who: string | null): Step => (id) => ({ kind: 'markForExecution', seat: who === null ? null : id(who) })
@@ -119,5 +119,21 @@ describe('the chronicle of a game', () => {
       .build()
     const herring = asEventId(b.log.findIndex(p => p.kind === 'placeToken'))
     expect([...chronicleOf(b.log, 'tb').setup]).toEqual([herring])
+  })
+
+  test('hasRecordedHistory matches whether chronicleOf produces any chapter', () => {
+    const cases = [
+      table().build(),
+      table().add(kill('Cat', 'storyteller')).build(),
+      table().night(1).day().build(),
+      table().night(1, [token('Ann', 'poisoner/Poisoned', 'Cat'), removeToken('Cat', 'poisoner/Poisoned')]).build(),
+      table().night(1).day([mark(null), nominate('Cat', 'Dan'), cancel]).build(),
+      table().night(1, [token('Ann', 'poisoner/Poisoned', 'Dan')]).build(),
+      table().night(1, [kill('Cat', 'storyteller')]).build(),
+      table().night(1).day([addTraveller('Fay', 'beggar', 5, 'good')]).build(),
+    ]
+    for (const b of cases) {
+      expect(hasRecordedHistory(b.log, 'tb')).toBe(chronicleOf(b.log, 'tb').chapters.length > 0)
+    }
   })
 })

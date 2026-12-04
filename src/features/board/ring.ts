@@ -43,31 +43,75 @@ export const stackAngle = (at: SeatPosition, centre: { readonly x: number; reado
 
 // Enough samples that the arc between two is under a pixel on any screen we lay out for.
 const samples = 720
+const quarter = samples / 4
+
+// Precomputed unit-ellipse points on the first quarter from the top (-90 deg) clockwise to right (0 deg).
+const quarterX = new Float64Array(quarter + 1)
+const quarterY = new Float64Array(quarter + 1)
+for (let i = 0; i <= quarter; i++) {
+  const t = -Math.PI / 2 + (Math.PI / 2 * i) / quarter
+  quarterX[i] = Math.cos(t)
+  quarterY[i] = Math.sin(t)
+}
+const quarterLengths = new Float64Array(quarter + 1)
+
+// Binary search for the largest index i in [0, quarter - 1] with quarterLengths[i] <= u.
+const findQuarterSegment = (u: number): number => {
+  let lo = 0
+  let hi = quarter - 1
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if (quarterLengths[mid]! <= u) lo = mid
+    else hi = mid - 1
+  }
+  return lo
+}
 
 // Parameters t on the ellipse at equal arc lengths, from the top (-90 degrees) clockwise. The
-// cumulative chord length between samples stands in for the arc.
+// cumulative chord length between samples stands in for the arc; by 4-way symmetry, integrating
+// one quarter gives the whole ellipse.
 const alongTheArc = (rx: number, ry: number, n: number): readonly number[] => {
   if (n === 0) return []
   const start = -Math.PI / 2
-  const lengths: number[] = [0]
-  let prev = { x: rx * Math.cos(start), y: ry * Math.sin(start) }
-  for (let i = 1; i <= samples; i++) {
-    const t = start + (2 * Math.PI * i) / samples
-    const next = { x: rx * Math.cos(t), y: ry * Math.sin(t) }
-    lengths.push((lengths[i - 1] ?? 0) + Math.hypot(next.x - prev.x, next.y - prev.y))
-    prev = next
+  quarterLengths[0] = 0
+  let prevX = rx * quarterX[0]!
+  let prevY = ry * quarterY[0]!
+  let acc = 0
+  for (let i = 1; i <= quarter; i++) {
+    const nextX = rx * quarterX[i]!
+    const nextY = ry * quarterY[i]!
+    acc += Math.hypot(nextX - prevX, nextY - prevY)
+    quarterLengths[i] = acc
+    prevX = nextX
+    prevY = nextY
   }
-  const total = lengths[samples] ?? 0
-  const out: number[] = []
-  let cursor = 0
+  const quarterTotal = acc
+  const total = quarterTotal * 4
+  const out = new Array<number>(n)
   for (let k = 0; k < n; k++) {
     const target = (total * k) / n
-    while (cursor < samples && (lengths[cursor + 1] ?? total) < target) cursor++
-    // Interpolate inside the sample that holds the target so the seat lands on the arc itself.
-    const a = lengths[cursor] ?? 0
-    const b = lengths[cursor + 1] ?? total
-    const frac = b > a ? (target - a) / (b - a) : 0
-    out.push(start + (2 * Math.PI * (cursor + frac)) / samples)
+    let step: number
+    if (quarterTotal === 0) {
+      step = (samples * k) / n
+    } else {
+      const q = Math.min(3, Math.floor(target / quarterTotal))
+      const u = target - q * quarterTotal
+      if ((q & 1) === 0) {
+        const idx = findQuarterSegment(u)
+        const a = quarterLengths[idx]!
+        const b = quarterLengths[idx + 1]!
+        const frac = b > a ? (u - a) / (b - a) : 0
+        step = q * quarter + idx + frac
+      } else {
+        const mirrored = Math.max(0, quarterTotal - u)
+        const idx = findQuarterSegment(mirrored)
+        const a = quarterLengths[idx]!
+        const b = quarterLengths[idx + 1]!
+        const frac = b > a ? (mirrored - a) / (b - a) : 0
+        step = (q + 1) * quarter - (idx + frac)
+      }
+    }
+    out[k] = start + (2 * Math.PI * step) / samples
   }
   return out
 }

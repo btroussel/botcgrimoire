@@ -1,16 +1,69 @@
-import { locales as registered, uiText } from './generated/locales'
+import {
+  appNames,
+  defaultSeatTemplates,
+  englishUi,
+  localeLoaders,
+  localeNames,
+  locales as registered,
+  type UiBundle,
+} from './generated/locales'
+import { initialUi } from './generated/locales-initial'
+import { registerGameTranslation } from './upstream'
 
 // A locale is a folder under locales/, registered by tools/build-content.mjs.
 export type Locale = (typeof registered)[number]
 export const locales: readonly Locale[] = registered
+export { appNames, localeNames }
 
-// A plural holds the forms its language's rule selects for whole numbers, with `other` as the
-// fallback: English and French use `one`, Polish also `few` and `many`.
-type Plural = Readonly<Partial<Record<Intl.LDMLPluralRule, string>>> & { readonly other: string }
-type Area = Readonly<Record<string, string | Plural>>
-type Bundle = Readonly<Record<string, Area>>
+const loadedUi: Partial<Record<Locale, UiBundle>> = { ...initialUi }
+const fullyLoaded = new Set<Locale>(Object.keys(initialUi) as Locale[])
+const inflight = new Map<Locale, Promise<void>>()
 
-export const bundles: Readonly<Record<Locale, Bundle>> = uiText
+// A localized Home HTML page embeds only its common and home strings so hydration matches the
+// exported markup before the full locale chunk finishes loading.
+export const homeLocaleScriptId = 'grimoire-home-locale'
+
+const hydrateHomeLocale = () => {
+  if (typeof document === 'undefined') return
+  const node = document.getElementById(homeLocaleScriptId)
+  if (!node?.textContent) return
+  try {
+    const parsed = JSON.parse(node.textContent) as { readonly locale?: string; readonly ui?: UiBundle }
+    if (!parsed.locale || !parsed.ui) return
+    const locale = parsed.locale as Locale
+    if (!loadedUi[locale]) loadedUi[locale] = parsed.ui
+  } catch {
+    // Ignore malformed embedded payload; the full locale chunk loads next.
+  }
+}
+hydrateHomeLocale()
+
+export const homeLocalePayload = (locale: Locale): string | undefined => {
+  if (locale === 'en') return undefined
+  const bundle = loadedUi[locale]
+  if (!bundle?.common || !bundle.home) return undefined
+  return JSON.stringify({ locale, ui: { common: bundle.common, home: bundle.home } }).replace(/</g, '\\u003c')
+}
+
+export const isLocaleLoaded = (locale: Locale): boolean => fullyLoaded.has(locale)
+
+export const loadLocale = (locale: Locale): Promise<void> => {
+  if (fullyLoaded.has(locale) || locale === 'en') return Promise.resolve()
+  const existing = inflight.get(locale)
+  if (existing) return existing
+  const loader = localeLoaders[locale]
+  const pending = loader().then((chunk) => {
+    loadedUi[locale] = chunk.ui
+    registerGameTranslation(locale, chunk.game)
+    fullyLoaded.add(locale)
+  }).finally(() => {
+    inflight.delete(locale)
+  })
+  inflight.set(locale, pending)
+  return pending
+}
+
+export const bundles: Readonly<Record<Locale, UiBundle>> = loadedUi as Readonly<Record<Locale, UiBundle>>
 
 export type Values = Readonly<Record<string, string | number>>
 
@@ -20,8 +73,16 @@ export type Translate = (key: string, values?: Values) => string
 const fill = (s: string, values: Values) =>
   s.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m))
 
-// Each language's own plural rule: French counts 0 as singular, English does not.
-const pluralRules = Object.fromEntries(locales.map((l) => [l, new Intl.PluralRules(l)])) as Readonly<Record<Locale, Intl.PluralRules>>
+// Each language's own plural rule, created lazily on first use: French counts 0 as singular, English does not.
+const pluralRules = new Map<Locale, Intl.PluralRules>()
+const pluralRule = (locale: Locale): Intl.PluralRules => {
+  let rule = pluralRules.get(locale)
+  if (!rule) {
+    rule = new Intl.PluralRules(locale)
+    pluralRules.set(locale, rule)
+  }
+  return rule
+}
 
 // A key is `area.name`. A plural reads `count` from the values. A key missing in the locale
 // falls back to English, and a key missing there too is returned as is so the gap is visible.
@@ -30,12 +91,12 @@ export const t = (locale: Locale, key: string, values: Values = {}): string => {
   if (dot === -1) return key
   const area = key.slice(0, dot)
   const name = key.slice(dot + 1)
-  const own = bundles[locale][area]?.[name]
-  const entry = own ?? bundles.en[area]?.[name]
+  const own = loadedUi[locale]?.[area]?.[name]
+  const entry = own ?? englishUi[area]?.[name]
   if (entry === undefined) return key
   if (typeof entry === 'string') return fill(entry, values)
   // An English fallback takes the English rule.
-  const rule = pluralRules[own === undefined ? 'en' : locale]
+  const rule = pluralRule(own === undefined ? 'en' : locale)
   return fill(entry[rule.select(Number(values.count ?? 0))] ?? entry.other, values)
 }
 
@@ -43,10 +104,9 @@ export const t = (locale: Locale, key: string, values: Values = {}): string => {
 // switch to Spanish. Any locale's default reads in the current one; a typed name stays as is.
 // A default a locale has since reworded stays listed, so its older games still translate.
 const retiredSeats = ['Stol {n}']
-const defaultSeats = [...locales.map((l) => bundles[l].setup?.defaultSeat), ...retiredSeats].flatMap((template) => {
-  if (typeof template !== 'string') return []
+const defaultSeats = [...defaultSeatTemplates, ...retiredSeats].map((template) => {
   const [before = '', after = ''] = template.split('{n}').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  return [new RegExp(`^${before}(\\d+)${after}$`)]
+  return new RegExp(`^${before}(\\d+)${after}$`)
 })
 
 export const isDefaultSeat = (name: string): boolean => defaultSeats.some((pattern) => pattern.test(name))

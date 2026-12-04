@@ -4,14 +4,14 @@
 // screen from here. A share link lands here too, its script in the fragment. Which script is
 // open is this screen's own state; the scripts themselves live in the store, and an editor's
 // unsaved work is kept beside them until it is saved or discarded.
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import type { CustomScript, Homebrew, Script } from '../../content'
 import { editionAuthor, gameText, isCustom, scriptAuthor } from '../../content'
 import type { SavedScript } from '../../store'
-import { serializeScript, useStore } from '../../store'
+import { sameScriptFile, useStore } from '../../store'
 import { isWeb, pickTextFile } from '../../store/browser'
 import { linkKey } from '../../store/scriptLink'
 import { artIds } from '../../store/scriptSheet'
@@ -65,11 +65,12 @@ const reopened = async (): Promise<Open> => {
 
 export const ScriptsScreen = () => {
   const router = useRouter()
-  const scripts = useScripts()
+  const focused = useIsFocused()
+  const [open, setOpen] = useState<Open>({ kind: 'list' })
+  const scripts = useScripts(focused && open.kind === 'list')
   const { ready, showScript } = useStore()
   const { t } = scripts
   const p = palette
-  const [open, setOpen] = useState<Open>({ kind: 'list' })
   // The script on screen lends the registry its own homebrew records, so a file's art shows before
   // it is saved. They go in before the state that shows them, so no icon opens on its team's art.
   const view = (next: Open) => {
@@ -77,11 +78,12 @@ export const ScriptsScreen = () => {
     setOpen(next)
   }
   useEffect(() => () => showScript(undefined), [showScript])
-  const { editions, custom, locale } = scripts
-  const art = useMemo(() => (open.kind === 'read' || open.kind === 'received' ? [open.script] : open.kind === 'list' ? [
-    ...editions.map(e => e.id), ...custom.map(c => c.saved.script),
-  ] : []).flatMap(s => artIds(s, locale)), [open, editions, custom, locale])
-  useEffect(() => preloadArt(art), [art])
+  const { locale } = scripts
+  const art = useMemo(
+    () => (open.kind === 'read' || open.kind === 'received' ? artIds(open.script, locale) : []),
+    [open, locale],
+  )
+  useEffect(() => (art.length > 0 ? preloadArt(art) : undefined), [art])
   const [deleting, setDeleting] = useState<SavedScript | undefined>(undefined)
   const [deletingCharacter, setDeletingCharacter] = useState<Homebrew | undefined>(undefined)
   const [importing, setImporting] = useState(false)
@@ -176,11 +178,16 @@ export const ScriptsScreen = () => {
     else show({ kind: 'received', script: read.script })
   }
 
+  const receivedSame = useMemo(
+    () => (open.kind === 'received' ? scripts.custom.find((c) => sameScriptFile(c.saved.script, open.script))?.saved : undefined),
+    [open, scripts.custom],
+  )
+
   if (open.kind === 'received') {
     // The same script already on this device reads as that one, so a link or file opened twice
     // or a double tap on Save keeps one copy.
     const shared = open.script
-    const same = scripts.custom.find((c) => serializeScript(c.saved.script) === serializeScript(shared))?.saved
+    const same = receivedSame
     const leave = () => {
       forgetLink()
       void reopened().then(show)

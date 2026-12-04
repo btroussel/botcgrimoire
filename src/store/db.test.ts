@@ -4,15 +4,19 @@ import { IDBFactory } from 'fake-indexeddb'
 import {
   closeDb,
   deleteGame,
+  getDrafts,
   getGame,
   getSettings,
   putSettings,
   importGame,
   listGames,
+  loadInitial,
   PURGE_AFTER_MS,
   purgeDeleted,
+  putDraft,
   putGame,
   putGameOn,
+  sameRecord,
 } from './db'
 import { asCharacterId } from '../content'
 import { InvalidSavedGame, newGame, serialize } from './saved'
@@ -29,6 +33,14 @@ const edited = (game: SavedGame, characters: readonly string[], now: number): Sa
   append(openSession(game), { kind: 'setBluffs', characters: characters.map(asCharacterId) }, now).game
 
 describe('two windows writing one game', () => {
+  test('sameRecord matches JSON equality including absent vs undefined optional fields', () => {
+    const start = newGame('tb', 1)
+    const withUndefined = { ...start, dayTimer: undefined, draw: undefined, deletedAt: undefined } as unknown as SavedGame
+    expect(sameRecord(start, withUndefined)).toBe(true)
+    const different = edited(start, ['chef'], 1)
+    expect(sameRecord(start, different)).toBe(false)
+  })
+
   test('a write lands while the stored copy is the one the window built on, and each landing moves that on', async () => {
     const start = newGame('tb', 1)
     await putGame(start)
@@ -150,4 +162,22 @@ test('the velvet preference survives closing and reopening the database', async 
   await putSettings(settings)
   await closeDb()
   expect(await getSettings()).toEqual(settings)
+})
+
+test('loadInitial reads settings, games and drafts in one pass and purges expired deletions', async () => {
+  const active = newGame('tb', 10)
+  const expired = { ...newGame('bmr', 1), deletedAt: 100 }
+  await putSettings({ locale: 'fr', boardColour: 'forest' })
+  await putGame(active)
+  await putGame(expired)
+  await putDraft('script', { draft: 's' })
+  await putDraft('character', { draft: 'c' })
+
+  const initial = await loadInitial(101 + PURGE_AFTER_MS)
+  expect(initial.settings).toEqual({ locale: 'fr', boardColour: 'forest' })
+  expect(initial.games.map((g) => g.id)).toEqual([active.id])
+  expect(await getDrafts()).toEqual({ script: { draft: 's' }, character: { draft: 'c' } })
+  // Allow background expired deletion transaction to complete.
+  await new Promise((r) => setTimeout(r, 20))
+  expect(await getGame(expired.id)).toBeUndefined()
 })

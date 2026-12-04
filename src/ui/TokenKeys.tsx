@@ -2,7 +2,7 @@
 // order the feature gives. It knows nothing about what a token means: the feature passes the keys,
 // which are chosen, whether more can be taken, and what a tap does. A feature whose keys are not
 // characters, such as reminders, draws each key itself and keeps the same groups and columns.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { ViewInstance } from 'react-native'
@@ -39,6 +39,41 @@ const { gap, check, checkGlyph, labelTracking } = tokenKeys
 // neighbours never run their rings together.
 const ringRoom = ring.width + ring.gap
 
+const TokenKeyCell = memo(function TokenKeyCell<K extends TokenKey>({ item, size, count, full, hasLongPress, onPress, onLongPress }: {
+  readonly item: K
+  readonly size: number
+  readonly count: number
+  readonly full: boolean
+  readonly hasLongPress: boolean
+  readonly onPress: (key: K) => void
+  readonly onLongPress: (key: K) => void
+}) {
+  const p = palette
+  const on = count > 0
+  const blocked = full && !on
+  return (
+    <View style={[styles.drawn, { width: size, height: size }]}>
+      {/* The wake and setup leaves are for the board: on a key they only cover the name. */}
+      <Token size={on ? size - 2 * ringRoom : size} character={item.id} name={item.name} printName markers={false} accessibilityLabel={item.name}
+        selected={on} dim={blocked} disabled={blocked} surface="paper" onPress={() => onPress(item)}
+        {...(hasLongPress ? { onLongPress: () => onLongPress(item) } : {})} />
+      {/* Selection never relies on colour alone. */}
+      {on ? <View pointerEvents="none" aria-hidden style={[styles.check, { backgroundColor: p.ink, borderColor: p.accent }]}>
+        {count > 1 ? <Text style={[type.text.label, tabular, { color: p.parchment }]}>{count}</Text>
+          : <Icon name="check" color={p.parchment} size={checkGlyph} />}
+      </View> : null}
+    </View>
+  )
+}) as <K extends TokenKey>(props: {
+  readonly item: K
+  readonly size: number
+  readonly count: number
+  readonly full: boolean
+  readonly hasLongPress: boolean
+  readonly onPress: (key: K) => void
+  readonly onLongPress: (key: K) => void
+}) => ReactNode
+
 export const TokenKeys = <K extends TokenKey>({ groups, chosen, full = false, onPress, onLongPress, render }: TokenKeysProps<K>) => {
   const p = palette
   const [width, setWidth] = useState(0)
@@ -49,7 +84,17 @@ export const TokenKeys = <K extends TokenKey>({ groups, chosen, full = false, on
     const node = domElement(measure.current)
     if (node) setWidth(node.offsetWidth)
   }, [])
+  const latest = useRef({ onPress, onLongPress })
+  useLayoutEffect(() => { latest.current = { onPress, onLongPress } })
+  const handlePress = useCallback((key: K) => { latest.current.onPress(key) }, [])
+  const handleLongPress = useCallback((key: K) => { latest.current.onLongPress?.(key) }, [])
+  const counts = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const id of chosen) map.set(id, (map.get(id) ?? 0) + 1)
+    return map
+  }, [chosen])
   const { size, width: across } = tokenKeysLayout(width)
+  const hasLongPress = onLongPress !== undefined
   // Each team has its own rows, so the keys stand in the same places whatever the script: a
   // script with one Demon and one with four differ only in how far that row runs.
   return (
@@ -63,23 +108,8 @@ export const TokenKeys = <K extends TokenKey>({ groups, chosen, full = false, on
             </View>
             <View style={[styles.keys, { gap }]}>
               {g.keys.map((k) => {
-                const count = chosen.filter((id) => id === k.id).length
-                const on = count > 0
-                const blocked = full && !on
                 if (render) return <View key={k.id} style={[styles.drawn, { width: size, height: size }]}>{render(k, size, () => onPress(k))}</View>
-                return (
-                  <View key={k.id} style={[styles.drawn, { width: size, height: size }]}>
-                    {/* The wake and setup leaves are for the board: on a key they only cover the name. */}
-                    <Token size={on ? size - 2 * ringRoom : size} character={k.id} name={k.name} printName markers={false} accessibilityLabel={k.name}
-                      selected={on} dim={blocked} disabled={blocked} surface="paper" onPress={() => onPress(k)}
-                      {...(onLongPress ? { onLongPress: () => onLongPress(k) } : {})} />
-                    {/* Selection never relies on colour alone. */}
-                    {on ? <View pointerEvents="none" aria-hidden style={[styles.check, { backgroundColor: p.ink, borderColor: p.accent }]}>
-                      {count > 1 ? <Text style={[type.text.label, tabular, { color: p.parchment }]}>{count}</Text>
-                        : <Icon name="check" color={p.parchment} size={checkGlyph} />}
-                    </View> : null}
-                  </View>
-                )
+                return <TokenKeyCell key={k.id} item={k} size={size} count={counts.get(k.id) ?? 0} full={full} hasLongPress={hasLongPress} onPress={handlePress} onLongPress={handleLongPress} />
               })}
             </View>
           </View>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import type { CharacterId, Script, Translate } from '../../content'
@@ -9,7 +9,10 @@ import { listed, sheetGroups, teamLabels } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
 import { Drawer, useOnOpen } from '../../ui/Drawer'
 import { palette, space, tabular, type } from '../../ui/theme'
+import type { TokenKeyGroup } from '../../ui/TokenKeys'
 import { TokenKeys } from '../../ui/TokenKeys'
+
+const emptyGroups: readonly TokenKeyGroup[] = []
 
 // The same team rows of token keys as the seat's character drawer, so a bag is picked by art.
 const keyGroups = (roles: readonly Listed[], t: Translate) =>
@@ -20,14 +23,20 @@ const keyGroups = (roles: readonly Listed[], t: Translate) =>
 // back out, the ticked keys are the bag and the count stands for what is scrolled away. A long
 // press puts in one more copy, as on the new game sheet, and the key's badge counts them. The bag
 // holds as many tokens as there are seats for it.
-export const BagPicker = ({ script, count, selected, visible, onClose, onFill }: {
+export const BagPicker = memo(function BagPicker({ script, count, selected, visible, onClose, onFill }: {
   readonly script: Script; readonly count: number; readonly selected: readonly CharacterId[]
   readonly visible: boolean; readonly onClose: () => void; readonly onFill: (bag: readonly CharacterId[]) => void
-}) => {
+}) {
   const { t, settings } = useStore()
-  const roles = listed(script, settings.locale).filter(role => !isLoose(role.id))
   const [bag, setBag] = useState<readonly CharacterId[]>(() => selected.slice(0, count))
   useOnOpen(visible, () => setBag(selected.slice(0, count)))
+  const [shownScript, setShownScript] = useState<Script | undefined>(() => (visible ? script : undefined))
+  if (visible && shownScript !== script) setShownScript(script)
+  const { empty, groups } = useMemo(() => {
+    if (!shownScript) return { empty: true, groups: emptyGroups }
+    const roles = listed(shownScript, settings.locale).filter(role => !isLoose(role.id))
+    return { empty: roles.length === 0, groups: keyGroups(roles, t) }
+  }, [shownScript, settings.locale, t])
   const full = bag.length >= count
   const toggle = (id: CharacterId) => setBag(bag.includes(id) ? bag.filter(have => have !== id) : full ? bag : [...bag, id])
   const addCopy = (id: CharacterId) => { if (!full) setBag([...bag, id]) }
@@ -36,26 +45,29 @@ export const BagPicker = ({ script, count, selected, visible, onClose, onFill }:
       <Text accessibilityLiveRegion="polite" style={[type.text.strong, tabular, { color: palette.ink }]}>{t('setup.ofCount', { have: bag.length, of: count })}</Text>
       <Button label={t('common.save')} onPress={() => onFill(bag)} variant="primary" surface="paper" disabled={bag.length === 0} style={styles.save} />
     </View>}>
-    {roles.length === 0 ? <Text style={[type.text.body, styles.empty, { color: palette.inkMuted }]}>{t('setup.manualEmptyBag')}</Text> : null}
-    <TokenKeys groups={keyGroups(roles, t)} chosen={bag} full={full}
+    {empty ? <Text style={[type.text.body, styles.empty, { color: palette.inkMuted }]}>{t('setup.manualEmptyBag')}</Text> : null}
+    <TokenKeys groups={groups} chosen={bag} full={full}
       onPress={k => toggle(k.id as CharacterId)} onLongPress={k => addCopy(k.id as CharacterId)} />
   </Drawer>
-}
+})
 
 // The character a Drunk or Lunatic in the bag shows its player. Clearing hands the
 // choice back to the bag, so it is offered only once a character is chosen.
-export const ShownPicker = ({ name, choices, chosen, visible, onClose, onChoose }: {
+export const ShownPicker = memo(function ShownPicker({ name, choices, chosen, visible, onClose, onChoose }: {
   readonly name: string; readonly choices: readonly Listed[]; readonly chosen: CharacterId | undefined
   readonly visible: boolean; readonly onClose: () => void; readonly onChoose: (shown: CharacterId | undefined) => void
-}) => {
+}) {
   const { t } = useStore()
+  const [shownChoices, setShownChoices] = useState<readonly Listed[] | undefined>(() => (visible ? choices : undefined))
+  if (visible && shownChoices !== choices) setShownChoices(choices)
+  const groups = useMemo(() => (shownChoices ? keyGroups(shownChoices, t) : emptyGroups), [shownChoices, t])
   return <Drawer visible={visible} title={t('setup.disguiseTitle', { name })} onClose={onClose} closeLabel={t('common.close')}
     // At the foot, apart from the cross, as a seat's Clear character is.
     {...(chosen ? { dock: <View style={styles.clear}><Button variant="text" surface="paper" label={t('setup.disguiseClear')} onPress={() => onChoose(undefined)} /></View> } : {})}>
     {choices.length === 0 ? <Text style={[type.text.body, styles.empty, { color: palette.inkMuted }]}>{t('board.nothingMatches')}</Text> : null}
-    <TokenKeys groups={keyGroups(choices, t)} chosen={chosen ? [chosen] : []} onPress={k => onChoose(k.id as CharacterId)} />
+    <TokenKeys groups={groups} chosen={chosen ? [chosen] : []} onPress={k => onChoose(k.id as CharacterId)} />
   </Drawer>
-}
+})
 
 const styles = StyleSheet.create({
   clear: { alignItems: 'flex-start' },

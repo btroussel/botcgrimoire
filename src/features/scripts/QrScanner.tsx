@@ -6,14 +6,8 @@ import { QRCanvas, frameLoop, rearCamera } from 'qr/dom.js'
 import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import { isWeb } from '../../store/browser'
 import { palette, radius, space, type } from '../../ui/theme'
-
-// Only the installed app on a touch screen offers it. In a browser tab the phone's own camera
-// opens the link in that same browser, and a computer's webcam has no business reading a phone.
-export const canScan = isWeb && typeof navigator.mediaDevices?.getUserMedia === 'function'
-  && typeof window.matchMedia === 'function'
-  && window.matchMedia('(display-mode: standalone) and (pointer: coarse)').matches
+export { canScan } from './canScan'
 
 export interface QrScannerProps {
   readonly onRead: (text: string) => void
@@ -33,40 +27,62 @@ export const QrScanner = ({ onRead, hint, failed, label }: QrScannerProps) => {
   useEffect(() => {
     const player = video.current
     if (!player) return
-    let done = false
+    let disposed = false
+    let found = false
     let camera: QRCamera | undefined
     let cancel: (() => void) | undefined
-    const stop = () => {
-      done = true
+    const stopCamera = () => {
       cancel?.()
+      cancel = undefined
       camera?.stop()
+      camera = undefined
     }
-    rearCamera(player).then((opened) => {
-      camera = opened
-      if (done) {
-        opened.stop()
-        return
-      }
-      const canvas = new QRCanvas()
-      let reading = false
-      // A frame that holds no code throws or reads as nothing; the next frame tries again. The
-      // camera's own pixels, not the preview box, which squeezes the frame into a square.
-      cancel = frameLoop(() => {
-        if (reading || done) return
-        reading = true
-        opened.readFrame(canvas, true).then((result) => {
-          reading = false
-          if (typeof result !== 'string' || done) return
-          stop()
-          read.current(result)
-        }, () => {
-          reading = false
-        })
-      }, player)
-    }, () => {
-      if (!done) setBroken(true)
-    })
-    return stop
+    const startCamera = () => {
+      if (disposed || found || camera || document.visibilityState !== 'visible') return
+      rearCamera(player).then((opened) => {
+        if (disposed || found || document.visibilityState !== 'visible') {
+          opened.stop()
+          return
+        }
+        camera = opened
+        const canvas = new QRCanvas()
+        let reading = false
+        let lastAttempt = 0
+        // A frame that holds no code throws or reads as nothing; the next frame tries again. The
+        // camera's own pixels, not the preview box, which squeezes the frame into a square.
+        cancel = frameLoop(() => {
+          if (reading || disposed || found) return
+          const now = performance.now()
+          if (now - lastAttempt < 150) return
+          lastAttempt = now
+          reading = true
+          opened.readFrame(canvas, true).then((result) => {
+            reading = false
+            if (typeof result !== 'string' || disposed || found) return
+            found = true
+            stopCamera()
+            read.current(result)
+          }, () => {
+            reading = false
+          })
+        }, player)
+      }, () => {
+        if (!disposed) setBroken(true)
+      })
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') startCamera()
+      else stopCamera()
+    }
+    startCamera()
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', stopCamera)
+    return () => {
+      disposed = true
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', stopCamera)
+      stopCamera()
+    }
   }, [])
 
   return (

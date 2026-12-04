@@ -1,6 +1,5 @@
 // References reserve board width only when there is room for both. On smaller screens
 // the paper overlays the board, without shrinking the seating circle to an unusable strip.
-import { useKeepAwake } from 'expo-keep-awake'
 import type { ComponentType, ReactNode, RefObject } from 'react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -28,6 +27,7 @@ import type { Size } from '../../ui/theme'
 import { Token } from '../../ui/Token'
 import { Velvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
+import { useWakeLock } from '../../ui/wakeLock'
 import { looseChoices } from './board'
 import { BluffPicker, BoardBluffs } from './BoardBluffs'
 import { evilLearnsTeam } from './nightReference'
@@ -99,7 +99,8 @@ export const BoardScreen = (props: BoardScreenProps) => (
 )
 
 const Board = ({ id, replay = false, openSetup = false, deal = false, panels, timer, History }: BoardScreenProps) => {
-  const b = useBoard(id, replay)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const b = useBoard(id, replay, historyOpen)
   const e = useEdits()
   const interaction = useBoardInteraction()
   const insets = useSafeAreaInsets()
@@ -111,10 +112,14 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // Opened from the not-in-play phrase, the drawer is on the way to a card, so its Show leads.
   const [bluffsToShow, setBluffsToShow] = useState(false)
   const openBluffs = useCallback((toShow: boolean) => { setBluffsToShow(toShow); setBluffsOpen(true) }, [])
+  const openBluffsFromTray = useCallback(() => openBluffs(false), [openBluffs])
+  const closeBluffs = useCallback(() => setBluffsOpen(false), [])
   const [looseOpen, setLooseOpen] = useState(false)
-  const [historyOpen, setHistoryOpen] = useState(false)
+  const closeLoose = useCallback(() => setLooseOpen(false), [])
+  const closeHistory = useCallback(() => setHistoryOpen(false), [])
   const [referenceTab, setReferenceTab] = useState<ReferenceTab | null>(null)
   const [phaseOpen, setPhaseOpen] = useState(openSetup)
+  const closePhase = useCallback(() => setPhaseOpen(false), [])
   const [toolbarSize, setToolbarSize] = useState({ width: 260, height: 50 })
   const [exitSize, setExitSize] = useState({ width: 120, height: 44 })
   // A first guess at the tray, its title included where it shows, so the first fit is the last.
@@ -132,7 +137,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const [confirmHome, setConfirmHome] = useState(false)
   const [endOpen, setEndOpen] = useState(false)
   const [reminderTarget, setReminderTarget] = useState<SeatId | undefined>(undefined)
+  const closeReminder = useCallback(() => setReminderTarget(undefined), [])
   const [noteTarget, setNoteTarget] = useState<NoteTarget | undefined>(undefined)
+  const writeNoteFromReminder = useCallback((seat: SeatId) => { setReminderTarget(undefined); setNoteTarget({ kind: 'new', seat }) }, [])
   const [arranging, setArranging] = useState(false)
   // A seat picked up by a tap while arranging, waiting for the tap that says where it goes.
   const [chosenSeat, setChosenSeat] = useState<SeatId | undefined>(undefined)
@@ -231,8 +238,13 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     reserved: reservedWidth, toolbar: live ? toolbarSize : exitSize, bluffs: bluffsSize, clockHeight, seats: seatCount, strip: stripCount }),
   [availableWidth, availableHeight, landscape, live, reservedWidth, toolbarSize, exitSize, bluffsSize, clockHeight, seatCount, stripCount])
   const opened = useMemo(() => boardGeometry(measures), [measures])
-  // Where the seats are drawn: laid out as the room, or on the circle.
-  const places = useMemo(() => b.view?.seats.map(seat => seat.place) ?? [], [b.view])
+  // Where the seats are drawn: laid out as the room, or on the circle. Keep the same array
+  // reference across edits that do not move any seat so ring layout memos stay warm.
+  const placesKey = b.view?.seats.map(seat => (seat.place ? `${seat.place.x},${seat.place.y}` : '')).join(';') ?? ''
+  const seatsForPlaces = b.view?.seats
+  const places = useMemo(() => seatsForPlaces?.map(seat => seat.place) ?? [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [placesKey])
   const free = isFree(places)
   const placed = useCallback((at: RingGeometry) => free ? { ...at, positions: layoutPositions(at, places, seatMetrics) } : at, [free, places])
   // A finished game's actions go under the result where the middle holds them both. On a phone,
@@ -261,6 +273,12 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   [free, turnSize, ring])
   const turnDocked = free && turnSize !== undefined && turnAt === undefined
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
+  const boardScript = b.board?.script
+  const hasLooseChoices = useMemo(() => (boardScript ? looseChoices(boardScript).length > 0 : false), [boardScript])
+  const panelVisibility = useMemo(
+    () => ({ open: !pick && !hasCenterPanel && (phaseOpen || choosingSeats), onClose: closePhase, closeLabel: t('common.close') }),
+    [pick, hasCenterPanel, phaseOpen, choosingSeats, closePhase, t],
+  )
   const { append, appendAll, board: edited } = e
   const addReminder = useCallback((seat: SeatId) => setReminderTarget(seat), [])
   const removeReminder = useCallback((placedBy: EventId) => append(edits.removeToken(placedBy)), [append])
@@ -295,9 +313,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const updateTurnSize = useCallback((size: Size) =>
     setTurnSize(previous => previous && previous.width === size.width && previous.height === size.height ? previous : size), [])
 
-  // A locked phone mid-night is worse than a bright one. On the web the lock is refused while the
-  // tab is hidden, and releasing a lock that never took would otherwise throw on unmount.
-  useKeepAwake(undefined, { suppressDeactivateWarnings: true })
+  // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
+  // on screen and active, and release it once the game ends, enters replay or loses focus.
+  useWakeLock(b.focused && !b.missing && !!b.board && !b.lookingBack && b.board.clock.phase !== 'over')
 
   if (b.missing) {
     return (
@@ -378,8 +396,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     arranging={arranging} onArrange={toggleArrange}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
-    onLoose={openLoose} looseDisabled={looseChoices(board.script).length === 0}
-    onHistory={openHistory} historyDisabled={b.chapters.length === 0} onPlayers={openPlayers} onEnd={openEnd} onHome={askHome}
+    onLoose={openLoose} looseDisabled={!hasLooseChoices}
+    onHistory={openHistory} historyDisabled={!b.hasHistory} onPlayers={openPlayers} onEnd={openEnd} onHome={askHome}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
   const revealHint = veiled.length > 0 ? t('board.revealHint') : undefined
@@ -449,7 +467,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           }} {...(actionsDocked ? aside : {})} style={actionsDocked ? styles.aside : null}>
             {/* A small game deals no bluffs, but ones already saved stay where they can be seen. */}
             {evilLearnsTeam(board) || view.bluffs.length > 0
-              ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={() => openBluffs(false)} />
+              ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={openBluffsFromTray} />
               : null}
           </View>
         </View>
@@ -528,7 +546,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           top={insets.top + toolbarHeight} right={insets.right} bottom={insets.bottom + space.sm}
           height={window.height - insets.top - insets.bottom - toolbarHeight - space.sm} bottomClearance={clockHeight + space.md}
           onTabChange={changeReference} onOpen={openReference} onClose={closeReference} onReserve={setReservedWidth} />
-        {live ? <PanelVisibilityContext.Provider value={{ open: !pick && !interaction.centerPanel && (phaseOpen || choosingSeats), onClose: () => setPhaseOpen(false), closeLabel: t('common.close') }}>
+        {live ? <PanelVisibilityContext.Provider value={panelVisibility}>
           {panels[board.clock.phase]}
         </PanelVisibilityContext.Provider> : null}
         {b.lookingBack ? <>
@@ -541,12 +559,11 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           {b.replay ? <ReplayBar steps={b.replay.steps} at={b.replay.at} bottom={insets.bottom} /> : null}
         </> : null}
 
-        <ReminderPicker target={reminderTarget} onClose={() => setReminderTarget(undefined)}
-          onWriteNote={seat => { setReminderTarget(undefined); setNoteTarget({ kind: 'new', seat }) }} />
+        <ReminderPicker target={reminderTarget} onClose={closeReminder} onWriteNote={writeNoteFromReminder} />
         <NoteEditor target={noteTarget} onClose={() => setNoteTarget(undefined)} />
-        <BluffPicker board={board} bluffs={view.bluffs} canEdit={live} showFirst={bluffsToShow} visible={bluffsOpen} onClose={() => setBluffsOpen(false)} />
-        <LooseCharacters board={board} disabled={b.lookingBack} visible={looseOpen} onClose={() => setLooseOpen(false)} />
-        <History visible={historyOpen && live} chapters={b.chapters} onClose={() => setHistoryOpen(false)} />
+        <BluffPicker board={board} bluffs={view.bluffs} canEdit={live} showFirst={bluffsToShow} visible={bluffsOpen} onClose={closeBluffs} />
+        <LooseCharacters board={board} disabled={b.lookingBack} visible={looseOpen} onClose={closeLoose} />
+        <History visible={historyOpen && live} chapters={b.chapters} onClose={closeHistory} />
         <EndGame visible={endOpen} t={t} window={window}
           onClose={() => setEndOpen(false)} onEnd={winner => {
             if (b.lookingBack || over) return

@@ -3,7 +3,7 @@ import { asCharacterId } from '../content'
 import { game, kill, nominate, token, vote } from '../engine/testing/board'
 import { deserialize, newGame, serialize } from './saved'
 import type { Session } from './session'
-import { append, appendAll, boardOf, canUndo, inLocale, lookAt, openSession, redo, returnToPresent, reveal, undo } from './session'
+import { append, appendAll, boardOf, canUndo, inLocale, lookAt, openSession, redo, releaseSessionCache, returnToPresent, reveal, undo } from './session'
 
 const start = () => openSession(newGame('tb', 1000))
 
@@ -315,4 +315,15 @@ describe('the reveal after the ending', () => {
   test('a saved list of anything but seat ids is refused', () => {
     expect(() => deserialize(serialize({ ...over().game, revealed: [asSeatId('')] }))).toThrow()
   })
+})
+
+test('releasing session caches preserves subsequent board reductions', () => {
+  const s = append(append(start(), { kind: 'phase', to: 'night', night: 1 }, 1001), { kind: 'phase', to: 'day' }, 1002)
+  const full = boardOf(s)
+  const past = boardOf(lookAt(s, 1))
+  releaseSessionCache('looked')
+  expect(boardOf(lookAt(s, 1))).toEqual(past)
+  releaseSessionCache('all')
+  expect(boardOf(s)).toBe(full)
+  expect(boardOf(append(s, { kind: 'phase', to: 'night', night: 2 }, 1003)).clock).toEqual({ phase: 'night', night: 2 })
 })

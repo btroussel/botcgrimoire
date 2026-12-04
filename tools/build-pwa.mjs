@@ -21,12 +21,16 @@ for (const file of ['404.html', '_sitemap.html']) {
   const html = await readFile(location, 'utf8')
   await writeFile(location, html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>'))
 }
-// Include exported routes, the script, fonts and all art, even files never opened online. The
-// search thumbnail is for crawlers only, so it stays out of the offline download.
+// Include exported routes, scripts, fonts and all art, even files never opened online.
+// Crawler and build-only files stay out of the offline download.
+const excluded = new Set([
+  'sw.js', '_headers', '_redirects', 'search.jpg',
+  'robots.txt', 'sitemap.xml', '_sitemap.html', 'icons/favicon.png', '_expo/.routes.json',
+])
 const files = (await readdir(root, { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile())
   .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
-  .filter((file) => !['sw.js', '_headers', '_redirects', 'search.jpg'].includes(file) && !file.endsWith('.map'))
+  .filter((file) => !excluded.has(file) && !file.endsWith('.map'))
   .sort()
 const hash = createHash('sha256')
 const template = await readFile(new URL('./service-worker.js', import.meta.url), 'utf8')
@@ -36,7 +40,7 @@ for (const file of files) {
   const bytes = await readFile(path.join(root, file))
   hash.update(file)
   hash.update(bytes)
-  precache.push({ url: `/${file}`, hash: createHash('sha256').update(bytes).digest('hex') })
+  precache.push([`/${file}`, createHash('sha256').update(bytes).digest('base64')])
 }
 const version = hash.digest('hex').slice(0, 20)
 await writeFile(path.join(root, 'sw.js'), template

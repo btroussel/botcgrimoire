@@ -181,15 +181,39 @@ test('background work has an idle deadline and pauses without blocking urgent wo
 test('retains only recent images and can warm evicted art again', async () => {
   const b = browser()
   const { preloadArt } = await import('./preloadArt')
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 66; i++) {
     const stop = preloadArt([`role${i}` as CharacterId])
     await flush()
     stop()
   }
-  const recent = preloadArt(['role129' as CharacterId])
-  expect(b.images).toHaveLength(130)
+  const recent = preloadArt(['role65' as CharacterId])
+  expect(b.images).toHaveLength(66)
   recent()
   const evicted = preloadArt(['role0' as CharacterId])
-  expect(b.images).toHaveLength(131)
+  expect(b.images).toHaveLength(67)
   evicted()
+})
+
+test('pins active priority icons against eviction and drops detached warmed images when hidden', async () => {
+  const b = browser()
+  const { preloadArt } = await import('./preloadArt')
+  const keepImp = preloadArt(['imp' as CharacterId])
+  await flush()
+  for (let i = 0; i < 66; i++) {
+    const stop = preloadArt([`role${i}` as CharacterId])
+    await flush()
+    stop()
+  }
+  const before = b.images.length
+  const impAgain = preloadArt(['imp' as CharacterId])
+  expect(b.images).toHaveLength(before)
+  impAgain()
+  keepImp()
+
+  b.page.visibilityState = 'hidden'
+  b.page.dispatchEvent(new Event('visibilitychange'))
+  b.page.visibilityState = 'visible'
+  const afterHide = preloadArt(['imp' as CharacterId])
+  expect(b.images).toHaveLength(before + 1)
+  afterHide()
 })

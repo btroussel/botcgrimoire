@@ -1,6 +1,6 @@
 // A compact brass compartment: phase and time first, players below. Given an action it is also
 // the phase control, so the reading the Storyteller checks is the thing they tap.
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
@@ -25,12 +25,17 @@ export interface ClockProps {
   readonly expanded?: boolean
 }
 
+const oneHour = 3_600_000
+
 // Ticks on the second boundary of the elapsed time, so the line changes exactly when it should
-// rather than up to a second late.
-const useSecondTick = (startedAt: number | undefined): number => {
+// rather than up to a second late. Isolated in a leaf component so the plaque stays idle.
+const ElapsedReading = memo(function ElapsedReading({ startedAt, elapsedMs }: {
+  readonly startedAt: number | undefined
+  readonly elapsedMs: number | undefined
+}) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    if (startedAt === undefined) return
+    if (startedAt === undefined || elapsedMs !== undefined) return
     let handle: ReturnType<typeof setTimeout> | undefined
     const tick = () => {
       const current = Date.now()
@@ -41,21 +46,36 @@ const useSecondTick = (startedAt: number | undefined): number => {
     return () => {
       if (handle !== undefined) clearTimeout(handle)
     }
-  }, [startedAt])
-  return now
-}
+  }, [startedAt, elapsedMs])
+  const elapsed = elapsedMs ?? (startedAt !== undefined ? now - startedAt : 0)
+  return <Text style={[type.text.small, styles.elapsed, tabular, { color: palette.muted }]}>{formatElapsed(elapsed)}</Text>
+})
 
-export const Clock = ({ width, phase, phaseIcon = 'setup', aliveLabel, startedAt, elapsedMs, timer, onPress, expanded }: ClockProps) => {
+export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', aliveLabel, startedAt, elapsedMs, timer, onPress, expanded }: ClockProps) {
   const p = palette
-  const current = useSecondTick(startedAt)
   const focusVisible = useFocusVisible()
   const [pressed, setPressed] = useState(false)
   const reduced = useReducedMotion()
-  const elapsed = elapsedMs ?? (startedAt !== undefined ? current - startedAt : undefined)
+  // Track crossing the one-hour mark once so Clock does not re-render every second.
+  const [overHour, setOverHour] = useState(() => startedAt !== undefined && Date.now() - startedAt >= oneHour)
+  useEffect(() => {
+    if (elapsedMs !== undefined || startedAt === undefined) {
+      setOverHour(false)
+      return
+    }
+    const remaining = oneHour - (Date.now() - startedAt)
+    if (remaining <= 0) {
+      setOverHour(true)
+      return
+    }
+    setOverHour(false)
+    const handle = setTimeout(() => setOverHour(true), remaining)
+    return () => clearTimeout(handle)
+  }, [startedAt, elapsedMs])
   // A long reading or a long phase name ("Préparation") takes its own line rather than truncating.
-  const stacked = (elapsed ?? 0) >= 3_600_000 || phase.length > 9
+  const stacked = (elapsedMs !== undefined ? elapsedMs >= oneHour : overHour) || phase.length > 9
   // The players' view gives no play time, so it has no elapsed line.
-  const elapsedText = elapsed === undefined ? null : <Text style={[type.text.small, styles.elapsed, tabular, { color: p.muted }]}>{formatElapsed(elapsed)}</Text>
+  const elapsedText = startedAt === undefined && elapsedMs === undefined ? null : <ElapsedReading startedAt={startedAt} elapsedMs={elapsedMs} />
   // The chevron turns to point where the window is, rather than swapping glyphs.
   const chevron = onPress ? <div aria-hidden style={{ display: 'flex', transform: expanded ? 'rotate(180deg)' : 'none',
     transition: `transform ${durationFor(motion.duration.mark, reduced)}ms ${motion.css.ease}` }}>
@@ -91,7 +111,7 @@ export const Clock = ({ width, phase, phaseIcon = 'setup', aliveLabel, startedAt
           focusStyle(p, isFocused(state) && focusVisible)]} /> : null}
     </View>
   )
-}
+})
 
 const styles = StyleSheet.create({
   block: { alignSelf: 'flex-end', padding: space.sm },
