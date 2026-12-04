@@ -20,8 +20,16 @@ export type Translate = (key: string, values?: Values) => string
 const fill = (s: string, values: Values) =>
   s.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m))
 
-// Each language's own plural rule: French counts 0 as singular, English does not.
-const pluralRules = Object.fromEntries(locales.map((l) => [l, new Intl.PluralRules(l)])) as Readonly<Record<Locale, Intl.PluralRules>>
+// Each language's own plural rule, created lazily on first use: French counts 0 as singular, English does not.
+const pluralRules = new Map<Locale, Intl.PluralRules>()
+const pluralRule = (locale: Locale): Intl.PluralRules => {
+  let rule = pluralRules.get(locale)
+  if (!rule) {
+    rule = new Intl.PluralRules(locale)
+    pluralRules.set(locale, rule)
+  }
+  return rule
+}
 
 // A key is `area.name`. A plural reads `count` from the values. A key missing in the locale
 // falls back to English, and a key missing there too is returned as is so the gap is visible.
@@ -35,7 +43,7 @@ export const t = (locale: Locale, key: string, values: Values = {}): string => {
   if (entry === undefined) return key
   if (typeof entry === 'string') return fill(entry, values)
   // An English fallback takes the English rule.
-  const rule = pluralRules[own === undefined ? 'en' : locale]
+  const rule = pluralRule(own === undefined ? 'en' : locale)
   return fill(entry[rule.select(Number(values.count ?? 0))] ?? entry.other, values)
 }
 

@@ -241,6 +241,72 @@ export const importGameRecord = async (text: string): Promise<SavedGame> => {
 
 export const importGame = async (text: string): Promise<GameId> => (await importGameRecord(text)).id
 
+// Reads settings, saved lists and every game in one readonly transaction on startup, so cold start
+// never scans the games store twice or waits on serial transaction waves. Legacy deletions and
+// migrations finish asynchronously in the background without blocking first interaction.
+export const loadInitial = async (now: number): Promise<{
+  readonly settings: Partial<Settings> | undefined
+  readonly games: readonly SavedGame[]
+  readonly scripts: readonly SavedScript[]
+  readonly characters: readonly SavedCharacter[]
+}> => {
+  const db = await openDb()
+  const tx = db.transaction(['settings', 'games'], 'readonly')
+  const settingsStore = tx.objectStore('settings')
+  const gamesStore = tx.objectStore('games')
+  const [savedSettings, rawScripts, rawCharacters, rawGames] = await Promise.all([
+    request<Partial<Settings> | undefined>(settingsStore.get(SETTINGS_KEY)),
+    request<unknown>(settingsStore.get(SCRIPTS_KEY)),
+    request<unknown>(settingsStore.get(CHARACTERS_KEY)),
+    request<unknown[]>(gamesStore.getAll()),
+  ])
+
+  const games: SavedGame[] = []
+  const expired: GameId[] = []
+  const migrated: SavedGame[] = []
+  for (const raw of rawGames) {
+    const maybe = raw as { id?: GameId; deletedAt?: number; version?: number }
+    if (maybe.deletedAt !== undefined && now - maybe.deletedAt > PURGE_AFTER_MS && maybe.id) {
+      expired.push(maybe.id)
+      continue
+    }
+    try {
+      const game = migrate(raw)
+      if (maybe.version !== game.version) migrated.push(game)
+      if (game.deletedAt === undefined) games.push(game)
+    } catch {
+      // kept as is, invisible until a later version can read it
+    }
+  }
+  games.sort((a, b) => b.updatedAt - a.updatedAt)
+
+  const scriptList: readonly SavedScript[] = Array.isArray(rawScripts) ? newestFirst(rawScripts as SavedScript[]) : []
+  const scripts = scriptsNow(scriptList)
+  const scriptsChanged = scripts.some((item, i) => item !== scriptList[i])
+
+  const characterList: readonly SavedCharacter[] = Array.isArray(rawCharacters) ? newestFirst(rawCharacters as SavedCharacter[]) : []
+  const characters = charactersNow(characterList)
+  const charactersChanged = characters.some((item, i) => item !== characterList[i])
+
+  if (expired.length > 0 || migrated.length > 0) {
+    void (async () => {
+      try {
+        const writeTx = db.transaction('games', 'readwrite')
+        const store = writeTx.objectStore('games')
+        for (const id of expired) store.delete(id)
+        for (const game of migrated) store.put(game)
+        await done(writeTx)
+      } catch {
+        // Background cleanup can retry on a later launch.
+      }
+    })()
+  }
+  if (scriptsChanged) void updateLists([SCRIPTS_KEY], ([stored = []]) => [scriptsNow(stored)]).catch(() => {})
+  if (charactersChanged) void updateLists([CHARACTERS_KEY], ([stored = []]) => [charactersNow(stored)]).catch(() => {})
+
+  return { settings: savedSettings, games, scripts, characters }
+}
+
 export const getSettings = async (): Promise<Partial<Settings> | undefined> => {
   const db = await openDb()
   return request(db.transaction('settings').objectStore('settings').get(SETTINGS_KEY))
@@ -355,6 +421,16 @@ const draftKey = (slot: DraftSlot) => `draft.${slot}`
 export const getDraft = async (slot: DraftSlot): Promise<unknown> => {
   const db = await openDb()
   return request(db.transaction('settings').objectStore('settings').get(draftKey(slot)))
+}
+
+export const getDrafts = async (): Promise<{ readonly script: unknown; readonly character: unknown }> => {
+  const db = await openDb()
+  const store = db.transaction('settings', 'readonly').objectStore('settings')
+  const [script, character] = await Promise.all([
+    request<unknown>(store.get(draftKey('script'))),
+    request<unknown>(store.get(draftKey('character'))),
+  ])
+  return { script, character }
 }
 
 const writeDraftTx = (db: IDBDatabase, slot: DraftSlot, draft: unknown): IDBTransaction => {

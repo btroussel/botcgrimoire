@@ -1,5 +1,5 @@
 import { t } from '../content'
-import { elapsedClockStart, elapsedPlayTime, gameClock, gameTiming, recordPlayTime } from './gameTiming'
+import { elapsedClockStart, elapsedPlayTime, gameClock, gameTiming, isGameOver, recordPlayTime } from './gameTiming'
 import { deserialize, newGame, serialize } from './saved'
 import { append, appendAll, openSession, redo, undo } from './session'
 
@@ -133,4 +133,16 @@ test('setup, game over and unknown legacy times have no running display clock', 
   const game = start().game
   const legacy = { ...game, log: game.log.map(({ recordedAt: _time, ...event }) => event) }
   expect(elapsedClockStart(legacy, createdAt + 600_000)).toBeUndefined()
+})
+
+test('isGameOver reads the tail phase without reducing the log', () => {
+  expect(isGameOver(newGame('tb', createdAt).log)).toBe(false)
+  const running = start()
+  expect(isGameOver(running.game.log)).toBe(false)
+  const ended = append(running, { kind: 'endGame', winner: 'good' }, createdAt + 650_000)
+  expect(isGameOver(ended.game.log)).toBe(true)
+  const reopened = append(ended, { kind: 'phase', to: 'day' }, createdAt + 660_000)
+  expect(isGameOver(reopened.game.log)).toBe(false)
+  const phaseOver = append(reopened, { kind: 'phase', to: 'over' }, createdAt + 670_000)
+  expect(isGameOver(phaseOver.game.log)).toBe(true)
 })

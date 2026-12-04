@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react'
 
 import type { Homebrew } from '../../content'
 import type { DraftSlot } from '../../store/db'
-import { flushDraftSync, getDraft, putDraft } from '../../store'
+import { flushDraftSync, getDrafts, putDraft } from '../../store'
 import type { CharacterDraft } from './character'
 import { draftWake } from './character'
 import type { Draft } from './compose'
@@ -146,7 +146,7 @@ const characterOf = (value: unknown): KeptCharacter | undefined => {
 // Storage that cannot be read, as in some private windows, has nothing to give back.
 export const readKept = async (): Promise<Kept> => {
   try {
-    const [rawScript, rawCharacter] = await Promise.all([getDraft('script'), getDraft('character')])
+    const { script: rawScript, character: rawCharacter } = await getDrafts()
     const script = scriptOf(rawScript)
     const character = characterOf(rawCharacter)
     return { ...(script ? { script } : {}), ...(character ? { character } : {}) }

@@ -17,14 +17,22 @@ import { StoreProvider } from '../../store'
 import { ViewportProvider } from '../../ui/Viewport'
 import { homeOf } from './homePages'
 
-export const Providers = ({ children }: { readonly children: ReactNode }) => {
+const fonts = { Grenze_500Medium, Grenze_600SemiBold, Grenze_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold }
+
+// Isolated so font load completion does not re-render the store and route tree.
+const FontLoader = () => {
   // The result is not awaited: the fallback faces render first and the real ones swap in.
-  useFonts({ Grenze_500Medium, Grenze_600SemiBold, Grenze_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold })
+  useFonts(fonts)
+  return null
+}
+
+export const Providers = ({ children }: { readonly children: ReactNode }) => {
   // Match the exported page before the store loads the device's preferred language.
   const pathname = usePathname()
   const page = homeOf(pathname)
   return (
     <SafeAreaProvider>
+      <FontLoader />
       <ViewportProvider><StoreProvider page={page}>{children}</StoreProvider></ViewportProvider>
     </SafeAreaProvider>
   )

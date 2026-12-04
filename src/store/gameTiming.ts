@@ -8,6 +8,17 @@ export interface GameClock {
   readonly endedAt?: number
 }
 
+// Reads the phase from the tail of the log so Home and StoreProvider can check whether a game
+// has ended without reducing its entire event history.
+export const isGameOver = (log: readonly Event[]): boolean => {
+  for (let i = log.length - 1; i >= 0; i--) {
+    const event = log[i]!
+    if (event.kind === 'endGame') return true
+    if (event.kind === 'phase') return event.to === 'over'
+  }
+  return false
+}
+
 // Corrections after the recorded ending must not extend its duration.
 // Keeping times on the events also makes undo and redo restore the original clock.
 export const gameClock = (log: readonly Event[]): GameClock => {

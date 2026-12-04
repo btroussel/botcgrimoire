@@ -1,8 +1,9 @@
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 
-import { boardOf, useStore } from '../../store'
+import { useStore } from '../../store'
 import { describeGame } from '../../store/gameSummary'
+import { isGameOver } from '../../store/gameTiming'
 import { randomHomeCharacters } from './artwork'
 
 export const useHome = () => {
@@ -14,9 +15,9 @@ export const useHome = () => {
     setArtwork(previous => ({ characters, visit: (previous?.visit ?? 0) + 1 }))
   }, []))
   // The game to resume is the most recently played one that has not ended. Games arrive newest
-  // first, so the search usually stops at the first.
+  // first, so scanning from the tail of each log avoids reducing finished games on startup.
   const row = useMemo(() => {
-    const game = games.find(game => boardOf({ game, redo: [] }).clock.phase !== 'over')
+    const game = games.find(game => !isGameOver(game.log))
     return game ? describeGame(game, t, settings.locale) : undefined
   }, [games, t, settings.locale])
   // Every edit on the board behind Home hands this game a new row; the action changes only when
