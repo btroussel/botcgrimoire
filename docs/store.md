@@ -40,6 +40,12 @@ Each game is written whole after every append: a log is a few kilobytes. On the 
 store asks the browser for persistent storage; the app works if it says no. Deleting a game is
 permanent, with no trash.
 
+A write of a game, the settings or a list commits its own transaction, right after its last
+request. Left alone, the browser commits only once the page has heard that the request succeeded,
+and a page being reloaded or closed is gone before then, which would drop a change made in its
+last moments. A write that reads before it writes, a game's or a list's, still needs the page
+there for the read's answer, so for those the commit saves only the last step.
+
 History imports a game file through the same migrations and checks as a load. It keeps its id
 unless this device holds a different game under it, in which case both are kept.
 
