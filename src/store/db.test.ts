@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 
 import {
+  addPlayTime,
   closeDb,
   deleteGame,
   getDrafts,
@@ -77,6 +78,32 @@ describe('two windows writing one game', () => {
     const newer = { ...newGame('tb', 1), version: start.version + 1 }
     await putGame(newer)
     expect(await putGameOn(edited({ ...newer, version: start.version }, ['chef', 'monk', 'saint'], 2), newer)).toEqual({ written: false })
+    await expect(getGame(newer.id)).rejects.toThrow()
+  })
+})
+
+describe('play time a closing page could not save', () => {
+  test('joins the stored copy, another window\'s edit included, and is added once', async () => {
+    const start = newGame('tb', 1)
+    await putGame({ ...start, playTime: [{ start: 10, end: 40 }] })
+    const other = edited({ ...start, playTime: [{ start: 10, end: 40 }] }, ['chef', 'monk', 'saint'], 45)
+    await putGame(other)
+    expect(await addPlayTime([{ id: start.id, start: 10, end: 70 }])).toEqual([start.id])
+    expect(await getGame(start.id)).toEqual({ ...other, playTime: [{ start: 10, end: 70 }] })
+    expect(await addPlayTime([{ id: start.id, start: 10, end: 70 }])).toEqual([])
+    expect(await getGame(start.id)).toEqual({ ...other, playTime: [{ start: 10, end: 70 }] })
+  })
+
+  test('a game that is gone, or one this version cannot read, is skipped and the rest still get theirs', async () => {
+    const gone = newGame('tb', 1)
+    const newer = { ...newGame('tb', 1), version: gone.version + 1 }
+    const kept = newGame('tb', 1)
+    await putGame(newer)
+    await putGame(kept)
+    const span = { start: 10, end: 70 }
+    expect(await addPlayTime([{ id: gone.id, ...span }, { id: newer.id, ...span }, { id: kept.id, ...span }])).toEqual([kept.id])
+    expect((await getGame(kept.id))?.playTime).toEqual([span])
+    expect(await getGame(gone.id)).toBeUndefined()
     await expect(getGame(newer.id)).rejects.toThrow()
   })
 })

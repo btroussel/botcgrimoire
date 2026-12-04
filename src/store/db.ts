@@ -1,7 +1,13 @@
 // The IndexedDB database: one database, two object stores, `games` keyed by id and `settings`
 // with the preferences, the saved lists and the editors' drafts under their own keys (docs/store.md). Each game is written whole; a log is a few kilobytes
 // and partial writes would be machinery for its own sake.
+//
+// The game, settings and list writes each commit their transaction by hand, right after its last
+// request. Left to itself a transaction commits only after the page has heard that its last
+// request succeeded, and a page being reloaded or closed is gone before then, which drops a write
+// made in its last moments.
 import type { SavedScript, SavedScriptId } from './customScripts'
+import { recordPlayTime } from './gameTiming'
 import type { SavedCharacter } from './homebrew'
 import { scriptWithWakeSteps, withHomebrew, withWakeSteps } from './homebrew'
 import type { GameId, SavedGame } from './saved'
@@ -137,6 +143,7 @@ export const putGame = async (game: SavedGame): Promise<void> => {
   const db = await openDb()
   const tx = db.transaction('games', 'readwrite')
   tx.objectStore('games').put(game)
+  tx.commit()
   await done(tx)
   askPersistence()
 }
@@ -152,7 +159,8 @@ export const putGameOn = async (game: SavedGame, base: SavedGame): Promise<{ rea
   const store = tx.objectStore('games')
   let outcome: { readonly written: true } | { readonly written: false; readonly stored?: SavedGame } = { written: false }
   // The put is made from the read's own callback, inside the same transaction, so no other
-  // window's write can fall between the comparison and the write.
+  // window's write can fall between the comparison and the write. The commit follows it there:
+  // a closing page still has to be around for the read's answer, but not for the put's.
   const read = store.get(game.id)
   read.onsuccess = () => {
     const raw: unknown = read.result
@@ -166,6 +174,7 @@ export const putGameOn = async (game: SavedGame, base: SavedGame): Promise<{ rea
       && sameRecord(raw as SavedGame, base)
     ) {
       store.put(game)
+      tx.commit()
       outcome = { written: true }
       return
     }
@@ -173,12 +182,41 @@ export const putGameOn = async (game: SavedGame, base: SavedGame): Promise<{ rea
     try { stored = migrate(raw) } catch { return }
     if (sameRecord(stored, base)) {
       store.put(game)
+      tx.commit()
       outcome = { written: true }
     } else outcome = { written: false, stored }
   }
   await done(tx)
   if (outcome.written) askPersistence()
   return outcome
+}
+
+// Play time a closing page could not save, added to the stored copy of each game inside one
+// transaction: the span joins whatever any window saved since, and nothing is written from an
+// older copy. A game that is gone, or that this version cannot read, is skipped. Returns the
+// games it changed.
+export const addPlayTime = async (spans: readonly { readonly id: GameId; readonly start: number; readonly end: number }[]): Promise<readonly GameId[]> => {
+  if (spans.length === 0) return []
+  const db = await openDb()
+  const tx = db.transaction('games', 'readwrite')
+  const store = tx.objectStore('games')
+  const changed: GameId[] = []
+  spans.forEach((span, i) => {
+    const read = store.get(span.id)
+    read.onsuccess = () => {
+      try {
+        const stored = migrate(read.result)
+        const game = recordPlayTime(stored, span.start, span.end)
+        if (game !== stored) {
+          store.put(game)
+          changed.push(span.id)
+        }
+      } catch { /* left as it is */ }
+      if (i === spans.length - 1) tx.commit()
+    }
+  })
+  await done(tx)
+  return changed
 }
 
 export const getGame = async (id: GameId): Promise<SavedGame | undefined> => {
@@ -212,6 +250,7 @@ export const deleteGame = async (id: GameId): Promise<void> => {
   const db = await openDb()
   const tx = db.transaction('games', 'readwrite')
   tx.objectStore('games').delete(id)
+  tx.commit()
   await done(tx)
 }
 
@@ -224,6 +263,7 @@ export const purgeDeleted = async (now: number): Promise<number> => {
   if (gone.length === 0) return 0
   const tx = db.transaction('games', 'readwrite')
   for (const g of gone) tx.objectStore('games').delete(g.id)
+  tx.commit()
   await done(tx)
   return gone.length
 }
@@ -296,6 +336,7 @@ export const loadInitial = async (now: number): Promise<{
         const store = writeTx.objectStore('games')
         for (const id of expired) store.delete(id)
         for (const game of migrated) store.put(game)
+        writeTx.commit()
         await done(writeTx)
       } catch {
         // Background cleanup can retry on a later launch.
@@ -317,6 +358,7 @@ export const putSettings = async (settings: Settings): Promise<void> => {
   const db = await openDb()
   const tx = db.transaction('settings', 'readwrite')
   tx.objectStore('settings').put(settings, SETTINGS_KEY)
+  tx.commit()
   await done(tx)
 }
 
@@ -331,7 +373,8 @@ const readList = async <T extends { readonly updatedAt: number }>(key: string): 
 
 // Read lists and write their replacements in one transaction, so two saves that overlap cannot
 // each write a list as they found it and drop the other's change. The writes go out from the
-// last read's callback: a transaction closes as soon as it has nothing left to do.
+// last read's callback, since a transaction closes as soon as it has nothing left to do, and the
+// commit follows the last of them.
 type Lists = readonly (readonly unknown[])[]
 const updateLists = async (keys: readonly string[], change: (lists: Lists) => readonly (readonly unknown[] | undefined)[]): Promise<readonly (readonly unknown[] | undefined)[]> => {
   const db = await openDb()
@@ -346,6 +389,7 @@ const updateLists = async (keys: readonly string[], change: (lists: Lists) => re
       if (i === keys.length - 1) {
         written = change(lists)
         written.forEach((list, j) => { if (list) store.put(list, keys[j]) })
+        tx.commit()
       }
     }
   })

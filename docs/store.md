@@ -40,6 +40,13 @@ Each game is written whole after every append: a log is a few kilobytes. On the 
 store asks the browser for persistent storage; the app works if it says no. Deleting a game is
 permanent, with no trash.
 
+A write of a game, the settings or a list commits its own transaction, right after its last
+request. Left alone, the browser commits only once the page has heard that the request succeeded,
+and a page being reloaded or closed is gone before then, which would drop a change made in its
+last moments. A write that reads before it writes, a game's or a list's, still needs the page
+there for the read's answer, so for those the commit saves only the last step.
+[Recorded time](#recorded-time) says how play time gets past that.
+
 History imports a game file through the same migrations and checks as a load. It keeps its id
 unless this device holds a different game under it, in which case both are kept.
 
@@ -118,8 +125,12 @@ The store stamps event times; the engine never reads a clock. A batch gets one t
 than the event before it, and undo and redo keep the original times.
 
 Play time is a list of finished intervals. The live board saves a checkpoint regularly and when
-the page is hidden or closed. Every saved interval has an end, so a crash never counts the hours
-the app was closed. Play time counts from creation, setup included, to the ending; older
+the page is hidden or closed. A closing page is gone before a game's write has read the stored
+copy, so the time since the last checkpoint is also kept in local storage, where a write is
+immediate. The next start of the app adds it to the stored game, reading and writing that copy in
+one transaction, so it joins whatever any window saved since, and tells the other windows. Adding
+a span the game already has changes nothing. Every saved interval has an end, so a crash never
+counts the hours the app was closed. Play time counts from creation, setup included, to the ending; older
 `storyteller` mode games keep their first-night start. Replay adds no time, and edits after
 `endGame` do not stretch the game.
 
