@@ -56,7 +56,8 @@ test('Escape closes the reference and a menu before it ends a vote, and keeps it
   await expect(more).toHaveAttribute('aria-expanded', 'false')
   await expect(controls.locator('[aria-live]')).toHaveText(/^2\s*of \d+$/)
 
-  // The last Escape ends the vote as Done does: recorded, with nobody on the block.
+  // The last Escape ends the count, the seats not reached keeping their hands down: the vote is
+  // recorded, and two hands of twenty put nobody on the block.
   await page.keyboard.press('Escape')
   await expect(controls).toHaveCount(0)
   await page.getByRole('button', { name: 'Day 1', exact: true }).click()

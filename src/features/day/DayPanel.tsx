@@ -11,9 +11,10 @@ import { Icon } from '../../ui/icons'
 import { useFocusVisible } from '../../ui/focus'
 import { palette, radius, space, type } from '../../ui/theme'
 import { DayTimerControls } from './DayTimer'
-import { recordedVoteWeight, votingOrder } from './votes'
+import { askedSeats, countOrder, votingOrder } from './votes'
 import { NominationControls } from './NominationControls'
-import { cancelNomination, confirmNomination, endDay, resetNominationVotes } from './nominationEdits'
+import type { VoteKeys } from './NominationControls'
+import { cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
 
 // The open ballot is screen state, not an edit, so it lives in the tab: a reload, such as the
 // automatic update, reopens the controls on the same nomination instead of stranding its hands.
@@ -42,7 +43,8 @@ export const DayPanel = () => {
   const { cancelRequest, setSeatAction, setNominate, setExile, setCenterPanel, setCountStart } = interaction
   useEffect(() => cancelRequest, [cancelRequest])
   const nominations = useMemo(() => board ? today(board)?.nominations ?? [] : [], [board])
-  // Undoing Done or Mark gives the ballot back unconfirmed, so its controls reopen on it.
+  // Undoing the answer that closed a vote gives the ballot back unconfirmed, so the count reopens
+  // on it even after its result was put away.
   const log = session?.game.log
   const [seen, setSeen] = useState(log)
   if (log !== seen) {
@@ -52,6 +54,14 @@ export const DayPanel = () => {
   }
   const current = nominations.find(n => n.opened === activeId)
   const replaying = session?.lookingAt !== undefined
+  // The seat the count is asking, read from the log so Undo, a reload and a second window agree on
+  // it. A closed vote asks no one: its result stays up until the Storyteller puts it away.
+  const result = useMemo(() => log && current ? countResult(log, current) : undefined, [log, current])
+  const asked = useMemo(() => {
+    if (!board || !log || !current || result) return undefined
+    const order = countOrder(board.seats.map(seat => seat.id), current.of)
+    return order[askedSeats(log, current.opened, order)]
+  }, [board, log, current, result])
   const name = useCallback((id: string) => board?.seats.find(seat => seat.id === id)?.name ?? t('board.storyteller'), [board, t])
   const ballotTitle = useCallback((n: Nomination) => n.exile ? t('day.exileOf', { of: name(n.of) })
     : t('day.nominationArrow', { by: name(n.by), of: name(n.of) }), [name, t])
@@ -71,22 +81,22 @@ export const DayPanel = () => {
   const latest = useRef({ board, session, replaying, current, append, appendAll, seatIn })
   useLayoutEffect(() => { latest.current = { board, session, replaying, current, append, appendAll, seatIn } })
 
+  // A tap on a token toggles that player's hand. On the seat being asked or one further round it
+  // is an answer, so the count moves on past it and the seats it jumped kept their hands down.
   const tapVote = useCallback((id: string) => {
-    const { current: active, session: curSession, seatIn: findSeat, append: push } = latest.current
-    if (!active) return
+    const { board: curBoard, current: active, session: curSession, seatIn: findSeat, appendAll: pushAll } = latest.current
     const seat = findSeat(id)
-    if (!seat) return
-    const currentLog = curSession?.game.log ?? []
-    push(active.votes.includes(seat)
-      ? { kind: 'unvote', nomination: active.opened, seat, weight: recordedVoteWeight(currentLog, active.opened, seat) ?? 1 }
-      : { kind: 'vote', nomination: active.opened, seat, weight: 1, free: true })
+    if (!curBoard || !curSession || !active || !seat) return
+    pushAll(countEdits(curBoard, curSession.game.log, active, seat, !active.votes.includes(seat)))
   }, [])
 
-  // Hands are recorded as soon as a nomination is open: a tap on any player toggles theirs. A dead
-  // player with no ghost vote left still raises one, since an ability can let them vote again.
-  // Each hand shows its place in the count, the number the Storyteller says out loud.
+  // While the count runs every token takes a tap. A dead player with no ghost vote left still
+  // raises a hand, since an ability can let them vote again. Each hand shows its place in the
+  // count, the number the Storyteller says out loud. Once the vote has closed the seats open
+  // their menus again.
+  const counting = !!current && !result && !replaying
   useEffect(() => {
-    if (!board || !current || replaying) {
+    if (!board || !current || !counting) {
       setSeatAction(undefined)
       return
     }
@@ -95,9 +105,10 @@ export const DayPanel = () => {
       allowed,
       marked: votingOrder(allowed, current.of, current.votes),
       markedLabel: place => t('day.voteNumber', { n: place }),
+      ...(asked ? { current: asked, currentLabel: t('day.asked') } : {}),
       onTap: tapVote,
     })
-  }, [board, current, replaying, t, tapVote, setSeatAction])
+  }, [board, current, counting, asked, t, tapVote, setSeatAction])
   useEffect(() => () => setSeatAction(undefined), [setSeatAction])
 
   const nominate = useCallback((nominator: string, nominee: string) => {
@@ -137,21 +148,26 @@ export const DayPanel = () => {
 
   const controls = useMemo(() => {
     if (!board || !current || !log || replaying) return null
+    // Leaving a count early closes it as the last answer would, the seats not reached keeping
+    // their hands down. Escape does it on a keyboard; Done does where every seat has answered and
+    // the vote is still open, as one left open by an older version can be.
+    const close = () => {
+      if (!result) appendAll(confirmNomination(board, log, current))
+      closeVoting()
+    }
+    const keys: VoteKeys = asked ? { kind: 'count', asked: name(asked), onAnswer: up => appendAll(countEdits(board, log, current, asked, up)) }
+      : result?.onBlock ? { kind: 'block', onKeep: closeVoting, onCancel: () => { append({ kind: 'markForExecution', seat: result.before }); closeVoting() } }
+      : { kind: 'done', onDone: close }
     return <NominationControls title={ballotTitle(current)} by={name(current.by)} of={name(current.of)} exile={!!current.exile} count={current.weight}
-      thresholds={current.exile ? { execute: exileThreshold(board) } : nominationThresholds(board, current.opened)} t={t}
-      onDone={() => { appendAll(confirmNomination(board, log, current, { mark: false })); closeVoting() }}
-      canReset={current.votes.length > 0 || current.weight !== 0}
-      onReset={() => appendAll(resetNominationVotes(log, current))}
-      onMark={() => { appendAll(confirmNomination(board, log, current)); closeVoting() }}
-      canMark={current.of !== 'storyteller' && board.seats.some(seat => seat.id === current.of)} />
-  }, [board, current, log, replaying, ballotTitle, name, t, closeVoting, appendAll])
+      thresholds={current.exile ? { execute: exileThreshold(board) } : nominationThresholds(board, current.opened)} keys={keys} onEscape={close} t={t} />
+  }, [board, current, log, replaying, result, asked, ballotTitle, name, t, closeVoting, append, appendAll])
   useEffect(() => {
     setCenterPanel(controls)
   }, [controls, setCenterPanel])
   useEffect(() => () => setCenterPanel(null), [setCenterPanel])
   const countStart = useMemo(
-    () => (current && controls ? { nominee: current.of, label: ballotTitle(current) } : undefined),
-    [current, controls, ballotTitle],
+    () => (current && counting ? { nominee: current.of, label: ballotTitle(current) } : undefined),
+    [current, counting, ballotTitle],
   )
   useEffect(() => {
     setCountStart(countStart)

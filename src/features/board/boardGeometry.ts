@@ -15,8 +15,9 @@ export const toolbarHeight = 68
 export const undoSize = touch + 2 * (space.xxs + hairline)
 
 // The centre panel fills the gap between the flanking tokens, within these bounds. A ring too
-// narrow for the minimum docks the panel at the board's foot, so it never covers a voter.
-const centrePanel = { minimum: 200, maximum: 232, margin: 40 }
+// narrow for the minimum docks the panel at the board's foot, so it never covers a voter. The
+// maximum is the width at which a vote's tally and its two keys sit comfortably on one row.
+const centrePanel = { minimum: 200, maximum: 374, margin: 40 }
 const centreGap = (bandWidth: number, tokenSize: number) => bandWidth - 2 * tokenSize - centrePanel.margin
 export const centrePanelWidth = (bandWidth: number, tokenSize: number) =>
   Math.max(centrePanel.minimum, Math.min(centrePanel.maximum, centreGap(bandWidth, tokenSize)))

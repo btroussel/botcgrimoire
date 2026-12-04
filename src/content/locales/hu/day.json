@@ -28,8 +28,9 @@
   "timerStart": "Indítás",
   "timerSubtractSeconds": "{seconds} másodperc levonása",
   "timerSummary": "Vita: {time}",
-  "voteReset": "Újra",
-  "mark": "Megjelölés",
+  "noHand": "Nincs kéz",
+  "handUp": "Kéz fent",
+  "asked": "Most szavaz",
   "votesToExecute": {
     "one": "Kivégzéshez {count} szavazat kell",
     "other": "Kivégzéshez {count} szavazat kell"

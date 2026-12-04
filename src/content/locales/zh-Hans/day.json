@@ -25,8 +25,9 @@
   "timerStart": "开始",
   "timerSubtractSeconds": "减少 {seconds} 秒",
   "timerSummary": "讨论：{time}",
-  "voteReset": "重置",
-  "mark": "标记",
+  "noHand": "未举手",
+  "handUp": "举手",
+  "asked": "正在表决",
   "votesToExecute": {
     "other": "{count} 票即可处决"
   },

@@ -10,7 +10,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import type { Alignment } from '../content'
 import { AddBadge, ReminderChip } from './ReminderChip'
-import { AvailableRing, BlockMark, GhostVoteMark, NominationMark, SelectedRing } from './SeatMarks'
+import { AskedRing, AvailableRing, BlockMark, GhostVoteMark, NominationMark, SelectedRing } from './SeatMarks'
 import { Token } from './Token'
 import { reminderStack } from './reminderStack'
 import { motion, palette, seatMetrics, seatNameStyle, space, touch } from './theme'
@@ -38,6 +38,7 @@ export interface SeatProps {
   readonly nominator?: boolean // has nominated today
   readonly nominee?: boolean // has been nominated today
   readonly selected?: boolean | undefined // the brass ring: a hand recorded, a seat picked
+  readonly asked?: boolean // the cream ring: the seat a count is waiting on
   readonly dropTarget?: boolean // the brass ring alone: a dragged reminder would land here, or the replay's step changed it
   readonly pickable?: boolean // unavailable seats fade; earlier selections stay marked and readable
   readonly quietPick?: boolean // voting keeps the board unchanged apart from recorded hands
@@ -69,6 +70,7 @@ export const Seat = ({
   nominator,
   nominee,
   selected,
+  asked = false,
   dropTarget = false,
   pickable,
   quietPick = false,
@@ -201,6 +203,7 @@ export const Seat = ({
         accessibilityLabel={accessibilityLabel ?? name}
       />
       {dropTarget ? <SelectedRing size={size} /> : null}
+      {asked ? <AskedRing size={size} /> : null}
       {onBlock ? <BlockMark size={size} /> : null}
       {dead && ghostVote ? <GhostVoteMark size={size} /> : null}
       {nominator ? <NominationMark size={size} role="nominator" /> : null}

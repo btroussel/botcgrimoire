@@ -353,6 +353,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
             swapLabel={swapTarget ? t('board.swapWith', { name: mover.name }) : undefined}
             pickLabel={pick?.label && allowed ? pick.label(seat.id, seat.name) : undefined}
             marked={place > 0 ? place : undefined} markedLabel={place > 0 ? action?.markedLabel(place) : undefined}
+            askedLabel={action?.current === seat.id ? action.currentLabel : undefined}
             t={t} handlers={handlers} />
         })}
         {liftedChip ? <div ref={ghost} aria-hidden style={{ position: 'absolute', left: 0, top: 0, zIndex: 20, pointerEvents: 'none', willChange: 'transform' }}>
@@ -457,6 +458,7 @@ interface RingSeatProps {
   readonly pickLabel: string | undefined // what a tap on this seat does during a pick that says so
   readonly marked: number | undefined // a recorded hand's place in the count, shown on its badge
   readonly markedLabel: string | undefined // and read with the seat's own name
+  readonly askedLabel: string | undefined // set on the seat a count is asking, which wears the cream ring
   readonly t: Translate
   readonly handlers: SeatHandlers
 }
@@ -467,7 +469,7 @@ const sameRingSeat = (a: RingSeatProps, b: RingSeatProps) =>
   (Object.keys(a) as (keyof RingSeatProps)[]).every(key => key === 'seat' ? sameSeat(a.seat, b.seat) : a[key] === b[key])
 
 const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raised, rank, stagger, arrived, seatCount, index, placed, selected, pickable, allowed,
-  quietPick, readOnly, editChips, canRemove, canDrag, lifted, dropTarget, seatLifted, parted, swapping, swapLabel, canAdd, pickLabel, marked, markedLabel, t, handlers }: RingSeatProps) {
+  quietPick, readOnly, editChips, canRemove, canDrag, lifted, dropTarget, seatLifted, parted, swapping, swapLabel, canAdd, pickLabel, marked, markedLabel, askedLabel, t, handlers }: RingSeatProps) {
   const reduced = useReducedMotion()
   const empty = seat.character === ''
   const chips: readonly SeatChip[] = seat.chips.map((c) => ({
@@ -511,6 +513,7 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
         nominator={seat.nominator === true}
         nominee={seat.nominee === true}
         selected={selected}
+        asked={askedLabel !== undefined}
         dropTarget={dropTarget}
         {...(pickable !== undefined ? { pickable } : {})}
         quietPick={quietPick}
@@ -521,7 +524,7 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
         angle={angle}
         {...(!readOnly ? { onPress: () => handlers.tap(seat.id, allowed) } : {})}
         accessibilityLabel={[label, seat.onBlock ? t('board.onBlock') : undefined, seat.nominator ? t('board.nominatorToday') : undefined,
-          seat.nominee ? t('board.nomineeToday') : undefined, pickLabel, swapLabel, markedLabel].filter(Boolean).join('. ')}
+          seat.nominee ? t('board.nomineeToday') : undefined, pickLabel, swapLabel, markedLabel, askedLabel].filter(Boolean).join('. ')}
       />
       </div>
       {swapping ? <Appear pointerEvents="none" style={styles.swapBadge}>

@@ -17,7 +17,7 @@ const labelsIn = locale => {
     night: board.night.replace('{n}', '1'), day: night.startDay, dayWindow: board.day.replace('{n}', '1'),
     nominate: board.nominate,
     nomination: (by, of) => day.nominationArrow.replace('{by}', setup.defaultSeat.replace('{n}', by)).replace('{of}', setup.defaultSeat.replace('{n}', of)),
-    dock: [day.voteReset, day.mark, common.done] }
+    dock: [day.noHand, day.handUp] }
 }
 
 const openDay = async (page, players, text = english) => {
@@ -52,21 +52,70 @@ const nominate = async (page, by, of, hands = []) => {
   for (const hand of hands) await seat(page, hand).tap()
   return controls
 }
+// A token tapped out of turn moves the count on past it, and the nominee's own closes the vote.
+// Where the hands tapped stop short of the nominee, No hand answers for every seat left.
+const finish = async page => {
+  const noHand = page.getByRole('button', { name: /^No hand\. / })
+  await expect(async () => {
+    if (await noHand.count()) await noHand.tap({ timeout: 2000 })
+    await expect(noHand).toHaveCount(0, { timeout: 500 })
+  }).toPass()
+}
+const asked = page => page.locator('[data-seat-context-target]').evaluateAll(seats => seats
+  .map((seat, index) => seat.querySelector('[aria-label]')?.getAttribute('aria-label')?.includes('Voting now') ? index + 1 : undefined)
+  .filter(Boolean))
 const onTheBlock = page => page.locator('[data-seat-context-target]').evaluateAll(seats => seats
   .map((seat, index) => seat.querySelector('[aria-label]')?.getAttribute('aria-label')?.includes('On the block') ? index + 1 : undefined)
   .filter(Boolean))
 
 test.use({ isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
 
-test('Done records a failed vote, leaves the leader on the block, and History tells that day', async ({ page }) => {
+test('the two keys count round the ring, Undo takes back one answer, and Cancel takes the skull off', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)
-  await nominate(page, 0, 2, [3, 4, 5, 6, 2])
-  await page.getByRole('button', { name: 'Mark', exact: true }).tap()
+  // The vote opens on the seat after the nominee, with no other key in the dock.
+  const controls = await nominate(page, 0, 2)
+  await expect(controls.getByRole('button')).toHaveCount(2)
+  expect(await asked(page)).toEqual([4])
+  const up = controls.getByRole('button', { name: /^Hand up\. / })
+  const down = controls.getByRole('button', { name: /^No hand\. / })
+  await expect(up).toHaveAccessibleName('Hand up. Seat 4')
+  await up.tap()
+  await down.tap()
+  await expect(controls.locator('[aria-live]')).toHaveText(/^1\s*of 4$/)
+  await expect.poll(() => asked(page)).toEqual([6])
+  // Undo takes back the hand kept down as it does one raised.
+  await page.getByRole('button', { name: 'Undo', exact: true }).tap()
+  await expect.poll(() => asked(page)).toEqual([5])
+  await expect(controls.locator('[aria-live]')).toHaveText(/^1\s*of 4$/)
+  // A token further round answers for itself, and the seats jumped kept their hands down.
+  await seat(page, 6).tap()
+  await expect.poll(() => asked(page)).toEqual([1])
+  for (const key of [up, up, up]) await key.tap()
+  // The nominee's answer closes the vote: the skull lands and only the result is left.
+  await expect(controls.locator('[aria-live]')).toHaveText(/^5\s*of 4$/)
+  await expect(up).toHaveCount(0)
+  expect(await asked(page)).toEqual([])
+  expect(await onTheBlock(page)).toEqual([3])
+  await controls.getByRole('button', { name: 'Cancel', exact: true }).tap()
+  await expect(controls).toHaveCount(0)
+  expect(await onTheBlock(page)).toEqual([])
+  await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
+  await expect(page.getByRole('button', { name: 'Seat 1 → Seat 3: 5 votes', exact: true })).toBeVisible()
+})
+
+test('a failed vote leaves the leader on the block, and History tells that day', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openDay(page, 7)
+  const passed = await nominate(page, 0, 2, [3, 4, 5, 6, 2])
+  await passed.getByRole('button', { name: 'Seat 3 is on the block', exact: true }).tap()
+  await expect(passed).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([3])
 
   const failed = await nominate(page, 1, 5, [6])
-  await page.getByRole('button', { name: 'Done', exact: true }).tap()
+  await finish(page)
+  await expect(failed.getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(0)
+  await failed.getByRole('button', { name: 'Done', exact: true }).tap()
   await expect(failed).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([3])
   // Each seat says whether it nominated or was nominated today, without the list open.
@@ -95,14 +144,18 @@ test('hands are numbered in counting order, Execute ends the day, and dawn lists
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)
   // Hands tapped out of order still number from the seat after the nominee round to them.
-  const controls = await nominate(page, 0, 2, [6, 3, 2, 4])
-  await expect(controls.locator('[aria-live]')).toHaveText(/^4\s*of 4$/)
+  const controls = await nominate(page, 0, 2, [6, 3, 4])
+  await expect(controls.locator('[aria-live]')).toHaveText(/^3\s*of 4$/)
   const place = index => seat(page, index).getAttribute('aria-label').then(label => label.match(/Vote (\d+)$/)?.[1])
-  expect(await Promise.all([3, 4, 6, 2, 5].map(place))).toEqual(['1', '2', '3', '4', undefined])
+  expect(await Promise.all([3, 4, 6, 5].map(place))).toEqual(['1', '2', '3', undefined])
+  // A seat the count has passed only corrects its hand: the count stays where it was.
   await seat(page, 4).tap()
   await expect.poll(() => place(6)).toBe('2')
+  expect(await asked(page)).toEqual([1])
   await seat(page, 4).tap()
-  await page.getByRole('button', { name: 'Mark', exact: true }).tap()
+  await seat(page, 2).tap()
+  await expect(controls.locator('[aria-live]')).toHaveText(/^4\s*of 4$/)
+  await controls.getByRole('button', { name: 'Seat 3 is on the block', exact: true }).tap()
   await expect.poll(() => place(3)).toBeUndefined()
 
   await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
@@ -131,7 +184,8 @@ test('No execution starts the night with the player on the block alive', async (
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)
   await nominate(page, 0, 2, [3, 4, 5, 6])
-  await page.getByRole('button', { name: 'Mark', exact: true }).tap()
+  await finish(page)
+  await page.getByRole('button', { name: 'Seat 3 is on the block', exact: true }).tap()
   await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
   await page.getByRole('button', { name: 'No execution, start night 2', exact: true }).tap()
   await expect(page.getByText('7 / 7 alive')).toBeVisible()
@@ -194,6 +248,7 @@ test('a seat nominates again and a dead player with no ghost vote still raises a
 
   for (const nominee of [2, 3]) {
     const controls = await nominate(page, 0, nominee, [4])
+    await finish(page)
     await page.getByRole('button', { name: 'Done', exact: true }).tap()
     await expect(controls).toHaveCount(0)
   }
@@ -221,8 +276,9 @@ test('a Traveller\'s exile counts the dead hand, keeps its ghost vote and leaves
   const controls = page.getByRole('region', { name: `Exile: Seat ${traveller + 1}`, exact: true })
   await expect(controls.getByRole('img', { name: '8 votes to exile', exact: true })).toBeVisible()
   await expect(controls.locator('[aria-live]')).toHaveText(/^0\s*of 8$/)
-  await expect(controls.getByRole('button', { name: 'Mark', exact: true })).toHaveCount(0)
   for (const hand of [ghost, traveller]) await seat(page, hand).tap()
+  // An exile marks no one, so its result has nothing to cancel.
+  await expect(controls.getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(0)
   await controls.getByRole('button', { name: 'Done', exact: true }).tap()
   await expect(controls).toHaveCount(0)
 

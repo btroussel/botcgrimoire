@@ -28,8 +28,9 @@
   "timerStart": "Start",
   "timerSubtractSeconds": "Subtract {seconds} seconds",
   "timerSummary": "Discussion: {time}",
-  "voteReset": "Reset",
-  "mark": "Mark",
+  "noHand": "No hand",
+  "handUp": "Hand up",
+  "asked": "Voting now",
   "votesToExecute": {
     "one": "{count} vote to execute",
     "other": "{count} votes to execute"

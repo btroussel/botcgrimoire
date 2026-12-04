@@ -1,6 +1,7 @@
 // The states a seat wears on the board, each a small piece laid over a token: the skull of a
 // ghost vote a dead seat still holds, the translucent skull of a nominee marked for execution, the
-// day's nomination marks and the brass ring around a chosen disc. Death itself is the greyed token (Token's `dead`), not a
+// day's nomination marks, the brass ring around a chosen disc and the cream one around the seat a
+// count is asking. Death itself is the greyed token (Token's `dead`), not a
 // piece. Each mark arrives with the mark motion so it is seen to happen. One rule: every piece
 // here is positioned against the token's box (size x size at the origin) and touches nothing else.
 import { memo } from 'react'
@@ -94,6 +95,18 @@ export const SelectedRing = memo(function SelectedRing({ size }: MarkProps) {
   )
 })
 
+// The cream ring on the seat a count is asking. Cream where a recorded hand is brass, so the one
+// seat still to answer stands apart from those that have, with a dark edge to hold it on the felt.
+export const AskedRing = memo(function AskedRing({ size }: MarkProps) {
+  const inset = ring.gap + ring.width
+  const outer = size + 2 * inset
+  return (
+    <Appear pointerEvents="none" style={[styles.ring, { top: -inset, left: -inset, width: outer, height: outer }]}>
+      <View style={[styles.ringLine, styles.asked, { width: outer, height: outer, borderRadius: outer / 2 }]} />
+    </Appear>
+  )
+})
+
 // Available choices use a broken line so they cannot be mistaken for recorded selections.
 export const AvailableRing = memo(function AvailableRing({ size }: MarkProps) {
   const inset = ring.gap + ring.width
@@ -108,4 +121,5 @@ const styles = StyleSheet.create({
   mark: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderColor: palette.ink },
   ring: { position: 'absolute' },
   ringLine: { borderWidth: ring.width },
+  asked: { borderColor: palette.text, boxShadow: `0 0 0 1px ${palette.ink}, 0 0 10px ${palette.text}66` },
 })

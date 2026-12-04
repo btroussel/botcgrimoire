@@ -27,7 +27,9 @@ log, and an audience that controls nothing ([Model](model.md#one-offline-device)
 Each event does one thing. Changing a character keeps the seat's reminders, a death leaves ghost
 votes alone, a vote does not spend a ghost vote, and marking an execution kills nobody: each of
 those is its own edit. A vote total is a recorded number, never recounted from the hands, and
-`endGame` records the winner the Storyteller names. Some kinds have no control today;
+`endGame` records the winner the Storyteller names. An `unvote` for a seat with no hand up changes
+no board field and still has to stay in the log: the count records a hand kept down that way, and
+reads its own place back from the seats a vote's edits name. Some kinds have no control today;
 they stay valid so saved games replay and a control can return without a format change.
 [App](app.md#the-storytellers-path) lists the edits you can make.
 

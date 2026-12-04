@@ -208,16 +208,28 @@ Nominate a player in the nominator's seat menu, then tap the nominee, who may be
 themselves; a tap off the seats lets it go. A tap on another seat while a menu is open only moves
 the menu, so a day edit never records a nomination by accident. Nothing
 limits who nominates or is nominated, or how often: the day's list shows who already has, and the
-Storyteller rules on a second nomination, as a Banshee or Riot allows. Every player's hand toggles,
-in any order, with no countdown, and a dead player with no ghost vote left still votes, as a Voudon
-allows. The threshold shown is the larger of half the living players, rounded up, and one more than
-the day's best tally, with a tie once that tally reaches the minimum. It counts living Travellers
-and adjusts for no character.
+Storyteller rules on a second nomination, as a Banshee or Riot allows.
 
-Mark and Done end the vote and spend the ghost vote of each dead voter who held one. Mark puts a
-skull on the nominee, never an execution. Cancelling a nomination gives back the ghost votes it
-spent. The browser tab remembers an open nomination, so a reload reopens it. Undoing Done or Mark
-reopens the vote on its nomination.
+The vote is counted round the ring as the Storyteller says it out loud: from the seat after the
+nominee, clockwise, with the nominee last. Two keys answer for the seat being asked, No hand and
+Hand up, and each moves the count to the next seat. A tap on a token answers too. On the seat
+being asked, or one further round, it raises that hand and moves the count past it, and the seats
+it jumped kept their hands down. On a seat the count has passed it only corrects that hand. There
+is no countdown, and a dead player with no ghost vote left still votes, as a Voudon allows. The
+threshold shown is the larger of half the living players, rounded up, and one more than the day's
+best tally, with a tie once that tally reaches the minimum. It counts living Travellers and adjusts
+for no character.
+
+The nominee's answer closes the vote, with nothing to confirm. The tally is recorded and each dead
+voter who held a ghost vote spends it. The skull follows the tally: onto the nominee when it
+reaches the threshold, off the board when it ties the day's best, and left where it was otherwise.
+The skull is a mark, never an execution, and the count adjusts for no character. So when the
+skull has just landed the result offers Cancel, which puts it back where it was and keeps the
+vote, for the day an ability overrules the count. Undo takes back one answer at a time, a hand
+kept down like one raised, and undoing the nominee's reopens the count where it stood. Escape closes a
+count early, and the seats it had not reached kept their hands down. Cancelling a nomination gives
+back the ghost votes it spent. The browser tab remembers an open nomination, so a reload reopens it
+on the seat it had reached.
 
 With the skull on a player, the day ends with Execute or No execution. Execute records the
 execution and that player's death and starts the night, one undo step; No execution only starts the
@@ -228,7 +240,7 @@ ends with Start the next night.
 A Traveller's seat menu calls for their exile, which anyone may do, so it names no caller. The
 exile opens the same vote, where every hand counts and none spends a ghost vote. Its threshold is
 half the living players, rounded up, and it never sets or reaches the execution's threshold or the
-block. It ends with Done alone: the Storyteller records the death.
+block. It marks no one: the Storyteller records the death.
 
 ### Ending
 

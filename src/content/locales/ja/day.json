@@ -25,8 +25,9 @@
   "timerStart": "開始",
   "timerSubtractSeconds": "{seconds}秒減らす",
   "timerSummary": "議論：{time}",
-  "voteReset": "リセット",
-  "mark": "マーク",
+  "noHand": "挙手なし",
+  "handUp": "挙手",
+  "asked": "投票中",
   "votesToExecute": {
     "other": "{count}票で処刑"
   },
