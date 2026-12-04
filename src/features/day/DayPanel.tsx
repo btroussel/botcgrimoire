@@ -4,6 +4,7 @@ import type { Translate } from '../../content'
 import type { EventId, Nomination } from '../../engine'
 import { asEventId, exileThreshold, nominationThresholds, onTheBlock, today } from '../../engine'
 import { useStore } from '../../store'
+import { readOpenBallot, writeOpenBallot } from '../../store/openBallot'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
@@ -15,23 +16,6 @@ import { askedSeats, countOrder, votingOrder } from './votes'
 import { NominationControls } from './NominationControls'
 import type { VoteKeys } from './NominationControls'
 import { cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
-
-// The open ballot is screen state, not an edit, so it lives in the tab: a reload, such as the
-// automatic update, reopens the controls on the same nomination instead of stranding its hands.
-const openBallotKey = (game: string) => `botc-open-nomination:${game}`
-const readOpenBallot = (game: string | undefined): EventId | undefined => {
-  if (!game) return undefined
-  try {
-    const saved = sessionStorage.getItem(openBallotKey(game))
-    return saved === null ? undefined : asEventId(Number(saved))
-  } catch { return undefined }
-}
-const writeOpenBallot = (game: string, id: EventId | undefined) => {
-  try {
-    if (id === undefined) sessionStorage.removeItem(openBallotKey(game))
-    else sessionStorage.setItem(openBallotKey(game), String(id))
-  } catch { /* private windows can refuse storage; the controls then close on reload */ }
-}
 
 export const DayPanel = () => {
   const { board, session, append, appendAll, t } = useStore()

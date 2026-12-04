@@ -12,18 +12,16 @@ export const recordedVoteWeight = (log: readonly Payload[], nomination: EventId,
   return undefined
 }
 
-// The seats in the order the count asks them: clockwise from the seat after the nominee, whose own
-// hand closes the round. The Storyteller, who sits at no seat when an Atheist is nominated, starts
-// the count at the first seat.
+// The count's order is shared with the spectator view of the board, so it lives in the engine.
+export { votingOrder } from '../../engine'
+
+// Every seat in the order the count asks it: clockwise from the seat after the nominee, whose own
+// answer closes the round. The Storyteller, who sits at no seat when an Atheist is nominated,
+// starts the count at the first seat.
 export const countOrder = <Seat extends string>(seats: readonly Seat[], nominee: string): readonly Seat[] => {
   const start = seats.indexOf(nominee as Seat) + 1
   return [...seats.slice(start), ...seats.slice(0, start)]
 }
-
-// The recorded hands in the order the count reaches them. A hand taken back drops out and the
-// rest close up.
-export const votingOrder = (seats: readonly string[], nominee: string, votes: readonly string[]): readonly string[] =>
-  countOrder(seats, nominee).filter(seat => votes.includes(seat))
 
 // How far the count has come: the seats up to the furthest one answered. Every answer is in the
 // log, a hand as a vote and "no hand" as a correction that takes nothing back, so Undo returns

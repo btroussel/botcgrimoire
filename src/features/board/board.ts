@@ -29,6 +29,8 @@ export interface SeatView {
   readonly ghostVote: boolean
   readonly chips: readonly ChipView[]
   readonly place?: Place // laid out off the circle
+  readonly faceDown?: boolean // the spectator view: a token whose character is not shown
+  readonly veiled?: boolean // the spectator view: a Traveller, whose art is drawn without its colour so it tells no side
 }
 
 export interface GrantView {
@@ -157,7 +159,7 @@ const sameChip = (a: ChipView, b: ChipView): boolean =>
 export const sameSeat = (a: SeatView, b: SeatView): boolean =>
   a === b || (a.id === b.id && a.name === b.name && a.character === b.character && a.characterName === b.characterName &&
     a.alignment === b.alignment && a.dead === b.dead && a.onBlock === b.onBlock && a.nominator === b.nominator && a.nominee === b.nominee &&
-    a.ghostVote === b.ghostVote && a.place?.x === b.place?.x && a.place?.y === b.place?.y && a.chips.length === b.chips.length && a.chips.every((chip, i) => sameChip(chip, b.chips[i]!)))
+    a.ghostVote === b.ghostVote && a.veiled === b.veiled && a.faceDown === b.faceDown && a.place?.x === b.place?.x && a.place?.y === b.place?.y && a.chips.length === b.chips.length && a.chips.every((chip, i) => sameChip(chip, b.chips[i]!)))
 
 // The characters that hold no seat: the script's Fabled, Loric and Lil' Monsta, then every other
 // bundled Fabled and Loric. The bag never deals them, so the board is where the Storyteller puts

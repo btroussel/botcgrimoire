@@ -48,8 +48,8 @@ The manual reducer never branches on a character and checks no rule, so none of 
 nominate, vote, die or survive is the Storyteller's call.
 
 A few read-only helpers serve the screens: the base setup counts, the night order, what is in
-play, who is on the block, nomination thresholds, and what a player is shown of their
-seat. They read the board and never append.
+play, who is on the block, nomination thresholds, the order a count reaches the hands, and what a
+player is shown of their seat. They read the board and never append.
 
 ## Older games
 

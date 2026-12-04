@@ -57,6 +57,11 @@ interface Tracked {
   readonly arrived: ReadonlySet<string> // the seats added at that change
 }
 
+interface Turns {
+  readonly down: ReadonlySet<string> // the seats face down as of the last change
+  readonly ranks: ReadonlyMap<string, number> // the seats turned up at that change, in ring order
+}
+
 export interface SeatRingProps {
 
   readonly seats: readonly SeatView[]
@@ -88,6 +93,9 @@ export interface SeatRingProps {
   readonly panelAt?: Point // where the centre panel sits on a laid-out board, clear of every seat
   readonly deal?: boolean // the game was dealt just before the ring opened
   readonly showCards?: boolean // a seat's menu offers Show a card: a game still running
+  readonly hands?: readonly SeatId[] // the spectator view: the hands raised, in the count's order
+  readonly unrevealed?: readonly SeatId[] // after the ending, the seats the spectators have not seen: a tap shows one
+  readonly onReveal?: (seat: SeatId) => void
 }
 
 // A lifted reminder is drawn a little larger, raised off the board. A lifted seat is drawn a
@@ -121,7 +129,7 @@ interface Landing {
 
 export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry, free = false, obstacles = noObstacles, t, onAddReminder, onRemoveReminder, onMoveReminder,
   onEditNote, onGap, onTurn, onArrangeDone, onBackToCircle, turnAt, turnDocked = false, onTurnSize, onMoveSeat, onPlaceSeat, chosenSeat, onChooseSeat, ringed,
-  readOnly = false, lit = noSeats, panelDocked = false, panelAt, deal = false, showCards = false }: SeatRingProps) {
+  readOnly = false, lit = noSeats, panelDocked = false, panelAt, deal = false, showCards = false, hands, unrevealed = noSeats, onReveal }: SeatRingProps) {
   const interaction = useBoardInteraction()
   const e = useEdits()
   const openSeat = useOpenSeatCard()
@@ -237,7 +245,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   // dealt, and its rank among those dealt together sets its place in the stagger. Kept as state
   // derived from the seats, so the ranks stand until the next change and a re-render mid-flight
   // leaves the motion alone.
-  const emptyNow = new Map(seats.map((s) => [s.id, s.character === '']))
+  // A face-down token is already dealt, so turning it up flips it in place rather than dealing it.
+  const emptyNow = new Map(seats.map((s) => [s.id, s.character === '' && !s.faceDown]))
   const [tracked, setTracked] = useState<Tracked>(() => ({
     empty: deal ? new Map(seats.map((s) => [s.id, true])) : emptyNow, ranks: new Map(), arrived: new Set() }))
   const changed = seats.length !== tracked.empty.size || seats.some((s) => tracked.empty.get(s.id) !== emptyNow.get(s.id))
@@ -248,6 +257,16 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   }
   // A big table shares a fixed spread, so twenty seats land about as soon as twelve.
   const stagger = Math.min(motion.duration.dealStagger, motion.duration.dealSpread / Math.max(1, tracked.ranks.size - 1))
+  // Which tokens lay face down at the last change: those turned up together flip one after
+  // another round the ring, and one turned up alone flips at once.
+  const downNow = seats.filter((s) => s.faceDown).map((s) => s.id)
+  const [turns, setTurns] = useState<Turns>(() => ({ down: new Set(downNow), ranks: new Map() }))
+  if (downNow.length !== turns.down.size || downNow.some((id) => !turns.down.has(id))) {
+    const down = new Set(downNow)
+    const ranks = new Map<string, number>()
+    for (const s of seats) if (turns.down.has(s.id) && !down.has(s.id)) ranks.set(s.id, ranks.size)
+    setTurns({ down, ranks })
+  }
 
   const centre = { x: band.width / 2, y: band.height / 2 }
   const contextIndex = !pick && !action && !onGap && !onArrangeDone ? seats.findIndex(seat => seat.id === contextSeat) : -1
@@ -270,6 +289,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
       else { onMoveSeat?.(mover.id, seatId); onChooseSeat?.(undefined) }
     } else if (pick) { closeContext(); interaction.pickSeat(seatId) }
     else if (action) { closeContext(); if (allowed) action.onTap(seatId) }
+    else if (onReveal && unrevealed.includes(seatId)) { closeContext(); onReveal(seatId) }
     else setContextSeat(contextSeat === seatId ? undefined : seatId)
   }
   // Each seat is handed the same functions on every render, reading the ring's latest state
@@ -334,25 +354,27 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           const reminderAngle = reminderAngles[i] ?? at.angle
           const inPick = pick !== undefined || action !== undefined
           const allowed = pick ? pick.allowed.includes(seat.id) : action?.allowed.includes(seat.id) ?? false
-          const place = (action?.marked.indexOf(seat.id) ?? -1) + 1
+          const place = ((action ? action.marked : hands)?.indexOf(seat.id) ?? -1) + 1
           const chosen = place > 0 || pick?.chosen === seat.id
           // While a seat is picked up every other seat is a place it can go.
           const swapTarget = !!mover && mover.id !== seat.id
+          // The ring of a seat to tap next: this token is still to be shown to the spectators.
+          const toReveal = !!onReveal && !inPick && !arranging && unrevealed.includes(seat.id)
           const editable = !readOnly && !inPick && !arranging
           return <RingSeat key={seat.id} seat={seat} size={size} x={at.x} y={at.y} cx={centre.x} cy={centre.y}
             angle={reminderAngle} raised={expandedSeat === seat.id} rank={tracked.ranks.get(seat.id)}
-            stagger={tracked.ranks.has(seat.id) ? stagger : 0} arrived={tracked.arrived.has(seat.id)} seatCount={seats.length} index={i}
+            stagger={tracked.ranks.has(seat.id) ? stagger : 0} arrived={tracked.arrived.has(seat.id)} seatCount={seats.length} index={i} turnRank={turns.ranks.get(seat.id) ?? 0}
             placed={seat.place ? `${seat.place.x},${seat.place.y}` : ''}
-            selected={inPick ? chosen : arranging ? liftedSeat === undefined && mover?.id === seat.id : contextPlayer?.id === seat.id || drawerSeat === seat.id || undefined}
-            pickable={inPick ? allowed : swapTarget || undefined} allowed={allowed}
+            selected={inPick ? chosen : arranging ? liftedSeat === undefined && mover?.id === seat.id : contextPlayer?.id === seat.id || drawerSeat === seat.id || place > 0 || undefined}
+            pickable={inPick ? allowed : swapTarget || toReveal || undefined} allowed={allowed}
             quietPick={!!vote && !pick} readOnly={readOnly} editChips={editable}
             canRemove={!!onRemoveReminder && editable} canAdd={!!onAddReminder && editable}
             canDrag={canDrag} lifted={lifted?.grab.seat === seat.id ? lifted.grab.chip : undefined}
             seatLifted={liftedSeat === seat.id} parted={partingOf(i)}
             dropTarget={lifted?.target === seat.id || lit.includes(seat.id)} swapping={liftedSeat !== undefined && lifted?.target === seat.id}
             swapLabel={swapTarget ? t('board.swapWith', { name: mover.name }) : undefined}
-            pickLabel={pick?.label && allowed ? pick.label(seat.id, seat.name) : undefined}
-            marked={place > 0 ? place : undefined} markedLabel={place > 0 ? action?.markedLabel(place) : undefined}
+            pickLabel={pick?.label && allowed ? pick.label(seat.id, seat.name) : toReveal ? t('board.revealSeat', { name: seat.name }) : undefined}
+            marked={place > 0 ? place : undefined} markedLabel={place > 0 ? action ? action.markedLabel(place) : t('day.voteNumber', { n: place }) : undefined}
             askedLabel={action?.current === seat.id ? action.currentLabel : undefined}
             t={t} handlers={handlers} />
         })}
@@ -439,6 +461,7 @@ interface RingSeatProps {
   readonly arrived: boolean
   readonly seatCount: number
   readonly index: number // its place round the ring
+  readonly turnRank: number // its place among the tokens turned face up with it
   readonly placed: string // where it was laid out, '' on the circle, so a new place glides
   readonly selected: boolean | undefined // a toggle only while the ring answers a pick or a vote
   readonly pickable: boolean | undefined // set while a panel asks the ring for seats
@@ -468,7 +491,7 @@ interface RingSeatProps {
 const sameRingSeat = (a: RingSeatProps, b: RingSeatProps) =>
   (Object.keys(a) as (keyof RingSeatProps)[]).every(key => key === 'seat' ? sameSeat(a.seat, b.seat) : a[key] === b[key])
 
-const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raised, rank, stagger, arrived, seatCount, index, placed, selected, pickable, allowed,
+const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raised, rank, stagger, arrived, seatCount, index, turnRank, placed, selected, pickable, allowed,
   quietPick, readOnly, editChips, canRemove, canDrag, lifted, dropTarget, seatLifted, parted, swapping, swapLabel, canAdd, pickLabel, marked, markedLabel, askedLabel, t, handlers }: RingSeatProps) {
   const reduced = useReducedMotion()
   const empty = seat.character === ''
@@ -489,7 +512,10 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
         } : {}
       : editChips ? { onPress: () => handlers.openMenu(seat.id) } : {}),
   }))
-  const label = empty
+  // A face-down token has no character to tell, so it reads as its name and life.
+  const label = seat.faceDown
+    ? seat.dead ? `${seat.name}, ${t('board.dead')}` : seat.name
+    : empty
     ? t('board.seatEmpty', { name: seat.name })
     : seat.dead
       ? t(seat.ghostVote ? 'board.seatA11yDeadUnspent' : 'board.seatA11yDeadSpent', { name: seat.name, character: seat.characterName })
@@ -506,8 +532,11 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
 
         size={size}
         name={seat.name}
-        {...(empty ? {} : { character: seat.character, characterName: seat.characterName, alignment: seat.alignment })}
+        {...(empty ? {} : { character: seat.character, characterName: seat.characterName, ...(seat.veiled ? {} : { alignment: seat.alignment }) })}
         dead={seat.dead}
+        veiled={seat.veiled === true}
+        faceDown={seat.faceDown === true}
+        turnDelay={turnRank * motion.duration.flipStagger}
         onBlock={seat.onBlock === true}
         ghostVote={seat.ghostVote}
         nominator={seat.nominator === true}

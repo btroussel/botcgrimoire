@@ -2,7 +2,7 @@
 // game; everything around it is what is needed to open the log again with the same meaning.
 import type { Script } from '../content'
 import { contentPin } from '../content'
-import type { Event } from '../engine'
+import type { Event, SeatId } from '../engine'
 import { isBoardEdit, randomId } from '../engine'
 import type { DayTimer } from './dayTimer'
 import { isDayTimer } from './dayTimer'
@@ -35,6 +35,8 @@ export interface SavedGame {
   readonly playTime: readonly { readonly start: number; readonly end: number }[]
   readonly dayTimer?: DayTimer
   readonly draw?: Draw // the bag still to deal, outside the log
+  // The seats turned face up for the spectators after the ending. Outside the log: showing a token is no board edit.
+  readonly revealed?: readonly SeatId[]
   readonly deletedAt?: number // set by an older version's delete; the row stays hidden until purged
 }
 
@@ -218,6 +220,7 @@ const validate = (raw: Record<string, unknown>): SavedGame => {
   }
   if (raw.dayTimer !== undefined && !isDayTimer(raw.dayTimer)) fail('day timer')
   if (raw.draw !== undefined && !isDraw(raw.draw)) fail('bag')
+  if (raw.revealed !== undefined && !(Array.isArray(raw.revealed) && raw.revealed.every(id => typeof id === 'string' && id !== ''))) fail('revealed seats')
   return raw as unknown as SavedGame
 }
 

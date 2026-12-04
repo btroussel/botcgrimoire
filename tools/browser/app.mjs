@@ -16,3 +16,19 @@ export const reload = async page => {
   await hydrated(page)
   return response
 }
+
+// The last event of the game as the database holds it. A change shows on screen before its write
+// has landed, and a reload closes the page on a write still on its way, which loses the change.
+// Nothing on a window's own screen says when its write has landed, so a spec that reloads right
+// after an edit waits for it here.
+export const lastStored = (page) => page.evaluate(async () => {
+  const [{ name }] = await indexedDB.databases()
+  const request = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+  const db = await request(indexedDB.open(name))
+  try {
+    const [game] = await request(db.transaction('games').objectStore('games').getAll())
+    return game?.log.at(-1)
+  } finally {
+    db.close()
+  }
+})

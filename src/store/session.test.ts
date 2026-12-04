@@ -3,7 +3,7 @@ import { asCharacterId } from '../content'
 import { game, kill, nominate, token, vote } from '../engine/testing/board'
 import { deserialize, newGame, serialize } from './saved'
 import type { Session } from './session'
-import { append, appendAll, boardOf, canUndo, inLocale, lookAt, openSession, redo, releaseSessionCache, returnToPresent, undo } from './session'
+import { append, appendAll, boardOf, canUndo, inLocale, lookAt, openSession, redo, releaseSessionCache, returnToPresent, reveal, undo } from './session'
 
 const start = () => openSession(newGame('tb', 1000))
 
@@ -275,6 +275,35 @@ test('a board in the locale renames default seats only, and keeps an unchanged b
   expect(inLocale(g, 'es-419').seats.map((seat) => seat.name)).toEqual(['Asiento 1', 'Ann'])
   expect(inLocale(g, 'es-419').seats[1]).toBe(g.seats[1])
   expect(inLocale(g, 'fr')).toBe(g)
+})
+
+describe('the reveal after the ending', () => {
+  const seats = ['Ann', 'Bob'].map((name, at) => ({ kind: 'addSeat' as const, seat: asSeatId(name), name, at, character: asCharacterId('chef'), alignment: 'good' as const }))
+  const played = () => appendAll(start(), seats, 1001)
+  const over = () => append(played(), { kind: 'endGame', winner: 'good' }, 1002)
+
+  test('turns seats face up only once the game is over, each once, and only seats at the table', () => {
+    const playing = played()
+    expect(reveal(playing, [asSeatId('Ann')])).toBe(playing)
+    const ended = over()
+    const shown = reveal(reveal(ended, [asSeatId('Ann')]), [asSeatId('Ann'), asSeatId('Bob'), asSeatId('Zed')])
+    expect(shown.game.revealed).toEqual(['Ann', 'Bob'])
+    expect(shown.game.log).toBe(ended.game.log)
+    expect(reveal(shown, [asSeatId('Bob')])).toBe(shown)
+  })
+
+  test('survives edits after the ending and a save, and goes with the ending it belongs to', () => {
+    const shown = reveal(over(), [asSeatId('Ann')])
+    const edited = append(shown, { kind: 'renameSeat', seat: asSeatId('Bob'), name: 'Rob' }, 1003)
+    expect(edited.game.revealed).toEqual(['Ann'])
+    expect(undo(edited, 1004).game.revealed).toEqual(['Ann'])
+    expect(deserialize(serialize(edited.game)).revealed).toEqual(['Ann'])
+    expect(undo(shown, 1005).game.revealed).toBeUndefined()
+  })
+
+  test('a saved list of anything but seat ids is refused', () => {
+    expect(() => deserialize(serialize({ ...over().game, revealed: [asSeatId('')] }))).toThrow()
+  })
 })
 
 test('releasing session caches preserves subsequent board reductions', () => {

@@ -260,6 +260,10 @@ export const tokenMaterial = {
   // A dead token fades rather than turning fully grey: alignment is the tint, and the Storyteller
   // still needs to tell a dead good player from a dead evil one.
   dead: 'saturate(0.3) brightness(0.78)',
+  // Art whose side must not show, a Traveller's on the spectator view: its colour taken out, on
+  // a disc left as it is. The grey of a blue drawing is lighter than the grey of a red one, so
+  // the caller always draws the same one of the two, whatever the side.
+  sideless: 'grayscale(1)',
 } as const
 
 // A 2.5% cut edge keeps small reminders finer than character discs. The two soft shadows
@@ -369,6 +373,7 @@ export const motion = {
     reveal: 420, // the token rises on the card
     flipOut: 120, // the neutral back turns to its edge before the character mounts
     flipIn: 180,
+    flipStagger: 90, // between one token of a ring turned up and the next
     lift: 380, // a drawn token rises from the face-down bag to full size before it turns
     revealWords: 200,
     revealWordsDelay: 240,

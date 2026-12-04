@@ -35,9 +35,11 @@ export interface TokenProps {
   readonly surface?: Surface // what the token lies on, for the colour of its focus outline
   readonly dim?: boolean // keep the token readable while drawing attention elsewhere
   readonly dead?: boolean // the disc fades toward grey; a seat passes it always so the face never remounts
+  readonly veiled?: boolean // its side must not show: the art is drawn without its colour
   readonly disabled?: boolean
   readonly emptyStyle?: StyleProp<ViewStyle> // a recessed slot can override the empty disc's dashed outline
   readonly add?: boolean // the empty circle with a plus: the add-seat gap marker
+  readonly faceDown?: boolean // a token in play whose character is not shown: the bare disc
   readonly onPress?: () => void
   readonly onLongPress?: () => void
   readonly accessibilityLabel?: string
@@ -62,7 +64,7 @@ const advance = (glyph: string): number => /\p{M}/u.test(glyph) ? 0
 // A disc is a physical piece: pressed, it gives under the finger rather than fading.
 export const pressedScale = 0.96
 
-export const Token = ({ size, character: id, alignment, name, printName, ability, markers: showMarkers = true, selected, toggle = true, surface = 'felt', dim, dead, disabled = false, emptyStyle, add, onPress, onLongPress, accessibilityLabel, style }: TokenProps) => {
+export const Token = ({ size, character: id, alignment, name, printName, ability, markers: showMarkers = true, selected, toggle = true, surface = 'felt', dim, dead, veiled = false, disabled = false, emptyStyle, add, faceDown, onPress, onLongPress, accessibilityLabel, style }: TokenProps) => {
   const p = palette
   const focusVisible = useFocusVisible()
   const reduced = useReducedMotion()
@@ -70,7 +72,7 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
   const drawn = <TokenFace size={size} named={printName || size >= tokenSize.named} showMarkers={showMarkers}
     {...(id !== undefined ? { id } : {})} {...(alignment ? { alignment } : {})} {...(name !== undefined ? { name } : {})}
     {...(ability !== undefined ? { ability } : {})}
-    {...(emptyStyle !== undefined ? { emptyStyle } : {})} {...(add ? { add } : {})} />
+    {...(emptyStyle !== undefined ? { emptyStyle } : {})} {...(add ? { add } : {})} {...(faceDown ? { faceDown } : {})} {...(veiled ? { sideless: true } : {})} />
   // The fade sits on the face alone, so a dead voter's brass ring and focus outline keep their colour.
   const face = dead === undefined ? drawn : <div style={{ ...box, filter: dead ? tokenMaterial.dead : 'none',
     transition: `filter ${durationFor(motion.duration.tint, reduced, true)}ms ease-in-out` }}>{drawn}</div>
@@ -120,11 +122,13 @@ interface TokenFaceProps {
   readonly ability?: string
   readonly emptyStyle?: StyleProp<ViewStyle>
   readonly add?: boolean
+  readonly faceDown?: boolean
+  readonly sideless?: boolean
 }
 
 // The face depends only on these values, so a token redrawn for its ring, its press or its
 // dimming leaves the art, the markers and the printed name alone.
-const TokenFace = memo(function TokenFace({ size, id, alignment, name, named, showMarkers, ability, emptyStyle, add }: TokenFaceProps) {
+const TokenFace = memo(function TokenFace({ size, id, alignment, name, named, showMarkers, ability, emptyStyle, add, faceDown, sideless }: TokenFaceProps) {
   const p = palette
   useHomebrew()
   const record = id !== undefined ? character(asCharacterId(id)) : undefined
@@ -153,13 +157,16 @@ const TokenFace = memo(function TokenFace({ size, id, alignment, name, named, sh
     ...(record.reminders.length ? [`count_${Math.min(7, record.reminders.reduce((sum, reminder) => sum + reminder.count, 0))}`] : []),
   ] : []
 
+  if (faceDown && id === undefined) return <TokenDisc size={size}>
+    {disc !== undefined ? <img src={disc.uri} alt="" draggable={false} decoding="sync" width={size} height={size} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
+  </TokenDisc>
   return id !== undefined && record ? (
     <TokenDisc size={size}>
       {disc !== undefined ? <img src={disc.uri} alt="" draggable={false} decoding="sync" width={size} height={size} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }} /> : null}
       {named && showMarkers ? markers.map(marker => tokenArt[marker] ? <Art key={marker} source={tokenArt[marker]} style={{ position: 'absolute', inset: 0 }} /> : null) : null}
 
       <View style={[styles.centre, ability ? { justifyContent: 'flex-start', paddingTop: size * abilityArtTop } : named ? { transform: [{ translateY: -size * 0.035 }] } : null]}>
-        <CharacterIcon id={id} team={record.team} size={size * (ability ? abilityArtSize : named ? 0.64 : artShare)} {...(alignment ? { tint: alignment } : {})} />
+        <CharacterIcon id={id} team={record.team} size={size * (ability ? abilityArtSize : named ? 0.64 : artShare)} {...(alignment ? { tint: alignment } : {})} {...(sideless ? { sideless } : {})} />
       </View>
       {ability ? <View style={{ position: 'absolute', top: size * 0.14, left: size * 0.15, width: size * 0.70 }}>
         <Text ref={abilityText} style={[type.text.small, { color: p.ink, textAlign: 'center', fontSize: size * (longAbility ? 0.039 : 0.047), lineHeight: size * (longAbility ? 0.046 : 0.055) }]}><AbilityText text={ability} /></Text>

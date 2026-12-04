@@ -9,6 +9,7 @@ const DayTimerSummary = lazy(() => import('../../../features/day/DayTimer').then
 const GameLog = lazy(() => import('../../../features/history/GameLog').then((m) => ({ default: m.GameLog })))
 const SetupPanel = lazy(() => import('../../../features/setup/SetupPanel').then((m) => ({ default: m.SetupPanel })))
 const DiscoveryScreen = lazy(() => import('../../../features/setup/DiscoveryScreen').then((m) => ({ default: m.DiscoveryScreen })))
+const SpectatorBoard = lazy(() => import('../../../features/board/SpectatorBoard').then((m) => ({ default: m.SpectatorBoard })))
 const DrawScreen = lazy(() => import('../../../features/setup/DrawScreen').then((m) => ({ default: m.DrawScreen })))
 
 // Each sub-panel keeps its own Suspense boundary so switching phase or opening History never
@@ -25,8 +26,8 @@ const LazyGameLog = (props: ComponentProps<typeof GameLogType>) => (
 )
 
 export default function GameRoute() {
-  const { id, replay, discovery, draw, setup, deal } = useLocalSearchParams<{
-    id: string; replay?: string; discovery?: string; draw?: string; setup?: string; deal?: string
+  const { id, replay, discovery, draw, setup, deal, view } = useLocalSearchParams<{
+    id: string; replay?: string; discovery?: string; draw?: string; setup?: string; deal?: string; view?: string
   }>()
   const router = useRouter()
   // A new game with a bag opens on the setup window that deals it, and a finished draw opens on
@@ -42,6 +43,12 @@ export default function GameRoute() {
     setShown(away)
     setOpenSetup(!!shown && !away && deal !== '1')
     setDealing(!away && deal === '1')
+  }
+  // The spectator view is a second window on the same game, for a screen the table watches. The
+  // parameter names whose view it is: `spectator`, or `player3` for the player in the third seat.
+  const player = /^player([1-9]\d?)$/.exec(view ?? '')?.[1]
+  if (view === 'spectator' || player) {
+    return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={timer} {...(player ? { player: Number(player) } : {})} /></Suspense>
   }
   if (discovery) return <Suspense fallback={null}><DiscoveryScreen key={id} id={id} cursor={discovery} /></Suspense>
   if (draw) return <Suspense fallback={null}><DrawScreen key={id} id={id} cursor={draw} /></Suspense>

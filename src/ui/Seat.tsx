@@ -5,13 +5,14 @@
 // everything else hangs off it in absolute positions, so the board places a seat by its token's
 // centre and never measures the rest. Identity markers arrive as ordinary chips; the feature
 // chooses which character goes on the disc and which goes beside it.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import type { Alignment } from '../content'
 import { AddBadge, ReminderChip } from './ReminderChip'
 import { AskedRing, AvailableRing, BlockMark, GhostVoteMark, NominationMark, SelectedRing } from './SeatMarks'
 import { Token } from './Token'
+import { useReducedMotion } from './motion'
 import { reminderStack } from './reminderStack'
 import { motion, palette, seatMetrics, seatNameStyle, space, touch } from './theme'
 
@@ -33,6 +34,9 @@ export interface SeatProps {
   readonly character?: string // the character displayed on the disc; an empty seat when omitted
   readonly alignment?: Alignment // the tint; the team's own side when omitted
   readonly dead?: boolean
+  readonly veiled?: boolean // the art drawn without its colour, so it tells no side
+  readonly faceDown?: boolean // in play, its character not shown: the bare disc, which greys when dead
+  readonly turnDelay?: number // how long a token turned up waits before it flips, so a ring turns one seat after another
   readonly onBlock?: boolean
   readonly ghostVote?: boolean // a dead seat shows its skull while it holds the vote
   readonly nominator?: boolean // has nominated today
@@ -58,6 +62,8 @@ const nameOverhang = seatMetrics.nameOverhang
 // counts across the top, the setup flower low on the right and the name along the bottom.
 const plusCorners = [-140, -40].map(degrees => ({ x: Math.cos(degrees * Math.PI / 180), y: Math.sin(degrees * Math.PI / 180) }))
 
+const noChips: readonly SeatChip[] = []
+
 export const Seat = ({
   size,
   name,
@@ -65,6 +71,9 @@ export const Seat = ({
   characterName,
   alignment,
   dead,
+  veiled = false,
+  faceDown = false,
+  turnDelay = 0,
   onBlock,
   ghostVote,
   nominator,
@@ -74,7 +83,7 @@ export const Seat = ({
   dropTarget = false,
   pickable,
   quietPick = false,
-  chips = [],
+  chips: reminders = noChips,
   remindersLabel,
   onRemindersExpanded,
   onAddReminder,
@@ -87,6 +96,40 @@ export const Seat = ({
   const nameTop = size + seatMetrics.nameGap
   const nameStyle = seatNameStyle(size)
   const nameWidth = size + 2 * nameOverhang
+
+  // A face-down token turned up flips: the back turns to its edge, then the face turns in from it.
+  const [turning, setTurning] = useState<'back' | 'front'>()
+  const [wasDown, setWasDown] = useState(faceDown)
+  if (wasDown !== faceDown) {
+    setWasDown(faceDown)
+    setTurning(wasDown && !faceDown ? 'back' : undefined)
+  }
+  // The reminders beside a token turned up come with its face, not ahead of it.
+  const chips = turning === 'back' ? noChips : reminders
+  const disc = useRef<HTMLDivElement>(null)
+  const edge = useRef<Animation | undefined>(undefined)
+  const reduced = useReducedMotion()
+  useLayoutEffect(() => {
+    const element = disc.current
+    if (!turning) return
+    // Without animations the face simply shows.
+    if (!element || typeof element.animate !== 'function') { void Promise.resolve().then(() => setTurning(undefined)); return }
+    const back = turning === 'back'
+    const run = element.animate(reduced ? [{ opacity: back ? 1 : 0 }, { opacity: back ? 0 : 1 }] : [
+      { transform: `perspective(900px) rotateY(${back ? 0 : -90}deg)` },
+      { transform: `perspective(900px) rotateY(${back ? 90 : 0}deg)` },
+    ], { duration: reduced ? motion.duration.fade / 2 : back ? motion.duration.flipOut : motion.duration.flipIn,
+      easing: back ? motion.css.easeIn : motion.css.ease, fill: back ? 'forwards' : 'none', delay: back && !reduced ? turnDelay : 0 })
+    // The back holds at its edge until the face has started turning in over it.
+    if (back) edge.current = run
+    else { edge.current?.cancel(); edge.current = undefined }
+    let active = true
+    void run.finished.then(() => { if (active) setTurning(back ? 'front' : undefined) }).catch(() => { /* cancelled by unmount */ })
+    return () => { active = false; if (!back) run.cancel() }
+    // The delay is read when the flip starts; a change mid-flight must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turning, reduced])
+  useEffect(() => () => edge.current?.cancel(), [])
 
   const [expanded, setExpanded] = useState(false)
   // Only a mouse reveals the plus: a tap would leave it showing, and touch uses the seat menu.
@@ -189,19 +232,23 @@ export const Seat = ({
       onPointerEnter={event => { if (event.nativeEvent.pointerType === 'mouse') setBadgeShown.current?.(true) }}
       onPointerLeave={() => setBadgeShown.current?.(false)}>
       {pickable && !selected && !quietPick ? <AvailableRing size={size} /> : null}
+      <div ref={disc} style={{ width: size, height: size }}>
       <Token
         size={size}
         printName
         {...(characterName ? { name: characterName } : {})}
-        {...(character !== undefined ? { character } : {})}
+        {...(character !== undefined && turning !== 'back' ? { character } : {})}
         {...(alignment ? { alignment } : {})}
         {...(selected !== undefined ? { selected } : {})}
         dim={pickable === false && !selected && !quietPick}
         dead={dead ?? false}
+        veiled={veiled}
+        faceDown={faceDown || turning === 'back'}
         disabled={pickable === false}
         {...(onPress ? { onPress } : {})}
         accessibilityLabel={accessibilityLabel ?? name}
       />
+      </div>
       {dropTarget ? <SelectedRing size={size} /> : null}
       {asked ? <AskedRing size={size} /> : null}
       {onBlock ? <BlockMark size={size} /> : null}
