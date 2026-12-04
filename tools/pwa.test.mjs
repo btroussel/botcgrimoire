@@ -18,6 +18,7 @@ function worker({ failDownload = false, failCacheRead = false, source = script, 
   storage = new Map([['unrelated', new Map()], ['botc-grimoire-old', new Map()]]) } = {}) {
   const handlers = {}
   const network = []
+  const puts = []
   let offline = false
   let inFlight = 0
   let peak = 0
@@ -31,16 +32,22 @@ function worker({ failDownload = false, failCacheRead = false, source = script, 
       if (!storage.has(name)) storage.set(name, new Map())
       const cache = storage.get(name)
       return {
-        put: async (request, response) => { cache.set(key(request), response.clone()) },
+        put: async (request, response) => {
+          const url = key(request)
+          puts.push({ cache: name, url })
+          cache.set(url, response.clone())
+        },
         match: async (request) => {
           if (failCacheRead) throw new Error('cache unavailable')
           return cache.has(key(request)) ? responseOf(cache.get(key(request))) : undefined
         },
+        keys: async () => [...cache.keys()].map((pathname) => new Request(origin + pathname)),
+        delete: async (request) => cache.delete(key(request)),
       }
     },
   }
   vm.runInNewContext(source, {
-    URL, Response, caches, crypto: webcrypto,
+    URL, Response, caches, crypto: webcrypto, btoa,
     Request: class extends Request { constructor(url, options) { super(new URL(url, origin), options) } },
     fetch: async (request) => {
       network.push(request)
@@ -73,7 +80,7 @@ function worker({ failDownload = false, failCacheRead = false, source = script, 
     return response
   }
   const navigate = (pathname) => dispatch('fetch', { request: { url: origin + pathname, method: 'GET', mode: 'navigate', redirect: 'manual' } })
-  return { dispatch, navigate, storage, network, peak: () => peak,
+  return { dispatch, navigate, storage, network, puts, peak: () => peak,
     goOffline: () => { offline = true; network.length = 0 }, skipped: () => skipped, claimed: () => claimed }
 }
 
@@ -148,10 +155,12 @@ test('exported HTML exposes every language\'s Home to search and excludes workin
   }
   // Each Home reads in its own language, Spain's Spanish and the Latin American one included.
   assert.equal(new Set([...homes.values()].map(page => page.reading)).size, homes.size)
-  // Home's window shows the board capture, so the offline download carries it. Only crawlers
-  // fetch the search thumbnail.
-  assert.match(script, /"url":"\/share\.jpg"/)
-  assert.doesNotMatch(script, /"url":"\/search\.jpg"/)
+  // Home's window shows the board capture, so the offline download carries it. Crawler and
+  // build-only files stay out of the offline download.
+  assert.match(script, /\["\/share\.jpg",/)
+  for (const excluded of ['/search.jpg', '/robots.txt', '/sitemap.xml', '/_sitemap.html', '/icons/favicon.png', '/_expo/.routes.json']) {
+    assert.doesNotMatch(script, new RegExp(`\\["${excluded.replaceAll('.', '\\.')}",`), excluded)
+  }
   for (const a of alternates) assert.match(a.split(' ')[0], /^([a-z]{2}(-[A-Z][a-z]{3})?(-[A-Z]{2})?|x-default)$/)
   assert.equal(homes.get(`${site}/`).lang, 'en')
   assert.equal(homes.get(`${site}/fr`).lang, 'fr')
@@ -178,7 +187,10 @@ test('font preloads name the exported files their font faces load, as the host s
     const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map(match => match[1])
     const faces = [...html.matchAll(/@font-face\{[^}]*src:url\("([^"]+)"\)/g)].map(match => match[1])
     assert.deepEqual(preloads.toSorted(), faces.toSorted(), file)
-    if (preloads.length) pages++
+    if (preloads.length) {
+      pages++
+      assert.match(html, /@font-face\{[^}]*font-display:swap/, file)
+    }
     for (const url of preloads) {
       assert.equal(url, canonical(url), file)
       await readFile(new URL(url.slice(1), root))
@@ -231,11 +243,16 @@ test('every exported asset is cached before installation succeeds', async () => 
   const w = worker()
   await w.dispatch('install')
   w.goOffline()
-  const cache = [...w.storage.values()].at(-1)
-  assert.ok([...cache.keys()].some((key) => key.endsWith('.ttf')))
-  assert.ok([...cache.keys()].some((key) => key.endsWith('.webp')))
-  for (const [url, response] of cache) {
-    assert.deepEqual(await bytesOf(await w.dispatch('fetch', { request: { url: origin + url, method: 'GET', mode: 'cors' } })), await bytesOf(response.clone()))
+  const shell = [...w.storage.entries()].find(([name]) => name.startsWith('botc-grimoire-') && name !== 'botc-grimoire-old' && name !== 'botc-grimoire-assets')[1]
+  const assets = w.storage.get('botc-grimoire-assets')
+  assert.ok(shell.has('/index.html'))
+  assert.ok([...assets.keys()].some((key) => key.endsWith('.woff2')))
+  assert.ok([...assets.keys()].some((key) => key.endsWith('.webp')))
+  assert.ok([...assets.keys()].some((key) => key.endsWith('.js')))
+  for (const bucket of [shell, assets]) {
+    for (const [url, response] of bucket) {
+      assert.deepEqual(await bytesOf(await w.dispatch('fetch', { request: { url: origin + url, method: 'GET', mode: 'cors' } })), await bytesOf(response.clone()))
+    }
   }
   assert.equal(w.network.length, 0)
   assert.ok(w.peak() <= 4)
@@ -250,7 +267,7 @@ test('a failed installation preserves the previous offline build', async () => {
 })
 
 const build = (version, files) => template.replace('__VERSION__', version).replace('/* __PRECACHE__ */ []',
-  JSON.stringify([...files].map(([url, bytes]) => ({ url, hash: createHash('sha256').update(bytes).digest('hex') }))))
+  JSON.stringify([...files].map(([url, bytes]) => [url, createHash('sha256').update(bytes).digest('base64')])))
 
 test('redirected HTML remains navigable after download or reuse from a legacy cache', async (t) => {
   const html = '<!doctype html><title>Grimoire</title><p>Prêt à jouer</p>'
@@ -297,14 +314,14 @@ test('redirected HTML remains navigable after download or reuse from a legacy ca
 })
 
 test('an update downloads only changed and missing files, including stable URLs', async () => {
-  const oldFiles = new Map([['/index.html', 'old page'], ['/unchanged.webp', 'same art'], ['/missing.ttf', 'font']])
+  const oldFiles = new Map([['/index.html', 'old page'], ['/unchanged.webp', 'same art'], ['/missing.woff2', 'font']])
   const previous = worker({ source: build('v1', oldFiles), files: oldFiles })
   await previous.dispatch('install')
-  previous.storage.get('botc-grimoire-v1').delete('/missing.ttf')
+  previous.storage.get('botc-grimoire-v1').delete('/missing.woff2')
   const files = new Map([...oldFiles, ['/index.html', 'new page'], ['/new.js', 'new code']])
   const next = worker({ source: build('v2', files), files, storage: previous.storage })
   await next.dispatch('install')
-  assert.deepEqual(next.network.map((request) => new URL(request.url).pathname).sort(), ['/index.html', '/missing.ttf', '/new.js'])
+  assert.deepEqual(next.network.map((request) => new URL(request.url).pathname).sort(), ['/index.html', '/missing.woff2', '/new.js'])
   assert.ok(next.network.every((request) => request.cache === 'reload'))
   assert.equal(await previous.storage.get('botc-grimoire-v1').get('/index.html').clone().text(), 'old page')
   for (const [url, bytes] of files) assert.equal(await next.storage.get('botc-grimoire-v2').get(url).clone().text(), bytes)
@@ -321,15 +338,80 @@ test('hashed files reuse the browser cache and download a wrong copy again', asy
     '/assets/icon.1a2b.webp reload',
     '/index.html reload',
   ])
-  for (const [url, bytes] of files) assert.equal(await w.storage.get('botc-grimoire-v2').get(url).clone().text(), bytes)
+  assert.equal(await w.storage.get('botc-grimoire-v2').get('/index.html').clone().text(), 'page')
+  assert.equal(await w.storage.get('botc-grimoire-assets').get('/assets/icon.1a2b.webp').clone().text(), 'art')
+  assert.equal(await w.storage.get('botc-grimoire-assets').get('/_expo/static/js/web/entry-1a2b.js').clone().text(), 'code')
+})
+
+test('shared asset cache verifies unchanged hashed assets in place, isolates waiting builds and prunes on activate', async () => {
+  const v1Files = new Map([
+    ['/index.html', 'v1 page'],
+    ['/assets/art.1111.webp', 'same art'],
+    ['/_expo/static/js/web/entry-v1.js', 'v1 code'],
+  ])
+  const v1 = worker({ source: build('v1', v1Files), files: v1Files })
+  await v1.dispatch('install')
+  await v1.dispatch('activate')
+
+  const v2Files = new Map([
+    ['/index.html', 'v2 page'],
+    ['/assets/art.1111.webp', 'same art'],
+    ['/_expo/static/js/web/entry-v2.js', 'v2 code'],
+  ])
+  const v2 = worker({ source: build('v2', v2Files), files: v2Files, storage: v1.storage })
+  await v2.dispatch('install')
+  // Unchanged hashed art incurs zero network fetch and zero duplicate put into storage.
+  assert.deepEqual(v2.network.map((r) => new URL(r.url).pathname).sort(), ['/_expo/static/js/web/entry-v2.js', '/index.html'])
+  assert.deepEqual(v2.puts.filter((p) => p.cache === 'botc-grimoire-assets').map((p) => p.url), ['/_expo/static/js/web/entry-v2.js'])
+  assert.equal(v1.storage.get('botc-grimoire-v2').has('/assets/art.1111.webp'), false)
+
+  // While v2 waits, v1 must not serve v2's asset from the shared asset cache.
+  v1.goOffline()
+  await assert.rejects(v1.dispatch('fetch', { request: { url: origin + '/_expo/static/js/web/entry-v2.js', method: 'GET', mode: 'cors' } }))
+  assert.equal(await (await v1.dispatch('fetch', { request: { url: origin + '/_expo/static/js/web/entry-v1.js', method: 'GET', mode: 'cors' } })).text(), 'v1 code')
+
+  // Activating v2 deletes v1's shell cache and prunes v1's obsolete JS bundle while keeping shared art.
+  await v2.dispatch('activate')
+  assert.equal(v2.storage.has('botc-grimoire-v1'), false)
+  assert.equal(v2.storage.get('botc-grimoire-assets').has('/_expo/static/js/web/entry-v1.js'), false)
+  assert.equal(v2.storage.get('botc-grimoire-assets').has('/assets/art.1111.webp'), true)
+  assert.equal(v2.storage.get('botc-grimoire-assets').has('/_expo/static/js/web/entry-v2.js'), true)
+})
+
+test('failed update rolls back newly written shared assets while keeping active build assets intact', async () => {
+  const v1Files = new Map([
+    ['/index.html', 'v1 page'],
+    ['/assets/art.1111.webp', 'same art'],
+    ['/_expo/static/js/web/entry-v1.js', 'v1 code'],
+  ])
+  const v1 = worker({ source: build('v1', v1Files), files: v1Files })
+  await v1.dispatch('install')
+  await v1.dispatch('activate')
+
+  const v2Files = new Map([
+    ['/index.html', 'v2 page'],
+    ['/assets/art.1111.webp', 'same art'],
+    ['/_expo/static/js/web/entry-v2.js', 'v2 code'],
+    ['/_expo/static/js/web/missing-v2.js', 'missing'],
+  ])
+  const downloads = new Map(v2Files)
+  downloads.delete('/_expo/static/js/web/missing-v2.js')
+  const v2 = worker({ source: build('v2', v2Files), files: downloads, storage: v1.storage })
+  await assert.rejects(v2.dispatch('install'))
+  assert.equal(v1.storage.has('botc-grimoire-v2'), false)
+  assert.equal(v1.storage.get('botc-grimoire-assets').has('/_expo/static/js/web/entry-v2.js'), false)
+  assert.equal(v1.storage.get('botc-grimoire-assets').has('/assets/art.1111.webp'), true)
+  assert.equal(v1.storage.get('botc-grimoire-assets').has('/_expo/static/js/web/entry-v1.js'), true)
 })
 
 test('legacy caches can supply verified bytes without a network connection', async () => {
-  const files = new Map([['/icon.webp', 'art']])
+  const files = new Map([['/icon.webp', 'art'], ['/assets/art.1111.webp', 'hashed art']])
   const w = worker({ source: build('v2', files), files, failDownload: true })
   w.storage.get('botc-grimoire-old').set('/icon.webp', Buffer.from('art'))
+  w.storage.get('botc-grimoire-old').set('/assets/art.1111.webp', Buffer.from('hashed art'))
   await w.dispatch('install')
   assert.equal(w.network.length, 0)
+  assert.equal(await w.storage.get('botc-grimoire-assets').get('/assets/art.1111.webp').clone().text(), 'hashed art')
 })
 
 test('unrelated caches and corrupt cached bytes cannot supply an update', async () => {
@@ -343,7 +425,7 @@ test('unrelated caches and corrupt cached bytes cannot supply an update', async 
 })
 
 test('failed or mismatched downloads discard the partial build after all writes finish', async () => {
-  const files = new Map(Array.from({ length: 8 }, (_, n) => [`/${n}.js`, `code ${n}`]))
+  const files = new Map(Array.from({ length: 24 }, (_, n) => [`/${n}.js`, `code ${n}`]))
   for (const kind of ['offline', 'mismatch', 'missing']) {
     const downloads = new Map(files)
     if (kind === 'mismatch') downloads.set('/0.js', 'wrong release')
@@ -355,6 +437,8 @@ test('failed or mismatched downloads discard the partial build after all writes 
     assert.equal(w.storage.get('botc-grimoire-old').get('/old.js').toString(), 'working build')
     assert.equal(w.skipped(), false)
     assert.ok(w.peak() <= 4)
+    // Once one entry fails, sibling workers stop pulling the rest of the manifest.
+    assert.ok(w.network.length < files.size)
   }
 })
 
@@ -363,6 +447,7 @@ test('activation removes only this app’s old caches', async () => {
   await w.dispatch('install')
   await w.dispatch('activate')
   assert.ok(w.storage.has('unrelated'))
+  assert.ok(w.storage.has('botc-grimoire-assets'))
   assert.equal(w.storage.has('botc-grimoire-old'), false)
   assert.equal(w.claimed(), true)
 })

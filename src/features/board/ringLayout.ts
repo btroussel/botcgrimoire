@@ -22,45 +22,83 @@ export const nameHeightAt = (metrics: Pick<SeatMetrics, 'nameHeight' | 'largeNam
 export const seatsClear = (metrics: SeatMetrics, size: number) => {
   const { nameOverhang, nameGap, gap } = metrics
   const nameHeight = nameHeightAt(metrics, size)
-  const halfWidth = size / 2 + nameOverhang
+  const half = size / 2
+  const halfWidth = half + nameOverhang
+  const discDistSq = (size + gap) * (size + gap)
+  const labelDistSq = (half + gap) * (half + gap)
+  const nameMinX = size + 2 * nameOverhang + gap
+  const nameMinY = nameHeight + gap
   const discClearsName = (p: { x: number; y: number }, q: { x: number; y: number }) => {
-    const top = q.y + size / 2 + nameGap
+    const top = q.y + half + nameGap
     const dx = Math.max(0, Math.abs(p.x - q.x) - halfWidth)
     const dy = Math.max(top - p.y, 0, p.y - top - nameHeight)
-    return Math.hypot(dx, dy) >= size / 2 + gap
+    return dx * dx + dy * dy >= labelDistSq
   }
-  return (p: { x: number; y: number }, q: { x: number; y: number }) =>
-    Math.hypot(p.x - q.x, p.y - q.y) >= size + gap &&
-    (Math.abs(p.x - q.x) >= size + 2 * nameOverhang + gap || Math.abs(p.y - q.y) >= nameHeight + gap) &&
-    discClearsName(p, q) && discClearsName(q, p)
+  return (p: { x: number; y: number }, q: { x: number; y: number }) => {
+    const dx = p.x - q.x
+    const dy = p.y - q.y
+    return dx * dx + dy * dy >= discDistSq &&
+      (Math.abs(dx) >= nameMinX || Math.abs(dy) >= nameMinY) &&
+      discClearsName(p, q) && discClearsName(q, p)
+  }
 }
 
-export const fitRing = (viewport: Size, count: number, metrics: SeatMetrics) => {
+export const fitRing = (viewport: Size, count: number, metrics: SeatMetrics, maxSize = metrics.maximum) => {
   const { maximum, minimum, nameOverhang, nameGap, padding, gap } = metrics
+  const topSize = Math.min(maximum, maxSize)
   const candidate = (band: Size, size: number) => {
     const nameHeight = nameHeightAt(metrics, size)
     const halfWidth = size / 2 + nameOverhang
     const below = size / 2 + nameGap + nameHeight
     const ry = Math.max(0, band.height / 2 - below - padding)
     const rx = Math.max(0, band.width / 2 - halfWidth - padding)
-    const positions = seatPositions(band, rx, ry, count)
     // Large discs can fit a shallow oval by alternating between its two sides. Leave
     // a touch target between the upper names and lower discs before accepting that size.
     const openCentre = count < 3 || band.width <= band.height ||
       2 * ry - size - nameGap - nameHeight >= minimum
+    if (!openCentre) return { band, size, rx, ry, positions: [] as ReturnType<typeof seatPositions>, fits: false }
+    const positions = seatPositions(band, rx, ry, count)
     const clear = seatsClear(metrics, size)
     // Every pair once, by index: this runs for each size and margin step the board tries.
-    const fits = openCentre && positions.every((p, i) => {
+    let fits = true
+    for (let i = 0; i < positions.length; i++) {
+      const p = positions[i]!
       if (!(p.x - halfWidth >= padding - 0.01 && p.x + halfWidth <= band.width - padding + 0.01 &&
-        p.y - size / 2 >= padding - 0.01 && p.y + below <= band.height - padding + 0.01)) return false
-      for (let j = i + 1; j < positions.length; j++) if (!clear(p, positions[j]!)) return false
-      return true
-    })
+        p.y - size / 2 >= padding - 0.01 && p.y + below <= band.height - padding + 0.01)) {
+        fits = false
+        break
+      }
+      for (let j = i + 1; j < positions.length; j++) {
+        if (!clear(p, positions[j]!)) {
+          fits = false
+          break
+        }
+      }
+      if (!fits) break
+    }
     return { band, size, rx, ry, positions, fits }
   }
-  for (let size = maximum; size >= minimum; size -= 4) {
-    const result = candidate(viewport, size)
-    if (result.fits) return result
+  // Sizes descend from `maximum` in steps of 4 down to `minimum`; binary search finds the largest
+  // fitting step in log2 iterations instead of evaluating every step linearly.
+  const steps = topSize >= minimum ? Math.floor((topSize - minimum) / 4) : -1
+  if (steps >= 0) {
+    // Check the upper bound first: common on roomy desktop/tablet viewports and during control fitting.
+    const first = candidate(viewport, topSize)
+    if (first.fits) return first
+    let lo = 1
+    let hi = steps
+    let best: ReturnType<typeof candidate> | undefined
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      const res = candidate(viewport, topSize - mid * 4)
+      if (res.fits) {
+        best = res
+        hi = mid - 1
+      } else {
+        lo = mid + 1
+      }
+    }
+    if (best) return best
   }
   // On short screens keep seats readable and let the seating area scroll vertically.
   // Keep the opposite sides far enough apart even in a very narrow viewport.
@@ -88,10 +126,12 @@ export const fitRingAroundControls = (viewport: Size, count: number, metrics: Se
   controls: { readonly top: readonly BoardControlBounds[]; readonly bottom: readonly BoardControlBounds[] }) => {
   const topLimit = Math.max(0, ...controls.top.map(control => control.top + control.height + metrics.gap))
   const bottomLimit = Math.max(0, ...controls.bottom.map(control => viewport.height - control.top + metrics.gap))
+  let maxSize = metrics.maximum
   for (let top = 0, bottom = 0; top <= topLimit + 4 && bottom <= bottomLimit + 4;) {
     const band = { width: viewport.width, height: Math.max(0, viewport.height - top - bottom) }
-    const geometry = fitRing(band, count, metrics)
+    const geometry = fitRing(band, count, metrics, maxSize)
     if (geometry.band.width > band.width || geometry.band.height > band.height) return undefined
+    maxSize = geometry.size
     const halfWidth = geometry.size / 2 + metrics.nameOverhang
     const below = geometry.size / 2 + metrics.nameGap + nameHeightAt(metrics, geometry.size)
     const overlaps = (bounds: readonly BoardControlBounds[]) => geometry.positions.some(at => bounds.some(control =>

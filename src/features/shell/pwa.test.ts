@@ -65,7 +65,7 @@ test('leaving a game applies the waiting build, unless the Storyteller enters a 
   stop?.()
 })
 
-test('visible pages check periodically, hidden pages wait until visible', async () => {
+test('visible pages check periodically, hidden pages pause polling until visible', async () => {
   const b = browser()
   const pwa = await import('./pwa')
   const stop = pwa.registerPwa()
@@ -76,11 +76,20 @@ test('visible pages check periodically, hidden pages wait until visible', async 
   tick()
   expect(b.registration.update).toHaveBeenCalledOnce()
   Object.assign(document, { visibilityState: 'hidden' })
+  document.dispatchEvent(new Event('visibilitychange'))
+  expect(window.clearInterval).toHaveBeenCalledWith(1)
   tick()
   expect(b.registration.update).toHaveBeenCalledOnce()
   Object.assign(document, { visibilityState: 'visible' })
   document.dispatchEvent(new Event('visibilitychange'))
+  expect(window.setInterval).toHaveBeenCalledTimes(2)
   expect(b.registration.update).toHaveBeenCalledTimes(2)
+  Object.assign(navigator, { onLine: false })
+  tick()
+  expect(b.registration.update).toHaveBeenCalledTimes(2)
+  Object.assign(navigator, { onLine: true })
+  window.dispatchEvent(new Event('online'))
+  expect(b.registration.update).toHaveBeenCalledTimes(3)
   stop?.()
 })
 

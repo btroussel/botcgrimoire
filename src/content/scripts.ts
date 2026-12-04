@@ -3,7 +3,7 @@
 import { homebrewWake, isEmbeddedImage, stepBefore } from './homebrew'
 import type { CharacterId, Edition, Homebrew, HomebrewJinx, HomebrewSpecial, Team } from './types'
 import { teams } from './types'
-import { rawRoles } from './upstream'
+import { rawRoleById, rawRoles } from './upstream'
 
 // The three base editions, the only scripts a game may name by id. The experimental set,
 // Fabled and Loric are content, not scripts.
@@ -53,8 +53,6 @@ export const isCustom = (script: Script): script is CustomScript => typeof scrip
 
 // Script files in the wild spell some ids with punctuation; ours never do.
 const normalizeId = (id: string): CharacterId => id.toLowerCase().replace(/[^a-z0-9]/g, '') as CharacterId
-
-const knownIds = new Set(rawRoles.map((r) => r.id))
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 
@@ -175,7 +173,7 @@ export const parseScript = (json: unknown): CustomScript | { readonly errors: re
       return
     }
     const id = normalizeId(item.id)
-    if (knownIds.has(id) || (id !== '' && Object.keys(item).length === 1)) {
+    if (rawRoleById.has(id) || (id !== '' && Object.keys(item).length === 1)) {
       items.push(id)
       return
     }
@@ -253,6 +251,8 @@ export const impliesBootlegger = (script: Script): boolean =>
   isCustom(script) && !script.items.some((item) => (typeof item === 'string' ? item : item.id) === 'bootlegger')
   && (scriptHomebrew(script).length > 0 || scriptRules(script).length > 0)
 
+const editionCharacters = new Map<ScriptId, readonly CharacterId[]>()
+
 // The characters a script lists, in the script's order: for a custom script its items, Fabled
 // and Loric included, then an implied Bootlegger; for an edition the characters it puts in the
 // bag, its Travellers left to the ones filed under it.
@@ -266,5 +266,10 @@ export const scriptCharacters = (script: Script): readonly CharacterId[] => {
       ...(impliesBootlegger(script) ? ['bootlegger' as CharacterId] : []),
     ]
   }
-  return rawRoles.filter((r) => r.edition === script && r.team !== 'traveller').map((r) => r.id as CharacterId)
+  let cached = editionCharacters.get(script)
+  if (!cached) {
+    cached = rawRoles.filter((r) => r.edition === script && r.team !== 'traveller').map((r) => r.id as CharacterId)
+    editionCharacters.set(script, cached)
+  }
+  return cached
 }

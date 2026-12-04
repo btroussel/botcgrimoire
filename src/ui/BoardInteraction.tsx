@@ -85,7 +85,10 @@ export const BoardInteractionProvider = ({ children }: { readonly children: Reac
   const [exile, setExileState] = useState<((of: string) => void)>()
   const setExile = useCallback((handler: ((of: string) => void) | undefined) => setExileState(() => handler), [])
   const [centerPanel, setCenterPanel] = useState<ReactNode>(null)
-  const [countStart, setCountStart] = useState<CountStart>()
+  const [countStart, setCountStartState] = useState<CountStart>()
+  const setCountStart = useCallback((next: CountStart | undefined) => {
+    setCountStartState((prev) => (prev?.nominee === next?.nominee && prev?.label === next?.label ? prev : next))
+  }, [])
   const [seatAction, setSeatAction] = useState<SeatAction>()
   // The pick is mirrored in a ref so `onDone` runs once, outside a state updater, which React
   // may call twice in development.
@@ -129,7 +132,7 @@ export const BoardInteractionProvider = ({ children }: { readonly children: Reac
       card,
       closeCard,
     }),
-    [nominate, setNominate, exile, setExile, centerPanel, countStart, seatAction, requestSeats, cancelRequest, showCard, pick, pickSeat, card, closeCard],
+    [nominate, setNominate, exile, setExile, centerPanel, countStart, setCountStart, seatAction, requestSeats, cancelRequest, showCard, pick, pickSeat, card, closeCard],
   )
 
   return <Context.Provider value={value}>{children}</Context.Provider>

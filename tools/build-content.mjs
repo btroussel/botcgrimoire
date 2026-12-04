@@ -1,7 +1,7 @@
 // Writes the static art map, the English night-step text and the locale registry under
 // src/content/generated/, since Metro bundles only what it can see. `--check` writes nothing and fails when the tree is stale.
 // Run from the repository root.
-import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, unlinkSync, writeFileSync, existsSync, statSync } from 'node:fs'
 import { join, relative, basename, sep } from 'node:path'
 
 const root = process.cwd()
@@ -101,38 +101,96 @@ ${lines}
 // The locale registry. Every folder under src/content/locales is a UI language, named by its
 // BCP 47 tag; its game text is upstream's file of the same name with `_` for `-` (nb-NO is
 // nb_NO.json), when one is bundled. English game text comes from roles.json instead. Languages
-// are listed by their own names, as a language picker lists them.
-const localeRegistry = () => {
+// are listed by their own names, as a language picker lists them. Only English and tiny cross-
+// locale metadata load eagerly in the browser; every other language splits into its own chunk.
+const localeFiles = () => {
   const uiRoot = join(root, 'src', 'content', 'locales')
   const gameRoot = join(root, 'assets', 'data', 'raw', 'translations', 'game')
   const ident = (tag) => tag.replace(/-/g, '_')
-  const name = (tag) => JSON.parse(readFileSync(join(uiRoot, tag, 'common.json'), 'utf8')).localeName ?? tag
+  const readJson = (tag, area) => JSON.parse(readFileSync(join(uiRoot, tag, `${area}.json`), 'utf8'))
+  const name = (tag) => readJson(tag, 'common').localeName ?? tag
   const tags = readdirSync(uiRoot)
     .filter((tag) => statSync(join(uiRoot, tag)).isDirectory())
     .sort((a, b) => name(a).localeCompare(name(b), 'en') || a.localeCompare(b))
   const areas = (tag) => readdirSync(join(uiRoot, tag)).filter((f) => f.endsWith('.json')).map((f) => basename(f, '.json')).sort()
-  const game = tags.filter((tag) => tag !== 'en' && existsSync(join(gameRoot, `${ident(tag)}.json`)))
-  const imports = [
-    ...tags.flatMap((tag) => areas(tag).map((a) => `import ${ident(tag)}_${a} from '../locales/${tag}/${a}.json'`)),
-    ...game.map((tag) => `import ${ident(tag)}_game from '../../../assets/data/raw/translations/game/${ident(tag)}.json'`),
-  ].join('\n')
-  const ui = tags.map((tag) => `  ${JSON.stringify(tag)}: { ${areas(tag).map((a) => `${a}: ${ident(tag)}_${a}`).join(', ')} },`).join('\n')
-  const gameLines = game.map((tag) => `  ${JSON.stringify(tag)}: ${ident(tag)}_game,`).join('\n')
-  return `${header}${imports}
+  const nonEnglish = tags.filter((tag) => tag !== 'en')
+  const hasGame = (tag) => tag !== 'en' && existsSync(join(gameRoot, `${ident(tag)}.json`))
 
-export const locales = ${JSON.stringify(tags)} as const
+  const localeNames = Object.fromEntries(tags.map((tag) => [tag, readJson(tag, 'common').localeName ?? tag]))
+  const appNames = Object.fromEntries(tags.map((tag) => [tag, readJson(tag, 'common').appName ?? 'BotC Grimoire']))
+  const defaultSeatTemplates = [...new Set(tags.map((tag) => readJson(tag, 'setup').defaultSeat).filter((s) => typeof s === 'string'))]
 
-export const uiText = {
-${ui}
-} as const
+  const enAreas = areas('en')
+  const enImports = enAreas.map((a) => `import en_${a} from '../locales/en/${a}.json'`).join('\n')
+  const enObj = enAreas.map((a) => `${a}: en_${a}`).join(', ')
+  const loaders = nonEnglish.map((tag) => `  ${JSON.stringify(tag)}: () => import('./locale-${tag}'),`).join('\n')
 
-export const gameTranslations = {
-${gameLines}
-} as const
-`
+  const generated = {
+    'locales.ts': `${header}${enImports}
+
+export type UiPlural = Readonly<Partial<Record<Intl.LDMLPluralRule, string>>> & { readonly other: string }
+export type UiArea = Readonly<Record<string, string | UiPlural>>
+export type UiBundle = Readonly<Record<string, UiArea>>
+export interface LocaleChunk {
+  readonly ui: UiBundle
+  readonly game?: unknown
 }
 
-const files = { 'art.ts': art(), 'nightText.ts': nightText(), 'locales.ts': localeRegistry() }
+export const locales = ${JSON.stringify(tags)} as const
+export type GeneratedLocale = (typeof locales)[number]
+
+export const localeNames: Readonly<Record<GeneratedLocale, string>> = ${JSON.stringify(localeNames, null, 2)}
+
+export const appNames: Readonly<Record<GeneratedLocale, string>> = ${JSON.stringify(appNames, null, 2)}
+
+export const defaultSeatTemplates: readonly string[] = ${JSON.stringify(defaultSeatTemplates)}
+
+export const englishUi: UiBundle = { ${enObj} }
+
+export const localeLoaders: Readonly<Record<Exclude<GeneratedLocale, 'en'>, () => Promise<LocaleChunk>>> = {
+${loaders}
+}
+`,
+    'locales-initial.ts': `${header}import { englishUi, type GeneratedLocale, type UiBundle } from './locales'
+${nonEnglish.map((tag) => `import * as ${ident(tag)} from './locale-${tag}'`).join('\n')}
+
+export const initialUi: Partial<Record<GeneratedLocale, UiBundle>> = {
+  en: englishUi,
+${nonEnglish.map((tag) => `  ${JSON.stringify(tag)}: ${ident(tag)}.ui,`).join('\n')}
+}
+
+export const initialGame: Partial<Record<string, unknown>> = {
+${nonEnglish.filter(hasGame).map((tag) => `  ${JSON.stringify(tag)}: ${ident(tag)}.game,`).join('\n')}
+}
+`,
+    'locales-initial.client.ts': `${header}import { englishUi, type GeneratedLocale, type UiBundle } from './locales'
+
+export const initialUi: Partial<Record<GeneratedLocale, UiBundle>> = {
+  en: englishUi,
+}
+
+export const initialGame: Partial<Record<string, unknown>> = {}
+`,
+  }
+
+  for (const tag of nonEnglish) {
+    const tagAreas = areas(tag)
+    const uiImports = tagAreas.map((a) => `import ${a} from '../locales/${tag}/${a}.json'`).join('\n')
+    const gameImport = hasGame(tag)
+      ? `\nimport gameData from '../../../assets/data/raw/translations/game/${ident(tag)}.json'`
+      : ''
+    const gameExport = hasGame(tag) ? 'export const game = gameData' : 'export const game = undefined'
+    generated[`locale-${tag}.ts`] = `${header}${uiImports}${gameImport}
+
+export const ui = { ${tagAreas.join(', ')} } as const
+${gameExport}
+`
+  }
+
+  return generated
+}
+
+const files = { 'art.ts': art(), 'nightText.ts': nightText(), ...localeFiles() }
 let stale = 0
 for (const [name, content] of Object.entries(files)) {
   const p = join(out, name)
@@ -144,6 +202,17 @@ for (const [name, content] of Object.entries(files)) {
   } else {
     writeFileSync(p, content)
     console.log(`wrote ${posix(relative(root, p))}`)
+  }
+}
+for (const name of readdirSync(out)) {
+  if (!name.endsWith('.ts') || name in files) continue
+  const p = join(out, name)
+  if (check) {
+    console.error(`obsolete: ${posix(relative(root, p))}`)
+    stale++
+  } else {
+    unlinkSync(p)
+    console.log(`removed ${posix(relative(root, p))}`)
   }
 }
 if (check && stale) {

@@ -5,6 +5,7 @@
 import type { CustomScript } from '../content'
 import { scriptFile } from '../content'
 import { randomId } from '../engine'
+import { sameValue } from './db'
 
 export type SavedScriptId = string & { readonly __brand: 'SavedScriptId' }
 
@@ -18,3 +19,6 @@ export const mintScriptId = (): SavedScriptId => randomId('s', 10) as SavedScrip
 
 // The file form, the official schema's array as other tools read it.
 export const serializeScript = (script: CustomScript): string => JSON.stringify(scriptFile(script), null, 2)
+
+export const sameScriptFile = (a: CustomScript, b: CustomScript): boolean =>
+  a === b || sameValue(scriptFile(a), scriptFile(b))

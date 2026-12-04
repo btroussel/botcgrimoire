@@ -1,4 +1,3 @@
-import { useKeepAwake } from 'expo-keep-awake'
 import { useIsFocused, useRouter } from 'expo-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -20,6 +19,7 @@ import { preloadImage } from '../../ui/preloadArt'
 import { Screen } from '../../ui/Screen'
 import { motion, palette, radius, space, tabular, touch, type } from '../../ui/theme'
 import { Token } from '../../ui/Token'
+import { useWakeLock } from '../../ui/wakeLock'
 import { TokenBack } from './TokenBack'
 import { TokenFlip } from './TokenFlip'
 import { useLayoutViewport, useViewport } from '../../ui/Viewport'
@@ -36,7 +36,6 @@ export const DiscoveryScreen = ({ id, cursor }: { readonly id: string; readonly 
   const [returning, setReturning] = useState(false)
   const open = store.session?.game.id === id
   const { open: openGame, t } = store
-  useKeepAwake(undefined, { suppressDeactivateWarnings: true })
   useEffect(() => {
     if (open || !focused) return
     let active = true
@@ -48,6 +47,7 @@ export const DiscoveryScreen = ({ id, cursor }: { readonly id: string; readonly 
   const header = { title: t('setup.discovery'), contentMax: 800 }
   const board = open ? store.board : undefined
   const permitted = board && store.session?.lookingAt === undefined && canDiscover(board)
+  useWakeLock(focused && !!permitted)
   const player = permitted ? discoveryPlayer(board, cursor, store.settings.locale) : undefined
 
   // Only the Storyteller holds the device here, so this is the one screen with a way straight back.

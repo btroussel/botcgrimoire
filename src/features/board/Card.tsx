@@ -3,7 +3,7 @@
 // editor, so what the Storyteller sees is what the player will: the words are typed on the card
 // itself, the tokens come from the token keys, where a second tap takes one back off, and a tap on
 // the felt puts the keyboards away before the device is turned round.
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, MouseEvent, ReactNode, RefObject } from 'react'
 import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import type { TextInputInstance, TextStyle } from 'react-native'
@@ -121,7 +121,11 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
   })
   const { size, columns, gap, captioned } = tokens
   const cell = captioned ? size + captionExtra : size
-  const captionStyle = captioned ? wholeWords(printed.map((c) => c.name), cell, font.display.semibold, type.display.title) : undefined
+  const captionStyle = useMemo(
+    () => (captioned ? wholeWords(printed.map((c) => c.name), cell, font.display.semibold, type.display.title) : undefined),
+    [captioned, printed, cell],
+  )
+  const printedIds = useMemo(() => printed.map((c) => c.id), [printed])
 
   // The reveal, once as the card comes up: the tokens rise from scale 0.6 and no opacity. Under
   // reduced motion the rise is only the fade.
@@ -160,9 +164,9 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
   }, [dock, offered])
 
   // A key's tap takes the token, or gives it back.
-  const tapKey = (key: TokenKey) => {
+  const tapKey = useCallback((key: TokenKey) => {
     setPrinted((now) => now.some((c) => c.id === key.id) ? now.filter((c) => c.id !== key.id) : [...now, { id: key.id, name: key.name }])
-  }
+  }, [])
   // A tap on the felt around the card puts the keyboards away and nothing else: the card in front
   // of the Storyteller is already what the player sees. A tap on one of its tokens brings up
   // their keys. The press must begin on the felt too: a press on the words raises the letters,
@@ -303,7 +307,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
             <PaperTexture />
             <ScrollView contentContainerStyle={[styles.keys, side ? styles.keysSide : null,
               { paddingBottom: insets.bottom + space.lg, paddingRight: space.lg + (side ? insets.right : 0) }, side ? { paddingTop: insets.top + space.lg } : null]}>
-              <div data-keys style={{ display: 'contents' }}><TokenKeys groups={keys} chosen={printed.map((c) => c.id)} onPress={tapKey} /></div>
+              <div data-keys style={{ display: 'contents' }}><TokenKeys groups={keys} chosen={printedIds} onPress={tapKey} /></div>
             </ScrollView>
           </View>
         </KeysDock></div> : null}

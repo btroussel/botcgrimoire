@@ -1,7 +1,6 @@
 // Each player draws their own token from the face-down bag, so nobody can feel the Storyteller
 // chose for them. The device goes round in seating order; the Storyteller then deals what was
 // drawn, and the board opens on the deal.
-import { useKeepAwake } from 'expo-keep-awake'
 import { useIsFocused, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
@@ -12,6 +11,7 @@ import { listed } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
 import { Screen } from '../../ui/Screen'
 import { palette, type } from '../../ui/theme'
+import { useWakeLock } from '../../ui/wakeLock'
 import { discoveryName } from './discovery'
 import { Handoff, Player } from './DiscoveryScreen'
 import { dealDraw, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
@@ -26,7 +26,6 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
   const open = store.session?.game.id === id
   const { open: openGame, t } = store
   const locale = store.settings.locale
-  useKeepAwake(undefined, { suppressDeactivateWarnings: true })
   useEffect(() => {
     if (open || !focused) return
     let active = true
@@ -39,6 +38,7 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
   const board = open ? store.board : undefined
   const draw = open ? store.session?.game.draw : undefined
   const permitted = board && draw && store.session?.lookingAt === undefined && board.clock.phase === 'setup' ? { board, draw } : undefined
+  useWakeLock(focused && !!permitted)
   const roles = permitted ? listed(permitted.board.script, locale) : []
   const player = permitted ? drawPlayer(permitted.board, permitted.draw, cursor, locale, roles) : undefined
   const first = permitted ? nextDrawer(permitted.board, permitted.draw) : undefined

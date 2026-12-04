@@ -6,7 +6,7 @@ import { editionAuthor, editions, gameText, scriptAuthor } from '../../content'
 import { editionArt } from '../../content/generated/art'
 import type { SavedGame } from '../../store'
 import { boardOf, useStore } from '../../store'
-import { artIds, listed } from '../../store/scriptSheet'
+import { artIds, listed, scriptCharacterCount } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
 import { Enter } from '../../ui/Enter'
 import { backOrHome } from '../../ui/homePath'
@@ -39,12 +39,9 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
   const router = useRouter()
   const [script, setScript] = useState(preset)
   const locale = store.settings.locale
-  const savedScripts = store.scripts
   const games = store.games
-  const art = useMemo(() => (script ? [script] : [
-    ...editions.map(e => e.id as ScriptId), ...savedScripts.map(s => s.script),
-  ]).flatMap(s => artIds(s, locale)), [script, savedScripts, locale])
-  useEffect(() => preloadArt(art), [art])
+  const art = useMemo(() => (script ? artIds(script, locale) : []), [script, locale])
+  useEffect(() => (art.length > 0 ? preloadArt(art) : undefined), [art])
   // A group usually meets at the same size, so the last table is the best guess for this one.
   const lastTable = useMemo(() => {
     const latest = games.reduce<SavedGame | undefined>((a, g) => !a || g.createdAt > a.createdAt ? g : a, undefined)
@@ -75,11 +72,9 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
     setBusy(true); setError(false)
     try {
       const seats = openingEvents(tableNames(players ?? [], count, n => t('setup.defaultSeat', { n })))
-      const id = await store.create(script)
-      store.appendAll([...seats, ...looseEvents(bag)])
       // The tokens wait in the bag, so the board opens empty on the setup window that deals them.
       const draw = fillBag(bag, listed(script, locale), Math.random, [], chosenTokens(shows))
-      if (draw) store.setDraw(draw)
+      const id = await store.create(script, { payloads: [...seats, ...looseEvents(bag)], ...(draw ? { draw } : {}) })
       router.replace({ pathname: '/game/[id]', params: { id, ...(draw ? { setup: '1' } : {}) } })
     } catch { setError(true) } finally { opening.current = false; setBusy(false) }
   }
@@ -94,13 +89,13 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
       <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, { color: palette.muted }]}>{t('scripts.editions')}</Text>
       <View style={styles.list}>
         {editions.map(e => <ScriptListRow key={e.id} name={text.edition(e.id).name} logo={editionArt[e.id]}
-          {...scriptDetails(editionAuthor, t('scripts.charactersCount', { count: listed(e.id as ScriptId, locale).length }))}
+          {...scriptDetails(editionAuthor, t('scripts.charactersCount', { count: scriptCharacterCount(e.id as ScriptId) }))}
           accessibilityLabel={text.edition(e.id).name} onPress={() => choose(e.id as ScriptId)} />)}
       </View>
       <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, styles.label, { color: palette.muted }]}>{t('scripts.yourScripts')}</Text>
       {store.scripts.length > 0 ? <View style={styles.list}>
         {store.scripts.map(saved => <ScriptListRow key={saved.id} name={saved.script.name} logo={listedLogo(saved.script)}
-          {...scriptDetails(scriptAuthor(saved.script), t('scripts.charactersCount', { count: listed(saved.script, locale).length }))}
+          {...scriptDetails(scriptAuthor(saved.script), t('scripts.charactersCount', { count: scriptCharacterCount(saved.script) }))}
           accessibilityLabel={saved.script.name} onPress={() => choose(saved.script)} />)}
       </View> : null}
       {/* A script that is not here yet arrives through the library's import, whose sheet starts the game. */}

@@ -2,7 +2,8 @@
 // slides discs aside to look, taps the one on top to take it, or shakes the phone to stir them.
 // The heap lives in bagPile.ts at a fixed reference size; this draws it at the square's size and
 // writes each frame straight to the discs, so a moving heap never re-renders React.
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useIsFocused } from 'expo-router'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 
 import type { Translate } from '../../content'
@@ -120,7 +121,16 @@ export const OpenBag = ({ size, room, free, taken, t, onTake }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scale])
 
-  useShake(!leaving, (ax, ay) => {
+  const routeFocused = useIsFocused()
+  useEffect(() => {
+    if (!leaving) return
+    const l = loop.current
+    cancelAnimationFrame(l.frame)
+    l.frame = 0
+    l.awake = 0
+  }, [leaving])
+
+  useShake(routeFocused && !leaving, (ax, ay) => {
     const push = shakePush(ax, ay)
     if (!push || press.current) return
     joltPile(pile, push.fx, push.fy, push.strength, Math.random)

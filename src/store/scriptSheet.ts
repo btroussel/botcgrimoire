@@ -122,6 +122,33 @@ export const listed = (script: Script, locale: Locale): readonly Listed[] => {
     })
 }
 
+const editionCounts = new Map<string, number>()
+
+// Count listed characters without constructing translated rows or expanding reminder tokens.
+export const scriptCharacterCount = (script: Script): number => {
+  if (!isCustom(script)) {
+    let count = editionCounts.get(script)
+    if (count === undefined) {
+      count = 0
+      for (const c of characters.values()) {
+        if (c.edition === script) count++
+      }
+      editionCounts.set(script, count)
+    }
+    return count
+  }
+  let count = 0
+  for (const item of script.items) {
+    if (typeof item === 'string') {
+      if (characters.has(asCharacterId(item))) count++
+    } else if (item.id !== '_meta') {
+      if (characters.has(asCharacterId(item.id)) || ('team' in item && item.team)) count++
+    }
+  }
+  if (impliesBootlegger(script)) count++
+  return count
+}
+
 // The bundled art a script's characters draw, for warming before it is needed. A homebrew
 // character has none of its own, so its team's generic icon, keyed by the team's name, stands in.
 export const artIds = (script: Script, locale: Locale): readonly CharacterId[] =>

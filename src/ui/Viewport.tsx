@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 
 interface Viewport {
@@ -11,11 +11,14 @@ interface Viewport {
 const initialViewport: Viewport = { width: 0, height: 0, top: 0, left: 0 }
 const ViewportContext = createContext(initialViewport)
 
+const isTextField = (element: Element | null): element is HTMLInputElement | HTMLTextAreaElement =>
+  element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+
 // Scroll the field's own containers. Scrolling the document would also move the board
 // and its fixed controls when Safari pans the viewport above the keyboard.
 const revealInput = () => {
   const input = document.activeElement
-  if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return
+  if (!isTextField(input)) return
   for (let parent = input.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
     if (parent.scrollHeight <= parent.clientHeight || !/auto|scroll/.test(getComputedStyle(parent).overflowY)) continue
     const field = input.getBoundingClientRect()
@@ -53,11 +56,24 @@ export const ViewportProvider = ({ children }: { readonly children: ReactNode })
     }
   }, [])
 
-  useLayoutEffect(() => {
-    let frame = requestAnimationFrame(revealInput)
-    const focus = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(revealInput) }
+  useEffect(() => {
+    let frame = 0
+    const focus = () => {
+      if (!isTextField(document.activeElement)) return
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(revealInput)
+    }
     document.addEventListener('focusin', focus)
-    return () => { cancelAnimationFrame(frame); document.removeEventListener('focusin', focus) }
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('focusin', focus)
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!isTextField(document.activeElement)) return
+    const frame = requestAnimationFrame(revealInput)
+    return () => cancelAnimationFrame(frame)
   }, [viewport.width, viewport.height, viewport.top, viewport.left])
 
   return <ViewportContext value={viewport}>{children}</ViewportContext>
@@ -65,18 +81,35 @@ export const ViewportProvider = ({ children }: { readonly children: ReactNode })
 
 export const useViewport = () => useContext(ViewportContext)
 
+// One shared resize listener and cached size snapshot for the layout viewport. SSR and hydration
+// start at 0x0 to match the exported page; client navigations read the real dimensions at once.
+const emptyLayout = { width: 0, height: 0 } as const
+let layoutSize: { readonly width: number; readonly height: number } = emptyLayout
+const layoutListeners = new Set<() => void>()
+const notifyLayout = () => {
+  const width = window.innerWidth
+  const height = window.innerHeight
+  if (layoutSize.width === width && layoutSize.height === height) return
+  layoutSize = { width, height }
+  layoutListeners.forEach((listener) => listener())
+}
+const subscribeLayout = (listener: () => void) => {
+  if (layoutListeners.size === 0 && typeof window !== 'undefined') window.addEventListener('resize', notifyLayout)
+  layoutListeners.add(listener)
+  return () => {
+    layoutListeners.delete(listener)
+    if (layoutListeners.size === 0 && typeof window !== 'undefined') window.removeEventListener('resize', notifyLayout)
+  }
+}
+const getLayoutSnapshot = () => {
+  if (typeof window === 'undefined') return emptyLayout
+  const width = window.innerWidth
+  const height = window.innerHeight
+  if (layoutSize.width !== width || layoutSize.height !== height) layoutSize = { width, height }
+  return layoutSize
+}
+const getLayoutServerSnapshot = () => emptyLayout
+
 // The seating ring follows the page, not the smaller view above the keyboard.
 // React Native Web's window dimensions also follow visualViewport on phones.
-export const useLayoutViewport = () => {
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  useEffect(() => {
-    const update = () => setSize(previous => {
-      const next = { width: window.innerWidth, height: window.innerHeight }
-      return previous.width === next.width && previous.height === next.height ? previous : next
-    })
-    update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [])
-  return size
-}
+export const useLayoutViewport = () => useSyncExternalStore(subscribeLayout, getLayoutSnapshot, getLayoutServerSnapshot)

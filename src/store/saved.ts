@@ -59,7 +59,7 @@ export interface ContentMismatch {
   readonly current: ContentPin
 }
 
-export const contentMismatch = (game: SavedGame): ContentMismatch | undefined =>
+export const contentMismatch = (game: Pick<SavedGame, 'content'>): ContentMismatch | undefined =>
   game.content.release === contentPin.release && game.content.translations === contentPin.translations
     ? undefined
     : { saved: game.content, current: contentPin }
@@ -145,7 +145,10 @@ export class InvalidSavedGame extends Error {}
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
 // A share of the board, so never outside it.
-const isPlace = (x: unknown): boolean => isRecord(x) && [x.x, x.y].every(n => typeof n === 'number' && n >= 0 && n <= 1)
+const isPlace = (x: unknown): boolean =>
+  isRecord(x) && typeof x.x === 'number' && x.x >= 0 && x.x <= 1 && typeof x.y === 'number' && x.y >= 0 && x.y <= 1
+const checklistStatuses = new Set(['done', 'skipped', 'pending'])
+const nightMarkers = new Set(['dusk', 'minionInfo', 'demonInfo', 'dawn', 'step'])
 
 // The structural check after migration: the shape the current app writes, and every event an
 // object with a kind and its index as id. What each event means is the engine's business.
@@ -167,7 +170,7 @@ const validate = (raw: Record<string, unknown>): SavedGame => {
   log.forEach((e: unknown, i) => {
     if (!isRecord(e) || typeof e.kind !== 'string' || e.id !== i) fail(`event ${i}`)
     if (e.manual !== undefined && (e.manual !== true ||
-      !isBoardEdit({ kind: String(e.kind) }))) fail(`event ${i} manual edit`)
+      !isBoardEdit(e as { readonly kind: string }))) fail(`event ${i} manual edit`)
     if (e.kind === 'setGhostVote' && (typeof e.seat !== 'string' || !e.seat || typeof e.available !== 'boolean')) fail(`event ${i} ghost vote`)
     if (e.kind === 'markForExecution' && e.seat !== null && (typeof e.seat !== 'string' || !e.seat || e.seat === 'storyteller')) fail(`event ${i} execution marker`)
     if (e.kind === 'cancelNomination' && (!Number.isInteger(e.nomination) || Number(e.nomination) < 0 || Number(e.nomination) >= i || !isRecord(log[Number(e.nomination)]) || log[Number(e.nomination)].kind !== 'nominate')) fail(`event ${i} nomination cancellation`)
@@ -175,13 +178,13 @@ const validate = (raw: Record<string, unknown>): SavedGame => {
     if (e.kind === 'moveSeat' && (typeof e.seat !== 'string' || !e.seat || !Number.isInteger(e.to) || Number(e.to) < 0)) fail(`event ${i} seat position`)
     if (e.kind === 'placeSeat' && (typeof e.seat !== 'string' || !e.seat || (e.at !== undefined && !isPlace(e.at)))) fail(`event ${i} seat place`)
     if (e.kind === 'endGame' && ((e.winner !== undefined && e.winner !== 'good' && e.winner !== 'evil') || (e.note !== undefined && typeof e.note !== 'string'))) fail(`event ${i} result`)
-    if (e.kind === 'nightChecklist' && (typeof e.entry !== 'string' || !e.entry || !['done', 'skipped', 'pending'].includes(String(e.status)) || (e.label !== undefined && typeof e.label !== 'string'))) fail(`event ${i} night checklist`)
+    if (e.kind === 'nightChecklist' && (typeof e.entry !== 'string' || !e.entry || typeof e.status !== 'string' || !checklistStatuses.has(e.status) || (e.label !== undefined && typeof e.label !== 'string'))) fail(`event ${i} night checklist`)
     if (e.kind === 'unvote' &&
       (!Number.isInteger(e.nomination) || Number(e.nomination) < 0 || Number(e.nomination) >= i ||
         typeof e.seat !== 'string' || e.seat === '' || typeof e.weight !== 'number' || !Number.isFinite(e.weight) ||
         (e.restoreGhost !== undefined && e.restoreGhost !== true))) fail(`event ${i} vote correction`)
     if (e.kind === 'nightProgress' &&
-      (typeof e.marker !== 'string' || !['dusk', 'minionInfo', 'demonInfo', 'dawn', 'step'].includes(e.marker) ||
+      (typeof e.marker !== 'string' || !nightMarkers.has(e.marker) ||
         (e.seat !== undefined && (typeof e.seat !== 'string' || e.seat === '')) ||
         (e.step !== undefined && (typeof e.step !== 'number' || !Number.isFinite(e.step))))) fail(`event ${i} night progress`)
     if (e.kind === 'resolveDecision' &&

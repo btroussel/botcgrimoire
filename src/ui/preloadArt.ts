@@ -2,11 +2,41 @@ import { characters, teamSide } from '../content'
 import type { CharacterId, Team } from '../content'
 import { characterArt } from '../content/generated/art'
 
-// Retain recent image objects as well as their URLs, without keeping the whole catalogue
-// decoded for the lifetime of a phone tab. Concurrent callers share the same download.
+// Retain recent decoded image objects without keeping the whole catalogue in memory.
+// Concurrent callers share the same download, and priority icons stay pinned while active.
 const warmed = new Map<string, HTMLImageElement>()
 const warming = new Map<string, { image: HTMLImageElement; done: Promise<void> }>()
-const retainedImages = 128
+const pinned = new Map<string, number>()
+const backgroundSeen = new Set<string>()
+const retainedImages = 64
+
+let listeningHidden = false
+const detachHidden = () => {
+  if (!listeningHidden || typeof document === 'undefined') return
+  listeningHidden = false
+  document.removeEventListener('visibilitychange', onHidden)
+}
+const onHidden = () => {
+  if (document.visibilityState !== 'hidden') return
+  // Drop detached HTMLImageElement caches while backgrounded; active <img> nodes keep their own bitmaps.
+  warmed.clear()
+  detachHidden()
+}
+const attachHidden = () => {
+  if (listeningHidden || typeof document === 'undefined') return
+  listeningHidden = true
+  document.addEventListener('visibilitychange', onHidden)
+}
+
+const evictIfFull = () => {
+  while (warmed.size > retainedImages) {
+    let victim: string | undefined
+    for (const key of warmed.keys()) {
+      if (!pinned.has(key)) { victim = key; break }
+    }
+    warmed.delete(victim ?? warmed.keys().next().value!)
+  }
+}
 
 // A revealed token can need a recorded tint different from the character's usual side.
 export const preloadImage = (uri: string): Promise<void> =>
@@ -29,8 +59,11 @@ const warm = (uri: string, priority: 'auto' | 'low'): Promise<void> => {
   image.fetchPriority = priority
   image.src = uri
   const done = image.decode().then(() => {
+    if (priority === 'low') backgroundSeen.add(uri)
+    if (document.visibilityState === 'hidden') return
     warmed.set(uri, image)
-    if (warmed.size > retainedImages) warmed.delete(warmed.keys().next().value!)
+    attachHidden()
+    evictIfFull()
   }).catch(() => {
     // A failed warm-up must not block a screen or prevent a later retry.
   }).finally(() => { warming.delete(uri) })
@@ -38,8 +71,8 @@ const warm = (uri: string, priority: 'auto' | 'low'): Promise<void> => {
   return done
 }
 
-// Upcoming screens get four immediate loads. The rest of the catalogue uses idle time
-// after the offline download, and never holds up rendering or navigation.
+// Upcoming screens get four immediate loads. Optional catalogue warming uses idle time
+// after the page finishes loading, and never holds up rendering or navigation.
 export const preloadArt = (priority: readonly CharacterId[], catalogue = false): (() => void) => {
   if (typeof window === 'undefined') return () => {}
   let stopped = false
@@ -54,16 +87,55 @@ export const preloadArt = (priority: readonly CharacterId[], catalogue = false):
     return source ? [source.uri] : []
   }))]
   const urgent = sources(priority)
-  const background = catalogue ? sources(Object.keys(characterArt)).filter(uri => !urgent.includes(uri) && !warmed.has(uri)) : []
+  const urgentSet = new Set(urgent)
+  for (const uri of urgent) pinned.set(uri, (pinned.get(uri) ?? 0) + 1)
+  const background = catalogue
+    ? sources(Object.keys(characterArt)).filter(uri => !urgentSet.has(uri) && !warmed.has(uri) && !backgroundSeen.has(uri))
+    : []
   let next = 0, nextBackground = 0, active = 0
   let pending: number | undefined
+  let listeningLoad = false
+  let listeningVisibility = false
   const idle = typeof window.requestIdleCallback === 'function'
+  const stopListening = () => {
+    if (listeningLoad) {
+      listeningLoad = false
+      window.removeEventListener('load', schedule)
+    }
+    if (listeningVisibility) {
+      listeningVisibility = false
+      document.removeEventListener('visibilitychange', schedule)
+    }
+  }
+  const ensureListeners = () => {
+    if (!listeningVisibility) {
+      listeningVisibility = true
+      document.addEventListener('visibilitychange', schedule)
+    }
+    if (!listeningLoad && nextBackground < background.length && document.readyState !== 'complete') {
+      listeningLoad = true
+      window.addEventListener('load', schedule)
+    }
+  }
   const schedule = () => {
-    if (stopped || document.visibilityState !== 'visible') return
+    if (stopped) return
+    if (next >= urgent.length && nextBackground >= background.length) {
+      stopListening()
+      return
+    }
+    if (document.visibilityState !== 'visible') {
+      ensureListeners()
+      return
+    }
     while (active < 4 && next < urgent.length) {
       active++
       void warm(urgent[next++]!, 'auto').finally(() => { active--; schedule() })
     }
+    if (next >= urgent.length && nextBackground >= background.length) {
+      stopListening()
+      return
+    }
+    ensureListeners()
     if (active || pending !== undefined || nextBackground >= background.length || document.readyState !== 'complete') return
     pending = idle ? window.requestIdleCallback(() => { void warmBackground() }, { timeout: 1000 })
       : window.setTimeout(() => { void warmBackground() }, 50)
@@ -76,16 +148,18 @@ export const preloadArt = (priority: readonly CharacterId[], catalogue = false):
     active--
     schedule()
   }
-  window.addEventListener('load', schedule)
-  document.addEventListener('visibilitychange', schedule)
   schedule()
   return () => {
     stopped = true
+    for (const uri of urgent) {
+      const count = (pinned.get(uri) ?? 0) - 1
+      if (count <= 0) pinned.delete(uri)
+      else pinned.set(uri, count)
+    }
     if (pending !== undefined) {
       if (idle) window.cancelIdleCallback(pending)
       else window.clearTimeout(pending)
     }
-    window.removeEventListener('load', schedule)
-    document.removeEventListener('visibilitychange', schedule)
+    stopListening()
   }
 }

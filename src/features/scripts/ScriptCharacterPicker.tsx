@@ -5,7 +5,7 @@
 // shows while choosing, when the drawer at full height covers the sheet that says it. Writing a
 // new character waits at the end of the list and where a search found nothing, the moment it is
 // wanted.
-import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import type { ScrollViewInstance, TextInputInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -69,6 +69,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   // Keep the edition choice when the picker closes or changes size.
   const [edition, setEdition] = useState('all')
   const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
   const [searchFocused, setSearchFocused] = useState(false)
   const focusVisible = useFocusVisible()
   const searchRef = useRef<TextInputInstance>(null)
@@ -79,6 +80,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   const listRef = useRef<ScrollViewInstance>(null)
   const lastBar = useRef<number | undefined>(undefined)
   const barHeight = (height: number) => {
+    if (lastBar.current === height) return
     const node = listRef.current?.getScrollableNode() as HTMLElement | undefined
     if (lastBar.current !== undefined && node) node.scrollTop += height - lastBar.current
     lastBar.current = height
@@ -153,13 +155,16 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
     if (searching.current || (visible && lost && wide)) searchRef.current?.focus()
     else if (visible && lost) focusOpener()
   }, [wide, visible])
-  const search = useMemo(() => searchCharacters(roster.filter(c =>
+  const filteredRoster = useMemo(() => roster.filter(c =>
     (team === 'all' || c.team === team) &&
     (edition === 'all' || (c.homebrew ? 'homebrew' : characters.get(c.id)?.edition) === edition),
-  ), query), [roster, team, edition, query])
+  ), [roster, team, edition])
+  const search = useMemo(() => searchCharacters(filteredRoster, deferredQuery), [filteredRoster, deferredQuery])
   const { shown } = search
   const anyHomebrew = useMemo(() => roster.some(c => c.homebrew), [roster])
   const selectedIds = useMemo(() => new Set(selected), [selected])
+  const text = useMemo(() => gameText(settings.locale), [settings.locale])
+  const unitList = useMemo(() => new Intl.ListFormat(settings.locale, { style: 'short', type: 'unit' }), [settings.locale])
   const pinned = !viewport.height || viewport.height >= pinFrom
   const selectStyle = {
     backgroundColor: 'transparent', color: p.ink, border: `1px solid ${p.parchmentShade}`,
@@ -187,7 +192,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
               <TextInput ref={searchRef} value={query} onChangeText={setQuery} accessibilityLabel={t('scripts.searchCharacters')}
                 placeholder={t('scripts.searchCharacters')} placeholderTextColor={p.inkMuted} returnKeyType="search"
                 // Enter on a single match adds it, so typing a name and Enter builds a script quickly.
-                onSubmitEditing={() => { const pick = searchPick(search); if (pick) { onToggle(pick.id); setQuery('') } }} blurOnSubmit={false}
+                onSubmitEditing={() => { const pick = searchPick(query === deferredQuery ? search : searchCharacters(filteredRoster, query)); if (pick) { onToggle(pick.id); setQuery('') } }} blurOnSubmit={false}
                 // The keyboard would cover a half-height drawer, so a search takes the full one.
                 onFocus={() => { setSearchFocused(true); if (!wide && stop !== 'full') onStop('full') }} onBlur={() => setSearchFocused(false)}
                 style={[type.text.body, styles.searchInput, { color: p.ink }]} />
@@ -195,7 +200,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
             </View>
             <select aria-label={t('scripts.filterEdition')} value={edition} onChange={event => setEdition(event.target.value)} style={selectStyle}>
               <option value="all">{t('scripts.allEditions')}</option>
-              {editions.map(value => <option key={value.id} value={value.id}>{gameText(settings.locale).edition(value.id).name}</option>)}
+              {editions.map(value => <option key={value.id} value={value.id}>{text.edition(value.id).name}</option>)}
               <option value="carousel">{t('scripts.experimental')}</option>
               {anyHomebrew || edition === 'homebrew' ? <option value="homebrew">{t('scripts.homebrew')}</option> : null}
             </select>
@@ -253,7 +258,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   // plural for it, joined the way the language joins a list.
   const short = shortfall(counts, target)
   const lacking = short.length === 0 ? t('scripts.allFull') : t('scripts.stillShort', {
-    teams: new Intl.ListFormat(settings.locale, { style: 'short', type: 'unit' }).format(short.map(({ team: value, missing }) => t('scripts.shortTeam', { team: teams[value], n: missing }))),
+    teams: unitList.format(short.map(({ team: value, missing }) => t('scripts.shortTeam', { team: teams[value], n: missing }))),
   })
   // The line is the bar's point, so it wraps rather than cut off, under the title and Done both:
   // a narrow phone in a long language needs the bar's whole width for it. The drawer measures the

@@ -4,7 +4,7 @@
 // the same disc, their text clipped to the few lines that fit the disc's slot, so a long note
 // never covers a neighbour; its window holds the whole text. With labels hidden a note shows its
 // initials.
-import { memo, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
@@ -50,7 +50,7 @@ const Disc = ({ size, children }: { readonly size: number; readonly children: Re
   )
 }
 
-export const ReminderChip = ({
+export const ReminderChip = memo(function ReminderChip({
   size = tokenSize.chip,
   label,
   character,
@@ -62,7 +62,7 @@ export const ReminderChip = ({
   arrive = false,
   onPress,
   accessibilityLabel,
-}: ReminderChipProps) => {
+}: ReminderChipProps) {
   const p = palette
   const focusVisible = useFocusVisible()
   const inert = !onPress
@@ -88,7 +88,7 @@ export const ReminderChip = ({
       </Placed>
     </Pressable>
   )
-}
+})
 
 const Placed = ({ arrive, children }: { readonly arrive: boolean; readonly children: ReactNode }) => arrive
   ? <Appear style={styles.placed} pointerEvents="none">{children}</Appear>
@@ -153,7 +153,8 @@ export const AddSlot = ({ size, label, onPress }: AddSlotProps) => {
 }
 
 export interface AddBadgeProps {
-  readonly shown: boolean // a mouse points at the seat; keyboard focus also reveals it
+  readonly shown?: boolean // a mouse points at the seat; keyboard focus also reveals it
+  readonly bindShown?: (set: ((shown: boolean) => void) | undefined) => void // lets the seat toggle hover without re-rendering itself
   readonly onPress: () => void
   readonly accessibilityLabel: string // what a screen reader says; the plus has no text
   readonly style?: StyleProp<ViewStyle>
@@ -162,11 +163,17 @@ export interface AddBadgeProps {
 // The add badge: a small dark disc with a plus on a seat token's rim, where a reminder is placed.
 // Dark with a light rim so it reads on both the parchment token and the velvet around it. Hidden
 // at rest so seven of them do not crowd the board; touch reaches the same action from the seat menu.
-export const AddBadge = ({ shown, onPress, accessibilityLabel, style }: AddBadgeProps) => {
+export const AddBadge = memo(function AddBadge({ shown = false, bindShown, onPress, accessibilityLabel, style }: AddBadgeProps) {
   const p = palette
   const focusVisible = useFocusVisible()
   const [focused, setFocused] = useState(false)
-  const visible = shown || focused
+  const [hovered, setHovered] = useState(false)
+  useEffect(() => {
+    if (!bindShown) return
+    bindShown(setHovered)
+    return () => bindShown(undefined)
+  }, [bindShown])
+  const visible = shown || hovered || focused
   return (
     <Pressable
       accessibilityRole="button"
@@ -186,7 +193,7 @@ export const AddBadge = ({ shown, onPress, accessibilityLabel, style }: AddBadge
       </View>
     </Pressable>
   )
-}
+})
 
 const badge = 24
 

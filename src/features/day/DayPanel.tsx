@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
 import type { EventId, Nomination } from '../../engine'
@@ -57,6 +57,31 @@ export const DayPanel = () => {
     : t('day.nominationArrow', { by: name(n.by), of: name(n.of) }), [name, t])
   // The ring hands back its seats' ids as plain strings; each one names a seat on this board.
   const seatIn = useCallback((id: string) => board?.seats.find(seat => seat.id === id)?.id, [board])
+
+  const closeVoting = useCallback(() => setActiveId(undefined), [])
+  const cancel = useCallback((nomination: Nomination) => {
+    if (!session || replaying) return
+    appendAll(cancelNomination(session.game.log, nomination))
+    if (expanded === nomination.opened) setExpanded(undefined)
+    if (current?.opened === nomination.opened) closeVoting()
+  }, [session, replaying, appendAll, expanded, current, closeVoting])
+
+  // Ref-backed handlers let DayPanel register nominate, exile and vote tapping once instead of
+  // tearing down and re-registering through BoardInteractionProvider on every board edit.
+  const latest = useRef({ board, session, replaying, current, append, appendAll, seatIn })
+  useLayoutEffect(() => { latest.current = { board, session, replaying, current, append, appendAll, seatIn } })
+
+  const tapVote = useCallback((id: string) => {
+    const { current: active, session: curSession, seatIn: findSeat, append: push } = latest.current
+    if (!active) return
+    const seat = findSeat(id)
+    if (!seat) return
+    const currentLog = curSession?.game.log ?? []
+    push(active.votes.includes(seat)
+      ? { kind: 'unvote', nomination: active.opened, seat, weight: recordedVoteWeight(currentLog, active.opened, seat) ?? 1 }
+      : { kind: 'vote', nomination: active.opened, seat, weight: 1, free: true })
+  }, [])
+
   // Hands are recorded as soon as a nomination is open: a tap on any player toggles theirs. A dead
   // player with no ghost vote left still raises one, since an ability can let them vote again.
   // Each hand shows its place in the count, the number the Storyteller says out loud.
@@ -65,77 +90,73 @@ export const DayPanel = () => {
       setSeatAction(undefined)
       return
     }
-    const log = session?.game.log ?? []
+    const allowed = board.seats.map(seat => seat.id)
     setSeatAction({
-      allowed: board.seats.map(seat => seat.id),
-      marked: votingOrder(board.seats.map(seat => seat.id), current.of, current.votes),
+      allowed,
+      marked: votingOrder(allowed, current.of, current.votes),
       markedLabel: place => t('day.voteNumber', { n: place }),
-      onTap: id => {
-        const seat = seatIn(id)
-        if (!seat) return
-        append(current.votes.includes(seat)
-          ? { kind: 'unvote', nomination: current.opened, seat, weight: recordedVoteWeight(log, current.opened, seat) ?? 1 }
-          : { kind: 'vote', nomination: current.opened, seat, weight: 1, free: true })
-      },
+      onTap: tapVote,
     })
-    return () => setSeatAction(undefined)
-  }, [board, current, replaying, session, append, t, seatIn, setSeatAction])
-  const closeVoting = useCallback(() => setActiveId(undefined), [])
-  const cancel = useCallback((nomination: Nomination) => {
-    if (!session || replaying) return
-    appendAll(cancelNomination(session.game.log, nomination))
-    if (expanded === nomination.opened) setExpanded(undefined)
-    if (current?.opened === nomination.opened) closeVoting()
-  }, [session, replaying, appendAll, expanded, current, closeVoting])
+  }, [board, current, replaying, t, tapVote, setSeatAction])
+  useEffect(() => () => setSeatAction(undefined), [setSeatAction])
+
   const nominate = useCallback((nominator: string, nominee: string) => {
-    if (!board || !session || replaying || board.clock.phase !== 'day') return
-    const day = today(board)
-    const by = seatIn(nominator)
-    const of = seatIn(nominee)
+    const { board: curBoard, session: curSession, replaying: isReplaying, appendAll: pushAll, seatIn: findSeat } = latest.current
+    if (!curBoard || !curSession || isReplaying || curBoard.clock.phase !== 'day') return
+    const day = today(curBoard)
+    const by = findSeat(nominator)
+    const of = findSeat(nominee)
     if (!by || !of) return
     const initializeMarker = day?.markedForExecution === undefined
-    appendAll([
-      ...(initializeMarker ? [{ kind: 'markForExecution' as const, seat: onTheBlock(board) ?? null }] : []),
+    pushAll([
+      ...(initializeMarker ? [{ kind: 'markForExecution' as const, seat: onTheBlock(curBoard) ?? null }] : []),
       { kind: 'nominate', by, of },
     ])
-    setActiveId(asEventId(session.game.log.length + (initializeMarker ? 1 : 0)))
+    setActiveId(asEventId(curSession.game.log.length + (initializeMarker ? 1 : 0)))
     setExpanded(undefined)
-  }, [board, session, replaying, appendAll, seatIn])
+  }, [])
   useEffect(() => {
     setNominate(nominate)
     return () => setNominate(undefined)
   }, [nominate, setNominate])
+
   // An exile leaves the execution's marker alone, so it opens with no marker edit.
   const exile = useCallback((traveller: string) => {
-    if (!board || !session || replaying || board.clock.phase !== 'day') return
-    const of = seatIn(traveller)
+    const { board: curBoard, session: curSession, replaying: isReplaying, append: push, seatIn: findSeat } = latest.current
+    if (!curBoard || !curSession || isReplaying || curBoard.clock.phase !== 'day') return
+    const of = findSeat(traveller)
     if (!of) return
-    append({ kind: 'nominate', by: 'storyteller', of, exile: true })
-    setActiveId(asEventId(session.game.log.length))
+    push({ kind: 'nominate', by: 'storyteller', of, exile: true })
+    setActiveId(asEventId(curSession.game.log.length))
     setExpanded(undefined)
-  }, [board, session, replaying, append, seatIn])
+  }, [])
   useEffect(() => {
     setExile(exile)
     return () => setExile(undefined)
   }, [exile, setExile])
+
   const controls = useMemo(() => {
-    if (!board || !current || !session || replaying) return null
+    if (!board || !current || !log || replaying) return null
     return <NominationControls title={ballotTitle(current)} by={name(current.by)} of={name(current.of)} exile={!!current.exile} count={current.weight}
       thresholds={current.exile ? { execute: exileThreshold(board) } : nominationThresholds(board, current.opened)} t={t}
-      onDone={() => { appendAll(confirmNomination(board, session.game.log, current, { mark: false })); closeVoting() }}
+      onDone={() => { appendAll(confirmNomination(board, log, current, { mark: false })); closeVoting() }}
       canReset={current.votes.length > 0 || current.weight !== 0}
-      onReset={() => appendAll(resetNominationVotes(session.game.log, current))}
-      onMark={() => { appendAll(confirmNomination(board, session.game.log, current)); closeVoting() }}
+      onReset={() => appendAll(resetNominationVotes(log, current))}
+      onMark={() => { appendAll(confirmNomination(board, log, current)); closeVoting() }}
       canMark={current.of !== 'storyteller' && board.seats.some(seat => seat.id === current.of)} />
-  }, [board, current, session, replaying, ballotTitle, name, t, closeVoting, appendAll])
+  }, [board, current, log, replaying, ballotTitle, name, t, closeVoting, appendAll])
   useEffect(() => {
     setCenterPanel(controls)
-    return () => setCenterPanel(null)
   }, [controls, setCenterPanel])
+  useEffect(() => () => setCenterPanel(null), [setCenterPanel])
+  const countStart = useMemo(
+    () => (current && controls ? { nominee: current.of, label: ballotTitle(current) } : undefined),
+    [current, controls, ballotTitle],
+  )
   useEffect(() => {
-    setCountStart(current && controls ? { nominee: current.of, label: ballotTitle(current) } : undefined)
-    return () => setCountStart(undefined)
-  }, [current, controls, ballotTitle, setCountStart])
+    setCountStart(countStart)
+  }, [countStart, setCountStart])
+  useEffect(() => () => setCountStart(undefined), [setCountStart])
   if (activeId !== undefined && !current) closeVoting()
   if (!board) return null
   const title = t('board.day', { n: board.clock.night })

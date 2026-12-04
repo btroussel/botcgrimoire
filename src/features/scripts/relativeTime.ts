@@ -8,13 +8,55 @@ const minute = 60_000
 const hour = 60 * minute
 const dayMs = 24 * hour
 
-// The time rows are described at, ticking on the minute so "3 minutes ago" stays true while the
-// screen is open, and shaped for useSyncExternalStore so no render reads the clock itself.
+// When the next relative-time label can change: every minute while under an hour old, every hour
+// while under a week, and never once every timestamp is shown as a calendar date.
+export const nextRelativeTick = (timestamps: readonly number[], now: number): number | undefined => {
+  let step: number | undefined
+  for (const then of timestamps) {
+    const gap = Math.max(0, now - then)
+    if (gap < hour) return minute - (gap % minute)
+    if (gap < 7 * dayMs) {
+      const wait = hour - (gap % hour)
+      if (step === undefined || wait < step) step = wait
+    }
+  }
+  return step
+}
+
+// The time rows are described at, ticking only while visible and shaped for useSyncExternalStore
+// so no render reads the clock itself.
 export const minuteClock = {
   now: (): number => Math.floor(Date.now() / minute) * minute,
-  subscribe: (onTick: () => void): (() => void) => {
-    const id = setInterval(onTick, minute)
-    return () => clearInterval(id)
+  subscribe: (onTick: () => void, intervalFor?: (now: number) => number | undefined): (() => void) => {
+    let wake: ReturnType<typeof setTimeout> | undefined
+    const stop = () => {
+      clearTimeout(wake)
+      wake = undefined
+    }
+    const arm = () => {
+      stop()
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
+      const wait = intervalFor ? intervalFor(Date.now()) : minute
+      if (wait === undefined) return
+      wake = setTimeout(() => {
+        onTick()
+        arm()
+      }, wait)
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        onTick()
+        arm()
+      } else {
+        stop()
+      }
+    }
+    arm()
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stop()
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility)
+    }
   },
 }
 

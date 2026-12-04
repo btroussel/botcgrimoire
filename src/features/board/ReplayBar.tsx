@@ -23,16 +23,22 @@ export const ReplayBar = ({ steps, at, bottom }: { readonly steps: readonly Repl
   const cursor = step?.cursor ?? 0
   const previous = steps[at - 1]
   const next = steps[at + 1]
-  const label = (mark: PhaseMark) => mark.phase === 'over' ? t('history.tickOver') : t(`history.phase${mark.phase === 'setup' ? 'Setup' : mark.phase === 'night' ? 'Night' : 'Day'}`, { n: mark.night })
-  const phase = label(phaseAt(marks, cursor))
+  const ticks = useMemo(() => {
+    const labelFor = (mark: PhaseMark) => mark.phase === 'over' ? t('history.tickOver')
+      : t(`history.phase${mark.phase === 'setup' ? 'Setup' : mark.phase === 'night' ? 'Night' : 'Day'}`, { n: mark.night })
+    return marksOnSteps(marks, steps).map(({ at: tickAt, mark }) => ({ cursor: tickAt, icon: phaseIcon[mark.phase], label: labelFor(mark),
+      ...mark.phase === 'night' || mark.phase === 'day' ? { number: mark.night } : {} }))
+  }, [marks, steps, t])
+  const currentMark = phaseAt(marks, cursor)
+  const phase = currentMark.phase === 'over' ? t('history.tickOver')
+    : t(`history.phase${currentMark.phase === 'setup' ? 'Setup' : currentMark.phase === 'night' ? 'Night' : 'Day'}`, { n: currentMark.night })
   const changes = step?.changes ?? []
   const caption = [...changes.slice(0, shownChanges).map(change => t(change.key, change.values)),
     ...changes.length > shownChanges ? [t('history.moreChanges', { count: changes.length - shownChanges })] : []].join(' · ')
   const p = palette
   return <View style={[styles.bar, { height: replayBarHeight + bottom, paddingBottom: bottom, backgroundColor: p.felt, borderTopColor: p.line }]}>
     <HistorySlider value={at} min={0} max={steps.length - 1}
-      ticks={marksOnSteps(marks, steps).map(({ at, mark }) => ({ cursor: at, icon: phaseIcon[mark.phase], label: label(mark),
-        ...mark.phase === 'night' || mark.phase === 'day' ? { number: mark.night } : {} }))}
+      ticks={ticks}
       onChange={index => lookAt(steps[index]?.cursor ?? cursor)} label={t('history.slider')}
       valueText={t('history.step', { phase, n: at + 1, total: steps.length })}
       onPrevious={previous ? () => lookAt(previous.cursor) : undefined}

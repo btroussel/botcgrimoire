@@ -18,11 +18,13 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
   const current = useRef(0)
   const preferred = useRef<'compact' | 'full'>('compact')
   const frame = useRef<number | undefined>(undefined)
+  const pending = useRef<number | undefined>(undefined)
   const drag = useRef<{ x: number; y: number; width: number; moved: boolean } | undefined>(undefined)
   const suppressClick = useRef(false)
   const stop = useCallback(() => {
     if (frame.current !== undefined) cancelAnimationFrame(frame.current)
     frame.current = undefined
+    pending.current = undefined
   }, [])
   const board = useRef({ viewport, upright, onReserve })
   useLayoutEffect(() => {
@@ -77,9 +79,15 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
       event.preventDefault()
       if (!start.moved) { start.moved = true; event.currentTarget.setPointerCapture(event.pointerId); setDragging(true); onOpen() }
       suppressClick.current = true
-      const next = Math.max(0, Math.min(maximum, start.width + delta))
-      stop()
-      frame.current = requestAnimationFrame(() => { write(next); frame.current = undefined })
+      pending.current = Math.max(0, Math.min(maximum, start.width + delta))
+      if (frame.current === undefined) {
+        frame.current = requestAnimationFrame(() => {
+          frame.current = undefined
+          const next = pending.current
+          pending.current = undefined
+          if (next !== undefined) write(next)
+        })
+      }
     },
     onPointerUp: event => {
       const start = drag.current

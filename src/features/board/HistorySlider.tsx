@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { ScrollViewInstance } from 'react-native'
 
@@ -41,21 +41,23 @@ export const HistorySlider = ({ value, min, max, ticks, onChange, label, valueTe
   const [available, setAvailable] = useState(0)
   const scroll = useRef<ScrollViewInstance>(null)
   const scrollOffset = useRef(0)
-  const widths = ticks.map(tick => glyph + (tick.number !== undefined ? 3 + String(tick.number).length * digit : 0))
-  // The glyph sits on its step and the number runs to its right, so the right end needs the room.
-  const inset = Math.max(16, ...widths.map(width => width - glyph / 2))
-  // Marks and the thumb share one scale. Phases crowded together widen the track, which scrolls.
-  let span = Math.max(1, available - 2 * inset)
-  ticks.forEach((tick, index) => {
-    const previous = ticks[index - 1]
-    if (previous && tick.cursor > previous.cursor) span = Math.max(span,
-      (widths[index - 1]! + space.sm) * range / (tick.cursor - previous.cursor))
-  })
-  const width = span + 2 * inset
+  const { widths, inset, span, width, phaseAt, steps } = useMemo(() => {
+    const tickWidths = ticks.map(tick => glyph + (tick.number !== undefined ? 3 + String(tick.number).length * digit : 0))
+    // The glyph sits on its step and the number runs to its right, so the right end needs the room.
+    const edgeInset = Math.max(16, ...tickWidths.map(w => w - glyph / 2))
+    // Marks and the thumb share one scale. Phases crowded together widen the track, which scrolls.
+    let trackSpan = Math.max(1, available - 2 * edgeInset)
+    ticks.forEach((tick, index) => {
+      const previous = ticks[index - 1]
+      if (previous && tick.cursor > previous.cursor) trackSpan = Math.max(trackSpan,
+        (tickWidths[index - 1]! + space.sm) * range / (tick.cursor - previous.cursor))
+    })
+    const phases = new Set(ticks.map(tick => tick.cursor))
+    const marks = range > 0 && trackSpan / range >= leastStepGap ? Array.from({ length: range + 1 }, (_, i) => min + i) : [...phases]
+    return { widths: tickWidths, inset: edgeInset, span: trackSpan, width: trackSpan + 2 * edgeInset, phaseAt: phases, steps: marks }
+  }, [ticks, available, min, range])
   const x = (cursor: number) => inset + (range > 0 ? (cursor - min) / range * span : 0)
-  const active = ticks.filter(tick => tick.cursor <= value).at(-1) ?? ticks[0]
-  const phaseAt = new Set(ticks.map(tick => tick.cursor))
-  const steps = range > 0 && span / range >= leastStepGap ? Array.from({ length: range + 1 }, (_, i) => min + i) : [...phaseAt]
+  const active = ticks.findLast(tick => tick.cursor <= value) ?? ticks[0]
   useEffect(() => {
     const position = inset + (range > 0 ? (value - min) / range * span : 0)
     if (position < scrollOffset.current + 16 || position > scrollOffset.current + available - 16)

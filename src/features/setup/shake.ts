@@ -34,7 +34,7 @@ export const askForShakes = () => {
   if (typeof request === 'function') void request.call(DeviceMotionEvent).catch(() => undefined)
 }
 
-// Calls back with the phone's acceleration on the page's axes, while `active`.
+// Calls back with the phone's acceleration on the page's axes, while `active` and visible.
 export const useShake = (active: boolean, onShake: (ax: number, ay: number) => void) => {
   const handler = useRef(onShake)
   useEffect(() => { handler.current = onShake })
@@ -42,6 +42,8 @@ export const useShake = (active: boolean, onShake: (ax: number, ay: number) => v
     if (!active || typeof window === 'undefined') return
     // Some Android browsers give only the reading with gravity: a slow average stands in for it.
     const gravity = { x: 0, y: 0, ready: false }
+    const deadzoneSquared = deadzone * deadzone
+    let listening = false
     const listen = (event: DeviceMotionEvent) => {
       let x: number, y: number
       const bare = event.acceleration, whole = event.accelerationIncludingGravity
@@ -51,10 +53,31 @@ export const useShake = (active: boolean, onShake: (ax: number, ay: number) => v
         gravity.x += (whole.x - gravity.x) * 0.1; gravity.y += (whole.y - gravity.y) * 0.1
         x = whole.x - gravity.x; y = whole.y - gravity.y
       } else return
+      // Rotation preserves magnitude, so readings under the deadzone skip orientation and trig.
+      if (x * x + y * y < deadzoneSquared) return
       const [ax, ay] = screenAxes(x, y, screen.orientation?.angle ?? 0)
       handler.current(ax, ay)
     }
-    window.addEventListener('devicemotion', listen)
-    return () => window.removeEventListener('devicemotion', listen)
+    const attach = () => {
+      if (listening) return
+      listening = true
+      gravity.ready = false
+      window.addEventListener('devicemotion', listen)
+    }
+    const detach = () => {
+      if (!listening) return
+      listening = false
+      window.removeEventListener('devicemotion', listen)
+    }
+    const sync = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') attach()
+      else detach()
+    }
+    sync()
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', sync)
+    return () => {
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', sync)
+      detach()
+    }
   }, [active])
 }

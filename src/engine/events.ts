@@ -130,9 +130,16 @@ export type Payload =
 export type EventKind = Payload['kind']
 export type Event = Envelope & Payload
 
+const boardEditKinds = new Set<string>([
+  'addSeat', 'removeSeat', 'renameSeat', 'placeSeat', 'setCharacter', 'setAlignment', 'kill', 'revive',
+  'placeToken', 'removeToken', 'setNote', 'setBluffs', 'setGhostVote', 'moveSeat', 'endGame',
+  'nightChecklist', 'phase', 'nightProgress', 'wake', 'nominate', 'cancelNomination', 'vote', 'unvote',
+  'setVoteTotal', 'markForExecution', 'execute', 'exile', 'setShown', 'addLoose', 'removeLoose',
+  'grant', 'revoke', 'override', 'info',
+])
+
 // These explicit edits may be appended to any game, including older saved games.
-export const isBoardEdit = (payload: { readonly kind: string }): boolean =>
-  ['addSeat', 'removeSeat', 'renameSeat', 'placeSeat', 'setCharacter', 'setAlignment', 'kill', 'revive', 'placeToken', 'removeToken', 'setNote', 'setBluffs', 'setGhostVote', 'moveSeat', 'endGame', 'nightChecklist', 'phase', 'nightProgress', 'wake', 'nominate', 'cancelNomination', 'vote', 'unvote', 'setVoteTotal', 'markForExecution', 'execute', 'exile', 'setShown', 'addLoose', 'removeLoose', 'grant', 'revoke', 'override', 'info'].includes(payload.kind)
+export const isBoardEdit = (payload: { readonly kind: string }): boolean => boardEditKinds.has(payload.kind)
 
 // The exhaustiveness check every fold over a closed set ends with.
 export const unreachable = (x: never): never => {
