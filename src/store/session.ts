@@ -2,7 +2,7 @@
 // board. Every operation returns a new Session; writing it is the React binding's job.
 import type { Locale, Script } from '../content'
 import { seatName } from '../content'
-import type { Event, Grimoire, Payload } from '../engine'
+import type { Event, Grimoire, Payload, SeatId } from '../engine'
 import { apply, asEventId, emptyGrimoire, isBoardEdit } from '../engine'
 import { changeDayTimer, dayTimerAfterEvents, defaultDayTimer } from './dayTimer'
 import type { DayTimer, DayTimerAction } from './dayTimer'
@@ -23,11 +23,27 @@ export const openSession = (game: SavedGame): Session => ({ game, redo: [] })
 const isLookingBack = (s: Session): boolean => s.lookingAt !== undefined
 
 const withLog = (s: Session, log: readonly Event[], now: number): SavedGame => {
-  const { dayTimer, ...game } = s.game
+  const { dayTimer, revealed, ...game } = s.game
   const changed = log.length < s.game.log.length ? s.game.log.slice(log.length) : log.slice(s.game.log.length)
   const timer = log.length < s.game.log.length && !changed.some(e => e.kind === 'phase' || e.kind === 'endGame')
     ? dayTimer : dayTimerAfterEvents(dayTimer, changed, now)
-  return { ...game, log, updatedAt: now, ...(timer ? { dayTimer: timer } : {}) }
+  // The reveal belongs to one ending: undoing it, or ending again, starts with every token face down.
+  const ended = changed.some(e => e.kind === 'endGame')
+  return { ...game, log, updatedAt: now, ...(timer ? { dayTimer: timer } : {}),
+    ...(revealed && !ended ? { revealed } : {}) }
+}
+
+// After the ending the Storyteller turns tokens face up for the spectators, one by one or the
+// rest at once. It is display, like an open reference, so it records no event and undo leaves it
+// alone.
+export const reveal = (s: Session, seats: readonly SeatId[] | 'all'): Session => {
+  if (isLookingBack(s)) return s
+  const board = boardOf(s)
+  if (board.clock.phase !== 'over') return s
+  const shown = s.game.revealed ?? []
+  const turned = (seats === 'all' ? board.seats.map(seat => seat.id) : [...new Set(seats)])
+    .filter(seat => !shown.includes(seat) && board.seats.some(each => each.id === seat))
+  return turned.length === 0 ? s : { ...s, game: { ...s.game, revealed: [...shown, ...turned] } }
 }
 
 // The day's timer as the screen shows it: the saved one, or the untouched default.

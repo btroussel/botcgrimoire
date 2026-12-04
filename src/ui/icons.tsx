@@ -24,6 +24,7 @@ export type IconName =
   | 'turnRight'
   | 'swap'
   | 'show'
+  | 'screen'
   | 'script'
   | 'order'
   | 'share'
@@ -96,6 +97,8 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   swap: { d: ['M4 8h14', 'M14 4l4 4-4 4', 'M20 16H6', 'M10 12l-4 4 4 4'] },
   // An eye: the card turned to a player.
   show: { d: ['M2.5 12c2.5-4.5 5.7-6.5 9.5-6.5s7 2 9.5 6.5c-2.5 4.5-5.7 6.5-9.5 6.5S5 16.5 2.5 12z'], circle: [12, 12, 2.75] },
+  // A screen on its stand, the one a room watches.
+  screen: { d: ['M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M12 16v4', 'M8 20h8'] },
   // A scroll, the printed sheet.
   script: { d: ['M7 4h11a2 2 0 0 1 2 2v1H9', 'M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9', 'M9 12h6', 'M9 16h6'] },
   // A deep crescent with two clear tips stays recognisable at toolbar size.
