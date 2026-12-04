@@ -33,7 +33,7 @@ test('undoing the deal puts the bag back, and the opening table stays', async ({
   await expect(button(page, 'Deal at random')).toBeVisible()
 })
 
-test('undoing Mark reopens the vote, and undoing the ending resumes the game', async ({ page }) => {
+test('undoing the last answer reopens the vote, and undoing the ending resumes the game', async ({ page }) => {
   await openTable(page)
   await button(page, 'Deal at random').tap()
   await button(page, 'Setup').tap()
@@ -46,17 +46,23 @@ test('undoing Mark reopens the vote, and undoing the ending resumes the game', a
   await seat(page, 2).tap()
   const vote = page.getByRole('region', { name: 'Seat 1 nominates Seat 3' })
   for (const hand of [3, 4, 5, 6]) await seat(page, hand).tap()
-  await button(page, 'Mark').tap()
+  // The nominee's own token closes the vote, which puts them on the block.
+  await seat(page, 2).tap()
+  await button(page, 'Seat 3 is on the block').tap()
   await expect(vote).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([3])
 
+  // Undo takes back that answer and all it closed, so the count is back where it stood: on the
+  // first of the seats the nominee's token had jumped.
   await button(page, 'Undo').tap()
   await expect(vote.locator('[aria-live]')).toHaveText(/^4\s*of \d+$/)
+  await expect(seat(page, 0)).toHaveAccessibleName(/Voting now/)
   expect(await onTheBlock(page)).toEqual([])
-  // One more takes back the last hand, as it would have before Mark.
+  // One more takes back the hand before it.
   await button(page, 'Undo').tap()
   await expect(vote.locator('[aria-live]')).toHaveText(/^3\s*of \d+$/)
-  await button(page, 'Done').tap()
+  await page.keyboard.press('Escape')
+  await expect(vote).toHaveCount(0)
 
   await button(page, 'More').tap()
   await button(page, 'End game').tap()

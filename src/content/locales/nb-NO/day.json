@@ -28,8 +28,9 @@
   "timerStart": "Start",
   "timerSubtractSeconds": "Trekk fra {seconds} sekunder",
   "timerSummary": "Diskusjon: {time}",
-  "voteReset": "Nullstill",
-  "mark": "Merk",
+  "noHand": "Ingen hånd",
+  "handUp": "Hånd opp",
+  "asked": "Stemmer nå",
   "votesToExecute": {
     "one": "{count} stemme for å henrette",
     "other": "{count} stemmer for å henrette"

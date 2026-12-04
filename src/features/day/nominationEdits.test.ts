@@ -4,7 +4,8 @@ import { game, kill } from '../../engine/testing/board'
 import { append, appendAll, boardOf, openSession, redo, undo } from '../../store/session'
 import { deserialize, mintGameId, SAVED_VERSION, serialize } from '../../store/saved'
 import { chronicleOf } from '../../store/chronicle'
-import { cancelNomination, confirmNomination, endDay, resetNominationVotes } from './nominationEdits'
+import { cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
+import { askedSeats, countOrder } from './votes'
 
 const prepare = () => {
   const fixture = game().seat('Alice', 'chef').seat('Bob', 'imp').seat('Ghost', 'monk')
@@ -20,20 +21,62 @@ const prepare = () => {
   return { session: voted, id: fixture.id }
 }
 
-test('Reset clears hands and total but preserves the nomination, ghost votes and other ballots', () => {
+// Bob is nominated, so the count asks Ghost, then Alice, then Bob. Ghost's hand is already up.
+const place = (session: ReturnType<typeof prepare>['session']) => {
+  const board = boardOf(session)
+  const nomination = today(board)!.nominations[0]!
+  const order = countOrder(board.seats.map(seat => seat.id), nomination.of)
+  return { board, nomination, order, asked: order[askedSeats(session.game.log, nomination.opened, order)] }
+}
+const answer = (session: ReturnType<typeof prepare>['session'], seat: ReturnType<ReturnType<typeof prepare>['id']>, up: boolean, now: number) => {
+  const { board, nomination } = place(session)
+  return appendAll(session, countEdits(board, session.game.log, nomination, seat, up), now)
+}
+
+test('each answer is one undo step, a hand kept down included, and a reload finds the same seat', () => {
   const { session, id } = prepare()
-  const withOther = appendAll(session, [
-    { kind: 'nominate', by: id('Bob'), of: id('Alice') },
-    { kind: 'markForExecution', seat: id('Alice') },
-  ], 4)
-  const before = today(boardOf(withOther))!.nominations
-  const reset = appendAll(withOther, resetNominationVotes(withOther.game.log, before[0]!), 5)
-  const board = boardOf(reset)
-  expect(today(board)!.nominations[0]).toEqual({ ...before[0], votes: [], weight: 0 })
-  expect(today(board)!.nominations[1]).toEqual(before[1])
-  expect(board.seats.find(s => s.id === id('Ghost'))!.ghostVote).toBe(true)
-  expect(onTheBlock(board)).toBe(id('Alice'))
-  expect(today(boardOf(undo(reset, 6)))!.nominations).toEqual(before)
+  expect(place(session).asked).toBe(id('Alice'))
+  const passed = answer(session, id('Alice'), false, 4)
+  expect(place(passed).asked).toBe(id('Bob'))
+  expect(place(passed).nomination).toEqual(place(session).nomination)
+  expect(place(openSession(deserialize(serialize(passed.game)))).asked).toBe(id('Bob'))
+  expect(place(undo(passed, 5)).asked).toBe(id('Alice'))
+})
+
+test('the nominee\'s answer closes the vote and puts them on the block, and Undo reopens the count on them', () => {
+  const { session, id } = prepare()
+  const passed = answer(session, id('Alice'), false, 4)
+  expect(countResult(passed.game.log, place(passed).nomination)).toBeUndefined()
+  const closed = answer(passed, id('Bob'), true, 5)
+  const { board, nomination } = place(closed)
+  expect(nomination).toMatchObject({ votes: [id('Ghost'), id('Bob')], weight: 2 })
+  expect(countResult(closed.game.log, nomination)).toEqual({ onBlock: true, before: null })
+  expect(onTheBlock(board)).toBe(id('Bob'))
+  expect(board.seats.find(s => s.id === id('Ghost'))!.ghostVote).toBe(false)
+
+  const reopened = undo(closed, 6)
+  expect(countResult(reopened.game.log, place(reopened).nomination)).toBeUndefined()
+  expect(place(reopened).asked).toBe(id('Bob'))
+  expect(onTheBlock(place(reopened).board)).toBeUndefined()
+  expect(place(reopened).board.seats.find(s => s.id === id('Ghost'))!.ghostVote).toBe(true)
+
+  // Cancel puts the skull back where it was and keeps the vote.
+  const cancelled = append(closed, { kind: 'markForExecution', seat: countResult(closed.game.log, nomination)!.before }, 7)
+  expect(onTheBlock(boardOf(cancelled))).toBeUndefined()
+  expect(today(boardOf(cancelled))!.nominations[0]).toEqual(nomination)
+  expect(countResult(cancelled.game.log, nomination)!.onBlock).toBe(false)
+})
+
+test('a tap on a token further round moves the count past it, and one on a seat already passed only corrects that hand', () => {
+  const { session, id } = prepare()
+  const fresh = undo(session, 4)
+  expect(place(fresh).asked).toBe(id('Ghost'))
+  const jumped = answer(fresh, id('Alice'), true, 5)
+  expect(place(jumped).asked).toBe(id('Bob'))
+  expect(place(jumped).nomination.votes).toEqual([id('Alice')])
+  const corrected = answer(answer(jumped, id('Ghost'), true, 6), id('Alice'), false, 7)
+  expect(place(corrected).asked).toBe(id('Bob'))
+  expect(place(corrected).nomination).toMatchObject({ votes: [id('Ghost')], weight: 1 })
 })
 
 test('cancelling an unconfirmed vote spends no ghost vote', () => {
@@ -46,7 +89,7 @@ test('cancelling an unconfirmed vote spends no ghost vote', () => {
   expect(onTheBlock(board)).toBeUndefined()
 })
 
-test('Mark consumes the dead voter token and places the marker as one undoable, reloadable action', () => {
+test('closing a vote that reaches the threshold spends the dead voter token and places the skull as one undoable, reloadable action', () => {
   const { session, id } = prepare()
   const board = boardOf(session)
   const marked = appendAll(session, confirmNomination(board, session.game.log, today(board)!.nominations[0]!), 4)
@@ -64,20 +107,38 @@ test('Mark consumes the dead voter token and places the marker as one undoable, 
   expect(onTheBlock(boardOf(cancelled))).toBeUndefined()
 })
 
-test('Done records the tally and spends the dead voter\'s token but leaves the marker where it was', () => {
+// A second nomination already holds the day's best tally, which sets what Bob's vote has to beat.
+const against = (best: number) => {
   const { session, id } = prepare()
-  const leader = appendAll(session, [{ kind: 'markForExecution', seat: id('Alice') }], 4)
-  const nomination = today(boardOf(leader))!.nominations[0]!
-  const edits = confirmNomination(boardOf(leader), leader.game.log, nomination, { mark: false })
-  expect(edits).toEqual(confirmNomination(boardOf(leader), leader.game.log, nomination).filter(e => e.kind !== 'markForExecution'))
-  const done = appendAll(leader, edits, 5)
+  const other = append(session, { kind: 'nominate', by: id('Bob'), of: id('Alice') }, 4)
+  const leader = appendAll(other, [
+    { kind: 'setVoteTotal', nomination: today(boardOf(other))!.nominations[1]!.opened, total: best },
+    { kind: 'markForExecution', seat: id('Alice') },
+  ], 5)
+  return { leader, id, nomination: today(boardOf(leader))!.nominations[0]! }
+}
+
+test('a vote short of the threshold records the tally and spends the dead voter\'s token but leaves the skull where it was', () => {
+  const { leader, id, nomination } = against(2)
+  const edits = confirmNomination(boardOf(leader), leader.game.log, nomination)
+  expect(edits.some(e => e.kind === 'markForExecution')).toBe(false)
+  const done = appendAll(leader, edits, 6)
   const board = boardOf(openSession(deserialize(serialize(done.game))))
   expect(today(board)!.nominations[0]).toEqual({ ...nomination, weight: 1 })
   expect(board.seats.find(s => s.id === id('Ghost'))!.ghostVote).toBe(false)
   expect(onTheBlock(board)).toBe(id('Alice'))
-  const cancelled = appendAll(done, cancelNomination(done.game.log, today(boardOf(done))!.nominations[0]!), 6)
+  expect(countResult(done.game.log, nomination)).toEqual({ onBlock: false, before: id('Alice') })
+  const cancelled = appendAll(done, cancelNomination(done.game.log, today(boardOf(done))!.nominations[0]!), 7)
   expect(boardOf(cancelled).seats.find(s => s.id === id('Ghost'))!.ghostVote).toBe(true)
   expect(onTheBlock(boardOf(cancelled))).toBe(id('Alice'))
+})
+
+test('a vote that ties the day\'s best takes the skull off the board, and Cancel puts it back', () => {
+  const { leader, id, nomination } = against(1)
+  const tied = appendAll(leader, confirmNomination(boardOf(leader), leader.game.log, nomination), 6)
+  expect(onTheBlock(boardOf(tied))).toBeUndefined()
+  expect(countResult(tied.game.log, nomination)).toEqual({ onBlock: false, before: id('Alice') })
+  expect(onTheBlock(boardOf(undo(tied, 7)))).toBe(id('Alice'))
 })
 
 test('cancelling never restores a token spent before this nomination or overwrites a later manual edit', () => {
@@ -109,8 +170,8 @@ test('a dead voter with no ghost vote left is counted and spends nothing', () =>
   const { session, id } = prepare()
   const spent = append(session, { kind: 'setGhostVote', seat: id('Ghost'), available: false }, 4)
   const nomination = today(boardOf(spent))!.nominations[0]!
-  const edits = confirmNomination(boardOf(spent), spent.game.log, nomination, { mark: false })
-  expect(edits).toEqual([{ kind: 'setVoteTotal', nomination: nomination.opened, total: 1 }])
+  const edits = confirmNomination(boardOf(spent), spent.game.log, nomination)
+  expect(edits).toEqual([{ kind: 'setVoteTotal', nomination: nomination.opened, total: 1 }, { kind: 'markForExecution', seat: id('Bob') }])
 })
 
 test('an exile counts the dead hand without spending its ghost vote and marks nobody', () => {

@@ -46,6 +46,8 @@ export interface SeatAction {
   readonly allowed: readonly string[]
   readonly marked: readonly string[] // in order: each marked seat's badge shows its place, from 1
   readonly markedLabel: (place: number) => string
+  readonly current?: string // the seat a count is asking, ringed in cream until it answers
+  readonly currentLabel?: string
   readonly onTap: (seat: string) => void
 }
 

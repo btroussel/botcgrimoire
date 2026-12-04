@@ -83,14 +83,14 @@ test('the spectator view follows the game, hides every character, and shows each
   await expect(theirSeat(4)).toHaveAttribute('aria-label', /Vote 1$/)
   await seat(page, 6).click()
   await expect(count).toContainText('2votes')
-  // A restarted count is still open, so it stays on the spectators' screen at zero.
-  await button(page, 'Reset').click()
-  await expect(count).toContainText('0votes')
-  await seat(page, 4).click()
-  await expect(count).toContainText('1vote')
-  await button(page, 'Mark').click()
+  await seat(page, 6).click()
+  // The nominee's answer closes the count and puts them on the block. The result stays on the
+  // spectators' screen as long as it does on the Storyteller's.
+  await seat(page, 2).click()
+  await expect(count).toContainText('4votes')
   await expect(theirSeat(2)).toHaveAttribute('aria-label', /On the block/)
-  // Ending the count on the Storyteller's screen takes it off the spectators' one.
+  // Putting the result away on the Storyteller's screen takes it off the spectators' one.
+  await button(page, 'Seat 3 is on the block').click()
   await expect(count).toHaveCount(0)
 
   // A reminder on a seat with none dealt, which the spectators see only with the grimoire.

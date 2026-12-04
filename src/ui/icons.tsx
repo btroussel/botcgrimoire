@@ -41,6 +41,8 @@ export type IconName =
   | 'character'
   | 'skull'
   | 'vote'
+  | 'hand'
+  | 'noHand'
   | 'nominate'
   | 'players'
   | 'player'
@@ -51,6 +53,9 @@ export type IconName =
   | 'flag'
   | 'letters'
   | 'token'
+
+// An open palm: three fingers, then the little finger running on round the palm to the thumb.
+const hand = 'M8 13V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V12V8.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.7-2.3L4.4 15.2a1.5 1.5 0 0 1 2.3-1.9L8 14.8'
 
 // Each glyph is one or more path strings in a 24 x 24 box; `circle` marks a lens or a disc.
 const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonly circle?: readonly [number, number, number] }>> = {
@@ -71,6 +76,9 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   character: { d: ['M4 4c5 2 11 2 16 0v7c0 5-4 9-8 11-4-2-8-6-8-11Z', 'M7 10h2', 'M15 10h2', 'M8 14c2 3 6 3 8 0'] },
   skull: { d: ['M8 21v-4H5v-6a7 7 0 0 1 14 0v6h-3v4Z', 'M8 10h1v2H8Z', 'M15 10h1v2h-1Z', 'M11 15h2', 'M11 18v3', 'M14 18v3'] },
   vote: { circle: [12, 12, 9], d: ['M8 12l3 3 5-6'] },
+  // A raised hand, and the same hand struck through for a seat that keeps it down.
+  hand: { d: [hand] },
+  noHand: { d: [hand, 'M4 3l16 18'] },
   nominate: { circle: [9, 7, 3], d: ['M3 21v-3a6 6 0 0 1 12 0v3', 'M16 7h6', 'M19 4l3 3-3 3'] },
   players: { d: ['M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7', 'M2 21v-2a6 6 0 0 1 12 0v2', 'M16 4a3.5 3.5 0 0 1 0 7', 'M17 14a5 5 0 0 1 5 5v2'] },
   player: { circle: [12, 7, 3.5], d: ['M5 21v-2a7 7 0 0 1 14 0v2'] },

@@ -28,8 +28,9 @@
   "timerStart": "Inicia",
   "timerSubtractSeconds": "Treu {seconds} segons",
   "timerSummary": "Debat: {time}",
-  "voteReset": "Restableix",
-  "mark": "Marca",
+  "noHand": "Sense mà",
+  "handUp": "Mà alçada",
+  "asked": "Vota ara",
   "votesToExecute": {
     "one": "{count} vot per a executar",
     "other": "{count} vots per a executar"

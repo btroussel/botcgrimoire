@@ -34,8 +34,9 @@
   "timerStart": "Начать",
   "timerSubtractSeconds": "Убавить {seconds} секунд",
   "timerSummary": "Обсуждение: {time}",
-  "voteReset": "Сбросить",
-  "mark": "Отметить",
+  "noHand": "Нет руки",
+  "handUp": "Рука поднята",
+  "asked": "Голосует сейчас",
   "votesToExecute": {
     "one": "{count} голос, чтобы казнить",
     "few": "{count} голоса, чтобы казнить",

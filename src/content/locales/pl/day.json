@@ -34,8 +34,9 @@
   "timerStart": "Start",
   "timerSubtractSeconds": "Odejmij {seconds} sekund",
   "timerSummary": "Dyskusja: {time}",
-  "voteReset": "Resetuj",
-  "mark": "Oznacz",
+  "noHand": "Bez ręki",
+  "handUp": "Ręka w górze",
+  "asked": "Głosuje teraz",
   "votesToExecute": {
     "one": "{count} głos do egzekucji",
     "few": "{count} głosy do egzekucji",

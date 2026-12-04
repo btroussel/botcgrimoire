@@ -39,6 +39,10 @@ it free.
 month. Its version updates leave npm alone: Expo's packages move together and get upgraded by hand.
 Its security updates are a repository setting, not that file, so an advisory on an npm package still
 opens a pull request, and its lockfile change is reviewed as one that could [deploy](#deploy).
+When a fix sits outside the range a package asks for, `overrides` in `package.json` forces it for
+that one parent. `@expo/fingerprint` gets minimatch 11, past an advisory its own `^10` range can't
+reach: it only fingerprints native builds, never runs in a web export, and builds its matchers with
+an API minimatch 11 kept. Drop the entry once Expo's own range allows a fixed minimatch.
 
 ## Deploy
 

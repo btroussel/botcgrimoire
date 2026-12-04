@@ -28,8 +28,9 @@
   "timerStart": "Starta",
   "timerSubtractSeconds": "Dra av {seconds} sekunder",
   "timerSummary": "Diskussion: {time}",
-  "voteReset": "Återställ",
-  "mark": "Döm",
+  "noHand": "Ingen hand",
+  "handUp": "Hand upp",
+  "asked": "Röstar nu",
   "votesToExecute": {
     "one": "{count} röst för att avrätta",
     "other": "{count} röster för att avrätta"
