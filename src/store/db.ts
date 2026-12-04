@@ -434,10 +434,14 @@ export const getDrafts = async (): Promise<{ readonly script: unknown; readonly 
   return { script, character }
 }
 
+// Committed at once. Left to itself a transaction commits only after the page has heard that its
+// write succeeded, and a page being reloaded or closed is gone before then, which dropped the
+// last edit made before it and every write started while it was closing.
 const writeDraftTx = (db: IDBDatabase, slot: DraftSlot, draft: unknown): IDBTransaction => {
   const tx = db.transaction('settings', 'readwrite')
   if (draft === undefined) tx.objectStore('settings').delete(draftKey(slot))
   else tx.objectStore('settings').put(draft, draftKey(slot))
+  tx.commit()
   return tx
 }
 
@@ -449,7 +453,7 @@ export const putDraft = async (slot: DraftSlot, draft: unknown): Promise<void> =
 }
 
 // Starts a draft write synchronously inside pagehide/visibilitychange when the connection is
-// already open, so an immediate reload commits before the page tears down.
+// already open, so it is on its way before the page tears down.
 export const flushDraftSync = (slot: DraftSlot, draft: unknown): void => {
   if (opened) {
     try {

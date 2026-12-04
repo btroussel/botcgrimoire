@@ -143,7 +143,9 @@ before a later sync can move the numbers it was read from.
 ## Drafts
 
 The script composer and the character editor save unsaved work on every change, along with what
-the editor opened with, so a reopened draft still counts as changed. Saving or discarding clears
+the editor opened with, so a reopened draft still counts as changed. Each write commits its
+transaction itself: the browser otherwise commits only once the page has heard the write
+succeeded, and a page being reloaded or closed never does. Saving or discarding clears
 it; a failed save keeps it. [App](app.md#scripts) owns when it reopens. A draft of an unexpected
 shape is ignored, not migrated: it is work in progress, not a record.
 
