@@ -28,8 +28,9 @@
   "timerStart": "Aloita",
   "timerSubtractSeconds": "Vähennä {seconds} sekuntia",
   "timerSummary": "Keskustelu: {time}",
-  "voteReset": "Nollaa",
-  "mark": "Merkitse",
+  "noHand": "Ei kättä",
+  "handUp": "Käsi ylös",
+  "asked": "Äänestää nyt",
   "votesToExecute": {
     "one": "{count} ääni teloitukseen",
     "other": "{count} ääntä teloitukseen"

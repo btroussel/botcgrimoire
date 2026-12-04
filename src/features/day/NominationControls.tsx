@@ -8,37 +8,41 @@ import type { IconName } from '../../ui/icons'
 import { usePresence } from '../../ui/motion'
 import { motion, palette, radius, space, tabular, touch, type, voteDock } from '../../ui/theme'
 
-export const NominationControls = ({ title, by, of, exile, count, thresholds, canReset, canMark, onReset, onMark, onDone, t }: {
+// What the dock offers beside the tally. While the count runs, the two answers for the seat being
+// asked. Once it has closed, the result: the nominee on the block, with a way to take the skull
+// back off, or nothing more to say.
+export type VoteKeys =
+  | { readonly kind: 'count'; readonly asked: string; readonly onAnswer: (up: boolean) => void }
+  | { readonly kind: 'block'; readonly onKeep: () => void; readonly onCancel: () => void }
+  | { readonly kind: 'done'; readonly onDone: () => void }
+
+export const NominationControls = ({ title, by, of, exile, count, thresholds, keys, onEscape, t }: {
   readonly title: string // the sentence a screen reader names the vote by
   readonly by: string
   readonly of: string
-  readonly exile: boolean // an exile has no Mark, since it never touches the execution
+  readonly exile: boolean
   readonly count: number
   readonly thresholds: { readonly execute: number; readonly tie?: number }
-  readonly canReset: boolean
-  readonly canMark: boolean
-  readonly onReset: () => void
-  readonly onMark: () => void
-  readonly onDone: () => void
+  readonly keys: VoteKeys
+  readonly onEscape: () => void
   readonly t: Translate
 }) => {
   const { opacity, scale } = usePresence(true)
-  // Two per row in the ring's centre; one row of four when docked across a narrow board.
+  // The tally and its keys share one row when docked across a board; in the ring's centre, where
+  // the card is narrower, the tally takes a row of its own above them.
   const [oneRow, setOneRow] = useState(false)
-  // Escape ends the vote as Done does, keeping its hands; it never removes the nomination.
   useEffect(() => {
-    const done = (event: KeyboardEvent) => {
+    const leave = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !layerAbove()) {
         event.preventDefault()
-        onDone()
+        onEscape()
       }
     }
-    document.addEventListener('keydown', done)
-    return () => document.removeEventListener('keydown', done)
-  }, [onDone])
-  // The number turns brass once the hands reach the count that executes, a reference like the
-  // pips beside it, drawn on the number alone so it never looks like a control: the Storyteller
-  // still marks or ends the vote.
+    document.addEventListener('keydown', leave)
+    return () => document.removeEventListener('keydown', leave)
+  }, [onEscape])
+  // The number turns brass once the hands reach the count that executes, as the pips beside it
+  // fill, so the table reads the result before the skull lands.
   const reached = count >= thresholds.execute
   const threshold = exile ? t('day.votesToExile', { count: thresholds.execute })
     : thresholds.tie === undefined ? t('day.votesToExecute', { count: thresholds.execute })
@@ -62,7 +66,7 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ca
     </View>
     <View style={styles.actions}>
       {/* Atomic, so a new count is announced with its threshold, "3 of 5", not as a bare number. */}
-      <View accessibilityLiveRegion="polite" aria-atomic style={[styles.action, oneRow && styles.oneRow, styles.tally]}>
+      <View accessibilityLiveRegion="polite" aria-atomic style={[styles.tally, oneRow && styles.tallyBeside]}>
         {/* One text, so the count and its word read as one phrase. */}
         <Text style={styles.tallyText}>
           <Text style={[styles.count, reached && styles.countReached]}>{count}</Text>
@@ -70,30 +74,48 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ca
           <Text style={[type.text.small, tabular, styles.stackedLabel, styles.countLabel]}>{t('day.outOf', { count: thresholds.execute })}</Text>
         </Text>
       </View>
-      <VoteButton label={t('day.voteReset')} icon="reset" oneRow={oneRow} disabled={!canReset} onPress={onReset} />
-      {exile ? null : <VoteButton label={t('day.mark')} icon="skull" colour={palette.accent} ink={palette.onAccent} oneRow={oneRow} disabled={!canMark} onPress={onMark} />}
-      <VoteButton label={t('common.done')} icon="check" oneRow={oneRow} onPress={onDone} />
+      {keys.kind === 'count' ? <>
+        <VoteButton label={t('day.noHand')} spoken={`${t('day.noHand')}. ${keys.asked}`} icon="noHand" stacked={oneRow} onPress={() => keys.onAnswer(false)} />
+        <VoteButton label={t('day.handUp')} spoken={`${t('day.handUp')}. ${keys.asked}`} icon="hand" brass stacked={oneRow} onPress={() => keys.onAnswer(true)} />
+      </> : <Result keys={keys} of={of} t={t} />}
     </View>
   </Animated.View>
 }
 
-// Brass marks the one action that records the count; the rest share the dark fitting.
-const VoteButton = ({ label, icon, colour = voteDock.fitting, ink = palette.text, oneRow, disabled, onPress }: {
+// The result takes the place of the two keys the moment the last seat answers, so its own keys
+// wait half a second: a tap meant for the count, still on its way, must not land on Cancel.
+const Result = ({ keys, of, t }: { readonly keys: Exclude<VoteKeys, { kind: 'count' }>; readonly of: string; readonly t: Translate }) => {
+  const [waiting, setWaiting] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setWaiting(false), 500)
+    return () => clearTimeout(timer)
+  }, [])
+  if (keys.kind === 'done') return <VoteButton label={t('common.done')} icon="check" waiting={waiting} onPress={keys.onDone} />
+  return <>
+    <VoteButton label={t('common.cancel')} waiting={waiting} onPress={keys.onCancel} />
+    <VoteButton label={t('history.onBlock', { name: of })} icon="skull" brass wide waiting={waiting} onPress={keys.onKeep} />
+  </>
+}
+
+// Brass marks the key that records a hand or keeps the skull; the rest share the dark fitting.
+const VoteButton = ({ label, spoken, icon, brass, stacked, wide, waiting, onPress }: {
   readonly label: string
-  readonly oneRow: boolean
-  readonly icon: IconName
-  readonly colour?: string
-  readonly ink?: string
-  readonly disabled?: boolean
+  readonly spoken?: string // the label with the player it answers for
+  readonly icon?: IconName
+  readonly brass?: boolean
+  readonly stacked?: boolean // the icon above the word, where three share a phone's width
+  readonly wide?: boolean // a sentence rather than a word: twice the room and a second line
+  readonly waiting?: boolean // drawn as ready, but not yet taking a tap
   readonly onPress: () => void
 }) => {
   const focusVisible = useFocusVisible()
-  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
-    style={state => [styles.action, oneRow && styles.oneRow, styles.button, oneRow && styles.stacked, { backgroundColor: colour,
-      opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 },
+  const ink = brass ? palette.onAccent : palette.text
+  return <Pressable accessibilityRole="button" {...(spoken ? { accessibilityLabel: spoken } : {})} disabled={waiting} onPress={onPress}
+    style={state => [styles.key, wide && styles.wide, stacked && styles.stacked, { backgroundColor: brass ? palette.accent : voteDock.fitting,
+      opacity: state.pressed ? motion.pressedOpacity : 1 },
       focusStyle(palette, focusVisible && isFocused(state))]}>
-    <View style={styles.icon}><Icon name={icon} size={18} color={ink} /></View>
-    <Text style={[type.text.strong, styles.buttonLabel, { color: ink }, oneRow && styles.stackedLabel]}>{label}</Text>
+    {icon ? <View style={styles.icon}><Icon name={icon} size={18} color={ink} /></View> : null}
+    <Text numberOfLines={wide ? 2 : 1} style={[type.text.strong, styles.keyLabel, { color: ink }, (stacked || wide) && styles.stackedLabel]}>{label}</Text>
   </Pressable>
 }
 
@@ -118,16 +140,17 @@ const styles = StyleSheet.create({
   countReached: { color: palette.accent },
   countLabel: { color: palette.muted },
   tallyText: { textAlign: 'center', fontSize: 13, lineHeight: 16 },
-  tally: { minHeight: touch, justifyContent: 'center' },
+  tally: { flexBasis: '100%', minHeight: touch, justifyContent: 'center' },
+  // Beside its keys the tally keeps the width of its own words and the keys share the rest.
+  tallyBeside: { flexBasis: 'auto', minWidth: 64 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  oneRow: { flexBasis: 0 },
-  action: { flexGrow: 1, flexBasis: '40%', minWidth: 0 },
-  button: { minHeight: touch, paddingHorizontal: space.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: space.xs, borderRadius: radius.control, boxShadow: 'inset 0 1px 0 #ffffff30, inset 0 -2px 3px #00000055' },
+  key: { flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: touch, paddingHorizontal: space.xs, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'center', gap: space.xs, borderRadius: radius.control, boxShadow: 'inset 0 1px 0 #ffffff30, inset 0 -2px 3px #00000055' },
+  wide: { flexGrow: 2 },
   icon: { flexShrink: 0 },
-  buttonLabel: { color: palette.text, fontSize: 14, minWidth: 0, flexShrink: 1 },
-  // Four across a 320-point phone leave a label about 60 points, so the icon sits above it and a
-  // French word such as Repartir keeps one line. 4 + 18 + 2 + 16 + 4 keeps the 44-point row.
+  keyLabel: { color: palette.text, fontSize: 14, minWidth: 0, flexShrink: 1 },
+  // Three across a 320-point phone leave a label under 90 points, so the icon sits above it and
+  // a longer language keeps one line. 4 + 18 + 2 + 16 + 4 keeps the 44-point row.
   stacked: { flexDirection: 'column', gap: 2, paddingVertical: space.xs },
-  stackedLabel: { fontSize: 13, lineHeight: 16, textAlign: 'center', flexShrink: 0 },
+  stackedLabel: { fontSize: 13, lineHeight: 16, textAlign: 'center' },
 })

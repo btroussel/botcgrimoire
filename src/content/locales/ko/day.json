@@ -25,8 +25,9 @@
   "timerStart": "시작",
   "timerSubtractSeconds": "{seconds}초 빼기",
   "timerSummary": "토론: {time}",
-  "voteReset": "초기화",
-  "mark": "처형 예정",
+  "noHand": "손 안 듦",
+  "handUp": "손 듦",
+  "asked": "투표 중",
   "votesToExecute": {
     "other": "처형에는 {count}표가 필요합니다"
   },

@@ -14,3 +14,25 @@ export const recordedVoteWeight = (log: readonly Payload[], nomination: EventId,
 
 // The count's order is shared with the spectator view of the board, so it lives in the engine.
 export { votingOrder } from '../../engine'
+
+// Every seat in the order the count asks it: clockwise from the seat after the nominee, whose own
+// answer closes the round. The Storyteller, who sits at no seat when an Atheist is nominated,
+// starts the count at the first seat.
+export const countOrder = <Seat extends string>(seats: readonly Seat[], nominee: string): readonly Seat[] => {
+  const start = seats.indexOf(nominee as Seat) + 1
+  return [...seats.slice(start), ...seats.slice(0, start)]
+}
+
+// How far the count has come: the seats up to the furthest one answered. Every answer is in the
+// log, a hand as a vote and "no hand" as a correction that takes nothing back, so Undo returns
+// one seat, and a reload or a second window finds the same place. A seat jumped by a tap on a
+// later token counts as asked, and a correction to an earlier seat moves nothing.
+export const askedSeats = (log: readonly Payload[], nomination: EventId, order: readonly string[]): number => {
+  let asked = 0
+  for (const event of log) {
+    if ((event.kind === 'vote' || event.kind === 'unvote') && event.nomination === nomination) {
+      asked = Math.max(asked, order.indexOf(event.seat) + 1)
+    }
+  }
+  return asked
+}

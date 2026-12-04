@@ -28,8 +28,9 @@
   "timerStart": "Start",
   "timerSubtractSeconds": "{seconds} Sekunden abziehen",
   "timerSummary": "Diskussion: {time}",
-  "voteReset": "Zurücksetzen",
-  "mark": "Markieren",
+  "noHand": "Keine Hand",
+  "handUp": "Hand oben",
+  "asked": "Stimmt jetzt ab",
   "votesToExecute": {
     "one": "{count} Stimme zur Hinrichtung",
     "other": "{count} Stimmen zur Hinrichtung"

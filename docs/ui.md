@@ -328,11 +328,20 @@ its own marks; that pick ends on a tap off the seats or Escape, since a phone ha
 During a vote the controls sit inside the ring, or dock at the foot when the gap is too small, so no
 voter is covered. They name the nomination as the day's list does, nominator then nominee, with a
 pip for each hand the threshold needs, and the tally reads "3 of 5". It turns brass once the hands
-reach the count that executes. No line is drawn round the ring: each recorded hand's badge shows its
-place in the count, from the seat after the nominee round to the nominee, the number the
-Storyteller says out loud, and a brass chevron in the gap after the nominee shows where the count
-starts and which way it goes. The colour, the pips and the numbers are references only: they never
-advance, count or decide anything.
+reach the count that executes. Beside the tally sit the count's only two keys, No hand in the dark
+fitting and Hand up in brass, the size of any other key; where the ring leaves too little width
+for three across, the tally takes a row above them. The seat being asked wears a cream ring where
+a recorded hand's is brass, and that ring moving round the board is how the count shows its place.
+No line is drawn round the ring: each recorded hand's badge shows its place in the count, from the
+seat after the nominee round to the nominee, the number the Storyteller says out loud, and a brass
+chevron in the gap after the nominee shows where the count starts and which way it goes. The pips
+and the numbers are references only: an answer is all that moves the count, and nothing times it.
+
+When the last seat has answered, the two keys give way to the result. A vote that put its nominee
+on the block shows the tally, Cancel, then a brass key that says so, "Chloé is on the block", and
+puts the result away. Any other vote shows Done alone. The result's keys take no tap for their
+first half second, so a tap still meant for the count cannot land on Cancel. The seats open their
+menus again as soon as the vote has closed.
 
 The day's list is a ledger: one line of names per nomination and its count in a column on the
 right, where the eye compares the day's votes. The row that put a player on the block carries the

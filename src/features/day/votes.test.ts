@@ -1,7 +1,7 @@
 import { asCharacterId } from '../../content'
 import { asEventId, asSeatId, reduce } from '../../engine'
 import type { Payload } from '../../engine'
-import { recordedVoteWeight, votingOrder } from './votes'
+import { askedSeats, countOrder, recordedVoteWeight, votingOrder } from './votes'
 
 const seat = asSeatId('player')
 const nomination = asEventId(2)
@@ -45,4 +45,18 @@ test('hands are numbered clockwise from the seat after the nominee, the nominee 
   expect(votingOrder(seats, 'c', ['c', 'a', 'd', 'e'])).toEqual(['d', 'e', 'a', 'c'])
   expect(votingOrder(seats, 'storyteller', ['e', 'a'])).toEqual(['a', 'e'])
   expect(votingOrder(seats, 'c', ['gone', 'b'])).toEqual(['b'])
+})
+
+test('the count has come as far as the furthest seat answered, whichever way it answered', () => {
+  const order = countOrder(['a', 'b', 'c', 'd', 'e'].map(asSeatId), 'c')
+  expect(order).toEqual(['d', 'e', 'a', 'b', 'c'])
+  const hand = (of: string, up: boolean, ballot = nomination): Payload => up
+    ? { kind: 'vote', nomination: ballot, seat: asSeatId(of), weight: 1, free: true }
+    : { kind: 'unvote', nomination: ballot, seat: asSeatId(of), weight: 0 }
+  expect(askedSeats([], nomination, order)).toBe(0)
+  expect(askedSeats([hand('d', false)], nomination, order)).toBe(1)
+  // A hand further round jumps the seats between, and a correction behind it moves nothing.
+  expect(askedSeats([hand('d', false), hand('a', true), hand('e', true), hand('e', false)], nomination, order)).toBe(3)
+  expect(askedSeats([hand('b', true, asEventId(20))], nomination, order)).toBe(0)
+  expect(askedSeats([hand('gone', true)], nomination, order)).toBe(0)
 })
