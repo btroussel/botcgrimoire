@@ -64,12 +64,14 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
         <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
         <ScrollViewStyleReset />
         {/* Edge controls must not enlarge the mobile viewport. Content scrolls inside the app.
-            Manipulation stops a quick second tap on a stepper from zooming the page, while pinch
-            zoom still works. A drag or long press would otherwise select headings and labels like
-            a web page, so only text fields keep selection. */}
+            The body clips rather than hides: a hidden box still scrolls when a control past its
+            edge is brought into view, which moved the whole board over by the drawer handle's
+            overhang. Manipulation stops a quick second tap on a stepper from zooming the page,
+            while pinch zoom still works. A drag or long press would otherwise select headings and
+            labels like a web page, so only text fields keep selection. */}
         <style>{`
           html { overflow: hidden; background: #121614; }
-          body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+          body { overflow: clip; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
           input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
           * { scrollbar-width: none !important; }
           *::-webkit-scrollbar { display: none; }
