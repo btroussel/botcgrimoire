@@ -1,23 +1,31 @@
 // Everything the routes render inside: the store, the safe area and the two faces. The root
 // layout is a route file and may import only features, so the providers are a feature of their
-// own. The fonts are bundled TTFs, one import per weight so only the five faces the theme names
-// ship; until they load the app renders on the felt with the theme's fallbacks rather than
-// waiting, since a Storyteller opening a game wants the board, not a blank page.
-import { AtkinsonHyperlegible_400Regular } from '@expo-google-fonts/atkinson-hyperlegible/400Regular'
-import { AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible/700Bold'
-import { Grenze_500Medium } from '@expo-google-fonts/grenze/500Medium'
-import { Grenze_600SemiBold } from '@expo-google-fonts/grenze/600SemiBold'
-import { Grenze_700Bold } from '@expo-google-fonts/grenze/700Bold'
-import { useFonts } from 'expo-font'
+// own. The fonts are bundled WOFF2 faces, one import per weight so only the five faces the theme
+// names ship; font-display: swap lets the fallback faces render immediately and swap cleanly.
+import { FontDisplay, useFonts } from 'expo-font'
+import type { FontSource } from 'expo-font'
 import { usePathname } from 'expo-router'
 import type { ReactNode } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import AtkinsonHyperlegible_400Regular from '../../../assets/fonts/AtkinsonHyperlegible_400Regular.woff2'
+import AtkinsonHyperlegible_700Bold from '../../../assets/fonts/AtkinsonHyperlegible_700Bold.woff2'
+import Grenze_500Medium from '../../../assets/fonts/Grenze_500Medium.woff2'
+import Grenze_600SemiBold from '../../../assets/fonts/Grenze_600SemiBold.woff2'
+import Grenze_700Bold from '../../../assets/fonts/Grenze_700Bold.woff2'
 import { StoreProvider } from '../../store'
 import { ViewportProvider } from '../../ui/Viewport'
 import { homeOf } from './homePages'
 
-const fonts = { Grenze_500Medium, Grenze_600SemiBold, Grenze_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold }
+const face = (source: FontSource) => ({ uri: source as string | number, display: FontDisplay.SWAP })
+
+const fonts = {
+  Grenze_500Medium: face(Grenze_500Medium),
+  Grenze_600SemiBold: face(Grenze_600SemiBold),
+  Grenze_700Bold: face(Grenze_700Bold),
+  AtkinsonHyperlegible_400Regular: face(AtkinsonHyperlegible_400Regular),
+  AtkinsonHyperlegible_700Bold: face(AtkinsonHyperlegible_700Bold),
+}
 
 // Isolated so font load completion does not re-render the store and route tree.
 const FontLoader = () => {

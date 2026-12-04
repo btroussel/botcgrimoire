@@ -178,7 +178,10 @@ test('font preloads name the exported files their font faces load, as the host s
     const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map(match => match[1])
     const faces = [...html.matchAll(/@font-face\{[^}]*src:url\("([^"]+)"\)/g)].map(match => match[1])
     assert.deepEqual(preloads.toSorted(), faces.toSorted(), file)
-    if (preloads.length) pages++
+    if (preloads.length) {
+      pages++
+      assert.match(html, /@font-face\{[^}]*font-display:swap/, file)
+    }
     for (const url of preloads) {
       assert.equal(url, canonical(url), file)
       await readFile(new URL(url.slice(1), root))
@@ -232,7 +235,7 @@ test('every exported asset is cached before installation succeeds', async () => 
   await w.dispatch('install')
   w.goOffline()
   const cache = [...w.storage.values()].at(-1)
-  assert.ok([...cache.keys()].some((key) => key.endsWith('.ttf')))
+  assert.ok([...cache.keys()].some((key) => key.endsWith('.woff2')))
   assert.ok([...cache.keys()].some((key) => key.endsWith('.webp')))
   for (const [url, response] of cache) {
     assert.deepEqual(await bytesOf(await w.dispatch('fetch', { request: { url: origin + url, method: 'GET', mode: 'cors' } })), await bytesOf(response.clone()))

@@ -6,7 +6,7 @@ import rolesJson from '../../assets/data/raw/release/roles.json'
 import nightsheetJson from '../../assets/data/raw/release/nightsheet.json'
 import jinxesJson from '../../assets/data/raw/release/jinxes.json'
 import pin from '../../assets/upstream.json'
-import { gameTranslations } from './generated/locales'
+import { initialGame } from './generated/locales-initial'
 import type { Team } from './types'
 
 export interface RawRole {
@@ -52,7 +52,13 @@ export const rawNightsheet = nightsheetJson as {
   readonly otherNight: readonly string[]
 }
 export const rawJinxes = jinxesJson as readonly RawJinx[]
-export const rawTranslations: Readonly<Record<string, RawTranslation>> = gameTranslations
+
+const loadedTranslations: Record<string, RawTranslation> = { ...(initialGame as Record<string, RawTranslation>) }
+export const rawTranslations: Readonly<Record<string, RawTranslation>> = loadedTranslations
+
+export const registerGameTranslation = (locale: string, data: unknown): void => {
+  if (data) loadedTranslations[locale] = data as RawTranslation
+}
 
 // The upstream commits the bundled content came from, saved with every game (docs/store.md).
 export const contentPin = {

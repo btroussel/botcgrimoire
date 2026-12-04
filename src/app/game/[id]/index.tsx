@@ -1,14 +1,29 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
-import { BoardScreen } from '../../../features/board/BoardScreen'
-import { DayPanel } from '../../../features/day/DayPanel'
-import { DayTimerSummary } from '../../../features/day/DayTimer'
-import { GameLog } from '../../../features/history/GameLog'
-import { SetupPanel } from '../../../features/setup/SetupPanel'
-import { DiscoveryScreen } from '../../../features/setup/DiscoveryScreen'
-import { DrawScreen } from '../../../features/setup/DrawScreen'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import type { ComponentProps } from 'react'
+import type { GameLog as GameLogType } from '../../../features/history/GameLog'
 
-const panels = { setup: <SetupPanel />, night: null, day: <DayPanel />, over: null }
+const BoardScreen = lazy(() => import('../../../features/board/BoardScreen').then((m) => ({ default: m.BoardScreen })))
+const DayPanel = lazy(() => import('../../../features/day/DayPanel').then((m) => ({ default: m.DayPanel })))
+const DayTimerSummary = lazy(() => import('../../../features/day/DayTimer').then((m) => ({ default: m.DayTimerSummary })))
+const GameLog = lazy(() => import('../../../features/history/GameLog').then((m) => ({ default: m.GameLog })))
+const SetupPanel = lazy(() => import('../../../features/setup/SetupPanel').then((m) => ({ default: m.SetupPanel })))
+const DiscoveryScreen = lazy(() => import('../../../features/setup/DiscoveryScreen').then((m) => ({ default: m.DiscoveryScreen })))
+const DrawScreen = lazy(() => import('../../../features/setup/DrawScreen').then((m) => ({ default: m.DrawScreen })))
+
+// Each sub-panel keeps its own Suspense boundary so switching phase or opening History never
+// suspends the mounted board.
+const panels = {
+  setup: <Suspense fallback={null}><SetupPanel /></Suspense>,
+  night: null,
+  day: <Suspense fallback={null}><DayPanel /></Suspense>,
+  over: null,
+}
+const timer = <Suspense fallback={null}><DayTimerSummary /></Suspense>
+const LazyGameLog = (props: ComponentProps<typeof GameLogType>) => (
+  <Suspense fallback={null}><GameLog {...props} /></Suspense>
+)
+
 export default function GameRoute() {
   const { id, replay, discovery, draw, setup, deal } = useLocalSearchParams<{
     id: string; replay?: string; discovery?: string; draw?: string; setup?: string; deal?: string
@@ -28,7 +43,11 @@ export default function GameRoute() {
     setOpenSetup(!!shown && !away && deal !== '1')
     setDealing(!away && deal === '1')
   }
-  if (discovery) return <DiscoveryScreen key={id} id={id} cursor={discovery} />
-  if (draw) return <DrawScreen key={id} id={id} cursor={draw} />
-  return <BoardScreen key={id} id={id} replay={replay === '1'} openSetup={openSetup} deal={dealing} panels={panels} timer={<DayTimerSummary />} History={GameLog} />
+  if (discovery) return <Suspense fallback={null}><DiscoveryScreen key={id} id={id} cursor={discovery} /></Suspense>
+  if (draw) return <Suspense fallback={null}><DrawScreen key={id} id={id} cursor={draw} /></Suspense>
+  return (
+    <Suspense fallback={null}>
+      <BoardScreen key={id} id={id} replay={replay === '1'} openSetup={openSetup} deal={dealing} panels={panels} timer={timer} History={LazyGameLog} />
+    </Suspense>
+  )
 }

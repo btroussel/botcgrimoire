@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router'
 import { useCallback, useMemo } from 'react'
 
 import type { BoardColour, Locale, Translate } from '../../content'
-import { boardColours, locales, t as translate } from '../../content'
+import { boardColours, localeNames, locales } from '../../content'
 import { useStore } from '../../store'
 import { backOrHome } from '../../ui/homePath'
 
@@ -31,7 +31,7 @@ export const useSettings = (): SettingsView => {
   const localeOptions = useMemo(
     () => locales.map((locale) => ({
       locale,
-      name: translate(locale, 'common.localeName'),
+      name: localeNames[locale],
       selected: locale === settings.locale,
     })),
     [settings.locale],

@@ -6,7 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import type { Homebrew, Locale, Script, Translate, Values } from '../content'
-import { registerHomebrew, t as translate } from '../content'
+import { isLocaleLoaded, loadLocale, registerHomebrew, t as translate } from '../content'
 import type { Grimoire, Payload } from '../engine'
 import type { SavedScript, SavedScriptId } from './customScripts'
 import * as db from './db'
@@ -75,6 +75,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const [scripts, setScripts] = useState<readonly SavedScript[]>([])
   const [characters, setCharacters] = useState<readonly SavedCharacter[]>([])
   const [settings, setSettingsState] = useState<Settings>(() => defaultSettings(page))
+  const [localeVersion, setLocaleVersion] = useState(0)
+  const localeSeq = useRef(0)
   const [session, setSession] = useState<Session | undefined>(undefined)
   // The session as of the last change, not the last render: an append made right after another
   // in the same tick, or right after `create`, builds on the log those left rather than the one
@@ -109,21 +111,34 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   useEffect(() => {
     let alive = true
     void (async () => {
+      const pageLocale = initialPage.current
+      const preloadPage = pageLocale && !isLocaleLoaded(pageLocale) ? loadLocale(pageLocale).catch(() => {}) : undefined
+      let targetLocale = defaultSettings(pageLocale).locale
       try {
         const initial = await db.loadInitial(Date.now())
         if (!alive) return
-        const loaded = withDefaults(initial.settings, initialPage.current)
+        const loaded = withDefaults(initial.settings, pageLocale)
+        targetLocale = loaded.locale
+        const neededChunk = !isLocaleLoaded(targetLocale)
+        if (targetLocale === pageLocale && preloadPage) await preloadPage
+        else if (neededChunk) await loadLocale(targetLocale).catch(() => {})
+        if (!alive) return
         // Keep the first language across later visits without blocking initial readiness.
         if (loaded.locale !== initial.settings?.locale) void db.putSettings(loaded).catch(() => {})
         held.current = { games: initial.games, scripts: initial.scripts, characters: initial.characters }
         register()
         setSettingsState(loaded)
+        if (neededChunk) setLocaleVersion((v) => v + 1)
         setGames(initial.games)
         setScripts(initial.scripts)
         setCharacters(initial.characters)
       } catch {
         // Storage refused, as in some private windows: keep the defaults and an empty list, so
         // screens waiting on `ready` still open instead of waiting forever.
+        const neededChunk = !isLocaleLoaded(targetLocale)
+        if (preloadPage) await preloadPage
+        else if (neededChunk) await loadLocale(targetLocale).catch(() => {})
+        if (alive && neededChunk) setLocaleVersion((v) => v + 1)
       }
       if (alive) setReady(true)
     })()
@@ -133,11 +148,23 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   }, [register])
 
   const setSettings = useCallback((patch: Partial<Settings>) => {
-    setSettingsState((current) => {
-      const next = { ...current, ...patch }
-      void db.putSettings(next)
-      return next
-    })
+    const commit = (loadedChunk: boolean) => {
+      setSettingsState((current) => {
+        const next = { ...current, ...patch }
+        void db.putSettings(next)
+        return next
+      })
+      if (loadedChunk) setLocaleVersion((v) => v + 1)
+    }
+    if (patch.locale && !isLocaleLoaded(patch.locale)) {
+      const seq = ++localeSeq.current
+      void loadLocale(patch.locale).catch(() => {}).then(() => {
+        if (localeSeq.current === seq) commit(true)
+      })
+      return
+    }
+    if (patch.locale) localeSeq.current++
+    commit(false)
   }, [])
 
   // Windows of the app on one device share the database and each writes a game whole, so a window
@@ -499,19 +526,25 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const gameContent = session?.game.content
   const mismatch = useMemo(() => (gameContent ? contentMismatch({ content: gameContent }) : undefined), [gameContent])
   const locale: Locale = settings.locale
-  const t = useCallback((key: string, values?: Values) => translate(locale, key, values), [locale])
+  const t = useCallback((key: string, values?: Values) => {
+    void localeVersion
+    return translate(locale, key, values)
+  }, [locale, localeVersion])
   const sessionScript = session?.game.script
   const sessionLog = session?.game.log
   const sessionLookingAt = session?.lookingAt
   const board = useMemo(
-    () => (sessionScript !== undefined && sessionLog !== undefined
-      ? cursor.inLocale(cursor.boardOf({
-          game: { script: sessionScript, log: sessionLog } as SavedGame,
-          redo: [],
-          ...(sessionLookingAt !== undefined ? { lookingAt: sessionLookingAt } : {}),
-        }), locale)
-      : undefined),
-    [sessionScript, sessionLog, sessionLookingAt, locale],
+    () => {
+      void localeVersion
+      return sessionScript !== undefined && sessionLog !== undefined
+        ? cursor.inLocale(cursor.boardOf({
+            game: { script: sessionScript, log: sessionLog } as SavedGame,
+            redo: [],
+            ...(sessionLookingAt !== undefined ? { lookingAt: sessionLookingAt } : {}),
+          }), locale)
+        : undefined
+    },
+    [sessionScript, sessionLog, sessionLookingAt, locale, localeVersion],
   )
 
   const value = useMemo<Store>(

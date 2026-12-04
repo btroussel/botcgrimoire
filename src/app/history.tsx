@@ -1,3 +1,7 @@
-import { GameHistoryScreen } from '../features/history/GameHistoryScreen'
+import { lazy, Suspense } from 'react'
 
-export default GameHistoryScreen
+const GameHistoryScreen = lazy(() => import('../features/history/GameHistoryScreen').then((m) => ({ default: m.GameHistoryScreen })))
+
+export default function HistoryRoute() {
+  return <Suspense fallback={null}><GameHistoryScreen /></Suspense>
+}

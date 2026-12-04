@@ -2,7 +2,7 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 import { cloneElement } from 'react'
 import type { PropsWithChildren } from 'react'
 
-import { t as translate } from '../../content'
+import { homeLocalePayload, homeLocaleScriptId, t as translate } from '../../content'
 import type { Translate } from '../../content'
 import { motion } from '../../ui/theme'
 import { homeOf } from './homePages'
@@ -47,6 +47,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
   const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext()
   const locale = homeOf(pathname) ?? 'en'
   const t: Translate = (key, values) => translate(locale, key, values)
+  const embeddedLocale = homeLocalePayload(locale)
   return (
     <html {...htmlAttributes} lang={locale} dir="ltr">
       <head>
@@ -75,6 +76,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
           :where([role="button"], button, label, input, select, textarea, a) { touch-action: manipulation; }
         ${pressCss}${popoverCss}`}</style>
         {pageTags(pathname, t).map((tag) => cloneElement(tag, { 'data-rh': 'true' }))}
+        {embeddedLocale ? <script id={homeLocaleScriptId} type="application/json" dangerouslySetInnerHTML={{ __html: embeddedLocale }} /> : null}
         {headNodes}
       </head>
       <body {...bodyAttributes}>{children}{bodyNodes}</body>

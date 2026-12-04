@@ -1,7 +1,7 @@
 // Import (docs/app.md, Scripts): a shared link pasted or scanned from a QR code, or a script file.
 // Pasting is how a link reaches the installed app on an iPhone, where a tapped link opens in
 // Safari instead.
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useStore } from '../../store'
@@ -9,7 +9,9 @@ import { Button } from '../../ui/Button'
 import { Field } from '../../ui/Field'
 import { Sheet } from '../../ui/Sheet'
 import { palette, radius, space, type } from '../../ui/theme'
-import { canScan, QrScanner } from './QrScanner'
+import { canScan } from './canScan'
+
+const QrScanner = lazy(() => import('./qrLazy').then((m) => ({ default: m.QrScanner })))
 
 export interface ImportScriptProps {
   readonly visible: boolean
@@ -49,15 +51,17 @@ export const ImportScript = ({ visible, onClose, onFile, onLink }: ImportScriptP
   if (scanning) return (
     <Sheet visible={visible} title={t('scripts.scanQr')} onClose={close} closeLabel={t('common.close')}
       onBack={() => setScanning(false)} backLabel={t('common.back')}>
-      <QrScanner
-        label={t('scripts.scanQr')}
-        hint={t('scripts.scanHint')}
-        failed={t('scripts.cameraFailed')}
-        onRead={(text) => {
-          setScanning(false)
-          void open(text)
-        }}
-      />
+      <Suspense fallback={null}>
+        <QrScanner
+          label={t('scripts.scanQr')}
+          hint={t('scripts.scanHint')}
+          failed={t('scripts.cameraFailed')}
+          onRead={(text) => {
+            setScanning(false)
+            void open(text)
+          }}
+        />
+      </Suspense>
     </Sheet>
   )
 

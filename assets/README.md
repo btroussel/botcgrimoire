@@ -14,6 +14,8 @@ keep their published names unless a line says otherwise.
   Verbatim except the character flavor text, which no screen shows and the sync leaves out.
 - [schema](schema): the official custom-script schema, botc-release's `script-schema.json`, saved as
   `script.schema.json`.
+- [fonts](fonts): Atkinson Hyperlegible (400, 700) and Grenze (500, 600, 700) from Google Fonts
+  (SIL Open Font License 1.1), converted losslessly to WOFF2.
 
 ## Art
 

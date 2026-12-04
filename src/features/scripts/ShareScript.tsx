@@ -2,7 +2,7 @@
 // table, copied, handed to the device's share sheet, or the script as a file. The link carries
 // the whole script but for its embedded images, so nothing is uploaded and the receiver needs no
 // signal once installed.
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import type { CustomScript } from '../../content'
@@ -11,9 +11,10 @@ import { isWeb } from '../../store/browser'
 import { canLink, hasEmbeddedArt, hasEmbeddedLogo, scriptFragment } from '../../store/scriptLink'
 import { Button } from '../../ui/Button'
 import { Sheet } from '../../ui/Sheet'
-import { palette, radius, space, type } from '../../ui/theme'
+import { palette, space, type } from '../../ui/theme'
 import { fileName } from './compose'
-import { QrCode, qrModules } from './QrCode'
+
+const ShareQr = lazy(() => import('./qrLazy').then((m) => ({ default: m.ShareQr })))
 
 export interface ShareScriptProps {
   readonly visible: boolean
@@ -50,7 +51,6 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
     setCopied('no')
     onClose()
   }
-  const modules = useMemo(() => (link === undefined ? undefined : qrModules(link)), [link])
   const art = useMemo(() => hasEmbeddedArt(script), [script])
   const logo = useMemo(() => hasEmbeddedLogo(script), [script])
 
@@ -85,13 +85,11 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
       {link === undefined ? null : (
         <>
           <Text style={[type.text.body, { color: p.ink }]}>{t('scripts.shareLead')}</Text>
-          {modules ? (
-            <View style={[styles.code, { maxWidth: Math.max(240, modules.length * 3) }]}>
-              <QrCode modules={modules} label={t('scripts.qrLabel', { name: script.name })} />
-            </View>
-          ) : (
-            <Text style={[type.text.body, { color: p.inkMuted }]}>{t('scripts.qrTooLong')}</Text>
-          )}
+          {visible ? (
+            <Suspense fallback={null}>
+              <ShareQr link={link} label={t('scripts.qrLabel', { name: script.name })} tooLong={t('scripts.qrTooLong')} />
+            </Suspense>
+          ) : null}
           {art ? <Text style={[type.text.small, { color: p.inkMuted }]}>{t('scripts.artLeftOut')}</Text> : null}
           {logo ? <Text style={[type.text.small, { color: p.inkMuted }]}>{t('scripts.logoLeftOut')}</Text> : null}
           <Button label={copied === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={copied === 'yes' ? 'check' : 'link'} onPress={copy} variant="primary" surface="paper" />
@@ -111,9 +109,6 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
 }
 
 const styles = StyleSheet.create({
-  // A phone camera reads a short link's code at 240 points from arm's length; a longer link
-  // keeps three points a module, within the window's width.
-  code: { width: '100%', alignSelf: 'center', borderRadius: radius.control, overflow: 'hidden' },
   failed: { gap: space.xs },
   link: { wordBreak: 'break-all' } as object,
 })

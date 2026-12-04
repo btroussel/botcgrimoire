@@ -6,14 +6,8 @@ import { QRCanvas, frameLoop, rearCamera } from 'qr/dom.js'
 import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import { isWeb } from '../../store/browser'
 import { palette, radius, space, type } from '../../ui/theme'
-
-// Only the installed app on a touch screen offers it. In a browser tab the phone's own camera
-// opens the link in that same browser, and a computer's webcam has no business reading a phone.
-export const canScan = isWeb && typeof navigator.mediaDevices?.getUserMedia === 'function'
-  && typeof window.matchMedia === 'function'
-  && window.matchMedia('(display-mode: standalone) and (pointer: coarse)').matches
+export { canScan } from './canScan'
 
 export interface QrScannerProps {
   readonly onRead: (text: string) => void

@@ -3,6 +3,9 @@
 // SVG: crisp edges keep the joins between modules from showing as faint lines when scaled.
 import { encodeQR } from 'qr'
 import { memo, useMemo } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+
+import { palette, radius, type } from '../../ui/theme'
 
 export type QrModules = readonly (readonly boolean[])[]
 
@@ -39,4 +42,25 @@ export const QrCode = memo(function QrCode({ modules, label }: { readonly module
       <path d={d} fill="#000" />
     </svg>
   )
+})
+
+// Encodes and renders a link's QR code inside this lazy chunk so ShareScript never imports `qr` eagerly.
+export const ShareQr = memo(function ShareQr({ link, label, tooLong }: {
+  readonly link: string
+  readonly label: string
+  readonly tooLong: string
+}) {
+  const modules = useMemo(() => qrModules(link), [link])
+  if (!modules) return <Text style={[type.text.body, { color: palette.inkMuted }]}>{tooLong}</Text>
+  return (
+    <View style={[styles.code, { maxWidth: Math.max(240, modules.length * 3) }]}>
+      <QrCode modules={modules} label={label} />
+    </View>
+  )
+})
+
+const styles = StyleSheet.create({
+  // A phone camera reads a short link's code at 240 points from arm's length; a longer link
+  // keeps three points a module, within the window's width.
+  code: { width: '100%', alignSelf: 'center', borderRadius: radius.control, overflow: 'hidden' },
 })
