@@ -6,7 +6,7 @@ import { closeDb, getDraft, putDraft } from '../../store/db'
 import { characterOf, draftOfCharacter } from './character'
 import type { Draft } from './compose'
 import { emptyDraft } from './compose'
-import { readKept } from './drafts'
+import { draftTextField, readKept } from './drafts'
 
 const draft: Draft = { name: 'Late Night', author: 'Camille', ids: [asCharacterId('imp'), asCharacterId('chef')] }
 const character = { ...draftOfCharacter(), name: 'Baker', ability: 'You bake.', image: 'data:image/webp;base64,AAAA', firstNight: 'snitch' }
@@ -75,5 +75,22 @@ describe('kept drafts', () => {
     await putDraft('script', 'text')
     await putDraft('character', null)
     expect(await readKept()).toEqual({})
+  })
+
+  test('draftTextField detects single-field typing and returns undefined for discrete edits', () => {
+    const baseScript = { draft, initial: emptyDraft }
+    expect(draftTextField('script', baseScript, { ...baseScript, draft: { ...draft, name: 'Late Nights' } })).toBe('name')
+    expect(draftTextField('script', baseScript, { ...baseScript, draft: { ...draft, author: 'Cam' } })).toBe('author')
+    const ruled = { draft: { ...draft, rules: ['Rule A', 'Rule B'] }, initial: emptyDraft }
+    expect(draftTextField('script', ruled, { ...ruled, draft: { ...ruled.draft, rules: ['Rule A', 'Rule B!'] } })).toBe('rule:1')
+    expect(draftTextField('script', baseScript, { ...baseScript, draft: { ...draft, ids: [...draft.ids, asCharacterId('empath')] } })).toBeUndefined()
+    expect(draftTextField('script', baseScript, { ...baseScript, draft: { ...draft, name: 'A', author: 'B' } })).toBeUndefined()
+
+    const baseChar = { draft: character }
+    expect(draftTextField('character', baseChar, { draft: { ...character, ability: 'You bake bread.' } })).toBe('ability')
+    expect(draftTextField('character', baseChar, { draft: { ...character, setup: true } })).toBeUndefined()
+    expect(draftTextField('character', baseChar, { draft: { ...character, reminders: ['Baked'] } })).toBeUndefined()
+    const withRem = { draft: { ...character, reminders: ['Baked'] } }
+    expect(draftTextField('character', withRem, { draft: { ...withRem.draft, reminders: ['Baked!'] } })).toBe('reminder:0')
   })
 })
