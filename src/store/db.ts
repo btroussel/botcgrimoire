@@ -7,6 +7,7 @@
 // request succeeded, and a page being reloaded or closed is gone before then, which drops a write
 // made in its last moments.
 import type { SavedScript, SavedScriptId } from './customScripts'
+import { recordPlayTime } from './gameTiming'
 import type { SavedCharacter } from './homebrew'
 import { scriptWithWakeSteps, withHomebrew, withWakeSteps } from './homebrew'
 import type { GameId, SavedGame } from './saved'
@@ -188,6 +189,34 @@ export const putGameOn = async (game: SavedGame, base: SavedGame): Promise<{ rea
   await done(tx)
   if (outcome.written) askPersistence()
   return outcome
+}
+
+// Play time a closing page could not save, added to the stored copy of each game inside one
+// transaction: the span joins whatever any window saved since, and nothing is written from an
+// older copy. A game that is gone, or that this version cannot read, is skipped. Returns the
+// games it changed.
+export const addPlayTime = async (spans: readonly { readonly id: GameId; readonly start: number; readonly end: number }[]): Promise<readonly GameId[]> => {
+  if (spans.length === 0) return []
+  const db = await openDb()
+  const tx = db.transaction('games', 'readwrite')
+  const store = tx.objectStore('games')
+  const changed: GameId[] = []
+  spans.forEach((span, i) => {
+    const read = store.get(span.id)
+    read.onsuccess = () => {
+      try {
+        const stored = migrate(read.result)
+        const game = recordPlayTime(stored, span.start, span.end)
+        if (game !== stored) {
+          store.put(game)
+          changed.push(span.id)
+        }
+      } catch { /* left as it is */ }
+      if (i === spans.length - 1) tx.commit()
+    }
+  })
+  await done(tx)
+  return changed
 }
 
 export const getGame = async (id: GameId): Promise<SavedGame | undefined> => {

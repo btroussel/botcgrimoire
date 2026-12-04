@@ -15,6 +15,7 @@ import { registryOf } from './homebrew'
 import type { DayTimerAction } from './dayTimer'
 import type { Draw } from './draw'
 import { isGameOver, recordPlayTime } from './gameTiming'
+import { dropPlayTails, keepPlayTail, readPlayTails } from './playTail'
 import type { ContentMismatch, GameId, SavedGame } from './saved'
 import { contentMismatch, newGame } from './saved'
 import * as cursor from './session'
@@ -109,6 +110,21 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     setSession(next)
   }, [register])
 
+  const otherWindows = useRef<BroadcastChannel | undefined>(undefined)
+  const announce = useCallback((id: GameId) => otherWindows.current?.postMessage({ saved: id }), [])
+  // Play time a closing page kept in local storage (playTail.ts) joins its stored game once, when
+  // the app starts. The first read of the games and every opening of one wait for it, so no screen
+  // is built on a copy from before it.
+  const recovered = useRef<Promise<void> | undefined>(undefined)
+  const recover = useCallback(() => (recovered.current ??= (async () => {
+    const tails = readPlayTails()
+    try {
+      const changed = await db.addPlayTime(tails)
+      dropPlayTails(tails)
+      changed.forEach(announce)
+    } catch { /* the spans stay for the next start */ }
+  })()), [announce])
+
   useEffect(() => {
     let alive = true
     void (async () => {
@@ -116,6 +132,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       const preloadPage = pageLocale && !isLocaleLoaded(pageLocale) ? loadLocale(pageLocale).catch(() => {}) : undefined
       let targetLocale = defaultSettings(pageLocale).locale
       try {
+        await recover()
         const initial = await db.loadInitial(Date.now())
         if (!alive) return
         const loaded = withDefaults(initial.settings, pageLocale)
@@ -146,7 +163,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     return () => {
       alive = false
     }
-  }, [register])
+  }, [register, recover])
 
   const setSettings = useCallback((patch: Partial<Settings>) => {
     const commit = (loadedChunk: boolean) => {
@@ -175,12 +192,10 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   // are dropped, since each carries what this window saw, and the window shows the stored copy:
   // the Storyteller sees the other window's edits and taps again. Writes and reads run one at a
   // time. Every write, delete and import tells the other windows, which read the stored copy.
-  const otherWindows = useRef<BroadcastChannel | undefined>(undefined)
   const queue = useRef<Promise<void>>(Promise.resolve())
   // Per game, so a write for one game never compares against another's copy.
   const base = useRef(new Map<GameId, SavedGame>())
   const waiting = useRef<readonly { readonly id: GameId; readonly game: SavedGame }[]>([])
-  const announce = useCallback((id: GameId) => otherWindows.current?.postMessage({ saved: id }), [])
   const inTurn = useCallback((task: () => Promise<void>) => {
     queue.current = queue.current.then(task).catch(() => {})
   }, [])
@@ -322,9 +337,16 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       stopTimer()
       pause()
     }
+    // A page being hidden may be closing, and a closing page is gone before the checkpoint's write
+    // has read the stored copy. The span is kept first, where the write is immediate.
+    const leaving = () => {
+      const active = activePlay.current
+      if (active) keepPlayTail({ ...active, end: Date.now() })
+      suspend()
+    }
     const resume = (fromEvent: boolean) => {
       if (document.visibilityState !== 'visible') {
-        suspend()
+        leaving()
         return
       }
       if (activePlay.current?.id === sessionId) return
@@ -344,13 +366,13 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     const onReturn = () => resume(true)
     resume(false)
     document.addEventListener('visibilitychange', onReturn)
-    window.addEventListener('pagehide', suspend)
+    window.addEventListener('pagehide', leaving)
     window.addEventListener('pageshow', onReturn)
     return () => {
       if (resetCheckpoint.current === armTimer) resetCheckpoint.current = undefined
       suspend()
       document.removeEventListener('visibilitychange', onReturn)
-      window.removeEventListener('pagehide', suspend)
+      window.removeEventListener('pagehide', leaving)
       window.removeEventListener('pageshow', onReturn)
     }
   }, [sessionId, playingId, over, lookingBack, change, pause, reread])
@@ -362,6 +384,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       pause()
       if (prevId && prevId !== id && !waiting.current.some((w) => w.id === prevId)) base.current.delete(prevId)
       return new Promise<boolean>((resolve) => inTurn(async () => {
+        await recover()
         const game = await db.getGame(id).catch(() => undefined)
         if (!game) { resolve(false); return }
         base.current.set(id, game)
@@ -370,7 +393,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
         resolve(true)
       }))
     },
-    [replace, pause, inTurn],
+    [replace, pause, inTurn, recover],
   )
 
   const close = useCallback(() => {
