@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open, reload } from './app.mjs'
+import { lastStored, open, reload } from './app.mjs'
 
 const openBoard = async (page, players) => {
   await open(page, '/new')
@@ -111,9 +111,12 @@ test('arranging the seats adds a seat and turns the ring in one pass, and surviv
   // A new seat leaves the mode open, so the ring still turns afterwards.
   await page.getByRole('button', { name: 'Add a seat at position 6', exact: true }).click()
   await expect(seats).toHaveCount(6)
+  await expect.poll(() => lastStored(page)).toMatchObject({ kind: 'addSeat' })
   await page.getByRole('button', { name: 'Rotate clockwise', exact: true }).click()
   const added = ['Seat 6', ...before.slice(1), before[0]]
   await expect.poll(names).toEqual(added)
+  // The reload below must not close the page on the turn's write.
+  await expect.poll(() => lastStored(page)).toMatchObject({ kind: 'moveSeat' })
 
   // Escape ends the mode, and the order is saved with the game.
   await page.keyboard.press('Escape')
