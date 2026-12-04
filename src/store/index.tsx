@@ -210,7 +210,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   // appended event, and the home rows behind the board would reduce their logs again for nothing.
   // While the clock runs, a change also records play time up to now.
   const change = useCallback(
-    (make: (s: Session) => Session) => {
+    (make: (s: Session) => Session, options?: { readonly quietGames?: boolean }) => {
       const current = live.current
       if (!current) return
       const active = activePlay.current
@@ -223,7 +223,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       const nextGames = held.current.games.map((g) => (g.id === next.game.id ? next.game : g))
       if (next.game.updatedAt !== current.game.updatedAt) nextGames.sort((a, b) => b.updatedAt - a.updatedAt)
       held.current = { ...held.current, games: nextGames }
-      setGames(nextGames)
+      if (!options?.quietGames) setGames(nextGames)
       const id = current.game.id
       const entry = { id, game: next.game }
       waiting.current = [...waiting.current, entry]
@@ -258,6 +258,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
 
   const pause = useCallback(() => {
     if (activePlay.current && live.current) change((s) => s)
+    setGames(held.current.games)
     activePlay.current = undefined
     setPlayStartedAt(undefined)
   }, [change])
@@ -279,7 +280,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       if (document.visibilityState !== 'visible') return
       timer = setTimeout(() => {
         timer = undefined
-        if (activePlay.current && live.current) change((s) => s)
+        if (activePlay.current && live.current) change((s) => s, { quietGames: true })
         else armTimer()
       }, 60_000)
     }
@@ -486,7 +487,19 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const mismatch = useMemo(() => (gameContent ? contentMismatch({ content: gameContent }) : undefined), [gameContent])
   const locale: Locale = settings.locale
   const t = useCallback((key: string, values?: Values) => translate(locale, key, values), [locale])
-  const board = useMemo(() => (session ? cursor.inLocale(cursor.boardOf(session), locale) : undefined), [session, locale])
+  const sessionScript = session?.game.script
+  const sessionLog = session?.game.log
+  const sessionLookingAt = session?.lookingAt
+  const board = useMemo(
+    () => (sessionScript !== undefined && sessionLog !== undefined
+      ? cursor.inLocale(cursor.boardOf({
+          game: { script: sessionScript, log: sessionLog } as SavedGame,
+          redo: [],
+          ...(sessionLookingAt !== undefined ? { lookingAt: sessionLookingAt } : {}),
+        }), locale)
+      : undefined),
+    [sessionScript, sessionLog, sessionLookingAt, locale],
+  )
 
   const value = useMemo<Store>(
     () => ({

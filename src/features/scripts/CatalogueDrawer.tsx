@@ -36,10 +36,18 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
   const running = useRef<Animated.CompositeAnimation | undefined>(undefined)
   const shown = useRef(stop)
   const drag = useRef<{ y: number; from: number; moved: boolean; last: number; at: number; velocity: number } | undefined>(undefined)
+  const frame = useRef<number | undefined>(undefined)
+  const pending = useRef<number | undefined>(undefined)
   const suppressClick = useRef(false)
 
+  const cancelFrame = useCallback(() => {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current)
+    frame.current = undefined
+    pending.current = undefined
+  }, [])
   const write = useCallback((value: number) => { current.current = value; height.setValue(value) }, [height])
   const animate = useCallback((target: number, jump = false) => {
+    cancelFrame()
     running.current?.stop()
     running.current = undefined
     aim.current = target
@@ -51,7 +59,7 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
       height.removeListener(listener)
       if (running.current === run) running.current = undefined
     })
-  }, [height, reduced, write])
+  }, [cancelFrame, height, reduced, write])
 
   // A new stop moves the drawer there. The same stop at a new height, the keyboard rising under a
   // search, follows at once, so the list never reaches under the keyboard while it settles.
@@ -73,7 +81,10 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
   // quick first move can leave the head before it counts as a drag. Nothing is captured, so a
   // press that never moves stays the bar's own tap.
   const release = useRef<(() => void) | undefined>(undefined)
-  useEffect(() => () => release.current?.(), [])
+  useEffect(() => () => {
+    release.current?.()
+    cancelFrame()
+  }, [cancelFrame])
   const handlers: HTMLAttributes<HTMLDivElement> = {
     onPointerDown: down => {
       if (down.button !== 0 || !down.isPrimary) return
@@ -96,12 +107,22 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
         if (elapsed > 0) start.velocity = (start.last - event.clientY) / elapsed
         start.last = event.clientY
         start.at = event.timeStamp
-        write(Math.max(heights.closed, Math.min(heights.full, start.from + delta)))
+        pending.current = Math.max(heights.closed, Math.min(heights.full, start.from + delta))
+        if (frame.current === undefined) {
+          frame.current = requestAnimationFrame(() => {
+            frame.current = undefined
+            const next = pending.current
+            pending.current = undefined
+            if (next !== undefined) write(next)
+          })
+        }
       }
       const end = (event: PointerEvent) => {
         if (event.pointerId !== down.pointerId) return
+        const flushed = pending.current
         release.current?.()
         if (!start.moved) return
+        if (flushed !== undefined) write(flushed)
         // A drag the browser cancelled was not the Storyteller's choice: it goes back where it began.
         if (event.type === 'pointercancel') animate(heightOf(stop, heights))
         else settle(event.timeStamp - start.at <= flickPause ? start.velocity : 0)
@@ -110,6 +131,7 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
       window.addEventListener('pointerup', end)
       window.addEventListener('pointercancel', end)
       release.current = () => {
+        cancelFrame()
         window.removeEventListener('pointermove', move)
         window.removeEventListener('pointerup', end)
         window.removeEventListener('pointercancel', end)

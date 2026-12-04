@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
 import { Clock } from './Clock'
@@ -11,14 +11,14 @@ import { palette, space, type } from '../../ui/theme'
 // Storyteller taps, at the thumb end of a phone. Night still takes two taps to reach day, so a
 // stray tap on the plaque never ends a night. That second tap is also where the Storyteller reads
 // out the night's deaths, so the menu lists them above Start the day.
-export const PhasePlaque = ({ t, clock, onPhase, onStartDay, diedTonight = [], windowOpen }: {
+export const PhasePlaque = memo(function PhasePlaque({ t, clock, onPhase, onStartDay, diedTonight = [], windowOpen }: {
   readonly t: Translate
   readonly clock: ClockProps
   readonly onPhase?: (() => void) | undefined // opens or closes the setup and day window
   readonly onStartDay?: (() => void) | undefined // night only, offered from a menu above the plaque
   readonly diedTonight?: readonly { readonly name: string; readonly character: string }[]
   readonly windowOpen: boolean
-}) => {
+}) {
   const anchor = useRef<HTMLDivElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -49,7 +49,7 @@ export const PhasePlaque = ({ t, clock, onPhase, onStartDay, diedTonight = [], w
       </> : null}
     </div>
   </>
-}
+})
 
 const styles = StyleSheet.create({
   deaths: { paddingHorizontal: space.xs, paddingVertical: space.xxs, gap: space.xxs },

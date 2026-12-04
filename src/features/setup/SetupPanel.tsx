@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { isEmptySeat } from '../../content'
 import { useStore } from '../../store'
@@ -15,8 +15,10 @@ export const SetupPanel = () => {
   const visibility = useContext(PanelVisibilityContext)
   const router = useRouter()
   const [picking, setPicking] = useState(false)
+  const script = board?.script
+  const open = (visibility?.open ?? true) || picking
+  const roles = useMemo(() => (open && script ? listed(script, settings.locale) : []), [open, script, settings.locale])
   if (!board) return null
-  const roles = listed(board.script, settings.locale)
   const empty = board.seats.filter(s => isEmptySeat(s.character))
   const ready = canDiscover(board)
   const live = session?.lookingAt === undefined

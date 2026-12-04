@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Text } from 'react-native'
 
@@ -26,6 +26,7 @@ interface Group {
 export const GameHistoryScreen = () => {
   const store = useStore()
   const router = useRouter()
+  const focused = useIsFocused()
   const reduced = useReducedMotion()
   const { settings, t } = store
 
@@ -39,8 +40,11 @@ export const GameHistoryScreen = () => {
 
   // The games still running come first, since one of them is the one to resume. The rest are
   // filed under the month they were played, so a row carries the day and its heading the year.
+  // While the list sits behind the live board, freeze its input instead of re-reducing logs.
+  const [shownGames, setShownGames] = useState(store.games)
+  if (focused && shownGames !== store.games) setShownGames(store.games)
   const groups = useMemo(() => {
-    const rows = store.games.map((game) => ({ game, row: describeGame(game, t, settings.locale) }))
+    const rows = shownGames.map((game) => ({ game, row: describeGame(game, t, settings.locale) }))
     const running = rows.filter(({ row }) => !row.over)
     const finished = rows.filter(({ row }) => row.over).sort((a, b) => b.game.createdAt - a.game.createdAt)
     const out: Group[] = running.length > 0 ? [{ label: t('history.inProgress'), rows: running }] : []
@@ -53,7 +57,7 @@ export const GameHistoryScreen = () => {
       month.rows.push(entry)
     }
     return out
-  }, [store.games, t, settings.locale])
+  }, [shownGames, t, settings.locale])
 
   useEffect(() => {
     const row = reveal.current && document.getElementById(rowId(reveal.current))

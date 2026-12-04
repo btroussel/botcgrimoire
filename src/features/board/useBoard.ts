@@ -9,7 +9,7 @@ import type { Grimoire } from '../../engine'
 import type { GameId } from '../../store'
 import { canUndo, useStore } from '../../store'
 import type { Chapter } from '../../store/chronicle'
-import { chronicleOf } from '../../store/chronicle'
+import { chronicleOf, hasRecordedHistory } from '../../store/chronicle'
 import { homePath } from '../../ui/homePath'
 import type { BoardView } from './board'
 import { boardView } from './board'
@@ -35,12 +35,15 @@ export interface BoardBinding {
   readonly undo?: () => void // while the live game has an action after its opening table
   readonly returnToPresent: () => void
   readonly enterReplay: () => void
+  readonly hasHistory: boolean // whether History has at least one chapter to show
   readonly chapters: readonly Chapter[] // the live game's nights and days with something recorded
   readonly goHome: () => void
   readonly playAgain: () => void // a new game for the same players, from the script list
 }
 
-export const useBoard = (raw: string, replay = false): BoardBinding => {
+const noChapters: readonly Chapter[] = []
+
+export const useBoard = (raw: string, replay = false, wantChapters = true): BoardBinding => {
   // The route hands over a string; it is the game id the store minted.
   const id = raw as GameId
   const store = useStore()
@@ -80,11 +83,16 @@ export const useBoard = (raw: string, replay = false): BoardBinding => {
   const board = open ? store.board : undefined
   const log = open ? session?.game.log : undefined
   const locale = store.settings.locale
-  const cursor = session?.lookingAt
-  const view = useMemo(() => (board && log ? boardView(board, log.slice(0, cursor), locale) : undefined), [board, log, locale, cursor])
-  const script = session?.game.script
+  const cursor = open ? session?.lookingAt : undefined
+  const visibleLog = useMemo(() => (!log ? undefined : cursor === undefined ? log : log.slice(0, cursor)), [log, cursor])
+  const view = useMemo(() => (board && visibleLog ? boardView(board, visibleLog, locale) : undefined), [board, visibleLog, locale])
+  const script = open ? session?.game.script : undefined
   const looking = cursor !== undefined
-  const chapters = useMemo(() => (log && script ? chronicleOf(log, script).chapters : []), [log, script])
+  const chapters = useMemo(() => (wantChapters && log && script ? chronicleOf(log, script).chapters : noChapters), [wantChapters, log, script])
+  const hasHistory = useMemo(
+    () => (wantChapters ? chapters.length > 0 : Boolean(log && script && hasRecordedHistory(log, script))),
+    [wantChapters, chapters, log, script],
+  )
   // The steps hang on the log, not the cursor, so stepping through them reads them once.
   const steps = useMemo(() => (looking && log && script ? replaySteps(log, script, locale) : undefined), [looking, log, script, locale])
   const at = steps && cursor !== undefined ? stepAt(steps, cursor) : undefined
@@ -113,17 +121,19 @@ export const useBoard = (raw: string, replay = false): BoardBinding => {
     router.replace({ pathname: '/new', params: { from: id } })
   }, [store, router, id])
 
-  const visibleLog = open && session ? session.game.log.slice(0, session.lookingAt) : []
-  const lastPhase = visibleLog.findLast(event => event.kind === 'phase' && event.to !== 'over')
-  const statusPhase = clock?.phase === 'over'
-    ? lastPhase?.kind === 'phase' && lastPhase.to !== 'over' ? lastPhase.to : 'setup'
-    : clock?.phase ?? 'setup'
-  const timing = gameClock(visibleLog)
-  const stoppedAt = open && session?.lookingAt !== undefined ? visibleLog.at(-1)?.recordedAt : timing.endedAt
-  const elapsedMs = open && session
-    ? elapsedPlayTime(session.game, visibleLog, stoppedAt) : undefined
-  const elapsedStartedAt = open && session && focused && !lookingBack
-    ? elapsedClockStart(session.game, store.playStartedAt) : undefined
+  const statusPhase = useMemo<'setup' | 'day' | 'night'>(() => {
+    if (clock?.phase !== 'over') return clock?.phase ?? 'setup'
+    const lastPhase = visibleLog?.findLast(event => event.kind === 'phase' && event.to !== 'over')
+    return lastPhase?.kind === 'phase' && lastPhase.to !== 'over' ? lastPhase.to : 'setup'
+  }, [clock?.phase, visibleLog])
+  const game = open ? session?.game : undefined
+  const elapsedMs = useMemo(() => {
+    if (!game || !visibleLog) return undefined
+    const stoppedAt = cursor !== undefined ? visibleLog.at(-1)?.recordedAt : gameClock(visibleLog).endedAt
+    return elapsedPlayTime(game, visibleLog, stoppedAt)
+  }, [game, visibleLog, cursor])
+  const elapsedStartedAt = game && focused && !lookingBack
+    ? elapsedClockStart(game, store.playStartedAt) : undefined
 
   return {
     boardColour: store.settings.boardColour,
@@ -141,6 +151,7 @@ export const useBoard = (raw: string, replay = false): BoardBinding => {
     ...(open && session && canUndo(session) ? { undo: store.undo } : {}),
     returnToPresent,
     enterReplay,
+    hasHistory,
     chapters,
     goHome,
     playAgain,

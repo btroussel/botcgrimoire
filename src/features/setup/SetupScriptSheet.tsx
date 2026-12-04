@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
 import type { CharacterId, Script } from '../../content'
@@ -41,32 +41,80 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   readonly onCreate: () => void
 }) => {
   const { t, settings } = useStore()
+  const locale = settings.locale
   const [shuffleError, setShuffleError] = useState(false)
   const [footerHeight, setFooterHeight] = useState(touch)
   // The disguise whose shown character is being chosen, kept while its picker closes.
   const [choosing, setChoosing] = useState<{ readonly character: CharacterId; readonly open: boolean }>()
   const { width } = useWindowDimensions()
   const compact = width < 640
-  const text = gameText(settings.locale)
-  const roles = [...new Map(listed(script, settings.locale).map(role => [role.id, role])).values()]
-  const nameOf = (id: CharacterId) => roles.find(role => role.id === id)?.name ?? id
-  const seated = seatedCharacters(bag)
-  const target = dealTarget(count, bag)
+  const text = useMemo(() => gameText(locale), [locale])
+  const { roles, roleById } = useMemo(() => {
+    const map = new Map(listed(script, locale).map(role => [role.id, role]))
+    return { roles: [...map.values()], roleById: map }
+  }, [script, locale])
+  const nameOf = (id: CharacterId) => roleById.get(id)?.name ?? id
+  const seated = useMemo(() => seatedCharacters(bag), [bag])
+  const bagCounts = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const id of bag) map.set(id, (map.get(id) ?? 0) + 1)
+    return map
+  }, [bag])
+  const target = useMemo(() => dealTarget(count, bag), [count, bag])
   // A disguise left alone shows what its setup note says; the Storyteller may pick instead.
-  const disguises = bagDisguises(bag, roles, shows).filter(open => open.choices.length > 0)
+  const disguises = useMemo(() => bagDisguises(bag, roles, shows).filter(open => open.choices.length > 0), [bag, roles, shows])
   const editing = disguises.find(open => open.character === choosing?.character)
-  const closeChoice = () => setChoosing(current => current && { ...current, open: false })
-  const teams = sheetGroups(roles, teamLabels(t)).map(group => {
+  const closeChoice = useCallback(() => setChoosing(current => current && { ...current, open: false }), [])
+  const baseGroups = useMemo(() => sheetGroups(roles, teamLabels(t)), [roles, t])
+  const jinxes = useMemo(() => jinxesAmong(roles, locale), [roles, locale])
+  const djinn = useMemo(() => djinnText(locale), [locale])
+  const labels = useMemo(() => sheetLabels(t), [t])
+  const rules = useMemo(() => scriptRules(script), [script])
+  const unknown = useMemo(() => unknownNotice(script, t), [script, t])
+
+  // Ref-stable callbacks keep memoized ScriptSheet rows from re-rendering when another role is tapped.
+  const latest = useRef({ busy, bag, seatedLength: seated.length, count, onBag })
+  useLayoutEffect(() => { latest.current = { busy, bag, seatedLength: seated.length, count, onBag } })
+  const toggle = useCallback((id: string) => {
+    const { busy: isBusy, bag: current, seatedLength, count: seats, onBag: setBag } = latest.current
+    if (isBusy) return
+    setShuffleError(false)
+    const role = id as CharacterId
+    if (current.includes(role)) setBag(current.filter(selected => selected !== role))
+    else if (isLoose(role) || seatedLength < seats) setBag([...current, role])
+  }, [])
+  const addCopy = useCallback((id: string) => {
+    const { busy: isBusy, bag: current, seatedLength, count: seats, onBag: setBag } = latest.current
+    if (isBusy || seatedLength >= seats) return
+    setShuffleError(false)
+    setBag([...current, id as CharacterId])
+  }, [])
+  // A character that takes no seat has no second token, so a slow tap on it still selects it.
+  const longPress = useCallback((id: string) => (isLoose(id as CharacterId) ? toggle(id) : addCopy(id)), [toggle, addCopy])
+  const removeCopy = useCallback((id: string) => {
+    const { busy: isBusy, bag: current, onBag: setBag } = latest.current
+    if (isBusy) return
+    setShuffleError(false)
+    const at = current.lastIndexOf(id as CharacterId)
+    setBag([...current.slice(0, at), ...current.slice(at + 1)])
+  }, [])
+
+  const teams = baseGroups.map(group => {
     // The script's Fabled and Loric take no seat, so their bands count nothing.
     const loose = group.team === 'fabled' || group.team === 'loric'
-    const have = seated.filter(id => group.rows.some(row => row.id === id)).length
+    let have = 0
+    if (!loose) {
+      for (const row of group.rows) {
+        if (!isLoose(row.id as CharacterId)) have += bagCounts.get(row.id) ?? 0
+      }
+    }
     const of = target[group.team]
     return {
       ...group,
       ...(loose ? {} : { count: of !== undefined ? { have, of, label: t('scripts.ofTarget', { have, of }) } : { have, of: 0, label: String(have) } }),
       rows: group.rows.map(row => {
-        const inBag = bag.filter(id => id === row.id).length
-        const note = loose ? 'setup.looseNote' : roles.find(role => role.id === row.id)?.homebrew ? 'setup.prepareHomebrew'
+        const inBag = bagCounts.get(row.id) ?? 0
+        const note = loose ? 'setup.looseNote' : roleById.get(row.id as CharacterId)?.homebrew ? 'setup.prepareHomebrew'
           : row.id === 'villageidiot' && inBag > 1 ? 'setup.prepareVillageIdiot' : setupNotes[row.id]
         const copies = showsCopies(row.id as CharacterId, inBag)
         const disguise = inBag ? disguises.find(open => open.character === row.id) : undefined
@@ -91,26 +139,6 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
     }
   })
   const author = typeof script === 'string' ? editionAuthor : scriptAuthor(script)
-  const toggle = (id: string) => {
-    if (busy) return
-    setShuffleError(false)
-    const role = id as CharacterId
-    if (bag.includes(role)) onBag(bag.filter(selected => selected !== role))
-    else if (isLoose(role) || seated.length < count) onBag([...bag, role])
-  }
-  const addCopy = (id: string) => {
-    if (busy || seated.length >= count) return
-    setShuffleError(false)
-    onBag([...bag, id as CharacterId])
-  }
-  // A character that takes no seat has no second token, so a slow tap on it still selects it.
-  const longPress = (id: string) => isLoose(id as CharacterId) ? toggle(id) : addCopy(id)
-  const removeCopy = (id: string) => {
-    if (busy) return
-    setShuffleError(false)
-    const at = bag.lastIndexOf(id as CharacterId)
-    onBag([...bag.slice(0, at), ...bag.slice(at + 1)])
-  }
   const shuffle = () => {
     const next = randomBag(roles, count)
     setShuffleError(next === undefined)
@@ -123,14 +151,13 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   }
   // Both notices sit with the buttons that caused them, which may be far below the header.
   const notice = error ? t('setup.createError') : shuffleError ? t('setup.shuffleUnavailable') : undefined
-  const unknown = unknownNotice(script, t)
   return <View style={styles.root}>
-    <ScriptSheet mode="deal" teams={teams} jinxes={jinxesAmong(roles, settings.locale)} djinn={djinnText(settings.locale)} selected={bag}
+    <ScriptSheet mode="deal" teams={teams} jinxes={jinxes} djinn={djinn} selected={bag}
     {...(unknown ? { notice: unknown } : {})}
-    rules={scriptRules(script)}
+    rules={rules}
     bottomInset={footerHeight + space.md + space.lg}
     onTapCharacter={toggle} onLongPressCharacter={longPress}
-    labels={sheetLabels(t)}
+    labels={labels}
     scrollHeader={<View style={[styles.heading, compact && styles.stacked]}>
       <View style={[styles.identity, compact && styles.stackedIdentity]}>
         <Image source={listedLogo(script)} style={styles.logo} resizeMode="contain" />
@@ -160,7 +187,7 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
       </View>
     </View>
     <ShownPicker visible={!!choosing?.open && !!editing} name={editing ? nameOf(editing.character) : ''}
-      choices={editing ? editing.choices.flatMap(id => roles.find(role => role.id === id) ?? []) : []} chosen={editing?.chosen}
+      choices={editing ? editing.choices.flatMap(id => roleById.get(id) ?? []) : []} chosen={editing?.chosen}
       onClose={closeChoice} onChoose={shown => { if (editing) onShow(editing.character, shown); closeChoice() }} />
   </View>
 }

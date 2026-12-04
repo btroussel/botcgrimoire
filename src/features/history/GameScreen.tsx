@@ -1,8 +1,9 @@
-import { useRouter } from 'expo-router'
+import { useIsFocused, useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Image, StyleSheet, Text } from 'react-native'
 
 import { boardOf, inLocale, useStore } from '../../store'
+import type { SavedGame } from '../../store'
 import { bluffsOf } from '../../store/bluffs'
 import { chronicleOf } from '../../store/chronicle'
 import { describeGame } from '../../store/gameSummary'
@@ -22,15 +23,25 @@ import { useLaunch } from './useLaunch'
 export const GameScreen = ({ id }: { readonly id: string }) => {
   const store = useStore()
   const router = useRouter()
+  const focused = useIsFocused()
   const { settings, t } = store
   const locale = settings.locale
-  const game = store.games.find((g) => g.id === id)
+  const liveGame = store.games.find((g) => g.id === id)
+  const [game, setGame] = useState(liveGame)
+  if (focused && game !== liveGame) setGame(liveGame)
   const [confirming, setConfirming] = useState(false)
   const { launch, openingId, failedId } = useLaunch()
 
+  const gameLog = game?.log
+  const gameScript = game?.script
   const row = useMemo(() => game && describeGame(game, t, locale), [game, t, locale])
-  const board = useMemo(() => game && inLocale(boardOf({ game, redo: [] }), locale), [game, locale])
-  const chronicle = useMemo(() => game && chronicleOf(game.log, game.script), [game])
+  const board = useMemo(
+    () => (gameLog && gameScript
+      ? inLocale(boardOf({ game: { log: gameLog, script: gameScript } as SavedGame, redo: [] }), locale)
+      : undefined),
+    [gameLog, gameScript, locale],
+  )
+  const chronicle = useMemo(() => (gameLog && gameScript ? chronicleOf(gameLog, gameScript) : undefined), [gameLog, gameScript])
 
   // A page that opens takes keyboard and screen reader focus with it, off the row left behind.
   const page = useRef<HTMLElement>(null)

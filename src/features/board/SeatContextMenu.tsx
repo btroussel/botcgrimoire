@@ -45,7 +45,11 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   const [cards, setCards] = useState(false)
   const turned = useRef(false)
   const showLabel = useRef('')
-  useLayoutEffect(() => { showLabel.current = t('board.show') })
+  const placeRef = useRef(place)
+  useLayoutEffect(() => {
+    showLabel.current = t('board.show')
+    placeRef.current = place
+  })
   const saveName = () => {
     if (!editing.current) return
     editing.current = false
@@ -61,10 +65,13 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     const show = cards ? undefined : menu.current?.querySelector<HTMLElement>(`[role="button"][aria-label="${CSS.escape(showLabel.current)}"]`)
     ;(show ?? menu.current?.querySelector<HTMLElement>('[role="button"]'))?.focus({ preventScroll: true })
   }, [cards])
-  // Placed from its measured size on every render, since renaming, a death or a wrapped
-  // translation changes it, within the part of the band the screen shows, which a scrolled
-  // ring or a software keyboard cuts short. The cards turn it in place: shorter, it still fits
-  // where it was, so it does not jump away from the thumb.
+  // Placed from its measured size whenever the menu's items, bounds or anchor change, within the
+  // part of the band the screen shows. Typing a rename does not resize the input row, so keystrokes
+  // skip re-measuring. The cards turn it in place: shorter, it still fits where it was.
+  const hasShow = !!onShowCard
+  const hasReminder = !!onReminder
+  const hasNominate = !!onNominate
+  const hasExile = !!onCallExile
   useLayoutEffect(() => {
     if (cards) return
     const element = menu.current
@@ -72,7 +79,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     if (!element || !(parent instanceof HTMLElement)) return
     const size = { width: element.offsetWidth, height: element.offsetHeight }
     const band = parent.getBoundingClientRect()
-    const { left, top } = place(size, {
+    const { left, top } = placeRef.current(size, {
       left: Math.max(0, viewport.left - band.left), top: Math.max(0, viewport.top - band.top),
       right: Math.min(band.width, viewport.left + viewport.width - band.left),
       bottom: Math.min(band.height, viewport.top + viewport.height - band.top),
@@ -81,7 +88,8 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     element.style.top = `${top}px`
     const inside = (value: number, length: number) => Math.max(0, Math.min(length, value))
     element.style.transformOrigin = `${inside(anchor.x - left, size.width)}px ${inside(anchor.y - top, size.height)}px`
-  })
+  }, [cards, viewport.left, viewport.top, viewport.width, viewport.height, width, anchor.x, anchor.y,
+    name, dead, ghostVote, alignment, renaming, hasShow, hasReminder, hasNominate, hasExile, t])
   useLayoutEffect(() => {
     const element = menu.current
     element?.animate?.(reduced ? [{ opacity: 0 }, { opacity: 1 }]
