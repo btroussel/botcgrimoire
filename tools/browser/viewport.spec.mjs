@@ -21,8 +21,13 @@ test('mobile edge controls do not enlarge the page or allow zooming below its fi
     }))).toEqual({ width, height, scrollWidth: width, scrollHeight: height })
   }
 
-  // The closed drawer's hidden resize handle still sits past the right edge.
+  // The closed drawer's hidden resize handle still sits past the right edge, and bringing it into
+  // view scrolls nothing: the board stays where it was.
   await expectFitted()
+  const setup = page.getByRole('button', { name: 'Setup', exact: true })
+  const placed = await setup.boundingBox()
+  await page.getByRole('separator').evaluate(handle => handle.scrollIntoView({ inline: 'end' }))
+  expect(await setup.boundingBox()).toEqual(placed)
   // It takes no taps while the drawer is closed, so the tab's own edge opens its reference.
   const firstNight = page.getByRole('button', { name: 'First night', exact: true })
   const edge = await firstNight.boundingBox()
