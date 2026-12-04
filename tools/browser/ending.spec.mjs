@@ -34,15 +34,16 @@ test.describe('on a tablet', () => {
 
   test('a finished game offers its actions under the result and goes Home without asking', async ({ page }) => {
     await finish(page, 'Good wins')
-    // Show a card and More have nothing left to do, so only Undo stays at the edge.
-    await expect(button(page, 'More')).toHaveCount(0)
+    // Show a card has nothing left to do. More stays where a spectator view can be opened, a
+    // device with a mouse, and holds only that view and its reveal.
     await expect(button(page, 'Show a card')).toHaveCount(0)
+    await button(page, 'More').click()
+    await expect(button(page, 'Spectator view')).toBeVisible()
+    await expect(button(page, 'Reveal to spectators')).toBeVisible()
+    await expect(button(page, 'End game')).toHaveCount(0)
+    await page.keyboard.press('Escape')
     await expect(button(page, 'Undo')).toBeVisible()
-    // Nor does a seat's menu offer a card: nothing is left to show. The first tap on a token turns
-    // it face up for the table, and the next opens its menu.
-    await expect(seat(page, 0)).toHaveAttribute('aria-label', /^Reveal Seat 1$/)
-    await seat(page, 0).click()
-    await expect(seat(page, 0)).not.toHaveAttribute('aria-label', /^Reveal /)
+    // Nor does a seat's menu offer a card: nothing is left to show.
     await seat(page, 0).click()
     const menu = page.locator('[role="group"][data-layer]')
     await expect(menu).toBeVisible()
@@ -114,6 +115,8 @@ test.describe('on a phone', () => {
     expect(Math.abs(home.y - playAgain.y)).toBeLessThan(playAgain.height)
     expect(playAgain.x).toBeLessThan(home.x)
     await clearOfSeats(page, { x: 0, y: playAgain.y, width: 390, height: playAgain.height })
+    // A phone has no second window to show spectators, so More goes with Show a card.
+    await expect(button(page, 'More')).toHaveCount(0)
 
     await button(page, 'Undo').click()
     await expect(button(page, 'Play again')).toHaveCount(0)

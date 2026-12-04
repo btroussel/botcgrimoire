@@ -8,7 +8,7 @@ import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 
 export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
-  onLoose, looseDisabled, onHistory, historyDisabled, onPlayers, onEnd, onHome }: {
+  onLoose, looseDisabled, onHistory, historyDisabled, onSpectators, over = false, onReveal, revealed = false, onEnd, onHome }: {
   readonly t: Translate
   readonly arranging: boolean
   readonly arrangeDisabled: boolean
@@ -18,7 +18,10 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   readonly looseDisabled: boolean
   readonly onHistory: () => void
   readonly historyDisabled: boolean // nothing is recorded yet
-  readonly onPlayers: () => void // opens the players' view in a window of its own
+  readonly onSpectators?: (() => void) | undefined // opens the spectator view in a window of its own; absent where no second window can be had
+  readonly over?: boolean // a finished game: More alone, holding only what the spectators are shown
+  readonly onReveal?: () => void
+  readonly revealed?: boolean // the grimoire is already turned up
   readonly onEnd: () => void
   readonly onHome: () => void
 }) {
@@ -36,23 +39,28 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
     <MenuItem icon={icon} label={label} onPress={() => choose(action)} disabled={disabled} armed={armed} />
   return <>
     <View style={styles.edge}>
-      <EdgeButton icon="show" label={t('board.show')} onPress={onShow} />
-      {/* At the edge rather than in More, which a phone on its side has no room to lengthen. */}
-      <EdgeButton icon="players" label={t('board.playersView')} onPress={onPlayers} />
+      {over ? null : <EdgeButton icon="show" label={t('board.show')} onPress={onShow} />}
       <div ref={trigger}>
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>
     </View>
     <div ref={menu} popover="auto" aria-label={t('common.more')}
       onToggle={(event) => setMenuOpen(event.newState === 'open')} className={menuClass} style={menuSurface(176)}>
-      {item({ icon: 'addSeat', label: t('board.arrangeSeats'), action: onArrange, disabled: arrangeDisabled, armed: arranging })}
-      {item({ icon: 'add', label: t('board.looseTitle'), action: onLoose, disabled: looseDisabled })}
-      {item({ icon: 'history', label: t('common.history'), action: onHistory, disabled: historyDisabled })}
-      {/* Leaving the game sits apart from the tools for the board. */}
-      <View style={menuStyles.rule} />
-      {/* The pennant that marks a game's end on the replay's timeline. */}
-      {item({ icon: 'flag', label: t('board.endGame'), action: onEnd })}
-      {item({ icon: 'home', label: t('common.home'), action: onHome })}
+      {over ? <>
+        {onSpectators ? item({ icon: 'screen', label: t('board.spectatorView'), action: onSpectators }) : null}
+        {onReveal ? item({ icon: 'show', label: t('board.revealToSpectators'), action: onReveal, disabled: revealed }) : null}
+      </> : <>
+        {item({ icon: 'addSeat', label: t('board.arrangeSeats'), action: onArrange, disabled: arrangeDisabled, armed: arranging })}
+        {item({ icon: 'add', label: t('board.looseTitle'), action: onLoose, disabled: looseDisabled })}
+        {item({ icon: 'history', label: t('common.history'), action: onHistory, disabled: historyDisabled })}
+        {/* Opened once a game, so it stays out of the edge. */}
+        {onSpectators ? item({ icon: 'screen', label: t('board.spectatorView'), action: onSpectators }) : null}
+        {/* Leaving the game sits apart from the tools for the board. */}
+        <View style={menuStyles.rule} />
+        {/* The pennant that marks a game's end on the replay's timeline. */}
+        {item({ icon: 'flag', label: t('board.endGame'), action: onEnd })}
+        {item({ icon: 'home', label: t('common.home'), action: onHome })}
+      </>}
     </div>
   </>
 })

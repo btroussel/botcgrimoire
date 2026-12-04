@@ -39,6 +39,8 @@ describe('two windows writing one game', () => {
     expect(sameRecord(start, withUndefined)).toBe(true)
     const different = edited(start, ['chef'], 1)
     expect(sameRecord(start, different)).toBe(false)
+    // The reveal moves no other field, so it has to count by itself for a second window to follow it.
+    expect(sameRecord(start, { ...start, revealed: true })).toBe(false)
   })
 
   test('a write lands while the stored copy is the one the window built on, and each landing moves that on', async () => {

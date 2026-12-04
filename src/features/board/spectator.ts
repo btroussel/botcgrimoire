@@ -1,24 +1,25 @@
-// What the players' view may show of the board. The Storyteller's device draws it in a second
-// window for the table, so every seat is rebuilt from an allowlist of facts the table already
-// knows: names, the layout, deaths, ghost votes, the day's nominations and the block. A
-// Traveller's character is announced when they join, so it shows, but grey: its art comes only in
-// a good or an evil colour, and their side is secret. Anything else, characters, sides, reminders and notes, stays off
-// this view; after the ending the Storyteller turns seats face up, with any reminder they pick. A death
-// at night stays unknown until the Storyteller announces it, so by night the view shows each
-// seat's life as it was when the night began.
+// What a spectator may see of the board. The Storyteller's device draws it in a second window for
+// the table, so every seat is rebuilt from an allowlist of facts everyone already knows: names,
+// the layout, deaths, ghost votes, the day's nominations and the block. A Traveller's character is
+// announced when they join, so it shows, but with its art in grey: the art comes only in a good or
+// an evil colour, and their side is secret. The seat carries no side at all, so the same drawing
+// is greyed for a good Traveller and an evil one, and its shade tells nothing. Characters, sides, reminders and notes stay off this view until the
+// Storyteller turns the grimoire up after the ending. A death at night stays unknown until the
+// Storyteller announces it, so by night the view shows each seat's life as it was when the night
+// began.
 import { character, isEmptySeat } from '../../content'
 import type { Event, EventId, Grimoire, SeatId } from '../../engine'
 import { exileThreshold, nominationThresholds, reduce, today, votingOrder } from '../../engine'
 import type { SeatView } from './board'
 
-// The facts every seat shows, face up or not.
+// The facts every seat shows, face up or not. A face-down seat draws no side, so the one it
+// carries here is a filler that says nothing.
 const publicFacts = (seat: SeatView): SeatView => ({
   id: seat.id,
   name: seat.name,
   character: '',
   characterName: '',
   alignment: 'good',
-  untinted: true,
   faceDown: true,
   dead: seat.dead,
   ghostVote: seat.ghostVote,
@@ -29,16 +30,15 @@ const publicFacts = (seat: SeatView): SeatView => ({
   ...(seat.place ? { place: seat.place } : {}),
 })
 
-// A seat turned face up shows its token and its side, and only the reminders the Storyteller has
-// turned up too: never a note, which was never written for the table.
-const faceUp = (seat: SeatView, reminders: readonly EventId[]): SeatView => ({
+// The grimoire turned up: each token, its side and the reminders beside it, as a paper grimoire
+// shows them. A note was written for the Storyteller alone, so it never shows.
+const faceUp = (seat: SeatView): SeatView => ({
   ...publicFacts(seat),
   character: seat.character,
   characterName: seat.characterName,
   alignment: seat.alignment,
-  untinted: false,
   faceDown: false,
-  chips: seat.chips.filter(chip => chip.character !== undefined && chip.placedBy !== undefined && reminders.includes(chip.placedBy)),
+  chips: seat.chips.filter(chip => chip.character !== undefined),
 })
 
 // By night, each seat's life and ghost vote as they were at dusk: a seat added since keeps its own.
@@ -57,17 +57,16 @@ const isTraveller = (g: Grimoire, id: SeatId): boolean => {
   return !!seat && !seat.shown && !isEmptySeat(seat.character) && character(seat.character).team === 'traveller'
 }
 
-// The seats as the table may see them. `revealed` counts only once the game is over.
-export const playerSeats = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: readonly SeatId[],
-  reminders: readonly EventId[] = []): readonly SeatView[] => {
+// The seats as a spectator may see them. `revealed` counts only once the game is over.
+export const spectatorSeats = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: boolean): readonly SeatView[] => {
   const over = g.clock.phase === 'over'
   const life = announcedLife(g, log)
   return seats.map(each => {
     const known = life.get(each.id)
-    // The reveal shows the grimoire clean: deaths and ghost votes belong to the game just played.
+    // After the ending the grimoire is drawn clean: deaths and ghost votes belong to the game just played.
     const seat = over ? { ...each, dead: false, ghostVote: false } : known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
-    if (over && revealed.includes(seat.id)) return faceUp(seat, reminders)
-    if (isTraveller(g, seat.id)) return { ...publicFacts(seat), character: seat.character, characterName: seat.characterName, veiled: true }
+    if (over && revealed) return faceUp(seat)
+    if (isTraveller(g, seat.id)) return { ...publicFacts(seat), faceDown: false, character: seat.character, characterName: seat.characterName, veiled: true }
     return publicFacts(seat)
   })
 }
@@ -79,19 +78,14 @@ export interface PublicVote {
   readonly hands: readonly SeatId[] // in the order the count reaches them
   readonly count: number // the total the Storyteller's screen shows
   readonly needed: number
-  readonly closed: boolean // the Storyteller has ended the count with Done or Mark
 }
 
-// The day's latest nomination, as its hands stand. Which ballot is open is screen state in the
-// Storyteller's tab, so the players' view reads the log instead: a count stays open until a total
-// is recorded after its last hand.
-export const latestVote = (g: Grimoire, log: readonly Event[]): PublicVote | undefined => {
+// The count the Storyteller has open, as its hands stand. Which one is open is theirs to say
+// (store/openBallot), so nothing here guesses it from the log.
+export const openVote = (g: Grimoire, ballot: EventId | undefined): PublicVote | undefined => {
   const day = g.clock.phase === 'day' ? today(g) : undefined
-  const nomination = day && !day.closed ? day.nominations.at(-1) : undefined
+  const nomination = day && !day.closed && ballot !== undefined ? day.nominations.find(each => each.opened === ballot) : undefined
   if (!nomination) return undefined
-  const about = (e: Event): e is Event & { readonly nomination: EventId } =>
-    (e.kind === 'vote' || e.kind === 'unvote' || e.kind === 'setVoteTotal') && e.nomination === nomination.opened
-  const last = log.findLast(about)
   return {
     by: nomination.by,
     of: nomination.of,
@@ -99,6 +93,5 @@ export const latestVote = (g: Grimoire, log: readonly Event[]): PublicVote | und
     hands: votingOrder(g.seats.map(seat => seat.id), nomination.of, nomination.votes) as readonly SeatId[],
     count: nomination.weight,
     needed: nomination.exile ? exileThreshold(g) : nominationThresholds(g, nomination.opened).execute,
-    closed: last?.kind === 'setVoteTotal',
   }
 }

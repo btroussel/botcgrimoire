@@ -5,7 +5,7 @@ import { useIsFocused, useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { BoardColour, Translate } from '../../content'
-import type { EventId, Grimoire, SeatId } from '../../engine'
+import type { Grimoire } from '../../engine'
 import type { GameId } from '../../store'
 import { canUndo, useStore } from '../../store'
 import type { Chapter } from '../../store/chronicle'
@@ -39,9 +39,8 @@ export interface BoardBinding {
   readonly chapters: readonly Chapter[] // the live game's nights and days with something recorded
   readonly goHome: () => void
   readonly playAgain: () => void // a new game for the same players, from the script list
-  readonly revealed: readonly SeatId[] // after the ending, the seats turned face up for the table
-  readonly revealedReminders: readonly EventId[] // and the reminders turned up with them
-  readonly reveal: (seats: readonly SeatId[], reminders?: readonly EventId[]) => void
+  readonly revealed: boolean // after the ending, the grimoire is turned up for the spectators
+  readonly reveal: () => void
 }
 
 const noChapters: readonly Chapter[] = []
@@ -158,11 +157,7 @@ export const useBoard = (raw: string, replay = false, wantChapters = true): Boar
     chapters,
     goHome,
     playAgain,
-    revealed: (open ? session?.game.revealed : undefined) ?? noSeats,
-    revealedReminders: (open ? session?.game.revealedReminders : undefined) ?? noReminders,
+    revealed: open && session?.game.revealed === true,
     reveal: store.reveal,
   }
 }
-
-const noSeats: readonly SeatId[] = []
-const noReminders: readonly EventId[] = []

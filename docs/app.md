@@ -32,7 +32,7 @@ features.
 | --- | --- | --- |
 | `/`, `/[lang]` | `home` | Resume or start a game, scripts, history, settings; `/fr` and the like for search |
 | `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
-| `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?players=1` the players' view |
+| `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
 | `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#script=` link opens its script |
 | `/settings` | `settings` | Language, grimoire colour, feedback and About |
@@ -235,15 +235,10 @@ block. It ends with Done alone: the Storyteller records the death.
 End game asks who won, good or evil. The app never detects a win.
 
 A finished game offers three things under the result: Play again, Replay and Home. Show a card, in
-the toolbar and in a seat's menu, and More go, since nothing is left to show or arrange, and Undo
-stays, the way back from a wrong winner. Home leaves without asking, as there is nothing to resume.
-
-Every token starts face down after the ending, grey on the Storyteller's board, so the table sees
-the grimoire turned up a seat at a time. A tap on a grey token turns it up; once it is up, a tap
-opens the seat's menu as before. A reminder is grey too, and a tap turns it up with its seat, after
-which a tap takes it off as ever. Reveal all, in the toolbar's corner beside the players' view,
-turns up the rest. Under the result a line says a tap reveals a token or a reminder, until no
-token is left face down. The reveal is not an edit ([Model](model.md#the-players-view)).
+the toolbar and in a seat's menu, goes, since nothing is left to show, and Undo stays, the way back
+from a wrong winner. More goes too, except where [the spectator view](#the-spectator-view) can be
+opened: there it holds that view and its reveal, and nothing else. Home leaves without asking, as
+there is nothing to resume.
 
 Play again is how a group plays its next game without typing its names again. It opens New game
 on the script list with the finished game's players in the seats, in the order they sat and as
@@ -252,20 +247,26 @@ is a place rather than a player, so it takes the number of its new seat, and a b
 numbers its extra seats. Nothing carries over from a game the Storyteller did not ask to repeat:
 New game alone still starts every seat at its number.
 
-### The players' view
+### The spectator view
 
-Players' view, in the toolbar between Show a card and More, and in a finished game's corner, opens the game's players' view in a window
-of its own, named for the game, so a second tap brings the same window forward. The Storyteller
-drags it to a screen the table watches. It shows what [Model](model.md#the-players-view) allows:
-the seats as face-down tokens, deaths and ghost votes, Travellers in grey, the phase and the discussion
-timer once it is started, the day's nominations
-and the block, and the open count with its hands numbered as on the Storyteller's screen and the
-votes it needs. Which ballot is open lives in the Storyteller's tab, so the players' view reads
-the count from the log: it shows until a total is recorded after its last hand, which Done and
-Mark do. A death recorded at night shows once Start the day is tapped, the moment the Storyteller
-reads the night's deaths out. After the ending it shows the result and each token as the
-Storyteller turns it up, and any reminder the Storyteller taps after it: Reveal all turns up
-tokens alone, since most reminders were the Storyteller's working marks.
+Spectator view, in More after History, opens the game in a window of its own that the Storyteller
+drags to a screen the table watches. The window keeps one name, so asking again, in this game or
+the next, loads the game into the window already on that screen. The item shows only on a device
+with a mouse or a trackpad: a device with a touch screen alone shows one page at a time, and
+mirroring it would put the grimoire on the table's screen.
+
+The view shows what [Model](model.md#the-spectator-view) allows: the seats as face-down tokens,
+deaths and ghost votes, Travellers in grey, the phase and the discussion timer once it is started,
+the day's nominations and the block, and the open count with its hands numbered as on the
+Storyteller's screen and the votes it needs. The count is the one the Storyteller has open, from
+the nomination until Done or Mark, which their window tells the others on the device as it
+changes. A death recorded at night shows once Start the day is tapped, the moment the Storyteller
+reads the night's deaths out.
+
+After the ending the view shows the result over the same face-down tokens. Reveal to spectators,
+in the finished game's More, turns the grimoire up: every token with its side and the reminders
+beside it, and never a note. It does so once and for all the seats, and the Storyteller's own
+board does not change. The reveal is not an edit ([Model](model.md#the-spectator-view)).
 
 The window follows the game as any other window of the app does, and edits nothing: it has no
 controls, records no play time and never writes, so it can never put an older copy back.

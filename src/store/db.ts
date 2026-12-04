@@ -119,6 +119,7 @@ const sameGameIgnoringDeleted = (a: SavedGame, b: SavedGame): boolean =>
     && a.updatedAt === b.updatedAt
     && a.log.length === b.log.length
     && a.playTime.length === b.playTime.length
+    && a.revealed === b.revealed
     && sameValue(a.content, b.content)
     && sameValue(a.dayTimer, b.dayTimer)
     && sameValue(a.draw, b.draw)

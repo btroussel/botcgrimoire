@@ -12,5 +12,5 @@ export const recordedVoteWeight = (log: readonly Payload[], nomination: EventId,
   return undefined
 }
 
-// The count's order is shared with the players' view of the board, so it lives in the engine.
+// The count's order is shared with the spectator view of the board, so it lives in the engine.
 export { votingOrder } from '../../engine'

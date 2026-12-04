@@ -12,7 +12,7 @@ import { asCharacterId, character, homebrewArt, homebrewOf, homebrewVersion, sub
 import type { CharacterArt } from '../content/generated/art'
 import { characterArt } from '../content/generated/art'
 import { durationFor, useReducedMotion } from './motion'
-import { motion } from './theme'
+import { motion, tokenMaterial } from './theme'
 
 // `own` is the side the character's team plays.
 export type IconTint = Alignment | 'own'
@@ -23,6 +23,7 @@ export interface CharacterIconProps {
 
   readonly tint?: IconTint // own when omitted
   readonly team?: Team // the fallback icon and the own tint; read from the content record when omitted
+  readonly sideless?: boolean // the art with its colour taken out, where the side must not show
   readonly lazy?: boolean // long on-screen lists only; board tokens and printed sheets load eagerly
   readonly style?: StyleProp<ViewStyle>
 }
@@ -50,7 +51,7 @@ export const artFor = (id: string, team: Team, tint: IconTint): IconImage | unde
 // A saved homebrew character can change its image under the same id, so the registry is read here.
 export const useHomebrew = (): number => useSyncExternalStore(subscribeHomebrew, homebrewVersion, homebrewVersion)
 
-export const CharacterIcon = memo(function CharacterIcon({ id, size, tint = 'own', team, lazy = false, style }: CharacterIconProps) {
+export const CharacterIcon = memo(function CharacterIcon({ id, size, tint = 'own', team, sideless = false, lazy = false, style }: CharacterIconProps) {
   useHomebrew()
   const resolvedTeam = team ?? character(asCharacterId(id)).team
   const source = artFor(id, resolvedTeam, tint)
@@ -73,7 +74,7 @@ export const CharacterIcon = memo(function CharacterIcon({ id, size, tint = 'own
     run.onfinish = () => setLeaving(undefined)
     return () => run.cancel()
   }, [leaving, reduced])
-  const box = { display: 'block', width: size, height: size, objectFit: 'contain' } as const
+  const box = { display: 'block', width: size, height: size, objectFit: 'contain', ...(sideless ? { filter: tokenMaterial.sideless } : {}) } as const
   return (
     <View style={[{ width: size, height: size }, null, style]} accessible={false}>
       {/* A browser image needs no loading state or background-image copy. Its box stays fixed while it decodes. */}

@@ -9,7 +9,7 @@ const DayTimerSummary = lazy(() => import('../../../features/day/DayTimer').then
 const GameLog = lazy(() => import('../../../features/history/GameLog').then((m) => ({ default: m.GameLog })))
 const SetupPanel = lazy(() => import('../../../features/setup/SetupPanel').then((m) => ({ default: m.SetupPanel })))
 const DiscoveryScreen = lazy(() => import('../../../features/setup/DiscoveryScreen').then((m) => ({ default: m.DiscoveryScreen })))
-const PlayersBoard = lazy(() => import('../../../features/board/PlayersBoard').then((m) => ({ default: m.PlayersBoard })))
+const SpectatorBoard = lazy(() => import('../../../features/board/SpectatorBoard').then((m) => ({ default: m.SpectatorBoard })))
 const DrawScreen = lazy(() => import('../../../features/setup/DrawScreen').then((m) => ({ default: m.DrawScreen })))
 
 // Each sub-panel keeps its own Suspense boundary so switching phase or opening History never
@@ -26,8 +26,8 @@ const LazyGameLog = (props: ComponentProps<typeof GameLogType>) => (
 )
 
 export default function GameRoute() {
-  const { id, replay, discovery, draw, setup, deal, players } = useLocalSearchParams<{
-    id: string; replay?: string; discovery?: string; draw?: string; setup?: string; deal?: string; players?: string
+  const { id, replay, discovery, draw, setup, deal, view } = useLocalSearchParams<{
+    id: string; replay?: string; discovery?: string; draw?: string; setup?: string; deal?: string; view?: string
   }>()
   const router = useRouter()
   // A new game with a bag opens on the setup window that deals it, and a finished draw opens on
@@ -44,8 +44,9 @@ export default function GameRoute() {
     setOpenSetup(!!shown && !away && deal !== '1')
     setDealing(!away && deal === '1')
   }
-  // The players' view is a second window on the same game, for a screen the table watches.
-  if (players === '1') return <Suspense fallback={null}><PlayersBoard key={id} id={id} timer={timer} /></Suspense>
+  // The spectator view is a second window on the same game, for a screen the table watches. The
+  // parameter names whose view it is, so one player's view can take another value later.
+  if (view === 'spectator') return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={timer} /></Suspense>
   if (discovery) return <Suspense fallback={null}><DiscoveryScreen key={id} id={id} cursor={discovery} /></Suspense>
   if (draw) return <Suspense fallback={null}><DrawScreen key={id} id={id} cursor={draw} /></Suspense>
   return (

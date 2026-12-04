@@ -1,19 +1,20 @@
-// The players' view: the board as the table may see it, in a second window the Storyteller puts
-// on a screen the players can watch. It follows the game through the store, as any other window
-// of the app does, and records nothing: no edit, no play time, no undo. What each seat shows comes
-// from `players.ts`, so a hidden fact never reaches this screen.
+// The spectator view: the board as everyone at the table may see it, in a second window the
+// Storyteller puts on a screen the players can watch. It follows the game through the store, as
+// any other window of the app does, and records nothing: no edit, no play time, no undo. What
+// each seat shows comes from `spectator.ts`, so a hidden fact never reaches this screen.
 import { useKeepAwake } from 'expo-keep-awake'
 import { useIsFocused } from 'expo-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { scriptName } from '../../content'
-import type { EventId, SeatId } from '../../engine'
+import type { SeatId } from '../../engine'
 import type { GameId } from '../../store'
 import { useStore } from '../../store'
 import { phaseLabel } from '../../store/gameSummary'
+import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
 import { BoardInteractionProvider } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
@@ -23,16 +24,14 @@ import { boardView } from './board'
 import { boardGeometry, centrePanelWidth } from './boardGeometry'
 import { Clock } from './Clock'
 import { centreSpot, isFree, layoutPositions } from './freeLayout'
-import type { PublicVote } from './players'
-import { latestVote, playerSeats } from './players'
+import type { PublicVote } from './spectator'
+import { openVote, spectatorSeats } from './spectator'
 import { centreBoxes } from './ringLayout'
 import { SeatRing } from './SeatRing'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 
 // The Storyteller's corners hold controls; this view has none but the plaque.
 const noControl = { width: 0, height: 0 }
-const noSeats: readonly SeatId[] = []
-const noReminders: readonly EventId[] = []
 const noOrnaments = [] as const
 // As on the Storyteller's board.
 const resultWidth = 560
@@ -40,13 +39,15 @@ const voteHeight = 150
 
 // The route hands over the day's discussion timer, as it does to the Storyteller's board: it reads
 // the saved timer, so the table watches the same countdown.
-export const PlayersBoard = ({ id, timer }: { readonly id: string; readonly timer?: ReactNode }) => (
+export const SpectatorBoard = ({ id, timer }: { readonly id: string; readonly timer?: ReactNode }) => (
   <BoardInteractionProvider>
-    <Players id={id as GameId} timer={timer} />
+    <Spectator id={id as GameId} timer={timer} />
   </BoardInteractionProvider>
 )
 
-const Players = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNode }) => {
+const noBallot = () => undefined
+
+const Spectator = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNode }) => {
   const store = useStore()
   const focused = useIsFocused()
   const insets = useSafeAreaInsets()
@@ -69,16 +70,14 @@ const Players = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNode
   const t = store.t
   const board = open ? store.board : undefined
   const log = open ? session?.game.log : undefined
-  const revealed = (open ? session?.game.revealed : undefined) ?? noSeats
-  const reminders = (open ? session?.game.revealedReminders : undefined) ?? noReminders
+  const revealed = open && session?.game.revealed === true
+  // The count shows while the Storyteller has it open, which their window says as it changes.
+  const watchBallot = useCallback((changed: () => void) => watchOpenBallot(id, changed), [id])
+  const ballot = useSyncExternalStore(watchBallot, () => readOpenBallot(id), noBallot)
   const locale = store.settings.locale
   const view = useMemo(() => (board && log ? boardView(board, log, locale) : undefined), [board, log, locale])
-  const seats = useMemo(() => (board && view && log ? playerSeats(board, log, view.seats, revealed, reminders) : []), [board, view, log, revealed, reminders])
-  // The count shows while the Storyteller's count is open, and goes when they end it.
-  const vote = useMemo(() => {
-    const latest = board && log ? latestVote(board, log) : undefined
-    return latest && !latest.closed ? latest : undefined
-  }, [board, log])
+  const seats = useMemo(() => (board && view && log ? spectatorSeats(board, log, view.seats, revealed) : []), [board, view, log, revealed])
+  const vote = useMemo(() => (board ? openVote(board, ballot) : undefined), [board, ballot])
 
   const width = window.width - insets.left - insets.right
   const height = Math.max(0, window.height - insets.top - insets.bottom)
@@ -110,7 +109,7 @@ const Players = ({ id, timer }: { readonly id: GameId; readonly timer: ReactNode
   const voteWidth = centrePanelWidth(ring.band.width, ring.size)
   const voteAt = vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
     : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined
-  // The plaque keeps the count the game ended on, though the reveal draws every token clean.
+  // The plaque keeps the count the game ended on, though a finished game draws every token clean.
   const alive = board.clock.phase === 'over' ? board.seats.filter(seat => seat.alive).length : seats.filter(seat => !seat.dead).length
 
   return (

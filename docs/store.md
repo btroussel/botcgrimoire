@@ -17,10 +17,15 @@ Three optional pieces sit beside the log, because none is a board edit. The disc
 is saved once the Storyteller starts or adjusts it, with a deadline while it runs, so it keeps
 counting while the app is closed. The bag holds the
 tokens between Open grimoire and the deal; taking one appends nothing, and
-[the deal](#the-cursor) removes the bag. The revealed seats and reminders list the tokens the Storyteller has
-turned face up after the ending, for [the players' view](model.md#the-players-view). Saving them
-lets that window, which only reads, follow the reveal, and a reload keep it. They belong to one
-ending: undoing it or ending again clears them, while undoing a later edit leaves them alone.
+[the deal](#the-cursor) removes the bag. The reveal says the Storyteller has
+turned the grimoire up after the ending, for [the spectator view](model.md#the-spectator-view).
+Saving it lets that window, which only reads, follow the reveal, and a reload keep it. It belongs
+to one ending: undoing it or ending again clears it, while undoing a later edit leaves it alone.
+
+Which nomination's count is open is not saved with the game at all. It is screen state, kept in
+the browser's local storage under the game's id, where every window on the device reads it: a
+reload reopens the controls on the same nomination, and the spectator view shows the count that is
+really open.
 
 ## Where it lives
 

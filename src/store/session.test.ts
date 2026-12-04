@@ -1,4 +1,4 @@
-import { asEventId, asSeatId, reduce } from '../engine'
+import { asSeatId, reduce } from '../engine'
 import { asCharacterId } from '../content'
 import { game, kill, nominate, token, vote } from '../engine/testing/board'
 import { deserialize, newGame, serialize } from './saved'
@@ -282,38 +282,27 @@ describe('the reveal after the ending', () => {
   const played = () => appendAll(start(), seats, 1001)
   const over = () => append(played(), { kind: 'endGame', winner: 'good' }, 1002)
 
-  test('turns seats face up only once the game is over, each once, and only seats at the table', () => {
+  test('turns the grimoire up only once the game is over, once, and records no event', () => {
     const playing = played()
-    expect(reveal(playing, [asSeatId('Ann')])).toBe(playing)
+    expect(reveal(playing)).toBe(playing)
     const ended = over()
-    const shown = reveal(reveal(ended, [asSeatId('Ann')]), [asSeatId('Ann'), asSeatId('Bob'), asSeatId('Zed')])
-    expect(shown.game.revealed).toEqual(['Ann', 'Bob'])
+    const shown = reveal(ended)
+    expect(shown.game.revealed).toBe(true)
     expect(shown.game.log).toBe(ended.game.log)
-    expect(reveal(shown, [asSeatId('Bob')])).toBe(shown)
+    expect(reveal(shown)).toBe(shown)
   })
 
   test('survives edits after the ending and a save, and goes with the ending it belongs to', () => {
-    const shown = reveal(over(), [asSeatId('Ann')])
+    const shown = reveal(over())
     const edited = append(shown, { kind: 'renameSeat', seat: asSeatId('Bob'), name: 'Rob' }, 1003)
-    expect(edited.game.revealed).toEqual(['Ann'])
-    expect(undo(edited, 1004).game.revealed).toEqual(['Ann'])
-    expect(deserialize(serialize(edited.game)).revealed).toEqual(['Ann'])
+    expect(edited.game.revealed).toBe(true)
+    expect(undo(edited, 1004).game.revealed).toBe(true)
+    expect(deserialize(serialize(edited.game)).revealed).toBe(true)
     expect(undo(shown, 1005).game.revealed).toBeUndefined()
   })
 
-  test('a reminder turns up only with its own tap, and goes with the ending', () => {
-    const marked = append(played(), { kind: 'placeToken', seat: asSeatId('Bob'), token: [asCharacterId('poisoner'), 'Poisoned'] }, 1002)
-    const ended = append(marked, { kind: 'endGame', winner: 'evil' }, 1003)
-    const placedBy = marked.game.log.at(-1)!.id
-    const shown = reveal(ended, [asSeatId('Bob')], [placedBy, asEventId(999)])
-    expect(shown.game.revealed).toEqual(['Bob'])
-    expect(shown.game.revealedReminders).toEqual([placedBy])
-    expect(reveal(shown, [], [placedBy])).toBe(shown)
-    expect(undo(shown, 1004).game.revealedReminders).toBeUndefined()
-  })
-
-  test('a saved list of anything but seat ids is refused', () => {
-    expect(() => deserialize(serialize({ ...over().game, revealed: [asSeatId('')] }))).toThrow()
+  test('a saved reveal that is anything but the flag is refused', () => {
+    expect(() => deserialize(serialize({ ...over().game, revealed: ['Ann'] as unknown as true }))).toThrow()
   })
 })
 

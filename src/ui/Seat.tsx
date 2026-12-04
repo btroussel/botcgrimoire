@@ -14,7 +14,7 @@ import { AvailableRing, BlockMark, GhostVoteMark, NominationMark, SelectedRing }
 import { Token } from './Token'
 import { useReducedMotion } from './motion'
 import { reminderStack } from './reminderStack'
-import { motion, palette, seatMetrics, seatNameStyle, space, tokenMaterial, touch } from './theme'
+import { motion, palette, seatMetrics, seatNameStyle, space, touch } from './theme'
 
 export interface SeatChip {
   readonly key: string
@@ -25,7 +25,6 @@ export interface SeatChip {
   readonly accessibilityLabel?: string
   readonly draggable?: boolean // tagged with data-chip, its key, for the board's drag
   readonly lifted?: boolean // being dragged: it stays in its place, faded, until it lands
-  readonly veiled?: boolean // after the ending, grey until the Storyteller reveals it
 }
 
 export interface SeatProps {
@@ -35,8 +34,9 @@ export interface SeatProps {
   readonly character?: string // the character displayed on the disc; an empty seat when omitted
   readonly alignment?: Alignment // the tint; the team's own side when omitted
   readonly dead?: boolean
-  readonly veiled?: boolean // after the ending, until the Storyteller reveals it
+  readonly veiled?: boolean // the art drawn without its colour, so it tells no side
   readonly faceDown?: boolean // in play, its character not shown: the bare disc, which greys when dead
+  readonly turnDelay?: number // how long a token turned up waits before it flips, so a ring turns one seat after another
   readonly onBlock?: boolean
   readonly ghostVote?: boolean // a dead seat shows its skull while it holds the vote
   readonly nominator?: boolean // has nominated today
@@ -61,6 +61,8 @@ const nameOverhang = seatMetrics.nameOverhang
 // counts across the top, the setup flower low on the right and the name along the bottom.
 const plusCorners = [-140, -40].map(degrees => ({ x: Math.cos(degrees * Math.PI / 180), y: Math.sin(degrees * Math.PI / 180) }))
 
+const noChips: readonly SeatChip[] = []
+
 export const Seat = ({
   size,
   name,
@@ -70,6 +72,7 @@ export const Seat = ({
   dead,
   veiled = false,
   faceDown = false,
+  turnDelay = 0,
   onBlock,
   ghostVote,
   nominator,
@@ -78,7 +81,7 @@ export const Seat = ({
   dropTarget = false,
   pickable,
   quietPick = false,
-  chips = [],
+  chips: reminders = noChips,
   remindersLabel,
   onRemindersExpanded,
   onAddReminder,
@@ -99,6 +102,8 @@ export const Seat = ({
     setWasDown(faceDown)
     setTurning(wasDown && !faceDown ? 'back' : undefined)
   }
+  // The reminders beside a token turned up come with its face, not ahead of it.
+  const chips = turning === 'back' ? noChips : reminders
   const disc = useRef<HTMLDivElement>(null)
   const edge = useRef<Animation | undefined>(undefined)
   const reduced = useReducedMotion()
@@ -112,13 +117,15 @@ export const Seat = ({
       { transform: `perspective(900px) rotateY(${back ? 0 : -90}deg)` },
       { transform: `perspective(900px) rotateY(${back ? 90 : 0}deg)` },
     ], { duration: reduced ? motion.duration.fade / 2 : back ? motion.duration.flipOut : motion.duration.flipIn,
-      easing: back ? motion.css.easeIn : motion.css.ease, fill: back ? 'forwards' : 'none' })
+      easing: back ? motion.css.easeIn : motion.css.ease, fill: back ? 'forwards' : 'none', delay: back && !reduced ? turnDelay : 0 })
     // The back holds at its edge until the face has started turning in over it.
     if (back) edge.current = run
     else { edge.current?.cancel(); edge.current = undefined }
     let active = true
     void run.finished.then(() => { if (active) setTurning(back ? 'front' : undefined) }).catch(() => { /* cancelled by unmount */ })
     return () => { active = false; if (!back) run.cancel() }
+    // The delay is read when the flip starts; a change mid-flight must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turning, reduced])
   useEffect(() => () => edge.current?.cancel(), [])
 
@@ -198,8 +205,7 @@ export const Seat = ({
         {chips.map((chip, i) => {
           const point = points[i]!
           return <div key={chip.key} {...(chip.draggable ? { 'data-chip': chip.key } : {})} style={{ position: 'absolute', left: point.x - minX - chipSlot.width / 2, top: point.y - minY - chipSlot.height / 2, width: chipSlot.width, height: chipSlot.height,
-            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: layer(i), pointerEvents: 'none', opacity: chip.lifted ? motion.dimOpacity : 1,
-              filter: chip.veiled ? tokenMaterial.veiled : 'none' }}>
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: layer(i), pointerEvents: 'none', opacity: chip.lifted ? motion.dimOpacity : 1 }}>
             {/* A note's text fills its disc, so under another disc of a folded stack it shows
                 its initials rather than fragments. */}
             <ReminderChip size={chipSize} label={chip.label} discHitArea arrive disabled={chips.length > 1 && !expanded}

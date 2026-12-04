@@ -2,7 +2,7 @@
 // board. Every operation returns a new Session; writing it is the React binding's job.
 import type { Locale, Script } from '../content'
 import { seatName } from '../content'
-import type { Event, EventId, Grimoire, Payload, SeatId } from '../engine'
+import type { Event, Grimoire, Payload } from '../engine'
 import { apply, asEventId, emptyGrimoire, isBoardEdit } from '../engine'
 import { changeDayTimer, dayTimerAfterEvents, defaultDayTimer } from './dayTimer'
 import type { DayTimer, DayTimerAction } from './dayTimer'
@@ -23,31 +23,20 @@ export const openSession = (game: SavedGame): Session => ({ game, redo: [] })
 const isLookingBack = (s: Session): boolean => s.lookingAt !== undefined
 
 const withLog = (s: Session, log: readonly Event[], now: number): SavedGame => {
-  const { dayTimer, revealed, revealedReminders, ...game } = s.game
+  const { dayTimer, revealed, ...game } = s.game
   const changed = log.length < s.game.log.length ? s.game.log.slice(log.length) : log.slice(s.game.log.length)
   const timer = log.length < s.game.log.length && !changed.some(e => e.kind === 'phase' || e.kind === 'endGame')
     ? dayTimer : dayTimerAfterEvents(dayTimer, changed, now)
-  // The reveal belongs to one ending: undoing it, or ending again, starts with every token face down.
+  // The reveal belongs to one ending: undoing it, or ending again, turns the grimoire back down.
   const ended = changed.some(e => e.kind === 'endGame')
   return { ...game, log, updatedAt: now, ...(timer ? { dayTimer: timer } : {}),
-    ...(revealed && !ended ? { revealed } : {}), ...(revealedReminders && !ended ? { revealedReminders } : {}) }
+    ...(revealed && !ended ? { revealed } : {}) }
 }
 
-// After the ending the Storyteller turns tokens face up one by one, for the table to see, and any
-// reminder they choose with them. It is display, like an open reference, so it records no event
-// and undo leaves it alone.
-export const reveal = (s: Session, seats: readonly SeatId[], reminders: readonly EventId[] = []): Session => {
-  if (isLookingBack(s) || boardOf(s).clock.phase !== 'over') return s
-  const board = boardOf(s)
-  const shownSeats = new Set(s.game.revealed ?? [])
-  const shownReminders = new Set(s.game.revealedReminders ?? [])
-  const newSeats = seats.filter(seat => !shownSeats.has(seat) && board.seats.some(each => each.id === seat))
-  const newReminders = reminders.filter(id => !shownReminders.has(id) && board.seats.some(seat => seat.tokens.some(token => token.placedBy === id)))
-  if (newSeats.length === 0 && newReminders.length === 0) return s
-  return { ...s, game: { ...s.game,
-    ...(newSeats.length > 0 ? { revealed: [...shownSeats, ...new Set(newSeats)] } : {}),
-    ...(newReminders.length > 0 ? { revealedReminders: [...shownReminders, ...new Set(newReminders)] } : {}) } }
-}
+// After the ending the Storyteller turns the grimoire up for the spectators. It is display, like
+// an open reference, so it records no event and undo leaves it alone.
+export const reveal = (s: Session): Session =>
+  isLookingBack(s) || s.game.revealed || boardOf(s).clock.phase !== 'over' ? s : { ...s, game: { ...s.game, revealed: true } }
 
 // The day's timer as the screen shows it: the saved one, or the untouched default.
 export const dayTimerOf = (s: Session): DayTimer =>

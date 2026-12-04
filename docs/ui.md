@@ -265,9 +265,9 @@ behind a rule, since it moves every laid-out token at once, and the tokens glide
 
 The status plaque is also the phase control, in thumb reach at the lower right. A phone has no
 hover to show it is a button, so a brass border and a chevron mark it. The floating controls, Show
-a card, Players' view, then More, keep that order in every phase and width until the game ends,
-when the result's own actions take the middle and the corner holds the players' view and Reveal
-all instead. Their first tap always acts.
+a card then More, keep that order in every phase and width until the game ends, when the result's
+own actions replace them, and their first tap always acts. A finished game keeps More alone in
+that corner where a spectator view can be opened.
 Undo is a small arrow alone in the top left corner, the one corner with no other control, so a
 tap aimed at Show a card or More never lands on it. The ring keeps clear of it as it does of the
 toolbar.
@@ -358,16 +358,14 @@ size, and the bluffs and the plaque step aside for them. On a wider screen they 
 when the middle is too small, and a board on its side then gives its foot up to them, as a
 portrait one always keeps it.
 
-A token not yet turned up after the ending is drawn fully grey, dead or alive, so its side does not
-show before it is revealed, and it turns to its colours on the tap that reveals it.
-
-The players' view is the board with nothing to tap: the velvet, the ring in the Storyteller's
+The spectator view is the board with nothing to tap: the velvet, the ring in the Storyteller's
 layout and the plaque. A seat whose character is not shown is a face-down token, the bare disc, so
 a death still greys it as it does a dealt token. The count sits in the ring's middle, or where a
 laid-out room leaves space, with the nomination above a large total and the votes it needs below.
-Raised hands keep the brass ring and their numbers. The result shows as it does on the board. A
-token turned up flips where it lies, the back turning to its edge and the face turning in from it,
-rather than being dealt again from the centre.
+Raised hands keep the brass ring and their numbers. The result shows as it does on the board. When
+the grimoire is turned up each token flips where it lies, the back turning to its edge and the
+face turning in from it, one seat after another around the ring, and its reminders come with its
+face.
 
 ## History
 

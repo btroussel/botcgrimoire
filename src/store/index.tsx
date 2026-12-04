@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import type { Homebrew, Locale, Script, Translate, Values } from '../content'
 import { isLocaleLoaded, loadLocale, registerHomebrew, t as translate } from '../content'
-import type { EventId, Grimoire, Payload, SeatId } from '../engine'
+import type { Grimoire, Payload } from '../engine'
 import type { SavedScript, SavedScriptId } from './customScripts'
 import * as db from './db'
 import type { SavedCharacter } from './homebrew'
@@ -62,7 +62,7 @@ export interface Store {
   readonly returnToPresent: () => void
   readonly updateDayTimer: (action: DayTimerAction) => void
   readonly setDraw: (draw: Draw | undefined) => void // the bag set aside for the players to draw
-  readonly reveal: (seats: readonly SeatId[], reminders?: readonly EventId[]) => void // turn tokens and reminders face up after the ending
+  readonly reveal: () => void // turn the grimoire up for the spectators, after the ending
   readonly t: Translate
 }
 
@@ -517,8 +517,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const setDraw = useCallback((draw: Draw | undefined) => {
     change((s) => cursor.setDraw(s, draw))
   }, [change])
-  const reveal = useCallback((seats: readonly SeatId[], reminders?: readonly EventId[]) => {
-    change((s) => cursor.reveal(s, seats, reminders))
+  const reveal = useCallback(() => {
+    change(cursor.reveal)
   }, [change])
   const returnToPresent = useCallback(() => {
     cursor.releaseSessionCache('looked')

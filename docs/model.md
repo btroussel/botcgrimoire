@@ -50,28 +50,34 @@ for new edits.
 A game needs no account, server or network, and a future account stays optional for play. The
 Storyteller is the only user: the event audience field is metadata, not access control.
 
-## The players' view
+## The spectator view
 
 The one shared view is a second window on the Storyteller's own device, put on a screen the table
 watches. It reaches no other device, so it needs no network, and the device stays the
 Storyteller's: the window is a screen, not access control. What protects the game is what the
-window draws, which is decided in one place from an allowlist of what the table already knows:
+window draws, which is decided in one place from an allowlist of what everyone at the table
+already knows:
 
 - Each seat's name, where it sits, whether it is dead and whether it still holds its ghost vote.
   A death at night is news only once the Storyteller announces it, so by night each seat shows its
   life as it was at dusk, and the night's deaths show when the Storyteller starts the day.
-- The day's nominations, the block and the count while it is open, as the Storyteller records it.
+- The day's nominations, the block and the count while the Storyteller has it open.
 - The phase, how many are alive and the day's discussion timer.
-- A Traveller's character, which is announced when they join, drawn grey: their side is secret,
-  and a Traveller's art comes only in a good or an evil colour.
+- A Traveller's character, which is announced when they join, with its art in grey on an
+  ordinary token: their side is secret, and a Traveller's art comes only in a good or an evil
+  colour. The same drawing is greyed whatever the side, since the grey of the blue one is lighter
+  than the grey of the red one.
 
-Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller turns
-seats face up one by one, or all at once, and only then does a seat show its token and its side.
-A reminder stays off until the Storyteller turns it up with its own tap, as they would the Drunk's
-to show who was really the Drunk; a note never shows. The reveal draws every token clean, with no
-death or ghost vote, as the grimoire is laid out when a game is talked over. Showing a token is display, so it records no event
+Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller can
+turn the grimoire up, all of it at once, and only then does a seat show its token, its side and
+its reminders; a note never shows. The grimoire turned up is drawn clean, with no death or ghost
+vote, as it is laid out when a game is talked over. Showing it is display, so it records no event
 and undo leaves it alone. A new fact for the table is added to the allowlist on purpose, never by
 drawing the Storyteller's board in a second place.
+
+A spectator is the audience an event calls `all`. A view for one player would be that allowlist
+plus what the events addressed to their seat told them, under an address of its own, which is why
+this one is named for spectators and not for players.
 
 ## Boundaries
 
