@@ -158,9 +158,13 @@ test.describe('on a tablet', () => {
     await button(page, 'Let players draw').click()
     await button(page, 'Start with Seat 1').click()
     const name = page.getByRole('textbox', { name: 'Player name', exact: true })
-    // The turn slides in, so the field is measured once it has come to rest.
-    let before
-    await expect.poll(async () => { const last = before; before = await name.boundingBox(); return last?.y === before.y }).toBe(true)
+    // The turn slides in, so the field is measured once its CSS animation has come to rest.
+    await name.evaluate((el) => Promise.all(
+      document.getAnimations()
+        .filter((a) => a.effect instanceof KeyframeEffect && a.effect.target?.contains(el))
+        .map((a) => a.finished),
+    ))
+    const before = await name.boundingBox()
     await name.tap()
     await expect(name).toBeFocused()
     expect(await name.boundingBox()).toEqual(before)
