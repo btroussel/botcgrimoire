@@ -131,7 +131,9 @@ A placed reminder or note moves to another seat by dragging it. The move is one 
 it off and places it again, with no new kind of edit, so one undo puts it back where it was.
 
 Any seat, an empty one too, takes any reminder from the script or its loose characters, recorded
-characters first, with no ability source to pick. A note needs text, and this game's notes come back
+characters first, with no ability source to pick. The seat menu opens the reminder drawer, as does
+the plus a mouse finds on a token's rim and, on touch, a long press on the token wherever a tap
+would open its menu. A note needs text, and this game's notes come back
 in the reminder drawer. Bluffs are up to three Townsfolk or Outsiders not in play, hidden below
 seven players unless saved, since the Demon gets none there. Their drawer opens with the saved
 bluffs ticked on its keys, or none, never a random draw that a hand pick would first have to undo.

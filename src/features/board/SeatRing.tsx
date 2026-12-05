@@ -10,7 +10,8 @@
 // this file reads the gesture and the ring says which seat is under it. While the seats are being
 // arranged a seat moves the same way, onto another seat to swap the two, into a gap to take
 // that place or onto the velvet to stay where it was let go, so the tokens can be laid out as the
-// players sit in the room; or by a tap on it and then a tap on where it goes.
+// players sit in the room; or by a tap on it and then a tap on where it goes. On touch, a long
+// press on a token opens its reminders, as the menu's Reminder does, wherever a tap would open the menu.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -146,6 +147,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   const chipSize = reminderSize(size)
   const canDrag = !!onMoveReminder && !readOnly && !pick && !action
   const arranging = !!onMoveSeat && !readOnly && !pick && !action
+  const canHold = !!onAddReminder && !readOnly && !pick && !action && !onGap && !onArrangeDone
   const reduced = useReducedMotion()
   const indexOf = (id: SeatId | undefined) => seats.findIndex(seat => seat.id === id)
   // Odd positions in a double-sized ring fall between the existing seats: gap n is before seat n,
@@ -179,7 +181,10 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     if (!seat) return undefined
     if (arranging) return { seat }
     const chip = canDrag ? pressed.closest('[data-chip]')?.getAttribute('data-chip') : undefined
-    return chip ? { seat, chip } : undefined
+    if (chip) return { seat, chip }
+    // A seat still to be shown to the spectators takes a tap for that instead of its menu.
+    const holds = canHold && !!pressed.closest('[data-seat-disc]') && !(onReveal && unrevealed.includes(seat))
+    return holds ? { seat, hold: true } : undefined
   }, (clientX, clientY, touch, grab, travel) => {
     const origin = bandRect.current ?? domElement(bandView.current)?.getBoundingClientRect()
     const x = clientX - (origin?.left ?? 0)
@@ -208,8 +213,11 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     }
     const placedBy = seats.find(s => s.id === grab.seat)?.chips.find(c => c.key === grab.chip)?.placedBy
     if (placedBy !== undefined && typeof to === 'string' && to !== velvet) onMoveReminder?.(placedBy, to)
-  }, canDrag || arranging, () => {
+  }, canDrag || arranging || canHold, () => {
     bandRect.current = domElement(bandView.current)?.getBoundingClientRect()
+  }, grab => {
+    setContextSeat(undefined)
+    onAddReminder?.(grab.seat)
   })
   useEffect(() => { if (!lifted) bandRect.current = undefined }, [lifted])
   const liftedSeat = lifted && lifted.grab.chip === undefined ? lifted.grab.seat : undefined
