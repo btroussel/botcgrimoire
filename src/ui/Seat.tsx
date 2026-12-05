@@ -232,7 +232,8 @@ export const Seat = ({
       onPointerEnter={event => { if (event.nativeEvent.pointerType === 'mouse') setBadgeShown.current?.(true) }}
       onPointerLeave={() => setBadgeShown.current?.(false)}>
       {pickable && !selected && !quietPick ? <AvailableRing size={size} /> : null}
-      <div ref={disc} style={{ width: size, height: size }}>
+      {/* Tagged so the board can tell a press on the token from one on its reminders or plus. */}
+      <div ref={disc} data-seat-disc style={{ width: size, height: size }}>
       <Token
         size={size}
         printName

@@ -92,4 +92,28 @@ test.describe('on a phone', () => {
     await moved.tap()
     await expect(seats.locator('[data-chip]')).toHaveCount(0)
   })
+
+  test('a long press on a token opens its reminders, while a tap still opens its menu', async ({ page, context }) => {
+    const session = await context.newCDPSession(page)
+    const touch = (type, at) => session.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at.x, y: at.y }] : [] })
+    const seats = await openBoard(page)
+    const token = seats.nth(2).getByRole('button').first()
+    const at = centre(await token.boundingBox())
+    const menu = page.getByRole('group', { name: 'Seat 3', exact: true })
+
+    await touch('touchStart', at)
+    await page.waitForTimeout(600)
+    await touch('touchEnd')
+    const picker = page.getByRole('dialog')
+    await expect(picker).toBeVisible()
+    // The release that ends the press opens no menu under the drawer.
+    await expect(menu).toHaveCount(0)
+    await picker.getByRole('button', { name: /, / }).first().click()
+    await expect(picker).toHaveCount(0)
+    await expect(seats.nth(2).locator('[data-chip]')).toHaveCount(1)
+
+    await token.tap()
+    await expect(menu).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
 })
