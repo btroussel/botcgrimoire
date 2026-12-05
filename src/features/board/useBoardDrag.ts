@@ -4,7 +4,8 @@
 // once it has moved a few pixels. While a piece is lifted the board holds still and the ring names
 // the target under it. Letting go anywhere else, a second finger or Escape puts it back.
 // The ring says what a press picked up from the element under it, so one set of handlers on the
-// ring serves every piece.
+// ring serves every piece. A press the ring marks as a hold lifts nothing: a touch long press on it
+// acts once, through `onHold`, and the tap it would otherwise end in is dropped.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { HTMLAttributes } from 'react'
 
@@ -14,6 +15,7 @@ import type { SeatId } from '../../engine'
 export interface Grab {
   readonly seat: SeatId
   readonly chip?: string
+  readonly hold?: true // a touch long press acts on the seat instead of lifting it
 }
 
 export interface DragPoint<T> {
@@ -37,6 +39,7 @@ interface Press {
   last: { x: number; y: number }
   timer?: ReturnType<typeof setTimeout>
   lifted?: true
+  held?: true
 }
 
 const hold = 400 // ms, near the platforms' own long press
@@ -51,6 +54,7 @@ export const useBoardDrag = <T extends string | number>(
   onDrop: (grab: Grab, to: T, at: { readonly x: number; readonly y: number }) => void,
   enabled: boolean,
   onLift?: () => void,
+  onHold?: (grab: Grab) => void,
 ) => {
   const [lifted, setLifted] = useState<Lifted<T>>()
   const root = useRef<HTMLDivElement>(null)
@@ -62,8 +66,8 @@ export const useBoardDrag = <T extends string | number>(
   // The click that follows a drag belongs to nothing it landed on: it would take a reminder off,
   // pick a seat or end the arrangement.
   const swallowClick = useRef(false)
-  const latest = useRef({ grab, locate, onDrop, onLift })
-  useLayoutEffect(() => { latest.current = { grab, locate, onDrop, onLift } })
+  const latest = useRef({ grab, locate, onDrop, onLift, onHold })
+  useLayoutEffect(() => { latest.current = { grab, locate, onDrop, onLift, onHold } })
 
   const cancelFrame = () => {
     if (frame.current !== undefined) cancelAnimationFrame(frame.current)
@@ -87,6 +91,12 @@ export const useBoardDrag = <T extends string | number>(
     try { root.current?.setPointerCapture(p.pointer) } catch { /* the pointer has already gone */ }
     setLifted({ grab: p.grab, target: undefined, touch: p.touch })
     follow(p.last.x, p.last.y)
+  }
+  // The press stays until the finger lifts, so the browser's long-press menu is still held off.
+  const holdDown = (p: Press) => {
+    p.held = true
+    swallowClick.current = true
+    latest.current.onHold?.(p.grab)
   }
   const end = (drop: boolean) => {
     cancelFrame()
@@ -171,16 +181,17 @@ export const useBoardDrag = <T extends string | number>(
     onPointerDown: event => {
       if (press.current || !enabled || !event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) return
       const grabbed = latest.current.grab(event.target)
-      if (!grabbed) return
+      const touch = event.pointerType !== 'mouse'
+      if (!grabbed || (grabbed.hold && !touch)) return
       const x = event.clientX
       const y = event.clientY
-      const p: Press = { pointer: event.pointerId, grab: grabbed, x, y, touch: event.pointerType !== 'mouse', last: { x, y } }
-      if (p.touch) p.timer = setTimeout(() => { if (press.current === p) lift(p) }, hold)
+      const p: Press = { pointer: event.pointerId, grab: grabbed, x, y, touch, last: { x, y } }
+      if (p.touch) p.timer = setTimeout(() => { if (press.current === p) { if (p.grab.hold) holdDown(p); else lift(p) } }, hold)
       press.current = p
     },
     onPointerMove: event => {
       const p = press.current
-      if (!p || event.pointerId !== p.pointer) return
+      if (!p || event.pointerId !== p.pointer || p.held) return
       if (p.lifted) {
         pendingMove.current = { x: event.clientX, y: event.clientY }
         if (frame.current === undefined) {
