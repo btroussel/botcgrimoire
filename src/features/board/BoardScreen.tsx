@@ -54,6 +54,8 @@ import { useEdits } from './useEdits'
 import { EndGame } from './EndGame'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { watchSpectators } from '../../store/spectators'
+import type { GameId } from '../../store'
+import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 
@@ -103,6 +105,11 @@ export const BoardScreen = (props: BoardScreenProps) => (
 const Board = ({ id, replay = false, openSetup = false, deal = false, panels, timer, History }: BoardScreenProps) => {
   const [historyOpen, setHistoryOpen] = useState(false)
   const b = useBoard(id, replay, historyOpen)
+  // The town shared with other screens follows the game for as long as the board is open.
+  const share = useTownShare(id as GameId)
+  const shared = share.town !== undefined
+  const [shareOpen, setShareOpen] = useState(false)
+  const openShare = useCallback(() => setShareOpen(true), [])
   const e = useEdits()
   const interaction = useBoardInteraction()
   const insets = useSafeAreaInsets()
@@ -262,7 +269,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     const stop = watchSpectators(id, setWatched)
     return () => { stop(); setWatched(false) }
   }, [id, over])
-  const revealing = over && watched
+  // Screens following a shared town are watching too.
+  const revealing = over && (watched || shared)
   const resultRoom = useMemo(() => revealing ? { width: actionsRoom.width, height: actionsRoom.height + revealHintRoom } : actionsRoom, [revealing])
   const actionsCentred = useMemo(() => over && !!winner && !phone
     && fitsUnder(centreBoxes(placed(opened.ring), seatMetrics, resultWidth), resultRoom), [over, winner, phone, placed, opened, resultRoom])
@@ -408,7 +416,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
-    onSpectators={secondWindow ? openSpectators : undefined} over={over} onReveal={revealRest} revealed={unrevealed.length === 0}
+    onSpectators={secondWindow ? openSpectators : undefined} onShareTown={live ? openShare : undefined} sharing={shared}
+    over={over} onReveal={revealRest} revealed={unrevealed.length === 0}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
   const actions = <GameOverActions t={t} hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
@@ -532,8 +541,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}
         {/* A finished game offers what it has under the result. Its corner keeps More only where a
-            spectator view can be had or is open, for that view and its reveal. */}
-        {live && (!over || secondWindow || watched) ? <View onLayout={event => {
+            spectator view can be had or is open, or the town is shared, for those and the reveal. */}
+        {live && (!over || secondWindow || watched || shared) ? <View onLayout={event => {
           const { width, height } = event.nativeEvent.layout
           setToolbarSize(sameSize({ width, height }))
         }}
@@ -567,6 +576,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <BluffPicker board={board} bluffs={view.bluffs} canEdit={live} showFirst={bluffsToShow} visible={bluffsOpen} onClose={closeBluffs} />
         <LooseCharacters board={board} disabled={b.lookingBack} visible={looseOpen} onClose={closeLoose} />
         <History visible={historyOpen && live} chapters={b.chapters} onClose={closeHistory} />
+        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} t={t} onClose={() => setShareOpen(false)} />
         <EndGame visible={endOpen} t={t} window={window}
           onClose={() => setEndOpen(false)} onEnd={winner => {
             if (b.lookingBack || over) return

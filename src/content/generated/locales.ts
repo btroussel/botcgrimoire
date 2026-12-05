@@ -7,6 +7,7 @@ import en_home from '../locales/en/home.json'
 import en_night from '../locales/en/night.json'
 import en_scripts from '../locales/en/scripts.json'
 import en_setup from '../locales/en/setup.json'
+import en_town from '../locales/en/town.json'
 
 export type UiPlural = Readonly<Partial<Record<Intl.LDMLPluralRule, string>>> & { readonly other: string }
 export type UiArea = Readonly<Record<string, string | UiPlural>>
@@ -59,7 +60,7 @@ export const appNames: Readonly<Record<GeneratedLocale, string>> = {
 
 export const defaultSeatTemplates: readonly string[] = ["Seient {n}","Sitz {n}","Seat {n}","Asiento {n}","Place {n}","{n}. hely","Sete {n}","Miejsce {n}","Paikka {n}","Plats {n}","Место {n}","ที่นั่ง {n}","{n}번 자리","座席{n}","{n} 号座位"]
 
-export const englishUi: UiBundle = { board: en_board, common: en_common, day: en_day, history: en_history, home: en_home, night: en_night, scripts: en_scripts, setup: en_setup }
+export const englishUi: UiBundle = { board: en_board, common: en_common, day: en_day, history: en_history, home: en_home, night: en_night, scripts: en_scripts, setup: en_setup, town: en_town }
 
 export const localeLoaders: Readonly<Record<Exclude<GeneratedLocale, 'en'>, () => Promise<LocaleChunk>>> = {
   "ca": () => import('./locale-ca'),

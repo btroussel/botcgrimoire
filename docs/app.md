@@ -36,6 +36,7 @@ features.
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
 | `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#script=` link opens its script |
 | `/settings` | `settings` | Language, grimoire colour, feedback and About |
+| `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the page asks for it |
 
 ## The Storyteller's path
 
@@ -294,8 +295,26 @@ controls, records no play time and never writes, so it can never put an older co
 
 A player's view, at `?view=player1` for the first seat round the ring, is the spectator view with
 that player's own token turned up as they believe it and a ring round their seat. No menu opens
-it yet: it shows on the Storyteller's device, where a player has no use for it, and waits for a
-player's own device to reach it.
+it on the Storyteller's device, where a player has no use for it: a player's own device reaches
+it through the shared town.
+
+### The shared town
+
+Share the town, in More beside Spectator view, works on any device and puts the spectator view
+on other screens ([Model](model.md#the-shared-town)). Its window says what leaves the device
+before Share starts it, then shows the town's code, a QR code and the link, how many screens
+follow, the seats players hold with whether each is connected and a way to free one, and Stop
+sharing behind a confirm. The code is kept with the game on the device, so a reload or the next
+evening shares under the same code and the players' screens follow on. The town is sent while the
+board is open, whatever the Storyteller looks at in it, replay included: it always shows the game
+as it stands. Leaving the board leaves the other screens on the last town they had.
+
+`/town` opens the town on any screen. A screen asked once whether it holds a seat or only watches,
+and it remembers the answer for that code. The page draws the town as the spectator window does,
+with a bar at its foot: Home, the seat, and the script on parchment. A player who holds a seat
+sees their own token with a ring round it. A tap on a seat opens notes on it: a few words, and for
+a token face down, the character the player thinks it is. Both stay on that device. The page
+connects again by itself after a drop and says so meanwhile.
 
 ## Saved games and replay
 
@@ -437,7 +456,7 @@ and no account. Installing is left to the browser's own controls.
 
 The app checks for an update on launch, when it becomes visible and every minute while visible.
 A fully downloaded build waits, with no prompt, until a window of the app is hidden or not on a
-game, then takes over and refreshes every open window. Every edit is already saved, but a reload in
+game or a shared town, then takes over and refreshes every open window. Every edit is already saved, but a reload in
 the middle of a game would close a card being shown to a player or an open sheet. A second window
 open beside the game can still let the build in. A failed download keeps the current build.
 [Store](store.md#offline-build-recovery) owns caches and recovery.

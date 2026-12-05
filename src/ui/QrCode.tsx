@@ -1,11 +1,11 @@
-// A share link as a QR code (docs/app.md, Scripts). Black on white in every theme, since a
+// A link as a QR code, for a script to share or a town to join (docs/app.md). Black on white in every theme, since a
 // camera reads contrast, with the four-module quiet zone the standard asks for. Drawn as plain
 // SVG: crisp edges keep the joins between modules from showing as faint lines when scaled.
 import { encodeQR } from 'qr'
 import { memo, useMemo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import { palette, radius, type } from '../../ui/theme'
+import { palette, radius, type } from './theme'
 
 export type QrModules = readonly (readonly boolean[])[]
 
