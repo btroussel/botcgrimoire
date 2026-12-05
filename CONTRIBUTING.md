@@ -18,7 +18,8 @@ so a pull request that crosses one won't be merged.
 - Web only: the app installs from the browser, with no app store builds.
 - Clearly unofficial: nothing that could pass for a TPI product.
 - Offline and private: a game never needs the network, so no requests to other sites, external
-  scripts or analytics.
+  scripts or analytics. Sharing the town, which the Storyteller starts, talks only to the app's
+  own origin.
 
 Open an issue first for a bigger change, a new dependency, font or large image, or anything that
 touches the lockfile or `.github/workflows/`. Merging to `main` deploys the site, so those get a

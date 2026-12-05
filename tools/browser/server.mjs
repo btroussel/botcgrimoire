@@ -1,13 +1,14 @@
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
+import { connect } from 'node:net'
 
 const { createTestHarness } = createRequire(import.meta.url)('wrangler')
 
 // Run the production routing rules. Only the worker script varies between test releases;
 // a proxy is needed because browsers fetch worker updates outside Playwright's routing.
 const host = createTestHarness({ workers: [{ configPath: './wrangler.jsonc' }] })
-await host.listen()
+const { url: harness } = await host.listen()
 const original = await readFile(new URL('../../dist/sw.js', import.meta.url), 'utf8')
 let release = 'v1'
 const server = createServer(async (request, response) => {
@@ -40,6 +41,21 @@ const server = createServer(async (request, response) => {
     console.error(error)
     response.writeHead(500); response.end(String(error))
   }
+})
+// The shared town's sockets go straight through to the harness, which runs the relay's Durable
+// Object as production does.
+server.on('upgrade', (request, socket, head) => {
+  const upstream = connect(Number(harness.port), harness.hostname, () => {
+    const lines = [`${request.method} ${request.url} HTTP/1.1`]
+    for (let i = 0; i < request.rawHeaders.length; i += 2) lines.push(`${request.rawHeaders[i]}: ${request.rawHeaders[i + 1]}`)
+    upstream.write(`${lines.join('\r\n')}\r\n\r\n`)
+    if (head.length > 0) upstream.write(head)
+    upstream.pipe(socket)
+    socket.pipe(upstream)
+  })
+  const drop = () => { upstream.destroy(); socket.destroy() }
+  upstream.on('error', drop)
+  socket.on('error', drop)
 })
 server.listen(4173, '127.0.0.1')
 const stop = async () => { server.closeAllConnections(); server.close(); await host.close() }

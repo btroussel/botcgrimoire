@@ -42,5 +42,7 @@ module.exports = defineConfig([
       globals: { Buffer: 'readonly', process: 'readonly', console: 'readonly', URL: 'readonly', __dirname: 'readonly', require: 'readonly', module: 'writable' },
     },
   },
+  // The relay runs on Cloudflare's runtime, which provides its own modules.
+  { files: ['worker/**/*.ts'], rules: { 'import/no-unresolved': ['error', { ignore: ['^cloudflare:'] }] } },
   ...layering,
 ])

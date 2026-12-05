@@ -52,6 +52,13 @@ export const announcedLife = (g: Grimoire, log: readonly Event[]): ReadonlyMap<S
   }))
 }
 
+// After the ending the deaths and ghost votes stay as the game left them, so the table reads
+// who was alive at the end while the tokens are turned up.
+const withLife = (seat: SeatView, life: ReturnType<typeof announcedLife>): SeatView => {
+  const known = life.get(seat.id)
+  return known ? { ...seat, dead: !known.alive, ghostVote: known.ghostVote } : seat
+}
+
 const isTraveller = (g: Grimoire, id: SeatId): boolean => {
   const seat = g.seats.find(each => each.id === id)
   return !!seat && !seat.shown && !isEmptySeat(seat.character) && character(seat.character).team === 'traveller'
@@ -74,15 +81,26 @@ export const spectatorSeats = (g: Grimoire, log: readonly Event[], seats: readon
   const over = g.clock.phase === 'over'
   const life = announcedLife(g, log)
   return seats.map(each => {
-    const known = life.get(each.id)
-    // After the ending the deaths and ghost votes stay as the game left them, so the table reads
-    // who was alive at the end while the tokens are turned up.
-    const seat = known ? { ...each, dead: !known.alive, ghostVote: known.ghostVote } : each
+    const seat = withLife(each, life)
     if (over && revealed.includes(seat.id)) return faceUp(seat)
     if (seat.id === player) return ownToken(g, seat)
     if (isTraveller(g, seat.id)) return { ...publicFacts(seat), faceDown: false, character: seat.character, characterName: seat.characterName, veiled: true }
     return publicFacts(seat)
   })
+}
+
+// Every player's own token, by seat, as `spectatorSeats` turns it up for that player alone: what a
+// shared town sends to the one screen holding the seat. A seat with nothing to show its player, or
+// already turned up for everyone after the ending, has none.
+export const playerTokens = (g: Grimoire, log: readonly Event[], seats: readonly SeatView[], revealed: readonly SeatId[]):
+  ReadonlyMap<SeatId, SeatView> => {
+  const over = g.clock.phase === 'over'
+  const life = announcedLife(g, log)
+  return new Map(seats.flatMap(each => {
+    if (over && revealed.includes(each.id)) return []
+    const own = ownToken(g, withLife(each, life))
+    return own.faceDown ? [] : [[each.id, own] as const]
+  }))
 }
 
 export interface PublicVote {

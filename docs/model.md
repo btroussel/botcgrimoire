@@ -48,7 +48,9 @@ for new edits.
 ## One offline device
 
 A game needs no account, server or network, and a future account stays optional for play. The
-Storyteller is the only user: the event audience field is metadata, not access control.
+Storyteller is the only user: the event audience field is metadata, not access control. Sharing
+the town is the one use of the network, and it is optional and one way: the Storyteller's device
+sends, other screens follow, and the game never waits on it.
 
 ## The spectator view
 
@@ -79,8 +81,35 @@ One player's view is the same allowlist with one addition, their own token as th
 a Drunk sees the character they were shown, and a Lunatic or a Marionette the side they think
 they are on, as on the draw and the cards. It adds nothing else. What a player is told at night
 is not recorded, every event's audience is the Storyteller, and who else is evil is for the
-Storyteller to tell, so none of that can show. It is a window on the Storyteller's device like
-the spectators', reached by its address alone until a player's own device can open it.
+Storyteller to tell, so none of that can show. On the Storyteller's device it is a window like
+the spectators', reached by its address alone; a player's own device gets it through the shared
+town.
+
+## The shared town
+
+Sharing the town puts the spectator view on other devices: a television, a laptop, each
+player's phone over a video call. The Storyteller's device builds the same view the spectator
+window draws, from the same allowlist, and sends it to a relay; a screen with the town's code
+draws what the relay hands on. So no device but the Storyteller's ever holds a fact the table may
+not see, and a screen that only receives has nothing hidden to read.
+
+- Each player's own token travels apart from the town, keyed by seat, and the relay hands it only
+  to the screen that claimed that seat. The relay holds what the table may see plus those tokens:
+  never a character, side, reminder or note the Storyteller's board alone shows.
+- The relay is a Cloudflare Durable Object for each code, served from the app's own origin. It
+  keeps the last script, view and tokens it was sent, so a late screen is caught up at once, and
+  passes them on as it got them without reading them. A town nobody pushes to for 12 hours, or
+  one the Storyteller stops sharing, is forgotten.
+- The code is the table's, read off a screen and typed on a phone: six characters with no 0, O, 1,
+  I or L. The first device to push to it with its secret owns it. Anyone with the code can watch
+  and claim a seat nobody holds yet, with a key their device keeps, so a reload sits them back
+  down; a held seat stays theirs until the Storyteller frees it. The Storyteller sees which seats
+  are held and whether each screen is connected.
+- Nothing comes back. A screen only says it watches, claims a seat or leaves one. A player's
+  notes and the characters they guess for other seats stay on their device, drawn in grey like a
+  Traveller's art so a guess never reads as a token the Storyteller turned up.
+- A clock in a view is a reading when it was made, and the relay adds how long ago that was, so
+  another device's clock never has to agree with the Storyteller's.
 
 ## Boundaries
 

@@ -56,6 +56,8 @@ export const MenuItem = ({ icon, label, onPress, disabled = false, armed = false
 // Opens a menu against the edge of its control nearest the board's centre: below a
 // toolbar button, above the status plaque. Both align to the control's right edge; a control at
 // the left of its page, as the logo on a script being composed, takes the menu from its left edge.
+// A menu that would not fit under its control on a short window rises over it, as far as the top
+// edge, so every row shows without scrolling the menu.
 export const togglePopover = (popup: HTMLDivElement | null, anchorElement: HTMLDivElement | null,
   { above = false, left = false, reduced }: { readonly above?: boolean; readonly left?: boolean; readonly reduced: boolean }) => {
   const anchor = anchorElement?.getBoundingClientRect()
@@ -67,6 +69,11 @@ export const togglePopover = (popup: HTMLDivElement | null, anchorElement: HTMLD
   popup.style.bottom = above ? `${window.innerHeight - anchor.top + space.xs}px` : 'auto'
   popup.style.maxHeight = `${Math.max(touch, (above ? anchor.top : window.innerHeight - anchor.bottom) - 2 * space.xs)}px`
   popup.showPopover()
+  const room = window.innerHeight - 2 * space.xs
+  if (!above && popup.scrollHeight > popup.clientHeight) {
+    popup.style.maxHeight = `${room}px`
+    popup.style.top = `${Math.max(space.xs, window.innerHeight - space.xs - Math.min(room, popup.scrollHeight))}px`
+  }
   const offset = above ? 'translateY(4px)' : 'translateY(-4px)'
   popup.animate?.(reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: offset }, { opacity: 1, transform: 'none' }],
     { duration: durationFor(motion.duration.mark, reduced, true), easing: motion.css.ease })
