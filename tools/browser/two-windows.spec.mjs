@@ -109,7 +109,8 @@ test('a deal in a window that never heard of an edit is dropped whole, then made
   await deaf.getByRole('button', { name: 'Setup', exact: true }).click()
   await deaf.getByRole('button', { name: 'Deal at random', exact: true }).click()
   await expect(seat(deaf, 0)).toHaveAttribute('aria-label', /^Ana, (?!no character)/)
-  await expect.poll(() => lastStored(deaf)).toMatchObject({ kind: 'setCharacter' })
+  // The last seat's token ends the deal, or its reminder when the shuffle dealt that seat the Drunk.
+  await expect.poll(async () => (await lastStored(deaf))?.kind).toMatch(/^(setCharacter|placeToken)$/)
   await reload(deaf)
   await expect(seat(deaf, 0)).toHaveAttribute('aria-label', /^Ana, (?!no character)/)
   await deaf.close()
