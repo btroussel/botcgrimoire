@@ -24,6 +24,7 @@ import { Appear } from '../../ui/Appear'
 import { Token } from '../../ui/Token'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { domElement } from '../../ui/focus'
+import { freeKey, letter } from '../../ui/keys'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { ReminderChip } from '../../ui/ReminderChip'
 import { reminderSize } from '../../ui/reminderStack'
@@ -51,6 +52,10 @@ import { CountStart } from './CountStart'
 import { edits, insertionMoves } from './seat'
 import { useEdits } from './useEdits'
 import { useBoardDrag } from './useBoardDrag'
+import { boardKeys } from './shortcuts'
+
+// The keys that go round the ring, clockwise for the next seat.
+const ringSteps: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowUp: -1, '[': -1, ArrowRight: 1, ArrowDown: 1, ']': 1 }
 
 interface Tracked {
   readonly empty: ReadonlyMap<string, boolean> // by seat id, as of the last change
@@ -319,6 +324,45 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
       onDone: of => latest.current.nominate?.(by, of),
     })
   }
+  // The ring's keys (docs/ui.md#keyboard). The arrows go round the ring from the seat that has the
+  // focus, and [ and ] also start from outside it. A letter acts on the focused seat as its menu
+  // would, and only when the menu would be offered: not while the ring answers a pick or arranges.
+  const seatKey = useRef<(key: string, seatId: SeatId) => boolean>(() => false)
+  useLayoutEffect(() => {
+    seatKey.current = (key, seatId) => {
+      const seat = seats.find(s => s.id === seatId)
+      if (!seat || readOnly || pick || action || onGap || onArrangeDone) return false
+      const act = (run: (() => void) | undefined) => { if (!run) return false; closeContext(); run(); return true }
+      switch (key) {
+        case boardKeys.reminder: return act(onAddReminder && (() => onAddReminder(seatId)))
+        case boardKeys.character: return act(() => { setDialog({ seatId, kind: 'character' }); setDialogOpen(true) })
+        case boardKeys.alignment: return act(() => e.append(edits.setAlignment(seatId, seat.alignment === 'good' ? 'evil' : 'good')))
+        case boardKeys.life: return act(seatsFixed ? undefined : () => e.append(seat.dead ? edits.revive(seatId) : edits.kill(seatId)))
+        case boardKeys.ghostVote: return act(seatsFixed || !seat.dead ? undefined : () => e.append(edits.setGhostVote(seatId, !seat.ghostVote)))
+        case boardKeys.nominate: return act(interaction.nominate && (() => startNomination(seatId)))
+        default: return false
+      }
+    }
+  })
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      const ring = root.current
+      if (!ring || !freeKey(event)) return
+      const seatNodes = Array.from(ring.querySelectorAll<HTMLElement>('[data-seat-context-target]'))
+      const at = seatNodes.findIndex(node => node.contains(document.activeElement))
+      const step = ringSteps[event.key]
+      if (step !== undefined && !event.shiftKey && seatNodes.length > 0 && (at >= 0 || !event.key.startsWith('Arrow'))) {
+        event.preventDefault()
+        const next = at < 0 ? (step > 0 ? 0 : seatNodes.length - 1) : (at + step + seatNodes.length) % seatNodes.length
+        seatNodes[next]?.querySelector<HTMLElement>('[role="button"]')?.focus()
+        return
+      }
+      const seatId = seatNodes[at]?.getAttribute('data-seat-context-target') as SeatId | null | undefined
+      if (seatId && seatKey.current(letter(event), seatId)) event.preventDefault()
+    }
+    document.addEventListener('keydown', press)
+    return () => document.removeEventListener('keydown', press)
+  }, [root])
   const handlers = useMemo<SeatHandlers>(() => ({
     tap: (seatId, allowed) => latest.current.tapSeat(seatId, allowed),
     openMenu: seatId => setContextSeat(seatId),

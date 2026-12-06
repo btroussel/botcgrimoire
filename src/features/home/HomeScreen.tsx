@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useId, useEffect, useRef, useState } from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { CharacterId } from '../../content'
@@ -205,11 +205,15 @@ interface NavItemProps {
 const NavItem = memo(function NavItem({ icon, title, hint, onPress, divided, compact, dense, dialog }: NavItemProps) {
   const p = palette
   const focusVisible = useFocusVisible()
+  // The title names the row and the hint describes it: read as one name, the hint would bury the
+  // title a voice command says.
+  const hintId = useId()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
       aria-haspopup={dialog ? 'dialog' : undefined}
+      aria-describedby={compact ? undefined : hintId}
       onPress={onPress}
       style={(state) => [
         styles.navItem,
@@ -223,7 +227,7 @@ const NavItem = memo(function NavItem({ icon, title, hint, onPress, divided, com
       <View style={styles.heroIcon}><Icon name={icon} color={p.accent} /></View>
       <View style={styles.navText}>
         <Text style={[type.display.title, { color: p.text }]}>{title}</Text>
-        {compact ? null : <Text style={[type.text.small, { color: p.muted }]}>{hint}</Text>}
+        {compact ? null : <Text id={hintId} style={[type.text.small, { color: p.muted }]}>{hint}</Text>}
       </View>
       <Icon name="chevronRight" color={p.muted} size={20} />
     </Pressable>

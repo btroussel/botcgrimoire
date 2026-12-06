@@ -49,6 +49,9 @@ is read from the brackets.
 - Keyboard focus always shows: a brass outline on felt, an ink outline on paper.
 - Escape closes only the topmost layer.
 - Icon buttons carry a translated name, for hover and for screen readers.
+- A control's name holds the words it shows, so a voice command that says them reaches it. Lines
+  that only describe it, such as a row's hint under its title, are its description instead.
+- Each page's content sits in one `main` landmark, and a menu that opens names itself as a group.
 - Selection never relies on colour alone: a selected token gets a check as well as an outline.
 - A choice among a few options is a set of native radios under a group label, one tab stop.
 - A field keeps a visible label, which the heading right above it can be. The one exception is a
@@ -137,6 +140,24 @@ and search engines ([App](app.md#search-and-sharing)).
 
 The app is meant to run installed or full screen, since the browser bars take space the board needs.
 It lays out from the safe area. [App](app.md#offline-and-installation) owns installation.
+
+## Keyboard
+
+Every action is still a tap; keys are a faster way in for a Storyteller at a laptop. `?` opens a
+help window that lists them, and More offers it where there is a mouse or trackpad, never on a
+phone with a touch screen alone. The list in `features/board/shortcuts.ts` is the one place the
+keys are named, so the help never promises a key that does nothing.
+
+- A key is a single letter, the same on every layout and in every language: a key named after a
+  translated word would move with the language. The reference's tabs are digits read by their
+  place on the key row, since a French keyboard types `&` for 1 without Shift.
+- A key never acts while a field has the focus, under Ctrl, Cmd or Alt, which belong to the
+  browser, or under a window or open menu, which keeps its own keys. A held key does not repeat.
+- Each piece listens for the keys of its own actions: the board for the reference, the eye and the
+  bluffs, the toolbar for More, the plaque for P, the ring for the seats, the day's timer for T and
+  the vote for its arrows. The vote hears its arrows before the ring does.
+- A letter on a seat does what the seat's menu would, and only when the menu would offer it. P is a
+  press on the plaque, so a night still takes the menu's second step to reach day.
 
 ## Tokens and art
 

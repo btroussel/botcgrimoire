@@ -1,11 +1,13 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
 import { Clock } from './Clock'
 import type { ClockProps } from './Clock'
+import { freeKey, letter } from '../../ui/keys'
 import { useReducedMotion } from '../../ui/motion'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 import { palette, space, type } from '../../ui/theme'
+import { boardKeys } from './shortcuts'
 
 // The status plaque is the phase control: the reading of where the game stands is what the
 // Storyteller taps, at the thumb end of a phone. Night still takes two taps to reach day, so a
@@ -29,13 +31,32 @@ export const PhasePlaque = memo(function PhasePlaque({ t, clock, onPhase, onStar
     anchor.current?.querySelector<HTMLButtonElement>('[role="button"]')?.focus()
     onStartDay?.()
   }
+  // P is a press on the plaque, so a night still takes the menu's second step to reach day.
+  const press = useRef(() => {})
+  useLayoutEffect(() => {
+    press.current = () => {
+      if (onStartDay) {
+        togglePopover(menu.current, anchor.current, { above: true, reduced })
+        menu.current?.querySelector<HTMLElement>('[role="button"]')?.focus()
+      } else onPhase?.()
+    }
+  })
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (letter(event) !== boardKeys.phase || !freeKey(event)) return
+      event.preventDefault()
+      press.current()
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [])
   return <>
     <div ref={anchor}>
       <Clock {...clock} {...(onStartDay || onPhase ? {
         onPress: () => onStartDay ? togglePopover(menu.current, anchor.current, { above: true, reduced }) : onPhase?.(),
         expanded: onStartDay ? menuOpen : windowOpen } : {})} />
     </div>
-    <div ref={menu} popover="auto" aria-label={clock.phase} className={menuClass}
+    <div ref={menu} popover="auto" role="group" aria-label={clock.phase} className={menuClass}
       onToggle={event => setMenuOpen(event.newState === 'open')} style={menuSurface(176)}>
       {onStartDay ? <>
         <View style={styles.deaths}>

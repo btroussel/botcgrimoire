@@ -112,7 +112,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
                 <div ref={trigger}>
                   <IconButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} surface="paper" />
                 </div>
-                <div ref={menu} popover="auto" aria-label={t('common.more')} className={menuClass} style={menuSurface(176)}>
+                <div ref={menu} popover="auto" role="group" aria-label={t('common.more')} className={menuClass} style={menuSurface(176)}>
                   {more.map(item => <MenuItem key={item.icon} icon={item.icon} label={item.label} onPress={() => choose(item.onPress)} />)}
                 </div>
               </> : more.map(item => <IconButton key={item.icon} icon={item.icon} label={item.label} onPress={item.onPress} surface="paper" />)}

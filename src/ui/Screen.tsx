@@ -47,7 +47,7 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
     <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, backgroundColor: p.felt, padding: surface === 'paper' ? pad : space.sm }]}>
       <PageVelvet />
       <PageEnter>
-      <View style={[styles.page, surface === 'paper' ? [styles.paperPage, { maxWidth: contentMax, backgroundColor: p.parchment }] : null]}>
+      <View role="main" style={[styles.page, surface === 'paper' ? [styles.paperPage, { maxWidth: contentMax, backgroundColor: p.parchment }] : null]}>
         {surface === 'paper' ? <PaperTexture radius={radius.tile} /> : null}
         {header}
         {scroll ? (

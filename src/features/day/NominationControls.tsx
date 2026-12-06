@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
 import { focusStyle, isFocused } from '../../ui/Button'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
+import { freeKey } from '../../ui/keys'
 import type { IconName } from '../../ui/icons'
 import { usePresence } from '../../ui/motion'
 import { motion, palette, radius, space, tabular, type, voteDock } from '../../ui/theme'
@@ -42,6 +43,20 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
     document.addEventListener('keydown', leave)
     return () => document.removeEventListener('keydown', leave)
   }, [onEscape])
+  // While the count runs, the left arrow answers no hand and the right arrow a hand up, the keys'
+  // own places. Heard before the ring's arrows, which would otherwise move between seats.
+  const answer = useRef<((up: boolean) => void) | undefined>(undefined)
+  useLayoutEffect(() => { answer.current = keys.kind === 'count' ? keys.onAnswer : undefined })
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      const up = event.key === 'ArrowRight' ? true : event.key === 'ArrowLeft' ? false : undefined
+      if (up === undefined || !answer.current || event.shiftKey || !freeKey(event)) return
+      event.preventDefault()
+      answer.current(up)
+    }
+    document.addEventListener('keydown', press, true)
+    return () => document.removeEventListener('keydown', press, true)
+  }, [])
   // The number turns brass once the hands reach the count that executes, so the table reads the
   // result before the skull lands.
   const reached = count >= thresholds.execute

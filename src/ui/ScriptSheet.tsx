@@ -148,7 +148,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
               </View>
             </Pressable>
             {logoField.own ? (
-              <div ref={logoMenu} popover="auto" aria-label={logoField.label} className={menuClass} style={menuSurface(176)}>
+              <div ref={logoMenu} popover="auto" role="group" aria-label={logoField.label} className={menuClass} style={menuSurface(176)}>
                 <MenuItem icon="edit" label={logoField.own.pick} onPress={() => fromLogoMenu(logoField.onPick)} />
                 <MenuItem icon="trash" label={logoField.own.remove} onPress={() => fromLogoMenu(logoField.own!.onRemove)} />
               </div>

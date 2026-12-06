@@ -1,18 +1,21 @@
-import { memo, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import type { Translate } from '../../content'
 import { EdgeButton } from '../../ui/EdgeButton'
 import type { IconName } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { hairline, palette, radius, shadows, space } from '../../ui/theme'
+import { freeKey, letter } from '../../ui/keys'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
+import { boardKeys } from './shortcuts'
 
-export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
+export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onShortcuts, onArrange,
   onLoose, looseDisabled, onHistory, historyDisabled, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome }: {
   readonly t: Translate
   readonly arranging: boolean
   readonly arrangeDisabled: boolean
   readonly onShow: () => void
+  readonly onShortcuts?: () => void // the keyboard's help, offered where there is a mouse or trackpad
   readonly onArrange: () => void
   readonly onLoose: () => void
   readonly looseDisabled: boolean
@@ -30,6 +33,20 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   const menu = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const reduced = useReducedMotion()
+  // M opens More and puts the focus on its first item, so the arrows and Enter go on from there.
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      if (letter(event) !== boardKeys.more || !freeKey(event)) return
+      event.preventDefault()
+      togglePopover(menu.current, trigger.current, { reduced })
+      menu.current?.querySelector<HTMLElement>('[role="button"]:not([disabled]):not([aria-disabled="true"])')?.focus()
+    }
+    document.addEventListener('keydown', press)
+    return () => document.removeEventListener('keydown', press)
+  }, [reduced])
+  // A keyboard comes with a mouse or a trackpad far more often than with a touch screen alone,
+  // and a phone's menu has no room for an item it cannot use.
+  const [keyboard] = useState(() => globalThis.matchMedia?.('(any-pointer: fine)').matches === true)
   const choose = (action: () => void) => {
     menu.current?.hidePopover()
     trigger.current?.querySelector<HTMLButtonElement>('[role="button"]')?.focus()
@@ -45,7 +62,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>
     </View>
-    <div ref={menu} popover="auto" aria-label={t('common.more')}
+    <div ref={menu} popover="auto" role="group" aria-label={t('common.more')}
       onToggle={(event) => setMenuOpen(event.newState === 'open')} className={menuClass} style={menuSurface(176)}>
       {over ? <>
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}
@@ -54,6 +71,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         {item({ icon: 'addSeat', label: t('board.arrangeSeats'), action: onArrange, disabled: arrangeDisabled, armed: arranging })}
         {item({ icon: 'add', label: t('board.looseTitle'), action: onLoose, disabled: looseDisabled })}
         {item({ icon: 'history', label: t('common.history'), action: onHistory, disabled: historyDisabled })}
+        {onShortcuts && keyboard ? item({ icon: 'letters', label: t('board.shortcutsTitle'), action: onShortcuts }) : null}
         {/* Opened once a game, so it stays out of the edge. */}
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}
         {/* Leaving the game sits apart from the tools for the board. */}
