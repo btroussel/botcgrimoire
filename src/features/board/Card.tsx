@@ -317,9 +317,11 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
 }
 
 // The two keyboards a note is typed from, one up at a time: native radios drawn as a switch of
-// two, so the pair is one tab stop and the arrows move between them. A checked radio fires no
-// change, so a second press on the one that is up is caught as a click and puts it away. From a
-// keyboard a checked radio sends no click either, so its Space and Enter are read as keys.
+// two, so the pair is one tab stop and the arrows move between them. Each half writes its word
+// beside its glyph: alone, the token glyph was too small and too strange to find at a table. A
+// checked radio fires no change, so a second press on the one that is up is caught as a click and
+// puts it away. From a keyboard a checked radio sends no click either, so its Space and Enter are
+// read as keys.
 const Keyboards = ({ up, labels, onUp }: { readonly up: Up; readonly labels: CardLabels; readonly onUp: (up: Up) => void }) => {
   const name = useId()
   const focusVisible = useFocusVisible()
@@ -329,9 +331,10 @@ const Keyboards = ({ up, labels, onUp }: { readonly up: Up; readonly labels: Car
       {([['letters', 'letters', labels.letters], ['tokens', 'token', labels.tokens]] as const).map(([on, icon, label]) => {
         const checked = up === on
         return (
-          <label key={icon} title={label} style={{
-            position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: touch, height: touch,
-            boxSizing: 'border-box', cursor: 'pointer', borderRadius: radius.control, borderStyle: 'solid', borderWidth: border,
+          <label key={icon} style={{
+            position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.sm,
+            minWidth: touch, height: keyboardHeight, paddingLeft: space.md, paddingRight: space.lg, boxSizing: 'border-box',
+            cursor: 'pointer', borderRadius: radius.control, borderStyle: 'solid', borderWidth: border,
             borderColor: checked ? palette.accent : 'transparent',
             ...(focused === on && focusVisible ? { outline: `${focusRing.width}px solid ${palette.accent}`, outlineOffset: focusRing.offset } : {}),
           }}>
@@ -343,12 +346,16 @@ const Keyboards = ({ up, labels, onUp }: { readonly up: Up; readonly labels: Car
               }}
               onFocus={() => setFocused(on)} onBlur={() => setFocused(undefined)} style={hiddenRadio} />
             <Icon name={icon} color={checked ? palette.accent : palette.text} />
+            {/* The press goes through the word to the label, as it does through the glyph. */}
+            <Text aria-hidden numberOfLines={1} style={[type.text.strong, { color: checked ? palette.accent : palette.text, pointerEvents: 'none' }]}>{label}</Text>
           </label>
         )
       })}
     </div>
   )
 }
+// A little over the touch target, so the pair with its words reads as the card's one control.
+const keyboardHeight = touch + space.xs
 const hiddenRadio = { position: 'absolute', width: 1, height: 1, opacity: 0, margin: 0 } as const
 
 // The note's field drawn as the card's words: the same face, size and centring. A copy of its
