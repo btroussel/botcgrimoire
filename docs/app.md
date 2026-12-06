@@ -323,11 +323,12 @@ seats no screen holds, asks the name again before the token shows, with a field 
 may type their own name for the seat, which renames it on the Storyteller's board. From then on
 that screen has no way to another seat: a player who could change seats could look at every token in turn.
 Only the Storyteller frees a seat, from the sharing window, and a screen that only watches may
-still sit later. The page draws the town as the spectator window does, with Home in the
-Storyteller's top right corner, beside the seat chooser while the screen only watches, and the
-Storyteller's reference at the right edge. The reference lists the whole script with no In play filter, since nobody but
-the Storyteller knows what is in play, and names beside a row only the seats that screen has seen
-turned up. A player who holds a seat sees their own token with a ring round it.
+still sit later. The page draws the town as the spectator window does, with the Storyteller's top
+right corner holding Show a card and Home, and between them the seat chooser while the screen only
+watches, and the Storyteller's reference at the right edge. The reference lists the whole script
+with no In play filter, since nobody but the Storyteller knows what is in play, and names beside a
+row only the seats that screen has seen turned up. A player who holds a seat sees their own token
+with a ring round it.
 
 The ring on that page is the player's own grimoire of the town, worked as the Storyteller works
 the board: the same seat menu, character picker, reminder picker, notes, long press and drag. The
@@ -337,6 +338,14 @@ down but the player's own. When the Storyteller adds, moves, renames, kills or r
 spends a ghost vote, turns a token up for everyone or moves the clock, the player's grimoire
 follows; anything else the player set stays as they set it. All of it stays on that device. The
 page connects again by itself after a drop and says so meanwhile.
+
+The corner also holds the Storyteller's eye, Show a card, on every screen that follows a town. It
+brings up the same card ([Board edits](#board-edits)) for that screen to show: a character chosen
+at night turned to the Storyteller, or a token or a few words turned to another player in private.
+It comes up blank with neither keyboard up, and takes typed words and the script's tokens as the
+Storyteller's does. It offers nothing written: the answers, the official phrases and a script's
+cards are the Storyteller's. Any token can go on it, so it proves nothing about the player holding
+it. Showing sends nothing and keeps nothing.
 
 ## Saved games and replay
 
