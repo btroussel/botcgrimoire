@@ -75,7 +75,11 @@ must not need the network or tell another server who is playing. An icon made in
 to its visible pixels, or a photo to a centred disc, then sized like the bundled icons.
 
 The schema lists a character's icons as its usual side then its flipped one, or for a Traveller
-unaligned, good and evil, and one icon serves every side. The editor writes a main icon and an
+unaligned, good and evil, and one icon serves every side, with one exception: a good character with
+no evil icon is drawn evil from a copy of its good one. The copy turns only the blue pixels red,
+through a colour table `tools/fit-evil-tint.mjs` learns from the official good and evil pairs, so
+gold, green or skin stay as drawn. It is made on a canvas when first needed and never saved, so the
+script keeps the icons its author gave it. The editor writes a main icon and an
 optional flipped one in that order. The board draws every Traveller good or evil, so a Traveller's
 main icon fills its first two places.
 
@@ -108,6 +112,8 @@ nothing to crop keeps upstream's bytes. Other art keeps its whole canvas, since 
 transparent area places its marks. `tools/normalize-character-art.mjs` runs the same filter on the
 icons in the tree, and running it twice changes nothing. Start an encoding change from upstream's
 originals, so the lossy step happens once. [UI](ui.md) owns how the art sits on a token.
+`tools/fit-evil-tint.mjs` relearns the homebrew evil tint from the pairs and writes
+`src/ui/evilTintTable.ts`; run it after a sync brings new art.
 
 ## Generated files
 

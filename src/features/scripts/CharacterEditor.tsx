@@ -16,8 +16,9 @@ import type { Listed } from '../../store/scriptSheet'
 import { sheetTeams, teamLabels } from '../../store/scriptSheet'
 import { usePhone } from '../../ui/breakpoint'
 import { Button, focusStyle, isFocused } from '../../ui/Button'
-import { CharacterIcon } from '../../ui/CharacterIcon'
+import { CharacterIcon, useEvilCopies } from '../../ui/CharacterIcon'
 import { Confirm } from '../../ui/Confirm'
+import { evilCopy } from '../../ui/evilTint'
 import { Field } from '../../ui/Field'
 import { useFocusVisible } from '../../ui/focus'
 import { hover } from '../../ui/hover'
@@ -117,11 +118,14 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
     }
   }
 
+  useEvilCopies()
   const image = shownImage(images.main)
+  // A good character with no evil image is drawn evil from a red copy of its main one, as on the board.
+  const tinted = own === 'good' && images.flipped === undefined && image !== undefined
   // The character's art at any size: its own image, or its team's icon until it has one. On the
   // other side, its image for that side, or the main one, as the board falls back.
   const art = (size: number, side?: Alignment) => {
-    const uri = side ? shownImage(images.flipped ?? images.main) : image
+    const uri = !side ? image : tinted ? (evilCopy(image)?.uri ?? image) : shownImage(images.flipped ?? images.main)
     return uri
       ? <img src={uri} alt="" draggable={false} width={size} height={size} style={{ width: size, height: size, objectFit: 'contain' }} />
       : <CharacterIcon id="" team={draft.team} size={size} {...(side ? { tint: side } : {})} />
@@ -160,7 +164,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
                     ? <Button label={t('scripts.useSameImage')} onPress={() => set({ image: images.main })} variant="text" surface="paper" />
                     : null}
                   {flipped !== undefined && images.flipped === undefined
-                    ? <Text style={[type.text.small, styles.centred, { color: palette.inkMuted }]}>{t('scripts.sameImageHint')}</Text>
+                    ? <Text style={[type.text.small, styles.centred, { color: palette.inkMuted }]}>{t(tinted ? 'scripts.tintedImageHint' : 'scripts.sameImageHint')}</Text>
                     : null}
                   {imageError ? <Text accessibilityRole="alert" style={[type.text.small, styles.centred, { color: palette.danger }]}>{t('scripts.imageUnreadable')}</Text> : null}
                 </div>

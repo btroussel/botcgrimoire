@@ -127,6 +127,7 @@
   "removeImages": "Elimina les dues imatges",
   "useSameImage": "Fes servir una imatge per als dos bàndols",
   "sameImageHint": "La mateixa imatge que l’altre bàndol. Toqueu la fitxa per a triar-ne una per a aquest bàndol.",
+  "tintedImageHint": "La imatge de l’altre bàndol, tornada vermella. Toqueu la fitxa per a triar-ne una per a aquest bàndol.",
   "imageUnreadable": "No s’ha pogut llegir aquesta imatge. Proveu amb un fitxer PNG, JPEG o WebP.",
   "doesNotWake": "No es desperta",
   "nightInstruction": "Instrucció per al narrador",

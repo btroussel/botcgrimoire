@@ -127,6 +127,7 @@
   "removeImages": "Mindkét kép eltávolítása",
   "useSameImage": "Egy kép mindkét oldalhoz",
   "sameImageHint": "Ugyanaz a kép, mint a másik oldalon. Koppints a jelölőre, hogy ennek az oldalnak saját képet válassz.",
+  "tintedImageHint": "A másik oldal képe, pirosra színezve. Koppints a jelölőre, hogy ennek az oldalnak saját képet válassz.",
   "imageUnreadable": "Ez a kép nem olvasható. Próbálj PNG, JPEG vagy WebP fájlt.",
   "doesNotWake": "Nem ébred fel",
   "nightInstruction": "Mesélői utasítás",

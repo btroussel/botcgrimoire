@@ -127,6 +127,7 @@
   "removeImages": "Beide Bilder entfernen",
   "useSameImage": "Ein Bild für beide Seiten",
   "sameImageHint": "Dasselbe Bild wie die andere Seite. Tippe auf das Plättchen, um eines für diese Seite zu wählen.",
+  "tintedImageHint": "Das Bild der anderen Seite, rot eingefärbt. Tippe auf das Plättchen, um eines für diese Seite zu wählen.",
   "imageUnreadable": "Das Bild konnte nicht gelesen werden. Versuche eine PNG-, JPEG- oder WebP-Datei.",
   "doesNotWake": "Erwacht nicht",
   "nightInstruction": "Anweisung für den Erzähler",

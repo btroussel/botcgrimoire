@@ -1,8 +1,10 @@
 // The character catalogue for the composer: beside the draft when both fit, and on a phone a
 // drawer at the foot of the draft (CatalogueDrawer) whose bar opens it and says what the script
 // still lacks. Homebrew characters sit among the official ones and have their own edition filter.
-// The team filter is a row of chips that carry each team's count, so what the script still lacks
-// shows while choosing, when the drawer at full height covers the sheet that says it. Writing a
+// The team and edition filters are two menus side by side under the search, so neither is cut off
+// in a narrow panel and both work the same by mouse, touch and keys. The team menu says the chosen
+// team's count, and its choices carry every team's, so what the script still lacks shows while
+// choosing, when the drawer at full height covers the sheet that says it. Writing a
 // new character waits at the end of the list and where a search found nothing, the moment it is
 // wanted.
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -74,7 +76,6 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   const [searchFocused, setSearchFocused] = useState(false)
   const focusVisible = useFocusVisible()
   const searchRef = useRef<TextInputInstance>(null)
-  const teamGroup = useId()
   const lackId = useId()
   // A tick can wrap or unwrap the bar's line, which grows or shrinks the bar inside an open drawer
   // of fixed height; the list scrolls by the same amount, so the row under the finger stays put.
@@ -88,23 +89,11 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
     onBarHeight(height)
   }
   const [doneWidth, setDoneWidth] = useState(0)
-  const chips = useRef<HTMLDivElement>(null)
-  // The list opens at its top, and a band's add control opens it on its team's top. That team's
-  // chip may lie past the edge of its row, so the row scrolls sideways to it, and only the row:
-  // scrollIntoView would also scroll the list, which on a phone opens while the drawer is still a
-  // bar's height, so the chip lies below it and the first characters would go under the filters.
+  // The list opens at its top, and a band's add control opens it on its team's top.
   useEffect(() => {
     if (!visible) return
     const node = listRef.current?.getScrollableNode() as HTMLElement | undefined
     if (node) node.scrollTop = 0
-    const row = chips.current
-    const chip = row?.querySelector('input:checked')?.parentElement
-    if (!row || !chip) return
-    const edge = row.getBoundingClientRect()
-    const box = chip.getBoundingClientRect()
-    const bleed = space.sm + space.xs
-    if (box.left < edge.left + bleed) row.scrollLeft -= edge.left + bleed - box.left
-    else if (box.right > edge.right - bleed) row.scrollLeft += box.right - (edge.right - bleed)
   }, [visible, team])
   const close = useRef(onClose)
   useEffect(() => { close.current = onClose })
@@ -167,16 +156,16 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   const text = useMemo(() => gameText(settings.locale), [settings.locale])
   const unitList = useMemo(() => new Intl.ListFormat(settings.locale, { style: 'short', type: 'unit' }), [settings.locale])
   const pinned = !viewport.height || viewport.height >= pinFrom
-  const selectStyle = {
-    backgroundColor: 'transparent', color: p.ink, border: `1px solid ${p.parchmentShade}`,
-    borderRadius: radius.control, fontFamily: type.text.body.fontFamily, fontSize: type.text.body.fontSize, minHeight: touch, padding: space.sm,
-    flex: 'none', maxWidth: '45%', minWidth: 0,
-  }
   // A team's count against its usual number, or alone for a team that has none.
   const countOf = (value: Team) => {
     const have = counts[value] ?? 0
     return target[value] > 0 ? { short: `${have}/${target[value]}`, said: t('scripts.ofTarget', { have, of: target[value] }) } : have > 0 ? { short: String(have), said: String(have) } : undefined
   }
+  const teamCount = team === 'all' ? undefined : countOf(team)
+  const editionName = edition === 'all' ? t('scripts.allEditions')
+    : edition === 'carousel' ? t('scripts.experimental')
+    : edition === 'homebrew' ? t('scripts.homebrew')
+    : text.edition(edition).name
   const create = <Button label={t('scripts.createCharacter')} icon="add" onPress={() => onCreate(query.trim() || undefined)} surface="paper" />
 
   if (wide && !visible) return null
@@ -187,41 +176,41 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
             window too short for them and two rows, they scroll away with the rest instead. */}
         <View style={[styles.filters, pinned ? [styles.pinned, { backgroundColor: p.parchment }] : null]}>
           {pinned ? <PaperTexture /> : null}
-          <View style={styles.filterRow}>
-            <View style={[styles.search, focusStyle(p, searchFocused && focusVisible, 'paper')]}>
-              <Icon name="search" size={20} color={p.inkMuted} />
-              <TextInput ref={searchRef} value={query} onChangeText={setQuery} accessibilityLabel={t('scripts.searchCharacters')}
-                placeholder={t('scripts.searchCharacters')} placeholderTextColor={p.inkMuted} returnKeyType="search"
-                // Enter on a single match adds it, so typing a name and Enter builds a script quickly.
-                onSubmitEditing={() => { const pick = searchPick(query === deferredQuery ? search : searchCharacters(filteredRoster, query)); if (pick) { onToggle(pick.id); setQuery('') } }} blurOnSubmit={false}
-                // The keyboard would cover a half-height drawer, so a search takes the full one.
-                onFocus={() => { setSearchFocused(true); if (!wide && stop !== 'full') onStop('full') }} onBlur={() => setSearchFocused(false)}
-                style={[type.text.body, styles.searchInput, { color: p.ink }]} />
-              {query !== '' ? <IconButton icon="close" label={t('scripts.clearSearch')} onPress={() => { setQuery(''); searchRef.current?.focus() }} surface="paper" /> : null}
-            </View>
-            <select aria-label={t('scripts.filterEdition')} value={edition} onChange={event => setEdition(event.target.value)} style={selectStyle}>
-              <option value="all">{t('scripts.allEditions')}</option>
-              {editions.map(value => <option key={value.id} value={value.id}>{text.edition(value.id).name}</option>)}
-              <option value="carousel">{t('scripts.experimental')}</option>
-              {anyHomebrew || edition === 'homebrew' ? <option value="homebrew">{t('scripts.homebrew')}</option> : null}
-            </select>
+          <View style={[styles.search, focusStyle(p, searchFocused && focusVisible, 'paper')]}>
+            <Icon name="search" size={20} color={p.inkMuted} />
+            <TextInput ref={searchRef} value={query} onChangeText={setQuery} accessibilityLabel={t('scripts.searchCharacters')}
+              placeholder={t('scripts.searchCharacters')} placeholderTextColor={p.inkMuted} returnKeyType="search"
+              // Enter on a single match adds it, so typing a name and Enter builds a script quickly.
+              onSubmitEditing={() => { const pick = searchPick(query === deferredQuery ? search : searchCharacters(filteredRoster, query)); if (pick) { onToggle(pick.id); setQuery('') } }} blurOnSubmit={false}
+              // The keyboard would cover a half-height drawer, so a search takes the full one.
+              onFocus={() => { setSearchFocused(true); if (!wide && stop !== 'full') onStop('full') }} onBlur={() => setSearchFocused(false)}
+              style={[type.text.body, styles.searchInput, { color: p.ink }]} />
+            {query !== '' ? <IconButton icon="close" label={t('scripts.clearSearch')} onPress={() => { setQuery(''); searchRef.current?.focus() }} surface="paper" /> : null}
           </View>
-          <ChipStyles />
-          <div ref={chips} role="radiogroup" aria-label={t('scripts.filterTeam')} className="picker-teams">
-            <label className="picker-team" data-hover="paper">
-              <input type="radio" name={teamGroup} checked={team === 'all'} aria-label={t('scripts.allTeams')} onChange={() => onTeamChange('all')} />
-              <span className="picker-team-name" style={{ color: p.ink }}>{t('scripts.allTeams')}</span>
+          <MenuStyles />
+          <div className="picker-menus">
+            <label className="picker-menu" data-hover="paper">
+              <span className="picker-menu-name" style={{ color: team === 'all' ? p.ink : p.teamOnPaper[team] }}>{team === 'all' ? t('scripts.allTeams') : teams[team]}</span>
+              {teamCount ? <span className="picker-menu-count">{teamCount.short}</span> : null}
+              <Icon name="chevronDown" size={16} color={p.inkMuted} />
+              <select aria-label={t('scripts.filterTeam')} value={team} onChange={event => onTeamChange(event.target.value as Team | 'all')}>
+                <option value="all">{t('scripts.allTeams')}</option>
+                {sheetTeams.map(value => {
+                  const count = countOf(value)
+                  return <option key={value} value={value}>{count ? `${teams[value]}, ${count.said}` : teams[value]}</option>
+                })}
+              </select>
             </label>
-            {sheetTeams.map(value => {
-              const count = countOf(value)
-              return (
-                <label key={value} className="picker-team" data-hover="paper">
-                  <input type="radio" name={teamGroup} checked={team === value} aria-label={count ? `${teams[value]}, ${count.said}` : teams[value]} onChange={() => onTeamChange(value)} />
-                  <span className="picker-team-name" style={{ color: p.teamOnPaper[value] }}>{teams[value]}</span>
-                  {count ? <span className="picker-team-count">{count.short}</span> : null}
-                </label>
-              )
-            })}
+            <label className="picker-menu" data-hover="paper">
+              <span className="picker-menu-name" style={{ color: p.ink }}>{editionName}</span>
+              <Icon name="chevronDown" size={16} color={p.inkMuted} />
+              <select aria-label={t('scripts.filterEdition')} value={edition} onChange={event => setEdition(event.target.value)}>
+                <option value="all">{t('scripts.allEditions')}</option>
+                {editions.map(value => <option key={value.id} value={value.id}>{text.edition(value.id).name}</option>)}
+                <option value="carousel">{t('scripts.experimental')}</option>
+                {anyHomebrew || edition === 'homebrew' ? <option value="homebrew">{t('scripts.homebrew')}</option> : null}
+              </select>
+            </label>
           </div>
         </View>
         {shown.length === 0 ? (
@@ -295,32 +284,33 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
 // two rows of 74 to 92 below them. A phone on its side just fits; a keyboard over one does not.
 const pinFrom = 340
 
-// The team filter: native radios, one tab stop and arrow keys, each lying unseen over its chip.
-// The row scrolls sideways under the thumb and bleeds to the panel's edges, so a chip cut by
-// the edge says there are more. Every element is positioned like the views around it, or the
-// paper texture paints over it.
-const ChipStyles = () => <style href="grimoire-picker-teams" precedence="default">{`
-  .picker-teams {
-    position: relative; display: flex; gap: ${space.xs}px; overflow-x: auto; scrollbar-width: none;
-    margin: 0 -${space.sm + space.xs}px; padding: ${focusRing.width + focusRing.offset}px ${space.sm + space.xs}px;
-  }
-  .picker-teams::-webkit-scrollbar { display: none; }
-  .picker-team {
-    position: relative; flex: none; display: flex; align-items: center; gap: ${space.xs}px; min-height: ${touch}px; box-sizing: border-box;
-    padding: 0 ${space.md}px; cursor: pointer; border: ${border}px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
+// The two filters: native selects, each lying unseen over a chip that says its choice, so the
+// browser's own list opens by click, tap or keys. On a phone too narrow for the pair in a long
+// language the second goes under the first, and a chip wider than the row ends with an ellipsis. Every element is positioned like the views around it,
+// or the paper texture paints over it.
+const MenuStyles = () => <style href="grimoire-picker-menus" precedence="default">{`
+  .picker-menus { position: relative; display: flex; flex-wrap: wrap; gap: ${space.xs}px; padding: ${focusRing.width + focusRing.offset}px 0; }
+  .picker-menu {
+    position: relative; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: ${space.xs}px; min-height: ${touch}px; box-sizing: border-box;
+    padding: 0 ${space.sm}px 0 ${space.md}px; cursor: pointer; border: ${border}px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
     -webkit-tap-highlight-color: transparent;
-    transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
+    transition: background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .picker-team input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-  .picker-team:active { opacity: ${motion.pressedOpacity}; }
-  .picker-team:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  .picker-team:has(input:checked) { border-color: ${palette.accent}; background-color: ${palette.paperPressed}; }
-  .picker-team-name { font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.strong.fontFamily}; white-space: nowrap; }
-  .picker-team-count {
-    font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.small.fontFamily}; font-variant-numeric: tabular-nums;
+  .picker-menu select {
+    position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer;
+    font-size: 16px; /* a smaller font makes a phone zoom when the list opens */
+  }
+  .picker-menu:active { opacity: ${motion.pressedOpacity}; }
+  .picker-menu:has(select:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
+  .picker-menu-name {
+    font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.strong.fontFamily};
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  .picker-menu-count {
+    flex: none; font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.small.fontFamily}; font-variant-numeric: tabular-nums;
     color: ${palette.inkMuted}; white-space: nowrap;
   }
-  @media (prefers-reduced-motion: reduce) { .picker-team { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .picker-menu { transition: none; } }
 `}</style>
 
 const PickerRow = memo(function PickerRow({ character, selected, label, onToggle }: {
@@ -364,7 +354,6 @@ const styles = StyleSheet.create({
   // It spans the list's side padding too, so no row shows beside it. React Native's types lack
   // sticky, which only the web draws.
   pinned: { position: 'sticky', top: 0, zIndex: 1, paddingBottom: space.xs, marginHorizontal: -space.sm, paddingHorizontal: space.sm + space.xs } as object,
-  filterRow: { flexDirection: 'row', gap: space.sm },
   search: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingLeft: space.md, borderRadius: radius.control, backgroundColor: palette.paperInset, borderWidth: 1, borderColor: palette.parchmentShade },
   // The browser's own ring on a focused input has style auto, which ignores a zero width, so the
   // style is set too and only the pill's ring shows.

@@ -125,6 +125,7 @@
   "removeImages": "移除两张图片",
   "useSameImage": "两个阵营使用同一张图片",
   "sameImageHint": "与另一阵营使用同一张图片。点按标记可为这一阵营另选一张。",
+  "tintedImageHint": "另一阵营的图片，已改为红色。点按标记可为这一阵营另选一张。",
   "imageUnreadable": "无法读取这张图片。请尝试 PNG、JPEG 或 WebP 文件。",
   "doesNotWake": "不会被唤醒",
   "nightInstruction": "说书人说明",
