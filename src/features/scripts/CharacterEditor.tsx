@@ -21,13 +21,14 @@ import { Confirm } from '../../ui/Confirm'
 import { evilCopy } from '../../ui/evilTint'
 import { Field } from '../../ui/Field'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { Screen } from '../../ui/Screen'
 import { Section } from '../../ui/Section'
 import { PrintedName } from '../../ui/Token'
 import { TokenDisc } from '../../ui/TokenDisc'
-import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
+import { border, focusRing, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
 import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, sameCharacterDraft, shownImage, teamWords } from './character'
 import { composeRoster, recordsOf } from './compose'
@@ -174,7 +175,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
               </div>
               <TeamChoice label={t('scripts.filterTeam')} value={draft.team} words={teamWords(t)}
                 onChange={(team) => setDraft((d) => ({ ...d, team, image: imageForTeam(d.image, d.team, team) }))} />
-              <label className="editor-toggle">
+              <label className="editor-toggle" data-hover="paper">
                 <span style={toggleLabel}>{t('scripts.setupFlag')}</span>
                 <input type="checkbox" role="switch" className="editor-switch" checked={draft.setup} onChange={(event) => set({ setup: event.target.checked })} />
               </label>
@@ -248,7 +249,7 @@ const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
 }) => {
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
+    <Pressable {...hover('lift')} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
       style={(state) => [{ borderRadius: previewSize / 2 }, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       <TokenDisc size={previewSize}>
         {tokenArt.character_bg ? <img src={tokenArt.character_bg.uri} alt="" draggable={false} width={previewSize} height={previewSize} style={fillImage} /> : null}
@@ -282,7 +283,7 @@ const TeamChoice = ({ label, value, words, onChange }: {
       <Text style={[type.text.small, { color: palette.inkMuted }]}>{label}</Text>
       <div className="editor-teams" role="radiogroup" aria-label={label}>
         {sheetTeams.map((team) => (
-          <label key={team} className="editor-team">
+          <label key={team} className="editor-team" data-hover="paper">
             <input type="radio" name={name} value={team} checked={team === value} aria-label={words[team]} onChange={() => onChange(team)} />
             <CharacterIcon id="" team={team} size={teamIcon} />
             <span className="editor-team-name" style={{ color: palette.teamOnPaper[team] }}>{words[team]}</span>
@@ -309,7 +310,7 @@ const SideChoice = ({ label, sides, value, words, art, onChange }: {
   return (
     <div className="editor-sides" role="radiogroup" aria-label={label}>
       {sides.map((side) => (
-        <label key={side} className="editor-side">
+        <label key={side} className="editor-side" data-hover="paper">
           <input type="radio" name={name} value={side} checked={side === value} aria-label={words[side]} onChange={() => onChange(side)} />
           {art(side)}
           <span className="editor-team-name" style={{ color: side === 'good' ? palette.goodOnPaper : palette.evilOnPaper }}>{words[side]}</span>
@@ -384,7 +385,6 @@ const EditorStyles = () => <style href="grimoire-character-editor" precedence="d
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
   .editor-team input, .editor-side input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-  .editor-team:hover, .editor-side:hover { background-color: ${hoverWash.paper}; }
   .editor-team:active, .editor-side:active { opacity: ${motion.pressedOpacity}; }
   .editor-team:has(input:focus-visible), .editor-side:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .editor-team:has(input:checked), .editor-side:has(input:checked) { border-color: ${palette.accent}; background-color: ${palette.paperPressed}; }

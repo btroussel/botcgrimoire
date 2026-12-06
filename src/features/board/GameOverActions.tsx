@@ -6,11 +6,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { Translate } from '../../content'
 import { Appear } from '../../ui/Appear'
-import { Button, focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { Button, focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
-import { hoverWash, motion, palette, radius, space, touch, type, voteDock } from '../../ui/theme'
+import { motion, palette, radius, space, touch, type, voteDock } from '../../ui/theme'
 
 // The room the actions take under the result: a gap, the main button and the row of two below it.
 export const actionsRoom = { width: 280, height: space.md + touch + space.xs + touch } as const
@@ -53,9 +54,8 @@ export const GameOverActions = ({ t, docked, hint, onPlayAgain, onReplay, onHome
 
 const DockButton = ({ icon, label, onPress }: { readonly icon: IconName; readonly label: string; readonly onPress: () => void }) => {
   const focusVisible = useFocusVisible()
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-    style={(state) => [styles.small, { backgroundColor: isHovered(state) ? hoverWash.felt : 'transparent',
-      opacity: state.pressed ? motion.pressedOpacity : 1 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
+  return <Pressable {...hover('felt')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={(state) => [styles.small, { opacity: state.pressed ? motion.pressedOpacity : 1 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
     <Icon name={icon} color={palette.text} size={20} />
     <Text numberOfLines={1} style={[type.text.small, { color: palette.text }]}>{label}</Text>
   </Pressable>

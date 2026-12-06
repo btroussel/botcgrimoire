@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { pointerHover } from './hover'
 import { focusRing, motion, palette, radius } from './theme'
 
 // The official shop, where the support copy sends players for a physical Grimoire.
@@ -38,7 +39,7 @@ export const TextLink = (props: TextLinkProps) => {
 const css = `
   .grimoire-link { text-underline-offset: 3px; overflow-wrap: anywhere; transition: text-decoration-color ${motion.duration.mark}ms ${motion.css.ease}; }
   .grimoire-link-button { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: inherit; text-decoration-line: underline; cursor: pointer; }
-  .grimoire-link:hover { text-decoration-color: ${palette.accent}; }
+  @media ${pointerHover} { .grimoire-link:hover { text-decoration-color: ${palette.accent}; } }
   .grimoire-link:focus-visible { outline: ${focusRing.width}px solid; outline-offset: ${focusRing.offset}px; border-radius: ${radius.chipLabel}px; }
   .grimoire-link-paper { color: ${palette.ink}; text-decoration-color: ${palette.inkMuted}; }
   .grimoire-link-felt { color: ${palette.text}; text-decoration-color: ${palette.muted}; }

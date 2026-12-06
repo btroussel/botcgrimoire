@@ -10,6 +10,7 @@ import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
 import { Icon } from '../../ui/icons'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { palette, radius, space, type } from '../../ui/theme'
 import { DayTimerControls } from './DayTimer'
 import { askedSeats, countOrder, votingOrder } from './votes'
@@ -202,7 +203,7 @@ const NominationRow = ({ by, of, exile, count, voters, onBlock, expanded, t, onT
   const focusVisible = useFocusVisible()
   return <View style={styles.row}>
     <View style={styles.rowLine}>
-      <Pressable accessibilityRole="button" aria-expanded={expanded}
+      <Pressable {...hover('paper')} accessibilityRole="button" aria-expanded={expanded}
         accessibilityLabel={[t(exile ? 'day.manualExile' : 'day.manualNomination', { by, of, count }), onBlock ? t('board.onBlock') : ''].filter(Boolean).join('. ')}
         onPress={onToggle}
         style={state => [styles.summary, (expanded || state.pressed) && styles.summaryOpen, focusStyle(palette, focusVisible && isFocused(state), 'paper')]}>

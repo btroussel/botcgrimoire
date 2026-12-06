@@ -13,6 +13,7 @@ import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { referenceCompactWidth, referenceTabWidth } from './boardLayout'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { nightInstruction } from './nightInstruction'
 import { PaperTexture } from '../../ui/PaperTexture'
@@ -163,7 +164,7 @@ const Row = ({ layout, identity, text, picked, onPress }: {
   </>
   return <View>
     {picked ? <View pointerEvents="none" style={styles.here} /> : null}
-    <Pressable accessibilityRole="button" onPress={onPress}
+    <Pressable {...hover('paper')} accessibilityRole="button" onPress={onPress}
       aria-expanded={compact && text ? picked : undefined} aria-current={picked ? 'true' : undefined}
       style={state => [styles.rowLine, focusStyle(palette, layout.focusVisible && isFocused(state), 'paper')]}>{line}</Pressable>
     {compact && picked && text ? <View style={[styles.fold, { width: layout.foldWidth }]}>{text(type.text.small)}</View> : null}

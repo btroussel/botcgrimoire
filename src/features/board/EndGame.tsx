@@ -8,8 +8,9 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Translate } from '../../content'
-import { IconButton, focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { font, hairline, layout, motion, palette, radius, scrim, shadows, space, tokenMaterial, touch, type } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
@@ -126,14 +127,14 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
           <View pointerEvents="box-none" style={styles.tokens}>
             {sides.map(side => {
               const label = t(side === 'good' ? 'board.goodWins' : 'board.evilWins')
-              return <Pressable key={side} accessibilityRole="button" accessibilityLabel={label} style={styles.choice}
+              return <Pressable key={side} {...hover('lift')} accessibilityRole="button" accessibilityLabel={label} style={styles.choice}
                 onPress={() => { setPicked(side); onEnd(side) }}>
                 {state => <>
                   <div data-part={`token-${side}`} style={{ position: 'relative', width: size, height: size }}>
                     <div data-part={`halo-${side}`} aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: '50%', opacity: 0,
                       boxShadow: `0 0 44px 10px ${colour[side]}9e` }} />
                     <View style={[{ borderRadius: size / 2, transform: [{ scale: state.pressed ? pressedScale : 1 }] },
-                      focusStyle(palette, isHovered(state) || (isFocused(state) && focusVisible))]}>
+                      focusStyle(palette, isFocused(state) && focusVisible)]}>
                       {/* The two masks are bundled as art under the ids good and evil, and a token
                           draws the art of an id the content does not know on the usual disc. */}
                       <Token size={size} character={side} alignment={side} markers={false} />

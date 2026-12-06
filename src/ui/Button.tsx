@@ -7,11 +7,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native'
 
 import { useFocusVisible } from './focus'
+import { hover } from './hover'
+import type { Hover } from './hover'
 import { Icon } from './icons'
 import type { IconName } from './icons'
 import { PaperTexture } from './PaperTexture'
 import type { Palette } from './theme'
-import { border, focusRing, hoverWash, motion, palette, radius, shadows, space, touch, type } from './theme'
+import { border, focusRing, motion, palette, radius, shadows, space, touch, type } from './theme'
 
 export type ButtonVariant = 'primary' | 'brass' | 'secondary' | 'text' | 'danger' | 'dangerText'
 export type Surface = 'felt' | 'paper'
@@ -36,6 +38,7 @@ interface Look {
   readonly background: string
   readonly color: string
   readonly borderColor: string
+  readonly hover: Hover // a light wash on a dark fill, a lift for parchment and brass
 }
 
 const lookOf = (p: Palette, variant: ButtonVariant, surface: Surface, tone?: 'good' | 'evil'): Look => {
@@ -44,24 +47,24 @@ const lookOf = (p: Palette, variant: ButtonVariant, surface: Surface, tone?: 'go
     case 'primary':
       if (tone) {
         const background = tone === 'good' ? p.goodOnPaper : p.evilOnPaper
-        return { background, color: p.text, borderColor: background }
+        return { background, color: p.text, borderColor: background, hover: 'felt' }
       }
       return paper
-        ? { background: p.ink, color: p.parchment, borderColor: p.ink }
-        : { background: p.parchment, color: p.ink, borderColor: p.parchment }
+        ? { background: p.ink, color: p.parchment, borderColor: p.ink, hover: 'felt' }
+        : { background: p.parchment, color: p.ink, borderColor: p.parchment, hover: 'lift' }
     // The one thing to tap next, where the step it ends is the whole screen's point.
     case 'brass':
-      return { background: p.accent, color: p.onAccent, borderColor: p.accent }
+      return { background: p.accent, color: p.onAccent, borderColor: p.accent, hover: 'lift' }
     case 'danger':
-      return { background: p.danger, color: p.onDanger, borderColor: p.danger }
+      return { background: p.danger, color: p.onDanger, borderColor: p.danger, hover: 'felt' }
     case 'secondary':
       return paper
-        ? { background: 'transparent', color: p.ink, borderColor: p.parchmentShade }
-        : { background: 'transparent', color: p.text, borderColor: p.muted }
+        ? { background: 'transparent', color: p.ink, borderColor: p.parchmentShade, hover: surface }
+        : { background: 'transparent', color: p.text, borderColor: p.muted, hover: surface }
     case 'text':
-      return { background: 'transparent', color: paper ? p.ink : p.text, borderColor: 'transparent' }
+      return { background: 'transparent', color: paper ? p.ink : p.text, borderColor: 'transparent', hover: surface }
     case 'dangerText':
-      return { background: 'transparent', color: p.danger, borderColor: 'transparent' }
+      return { background: 'transparent', color: p.danger, borderColor: 'transparent', hover: surface }
   }
 }
 
@@ -74,11 +77,13 @@ export const isHovered = (state: PressableStateCallbackType): boolean =>
   (state as { readonly hovered?: boolean }).hovered === true
 
 // The outline a keyboard user sees, and nothing under a thumb. Brass is too faint on vellum,
-// so paper takes an ink one.
+// so paper takes an ink one. Hidden, the style stays solid: the browser's own ring is drawn in
+// the auto style at any width, and it would show where this one is off, as on a toolbar button
+// after the print dialog closes.
 export const focusStyle = (p: Palette, visible: boolean, surface: Surface = 'felt'): ViewStyle =>
   visible
     ? { outlineStyle: 'solid', outlineWidth: focusRing.width, outlineColor: surface === 'paper' ? p.ink : p.accent, outlineOffset: focusRing.offset }
-    : { outlineWidth: 0 }
+    : { outlineStyle: 'solid', outlineWidth: 0 }
 
 export const Button = ({
   label,
@@ -108,6 +113,7 @@ export const Button = ({
   return (
     <View style={style}>
       <Pressable
+        {...hover(look.hover)}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         disabled={disabled && !hintOnPress}
@@ -125,7 +131,6 @@ export const Button = ({
           ticket ? styles.ticket : null,
           ticket && icon ? styles.withIcon : null,
           filled ? { boxShadow: state.pressed ? shadows.ticketPressed : shadows.ticket } : null,
-          isHovered(state) && !disabled ? ticket ? { outlineStyle: 'solid', outlineWidth: 2, outlineColor: p.accent, outlineOffset: 1 } : { backgroundColor: hoverWash[surface] } : null,
           isFocused(state) && focusVisible ? focusStyle(p, true, surface) : null,
           { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 },
         ]}
@@ -169,13 +174,13 @@ export const IconButton = ({ icon, label, onPress, surface = 'felt', quiet, disa
   return (
     <div title={label} style={{ display: 'contents' }}>
       <Pressable
+        {...hover(surface)}
         accessibilityRole="button"
         accessibilityLabel={label}
         disabled={disabled}
         onPress={onPress}
         style={(state) => [
           styles.icon,
-          isHovered(state) && !disabled ? { backgroundColor: hoverWash[surface] } : null,
           focusStyle(p, isFocused(state) && focusVisible, surface),
           { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 },
           style,
@@ -197,6 +202,7 @@ const styles = StyleSheet.create({
   // A stretched button centres its label in the space beside the icon, as it does without one.
   ticketLabel: { paddingVertical: space.sm, flexGrow: 1, textAlign: 'center' },
   base: {
+    outlineStyle: 'solid',
     outlineWidth: 0,
     minHeight: touch,
     paddingHorizontal: space.lg,

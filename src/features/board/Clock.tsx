@@ -5,9 +5,10 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { Appear } from '../../ui/Appear'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { focusStyle, isFocused } from '../../ui/Button'
 import { formatElapsed, untilNextSecond } from '../../ui/elapsed'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
@@ -106,7 +107,8 @@ export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', al
           and the press surface lies over them. */}
       {onPress ? <Pressable accessibilityRole="button" accessibilityLabel={phase} aria-expanded={expanded}
         onPress={onPress} onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
-        style={state => [styles.press, isHovered(state) || expanded ? { backgroundColor: hoverWash.felt } : null,
+        {...hover('felt')}
+        style={state => [styles.press, expanded ? { backgroundColor: hoverWash.felt } : null,
           focusStyle(p, isFocused(state) && focusVisible)]} /> : null}
     </View>
   )

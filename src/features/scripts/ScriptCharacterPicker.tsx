@@ -21,10 +21,11 @@ import { AbilityText } from '../../ui/AbilityText'
 import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { PaperTexture } from '../../ui/PaperTexture'
-import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
+import { border, focusRing, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import { useViewport } from '../../ui/Viewport'
 import { CatalogueDrawer } from './CatalogueDrawer'
 import { searchCharacters, searchPick, shortfall } from './compose'
@@ -188,7 +189,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
           </View>
           <MenuStyles />
           <div className="picker-menus">
-            <label className="picker-menu">
+            <label className="picker-menu" data-hover="paper">
               <span className="picker-menu-name" style={{ color: team === 'all' ? p.ink : p.teamOnPaper[team] }}>{team === 'all' ? t('scripts.allTeams') : teams[team]}</span>
               {teamCount ? <span className="picker-menu-count">{teamCount.short}</span> : null}
               <Icon name="chevronDown" size={16} color={p.inkMuted} />
@@ -200,7 +201,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
                 })}
               </select>
             </label>
-            <label className="picker-menu">
+            <label className="picker-menu" data-hover="paper">
               <span className="picker-menu-name" style={{ color: p.ink }}>{editionName}</span>
               <Icon name="chevronDown" size={16} color={p.inkMuted} />
               <select aria-label={t('scripts.filterEdition')} value={edition} onChange={event => setEdition(event.target.value)}>
@@ -254,7 +255,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   // bar, so the stops and the sheet's inset follow its height.
   const head = (
     <View style={styles.bar}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
+      <Pressable {...hover('paper')} accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
         onPress={() => onStop(tapStop(stop, heights))}
         style={state => [styles.open, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
         <View style={[styles.titleRow, visible ? { paddingRight: doneWidth } : null]}>
@@ -299,7 +300,6 @@ const MenuStyles = () => <style href="grimoire-picker-menus" precedence="default
     position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer;
     font-size: 16px; /* a smaller font makes a phone zoom when the list opens */
   }
-  .picker-menu:hover { background-color: ${hoverWash.paper}; }
   .picker-menu:active { opacity: ${motion.pressedOpacity}; }
   .picker-menu:has(select:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .picker-menu-name {
@@ -322,7 +322,7 @@ const PickerRow = memo(function PickerRow({ character, selected, label, onToggle
   const p = palette
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selected} onPress={() => onToggle(character.id)} style={state => [styles.row, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { backgroundColor: selected ? p.paperPressed : 'transparent', opacity: state.pressed ? 0.7 : 1 }]}>
+    <Pressable {...hover('paper')} accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selected} onPress={() => onToggle(character.id)} style={state => [styles.row, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { backgroundColor: selected ? p.paperPressed : 'transparent', opacity: state.pressed ? 0.7 : 1 }]}>
       <CharacterIcon id={character.id} team={character.team} size={56} lazy />
       <View style={styles.grow}>
         <Text style={[type.text.strong, { color: p.teamOnPaper[character.team] }]}>{character.name}</Text>

@@ -54,7 +54,8 @@ export const styles = StyleSheet.create({
   readIconHit: { width: readRowIcon, height: readRowIcon },
   readRowBody: { paddingRight: 0 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingRight: space.xs },
-  rowAction: { gap: space.xxs, borderRadius: radius.tile },
+  // The words' press area reaches a little past them, so its hover wash does not cut the letters.
+  rowAction: { gap: space.xxs, borderRadius: radius.tile, margin: -space.xs, padding: space.xs },
   // Faint enough to tell from full strength at a glance, with pale art still recognisable.
   dimmed: { opacity: 0.32 },
   iconHit: { width: rowIcon, height: rowIcon, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: rowIcon / 2 },

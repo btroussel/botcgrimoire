@@ -16,6 +16,7 @@ import { focusStyle, isFocused } from './Button'
 import type { Surface } from './Button'
 import { CharacterIcon, useHomebrew } from './CharacterIcon'
 import { domElement, useFocusVisible } from './focus'
+import { hover } from './hover'
 import { Icon } from './icons'
 import { durationFor, useReducedMotion } from './motion'
 import { SelectedRing } from './SeatMarks'
@@ -90,6 +91,8 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
   }
   return (
     <Pressable
+      // A piece catches the light; an empty place, which has no art to brighten, takes its surface's wash.
+      {...hover(id === undefined && !faceDown ? surface : 'lift')}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       aria-pressed={toggle ? selected : undefined}

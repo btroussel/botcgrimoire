@@ -47,6 +47,12 @@ is read from the brackets.
 - A quick second tap never zooms the page.
 - A press shows at once, without moving the control. Labels may wrap.
 - Keyboard focus always shows: a brass outline on felt, an ink outline on paper.
+- A mouse or trackpad over a control shows that it can be pressed, and a finger never leaves that
+  mark behind. A quiet control takes a wash, light on felt and ink on paper, laid over its fill so
+  a chosen one stays chosen; a token or a parchment ticket rises and catches the light. Hover never
+  draws an outline, which belongs to focus. One stylesheet in `ui/hover.tsx` draws it and a
+  control names only what it lies on; the reference's index tabs and a team band's plus light a
+  part of themselves, so they keep their own.
 - Escape closes only the topmost layer.
 - Icon buttons carry a translated name, for hover and for screen readers.
 - Selection never relies on colour alone: a selected token gets a check as well as an outline.

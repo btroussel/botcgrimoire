@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { focusStyle, isFocused } from './Button'
 import { useFocusVisible } from './focus'
+import { hover } from './hover'
 import { Icon } from './icons'
 import { Sheet } from './Sheet'
 import { palette, radius, space, touch, type } from './theme'
@@ -37,6 +38,7 @@ export const Picker = ({ visible, title, onClose, closeLabel, rows, onPick, sele
           return (
             <Pressable
               key={row.id}
+              {...hover('paper')}
               accessibilityRole="button"
               aria-pressed={on}
               // A name in its own language is announced in that language.

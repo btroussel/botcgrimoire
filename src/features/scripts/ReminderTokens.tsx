@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 
 import { focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { AddSlot, ReminderChip } from '../../ui/ReminderChip'
 import { motion, palette, radius, space, touch, type } from '../../ui/theme'
@@ -61,7 +62,7 @@ export const ReminderTokens = ({ reminders, art, words, onChange }: ReminderToke
 const Remove = ({ label, onPress }: { readonly label: string; readonly onPress: () => void }) => {
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    <Pressable {...hover('lift')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={(state) => [styles.remove, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       <View style={[styles.badge, { backgroundColor: palette.ink, borderColor: palette.parchment }]}>
         <Icon name="close" color={palette.parchment} size={14} />

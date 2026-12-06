@@ -2,12 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import type { Alignment, Translate } from '../../content'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
-import { hoverWash, motion, palette, space, type } from '../../ui/theme'
+import { motion, palette, space, type } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
 import { useViewport } from '../../ui/Viewport'
 import { MenuItem, menuClass, menuFrame, menuStyles } from '../../ui/popover'
@@ -161,7 +162,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
         style={[type.text.strong, styles.nameInput]} />
         : <Pressable accessibilityRole="button" accessibilityLabel={t('board.renamePlayer')}
           onPress={() => { setDraft(name); editing.current = true; setRenaming(true) }}
-          style={state => [menuStyles.row, isHovered(state) ? { backgroundColor: hoverWash.felt } : null,
+          {...hover('felt')} style={state => [menuStyles.row,
             focusStyle(palette, isFocused(state) && focusVisible)]}>
           <Text numberOfLines={1} style={[type.text.strong, styles.heading]}>{name}</Text>
           <Icon name="edit" size={16} color={palette.parchmentShade} />

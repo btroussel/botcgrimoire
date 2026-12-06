@@ -198,7 +198,7 @@ export const OpenBag = ({ size, room, free, taken, t, onTake }: {
           const d = pile.discs.find(disc => disc.at === at)
           if (!d) return null
           const ring = focused === at && focusVisible
-          return <div key={at} role="button" tabIndex={0} aria-label={t('setup.drawTake', { n: at + 1 })}
+          return <div key={at} role="button" tabIndex={0} data-hover="lift" aria-label={t('setup.drawTake', { n: at + 1 })}
             ref={el => { if (el) discs.current.set(at, el); else discs.current.delete(at) }}
             onKeyDown={key(d)}
             // A disc picked by keyboard comes up on top, so the player sees which one it is.

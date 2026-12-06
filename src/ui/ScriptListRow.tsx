@@ -9,6 +9,7 @@ import { Art } from './Art'
 import { useWindowWidth } from './breakpoint'
 import { focusStyle } from './Button'
 import { useFocusVisible } from './focus'
+import { hover } from './hover'
 import { Icon } from './icons'
 import { PaperTexture } from './PaperTexture'
 import { motion, palette, radius, scriptListLogo, shadows, space, type } from './theme'
@@ -16,7 +17,8 @@ import { motion, palette, radius, scriptListLogo, shadows, space, type } from '.
 // Choosing a script and opening it in the library share its identity and touch treatment.
 // Secondary actions are siblings of the main target, never buttons nested in that target.
 // A character in the library has its token where a script has its logo. The main target's hover
-// and focus outline the whole ticket, a secondary action included, since the ticket reads as one.
+// lifts the whole ticket and its focus outlines it, a secondary action included, since the
+// ticket reads as one; a pointer on the secondary action lights that action alone.
 // The lines under a script's name, the same wherever it is listed: who wrote it, then how many
 // characters it has.
 export const scriptDetails = (author: string | undefined, count: string): { readonly detail: string; readonly detail2?: string } =>
@@ -43,15 +45,13 @@ export const ScriptListRow = ({ logo, leading, name, detail, detail2, accessibil
 }) => {
   const compact = useWindowWidth() < 480
   const focusVisible = useFocusVisible()
-  const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  return <View style={[styles.row, focusStyle(palette, (focused && focusVisible) || hovered)]}>
+  return <View {...hover('lift')} style={[styles.row, focusStyle(palette, focused && focusVisible)]}>
     <PaperTexture radius={radius.tile} />
     <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}
       {...(onLongPress ? { onLongPress } : {})}
-      onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      style={state => [styles.body, { outlineWidth: 0, opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+      style={state => [styles.body, { outlineStyle: 'solid', outlineWidth: 0, opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       <View style={styles.logoMount}>
         {leading ?? (logo !== undefined ? <View style={[styles.logo, compact ? styles.compactLogo : null]}><Art source={logo} /></View> : null)}
       </View>
