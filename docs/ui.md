@@ -367,8 +367,9 @@ size, and the bluffs and the plaque step aside for them. On a wider screen they 
 when the middle is too small, and a board on its side then gives its foot up to them, as a
 portrait one always keeps it.
 
-The spectator view is the board with nothing to tap: the velvet, the ring in the Storyteller's
-layout and the plaque. A seat whose character is not shown is a face-down token, the bare disc, so
+The spectator view is the board with nothing on it to tap: the velvet, the ring in the
+Storyteller's layout, the bluff tray's empty wells and the plaque, with Home in the toolbar's
+frame and the reference's tabs at the right edge. A seat whose character is not shown is a face-down token, the bare disc, so
 a death still greys it as it does a dealt token. The count sits in the ring's middle, or where a
 laid-out room leaves space, with the nomination above a large total and the votes it needs below.
 Raised hands keep the brass ring and their numbers. The result shows as it does on the board. A
@@ -377,7 +378,8 @@ and its reminders come with its face. Tokens turned up together flip one after a
 ring.
 
 On the Storyteller's finished board a token still to be shown to the spectators wears the dashed
-brass ring, the one that marks a seat to tap during a pick, and is never greyed: the grimoire
+brass ring, the one that marks a seat to tap during a pick, and so does each saved bluff still
+hidden; neither is greyed: the grimoire
 reads the same whether or not anyone is watching.
 
 ## History

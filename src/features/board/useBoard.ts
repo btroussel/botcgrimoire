@@ -40,7 +40,8 @@ export interface BoardBinding {
   readonly goHome: () => void
   readonly playAgain: () => void // a new game for the same players, from the script list
   readonly revealed: readonly SeatId[] // after the ending, the seats turned face up for the spectators
-  readonly reveal: (seats: readonly SeatId[] | 'all') => void
+  readonly bluffsRevealed: boolean // after the ending, the bluffs turned face up for the spectators
+  readonly reveal: (seats: readonly SeatId[] | 'all' | 'bluffs') => void
 }
 
 const noChapters: readonly Chapter[] = []
@@ -158,6 +159,7 @@ export const useBoard = (raw: string, replay = false, wantChapters = true): Boar
     goHome,
     playAgain,
     revealed: (open ? session?.game.revealed : undefined) ?? noSeats,
+    bluffsRevealed: (open ? session?.game.bluffsRevealed : undefined) ?? false,
     reveal: store.reveal,
   }
 }

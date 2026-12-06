@@ -277,7 +277,10 @@ Storyteller's screen and the votes it needs. The count is the one the Storytelle
 the nomination until its result is put away, which their window tells the others on the device as it
 changes. A death recorded at night shows once Start the day is tapped, the moment the Storyteller
 reads the night's deaths out. Its plaque reads as the Storyteller's does: the phase, how long the
-game has run, how many are alive and the discussion timer once it is started. The window records
+game has run, how many are alive and the discussion timer once it is started. Where a game this
+size has bluffs, the Demon's Bluffs tray sits in its corner as three empty wells. Like the shared
+town's page, it has Home in the Storyteller's top right corner and the Storyteller's reference at
+the right edge, with the whole script and no In play filter. The window records
 no play time itself, so the reading ticks on from the Storyteller's last save and stops when their
 clock is paused.
 
@@ -286,12 +289,13 @@ and the ghost votes where the game left them, and the Storyteller turns them up 
 shown wears the ring of a seat to tap next on the Storyteller's board, which stays in its colours,
 and a line under the result says a tap reveals a token. A tap shows that token to the spectators,
 with its side and the reminders beside it and never a note, and its ring goes; from then on a tap
-opens the seat's menu as ever. Reveal to spectators, in the finished game's More, shows all that
-are left. With no spectator window open the finished board has no ring and no line, and a tap
+opens the seat's menu as ever. The bluff tray wears the same rings while the bluffs the
+Storyteller saved are still hidden, and a tap on it shows all three at once. Reveal to spectators,
+in the finished game's More, shows all that are left, bluffs included. With no spectator window open the finished board has no ring and no line, and a tap
 opens the menu. The reveal is not an edit ([Model](model.md#the-spectator-view)).
 
-The window follows the game as any other window of the app does, and edits nothing: it has no
-controls, records no play time and never writes, so it can never put an older copy back.
+The window follows the game as any other window of the app does, and edits nothing: its only
+controls are Home and the reference, it records no play time and never writes, so it can never put an older copy back.
 
 A player's view, at `?view=player1` for the first seat round the ring, is the spectator view with
 that player's own token turned up as they believe it and a ring round their seat. No menu opens

@@ -17,6 +17,7 @@
   "spectatorView": "Экран для зрителей",
   "revealToSpectators": "Открыть зрителям",
   "revealSeat": "Открыть: {name}",
+  "revealBluffs": "Открыть блефы",
   "revealHint": "Нажмите на жетон, чтобы открыть его зрителям",
   "alive": "Жив",
   "dead": "Мёртв",

@@ -6,10 +6,12 @@
 import type { Alignment, BoardColour, CharacterId, Script, ScriptId } from '../../content'
 import { asCharacterId, character, editions, isCustom, parseScript, scriptFile } from '../../content'
 import type { Event, EventId, Grimoire, SeatId } from '../../engine'
+import { bluffsOf } from '../../store/bluffs'
 import type { DayTimer } from '../../store/dayTimer'
 import { remainingDayTime } from '../../store/dayTimer'
 import type { SeatNotes } from '../../store/town'
 import type { ChipView, SeatView } from './board'
+import { evilLearnsTeam } from './nightReference'
 import type { PublicVote } from './spectator'
 import { openVote, spectatorSeats } from './spectator'
 
@@ -31,6 +33,10 @@ export interface TownView {
   readonly winner?: Alignment
   readonly played: Reading // how long the game has run
   readonly timer?: Reading // the day's discussion timer, once the Storyteller has started or set it
+  // The Demon's bluffs, where the Storyteller's board keeps them: empty wells while the game is
+  // on, which only say a game this size has some, and their characters once the Storyteller turns
+  // them up after the ending. A game too small for bluffs shows none.
+  readonly bluffs?: readonly CharacterId[]
 }
 
 export interface TownInput {
@@ -38,6 +44,7 @@ export interface TownInput {
   readonly log: readonly Event[]
   readonly seats: readonly SeatView[] // the Storyteller's board, as `boardView` draws it
   readonly revealed: readonly SeatId[]
+  readonly bluffsRevealed: boolean
   readonly ballot: EventId | undefined
   readonly name: string
   readonly colour: BoardColour
@@ -46,13 +53,14 @@ export interface TownInput {
   readonly now: number
 }
 
-export const townView = ({ board, log, seats, revealed, ballot, name, colour, played, timer, now }: TownInput): TownView => {
+export const townView = ({ board, log, seats, revealed, bluffsRevealed, ballot, name, colour, played, timer, now }: TownInput): TownView => {
   const winner = board.clock.phase === 'over' ? board.result?.winner : undefined
   // As on the Storyteller's plaque: the result is on the board, so the plaque keeps the phase the game ended in.
   const ended = winner ? log.findLast(event => event.kind === 'phase' && event.to !== 'over') : undefined
   const status = winner ? ended?.kind === 'phase' && ended.to !== 'over' ? ended.to : 'setup' : board.clock.phase
   const vote = openVote(board, ballot)
   const day = board.clock.phase === 'day' && timer
+  const bluffs = board.clock.phase === 'over' && bluffsRevealed ? bluffsOf(board, log) : []
   return {
     name,
     colour,
@@ -63,6 +71,7 @@ export const townView = ({ board, log, seats, revealed, ballot, name, colour, pl
     ...(winner ? { winner } : {}),
     played,
     ...(day ? { timer: { ms: remainingDayTime(timer, now), running: timer.deadline !== undefined } } : {}),
+    ...(evilLearnsTeam(board) || bluffs.length > 0 ? { bluffs } : {}),
   }
 }
 
@@ -117,5 +126,6 @@ export const receivedView = (value: unknown): TownView | undefined => {
   return typeof view.name === 'string' && Array.isArray(view.seats) && typeof view.night === 'number'
     && ['setup', 'night', 'day', 'over'].includes(view.status ?? '') && reading(view.played)
     && view.seats.every(seat => typeof seat === 'object' && seat !== null && typeof seat.id === 'string' && Array.isArray(seat.chips))
+    && (view.bluffs === undefined || (Array.isArray(view.bluffs) && view.bluffs.every(id => typeof id === 'string')))
     ? view as TownView : undefined
 }

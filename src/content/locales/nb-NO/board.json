@@ -17,6 +17,7 @@
   "spectatorView": "Tilskuervisning",
   "revealToSpectators": "Vis for tilskuere",
   "revealSeat": "Vis {name}",
+  "revealBluffs": "Vis bløffene",
   "revealHint": "Trykk på en brikke for å vise den til tilskuerne",
   "alive": "I live",
   "dead": "Død",

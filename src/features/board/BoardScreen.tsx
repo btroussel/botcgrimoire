@@ -325,6 +325,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const { reveal } = b
   const revealSeat = useCallback((seat: SeatId) => reveal([seat]), [reveal])
   const revealRest = useCallback(() => reveal('all'), [reveal])
+  const revealBluffs = useCallback(() => reveal('bluffs'), [reveal])
   // One mode places new seats, turns the ring and moves single seats to where the players sat
   // down, after the draw or later, so the table can be laid out in one pass.
   const toggleArrange = useCallback(() => {
@@ -407,7 +408,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
 
   // After the ending a tap on a token shows it to the spectators, once, and its ring goes.
   const unrevealed = live && over ? view.seats.filter(seat => !b.revealed.includes(seat.id)).map(seat => seat.id) : noSeats
-  const revealHint = revealing ? unrevealed.length > 0 ? t('board.revealHint') : '' : undefined
+  // The bluffs the Storyteller saved go up the same way, from the tray.
+  const bluffsHidden = live && over && view.bluffs.length > 0 && !b.bluffsRevealed
+  const revealHint = revealing ? unrevealed.length > 0 || bluffsHidden ? t('board.revealHint') : '' : undefined
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
@@ -416,7 +419,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
     onSpectators={secondWindow ? openSpectators : undefined} onShareTown={live ? openShare : undefined} sharing={shared}
-    over={over} onReveal={revealRest} revealed={unrevealed.length === 0}
+    over={over} onReveal={revealRest} revealed={unrevealed.length === 0 && !bluffsHidden}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
   const actions = <GameOverActions t={t} hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
@@ -485,7 +488,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           }} {...(actionsDocked ? aside : {})} style={actionsDocked ? styles.aside : null}>
             {/* A small game deals no bluffs, but ones already saved stay where they can be seen. */}
             {evilLearnsTeam(board) || view.bluffs.length > 0
-              ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={openBluffsFromTray} />
+              ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={openBluffsFromTray}
+                onReveal={revealing && bluffsHidden ? revealBluffs : undefined} />
               : null}
           </View>
         </View>

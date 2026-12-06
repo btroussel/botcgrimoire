@@ -20,6 +20,13 @@ test('the spectator view follows the game, hides every character, and shows each
   await button(page, 'Deal at random').click()
   await expect(page.locator('[data-seat-context-target]')).toHaveCount(7)
   const dealt = await seatLabels(page)
+  // The Demon's bluffs, saved on the Storyteller's tray.
+  const tray = page.getByRole('region', { name: "Demon's Bluffs" })
+  await tray.getByRole('button').first().click()
+  await button(page, 'Shuffle bluffs').click()
+  await button(page, 'Save').click()
+  const bluffs = await tray.getByRole('button').evaluateAll(wells => wells.map(well => well.getAttribute('aria-label').replace(/^Bluff: /, '')))
+  expect(bluffs).toHaveLength(3)
 
   // Opened once a game, so it is in More and not at the edge.
   await expect(button(page, 'Spectator view')).toHaveCount(0)
@@ -31,21 +38,33 @@ test('the spectator view follows the game, hides every character, and shows each
   await expect(spectators.locator('#root')).toHaveAttribute('data-hydrated')
   expect(new URL(spectators.url()).searchParams.get('view')).toBe('spectator')
   await expect(spectators.locator('[data-seat-context-target]')).toHaveCount(7)
-  // Only names: no character, in a label or anywhere on the page, and nothing to tap.
+  // Only names: no character, in a label or anywhere on the page, and no seat to tap. The bluffs
+  // are three empty wells.
   expect(await seatLabels(spectators)).toEqual(Array.from({ length: 7 }, (_, i) => `Seat ${i + 1}`))
   const characters = dealt.map(label => label.split(', ')[1])
   const text = await spectators.locator('body').innerText()
-  for (const character of characters) expect(text).not.toContain(character)
-  await expect(spectators.getByRole('button')).toHaveCount(0)
+  for (const character of [...characters, ...bluffs]) expect(text).not.toContain(character)
+  await expect(spectators.locator('[data-seat-context-target]').getByRole('button')).toHaveCount(0)
+  const theirTray = spectators.getByRole('region', { name: "Demon's Bluffs" })
+  await expect(theirTray).toBeVisible()
+  await expect(theirTray.getByRole('button')).toHaveCount(0)
+  await expect(theirTray.locator('[aria-label^="Bluff"]')).toHaveCount(0)
+  // The table's own controls: the way home, and the Storyteller's reference with the whole
+  // script, nothing marked in play and no filter to say what is.
+  await expect(button(spectators, 'Home')).toBeVisible()
+  await button(spectators, 'Characters').click()
+  for (const name of ['Washerwoman', 'Virgin', 'Imp', 'Baron']) await expect(spectators.getByText(name, { exact: true }).first()).toBeVisible()
+  await expect(spectators.getByText('In play', { exact: true })).toHaveCount(0)
+  await spectators.keyboard.press('Escape')
 
-  // One player's view is the spectators' with their own token turned up, and nothing to tap.
+  // One player's view is the spectators' with their own token turned up, and no seat to tap.
   const player = await context.newPage()
   await open(player, `${new URL(page.url()).pathname}?view=player2`)
   await expect(player.locator('[data-seat-context-target]')).toHaveCount(7)
   const seen = await seatLabels(player)
   expect(seen[1]).toMatch(/^Seat 2, ./)
   expect(seen.filter((_, i) => i !== 1)).toEqual([1, 3, 4, 5, 6, 7].map(n => `Seat ${n}`))
-  await expect(player.getByRole('button')).toHaveCount(0)
+  await expect(player.locator('[data-seat-context-target]').getByRole('button')).toHaveCount(0)
   await player.close()
 
   // The day, a death and a vote reach the spectators' window without a reload. A death at night
@@ -117,6 +136,13 @@ test('the spectator view follows the game, hides every character, and shows each
   await expect(hint).toBeVisible()
   await expect(seat(page, 1)).toHaveAttribute('aria-label', `${dealt[1]}. Reveal Seat 2`)
   await expect(chip).toHaveAttribute('aria-label', `Remove ${reminder}`)
+  // The bluffs stay face down until the Storyteller taps the tray, which turns them all up.
+  await expect(theirTray.locator('[aria-label^="Bluff"]')).toHaveCount(0)
+  await expect(tray.getByRole('button').first()).toHaveAttribute('aria-label', `Bluff: ${bluffs[0]}. Reveal the bluffs`)
+  await tray.getByRole('button').first().click()
+  await expect(theirTray.locator('[aria-label^="Bluff"]')).toHaveCount(3)
+  for (const name of bluffs) await expect(theirTray.getByLabel(`Bluff: ${name}`, { exact: true })).toBeVisible()
+  await expect(tray.getByRole('button').first()).toHaveAttribute('aria-label', `Bluff: ${bluffs[0]}`)
 
   // A tap shows that one token, and from then on a tap opens the seat's menu.
   await seat(page, 1).click()

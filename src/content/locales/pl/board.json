@@ -17,6 +17,7 @@
   "spectatorView": "Widok dla widzów",
   "revealToSpectators": "Odkryj dla widzów",
   "revealSeat": "Odkryj: {name}",
+  "revealBluffs": "Odkryj blefy",
   "revealHint": "Dotknij żetonu, aby odkryć go widzom",
   "alive": "Żyje",
   "dead": "Nie żyje",
