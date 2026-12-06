@@ -14,7 +14,16 @@
   "releaseSeat": "ปล่อยที่นั่งของ {name}",
   "release": "ปล่อย",
   "stop": "หยุดแชร์",
+  "stopTitle": "หยุดแชร์ไหม",
+  "stopScreens": {
+    "other": "หน้าจอที่เชื่อมต่อ {count} เครื่องจะไม่เห็นหมู่บ้านอีก"
+  },
+  "stopSeat": "ที่นั่งของ {name} จะว่าง",
+  "stopSeats": {
+    "other": "ที่นั่ง {count} ที่จะว่าง"
+  },
   "stopMessage": "รหัสนี้จะใช้ไม่ได้อีก",
+  "keepSharing": "แชร์ต่อ",
   "joinTitle": "เข้าร่วมหมู่บ้าน",
   "joinHint": "ด้วยรหัสจากนักเล่าเรื่อง",
   "codeField": "รหัสหมู่บ้าน",

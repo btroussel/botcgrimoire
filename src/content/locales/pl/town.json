@@ -17,7 +17,22 @@
   "releaseSeat": "Zwolnij miejsce: {name}",
   "release": "Zwolnij",
   "stop": "Przestań udostępniać",
-  "stopMessage": "Ten kod przestanie działać.",
+  "stopTitle": "Przestać udostępniać?",
+  "stopScreens": {
+    "one": "{count} połączony ekran traci miasteczko",
+    "few": "{count} połączone ekrany tracą miasteczko",
+    "many": "{count} połączonych ekranów traci miasteczko",
+    "other": "{count} połączonego ekranu traci miasteczko"
+  },
+  "stopSeat": "Miejsce gracza {name} zostaje zwolnione",
+  "stopSeats": {
+    "one": "{count} miejsce zostaje zwolnione",
+    "few": "{count} miejsca zostają zwolnione",
+    "many": "{count} miejsc zostaje zwolnionych",
+    "other": "{count} miejsca zostaje zwolnione"
+  },
+  "stopMessage": "Ten kod przestanie działać",
+  "keepSharing": "Udostępniaj dalej",
   "joinTitle": "Dołącz do miasteczka",
   "joinHint": "Z kodem od Bajarza",
   "codeField": "Kod miasteczka",

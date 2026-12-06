@@ -192,9 +192,20 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Ana, Imp/)
   await expect(button(page, 'Free Ana\'s seat')).toBeVisible()
 
+  // Stopping first turns the window into the question, saying who loses the town; keeping on
+  // brings the code back.
+  const sharing = page.getByRole('dialog', { name: 'Share the town' })
+  await button(sharing, 'Stop sharing').click()
+  await expect(sharing.getByRole('heading', { name: 'Stop sharing?' })).toBeVisible()
+  await expect(sharing.getByText('2 connected screens lose the town')).toBeVisible()
+  await expect(sharing.getByText('Ana\'s seat is freed')).toBeVisible()
+  await expect(sharing.getByText('This code will stop working')).toBeVisible()
+  await expect(button(sharing, 'Copy the link')).toHaveCount(0)
+  await button(sharing, 'Keep sharing').click()
+  await expect(sharing.getByLabel(/^Town code /)).toBeVisible()
   // Stopping ends the town on every screen, and its code with it.
-  await button(page, 'Stop sharing').click()
-  await page.getByRole('dialog', { name: 'Share the town' }).getByRole('button', { name: 'Stop sharing', exact: true }).click()
+  await button(sharing, 'Stop sharing').click()
+  await button(sharing, 'Stop sharing').click()
   await expect(page.getByRole('dialog', { name: 'Share the town' })).toHaveCount(0)
   await expect(player.getByText('Sharing has ended.')).toBeVisible()
   await open(player, `/town?code=${code}`)

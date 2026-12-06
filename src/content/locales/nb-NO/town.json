@@ -15,7 +15,18 @@
   "releaseSeat": "Frigjør setet til {name}",
   "release": "Frigjør",
   "stop": "Slutt å dele",
-  "stopMessage": "Denne koden slutter å virke.",
+  "stopTitle": "Slutte å dele?",
+  "stopScreens": {
+    "one": "{count} tilkoblet skjerm mister landsbyen",
+    "other": "{count} tilkoblede skjermer mister landsbyen"
+  },
+  "stopSeat": "Setet til {name} blir ledig",
+  "stopSeats": {
+    "one": "{count} sete blir ledig",
+    "other": "{count} seter blir ledige"
+  },
+  "stopMessage": "Denne koden slutter å virke",
+  "keepSharing": "Fortsett å dele",
   "joinTitle": "Bli med i en landsby",
   "joinHint": "Med fortellerens kode",
   "codeField": "Landsbykode",

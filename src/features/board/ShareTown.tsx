@@ -21,6 +21,8 @@ import type { HostMessage, TownSeat } from '../../store/townProtocol'
 import { townLimits, townPagePath } from '../../store/townProtocol'
 import { Button, focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { Icon } from '../../ui/icons'
+import type { IconName } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
 import { font, hairline, palette, radius, space, tabular, type } from '../../ui/theme'
 import { boardView } from './board'
@@ -221,7 +223,19 @@ export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
   return (
     <Sheet visible={visible} title={t('town.share')} onClose={close} closeLabel={t('common.close')}>
       {/* Stopping closes the window, so it is empty only while it fades. */}
-      {!town ? null : <>
+      {!town ? null : stopping ? <>
+        {/* Asking turns the whole window into the question: the code it ends, who loses the town, then the two answers. */}
+        <Text role="heading" style={[type.display.title, styles.centred, { color: p.ink }]}>{t('town.stopTitle')}</Text>
+        <Text aria-hidden style={[styles.code, tabular, styles.struck, { color: p.inkMuted }]}>{town.code}</Text>
+        <View style={styles.facts}>
+          {share.watching > 0 ? <Fact icon="screen" text={t('town.stopScreens', { count: share.watching })} /> : null}
+          {held.length === 1 ? <Fact icon="player" text={t('town.stopSeat', { name: held[0]?.name ?? '' })} />
+            : held.length > 1 ? <Fact icon="players" text={t('town.stopSeats', { count: held.length })} /> : null}
+          <Fact icon="close" text={t('town.stopMessage')} />
+        </View>
+        <Button label={t('town.stop')} onPress={() => { close(); share.stop() }} variant="danger" surface="paper" />
+        <Button label={t('town.keepSharing')} onPress={() => setStopping(false)} surface="paper" />
+      </> : <>
         <Text accessibilityLabel={t('town.codeLabel', { code: town.code.split('').join(' ') })}
           selectable style={[styles.code, tabular, { color: p.ink }]}>{town.code}</Text>
         {visible && link ? <Suspense fallback={null}>
@@ -235,19 +249,17 @@ export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
           <Text style={[type.text.label, { color: p.inkMuted }]}>{t('town.seatsTaken')}</Text>
           {held.map(seat => <SeatRow key={seat.id} name={seat.name} online={seat.online} t={t} onRelease={() => share.release(seat.id)} />)}
         </View> : null}
-        {stopping
-          ? <View style={styles.confirm}>
-            <Text style={[type.text.small, { color: p.ink }]}>{t('town.stopMessage')}</Text>
-            <View style={styles.row}>
-              <Button label={t('common.cancel')} onPress={() => setStopping(false)} variant="text" surface="paper" />
-              <Button label={t('town.stop')} onPress={() => { close(); share.stop() }} variant="danger" surface="paper" />
-            </View>
-          </View>
-          : <Button label={t('town.stop')} onPress={() => setStopping(true)} variant="dangerText" surface="paper" />}
+        <Button label={t('town.stop')} onPress={() => setStopping(true)} variant="dangerText" surface="paper" />
       </>}
     </Sheet>
   )
 }
+
+// One thing stopping does, after a wax glyph.
+const Fact = ({ icon, text }: { readonly icon: IconName; readonly text: string }) => <View style={styles.fact}>
+  <Icon name={icon} color={palette.danger} />
+  <Text style={[type.text.body, styles.factText, { color: palette.ink }]}>{text}</Text>
+</View>
 
 // A seat a player holds from their phone: who, whether their screen is connected, and a way to
 // free the seat for someone else, such as a player who swapped phones.
@@ -275,6 +287,8 @@ const styles = StyleSheet.create({
   seatName: { flex: 1 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   release: { paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.control },
-  confirm: { gap: space.sm },
-  row: { flexDirection: 'row', justifyContent: 'flex-end', gap: space.sm },
+  struck: { textDecorationLine: 'line-through', opacity: 0.6 },
+  facts: { gap: space.sm, paddingVertical: space.sm, borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: palette.parchmentShade },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  factText: { flex: 1 },
 })

@@ -15,7 +15,18 @@
   "releaseSeat": "{name} helyének felszabadítása",
   "release": "Felszabadítás",
   "stop": "Megosztás leállítása",
-  "stopMessage": "Ez a kód többé nem működik.",
+  "stopTitle": "Leállítod a megosztást?",
+  "stopScreens": {
+    "one": "{count} csatlakozott képernyő elveszíti a falut",
+    "other": "{count} csatlakozott képernyő elveszíti a falut"
+  },
+  "stopSeat": "{name} helye felszabadul",
+  "stopSeats": {
+    "one": "{count} hely felszabadul",
+    "other": "{count} hely felszabadul"
+  },
+  "stopMessage": "Ez a kód többé nem működik",
+  "keepSharing": "Megosztás folytatása",
   "joinTitle": "Csatlakozás egy faluhoz",
   "joinHint": "A Mesélő kódjával",
   "codeField": "Falukód",

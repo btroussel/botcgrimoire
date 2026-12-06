@@ -15,7 +15,18 @@
   "releaseSeat": "Sitz von {name} freigeben",
   "release": "Freigeben",
   "stop": "Teilen beenden",
-  "stopMessage": "Dieser Code funktioniert dann nicht mehr.",
+  "stopTitle": "Teilen beenden?",
+  "stopScreens": {
+    "one": "{count} verbundener Bildschirm verliert das Dorf",
+    "other": "{count} verbundene Bildschirme verlieren das Dorf"
+  },
+  "stopSeat": "Der Sitz von {name} wird frei",
+  "stopSeats": {
+    "one": "{count} Sitz wird frei",
+    "other": "{count} Sitze werden frei"
+  },
+  "stopMessage": "Dieser Code funktioniert dann nicht mehr",
+  "keepSharing": "Weiter teilen",
   "joinTitle": "Einem Dorf beitreten",
   "joinHint": "Mit dem Code des Erzählers",
   "codeField": "Dorfcode",

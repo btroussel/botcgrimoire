@@ -15,7 +15,18 @@
   "releaseSeat": "Liberar el asiento de {name}",
   "release": "Liberar",
   "stop": "Dejar de compartir",
-  "stopMessage": "Este código dejará de funcionar.",
+  "stopTitle": "¿Dejar de compartir?",
+  "stopScreens": {
+    "one": "{count} pantalla conectada pierde el pueblo",
+    "other": "{count} pantallas conectadas pierden el pueblo"
+  },
+  "stopSeat": "El asiento de {name} queda libre",
+  "stopSeats": {
+    "one": "{count} asiento queda libre",
+    "other": "{count} asientos quedan libres"
+  },
+  "stopMessage": "Este código dejará de funcionar",
+  "keepSharing": "Seguir compartiendo",
   "joinTitle": "Unirse a un pueblo",
   "joinHint": "Con el código del Narrador",
   "codeField": "Código del pueblo",
