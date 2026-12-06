@@ -499,8 +499,7 @@ its group. Settings always has it.
 Home's top corner holds What's new: a window listing, newest day first, what changed for the people
 who use the app, each day grouped as new, improved and fixed. It is out of Home's column, so it
 costs no height at any window size, and a first visit's prompt takes the top of the screen instead.
-A dot marks it while a newer day than the last one this device read waits; the date read is kept in
-local storage. A first visit, with no saved game, starts as read, since everything is new to it.
+It carries no unread mark: the page is there for whoever wants it.
 The page is written for players and Storytellers, not developers, in every language, so every
 change someone would notice adds its line in the same pull request:
 [Contributing](../CONTRIBUTING.md#whats-new) has the rules and [Content](content.md#whats-new) the format.

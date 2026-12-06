@@ -50,9 +50,6 @@ export const NewsSheet = memo(function NewsSheet({ visible, t, locale, onClose }
   )
 })
 
-// The mark on Home's entry while a newer day waits unread.
-export const NewsDot = ({ style }: { readonly style?: object }) => <View aria-hidden style={[styles.dot, style]} />
-
 const styles = StyleSheet.create({
   releases: { gap: space.xl },
   kind: { gap: space.sm },
@@ -62,5 +59,4 @@ const styles = StyleSheet.create({
   // A small brass diamond on the first line's middle.
   bullet: { width: 6, height: 6, marginTop: 8, transform: [{ rotate: '45deg' }], backgroundColor: palette.accent, flexShrink: 0 },
   text: { flex: 1, minWidth: 0, color: palette.ink },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: palette.danger, borderWidth: 1.5, borderColor: palette.felt },
 })

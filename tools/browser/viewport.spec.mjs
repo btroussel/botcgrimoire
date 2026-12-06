@@ -186,13 +186,13 @@ test.describe(`${homeLocale} Home`, () => {
         expect(Math.round((await action.boundingBox()).height)).toBeGreaterThanOrEqual(44)
       }
       // What's new sits in a corner, out of the column, and covers none of the actions.
-      const news = page.getByRole('button', { name: new RegExp(`^${stringsIn(homeLocale).home.news}`) })
+      const news = page.getByRole('button', { name: stringsIn(homeLocale).home.news, exact: true })
       await expect(news).toBeInViewport({ ratio: 1 })
       const corner = await news.boundingBox()
       for (const action of await page.getByRole('button').all()) {
         if (!(await action.isVisible())) continue
         const box = await action.boundingBox()
-        if ((await action.getAttribute('aria-label'))?.startsWith(stringsIn(homeLocale).home.news)) continue
+        if ((await action.getAttribute('aria-label')) === stringsIn(homeLocale).home.news) continue
         const apart = box.x >= corner.x + corner.width || corner.x >= box.x + box.width || box.y >= corner.y + corner.height || corner.y >= box.y + box.height
         expect(apart, await action.getAttribute('aria-label')).toBe(true)
       }

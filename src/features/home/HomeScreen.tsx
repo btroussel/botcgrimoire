@@ -15,7 +15,7 @@ import { useLayoutViewport } from '../../ui/Viewport'
 import { focusRing, font, hoverWash, motion, palette, radius, shadows, space, touch, type, velvetPanel } from '../../ui/theme'
 import { About } from './About'
 import { JoinTown } from './JoinTown'
-import { NewsDot, NewsSheet } from './News'
+import { NewsSheet } from './News'
 import { useHome } from './useHome'
 
 // The fan's own measures; a short window draws it smaller rather than pushing the actions off.
@@ -123,8 +123,8 @@ export const HomeScreen = () => {
       {nudging ? <Nudge label={t('home.nudge')} closeLabel={t('common.close')} onFollow={followNudge} onDismiss={dismissNudge} beside={beside} /> : null}
       {/* Out of the column, so it costs Home no height at any size. A first visit's prompt takes
           the top of the screen for itself. */}
-      {measured && !nudging ? <div className={beside ? 'home-news home-news-beside' : 'home-news'}>
-        <NewsChip label={t('home.news')} a11y={home.newsUnread ? t('home.newsUnread') : t('home.news')} unread={home.newsUnread} onPress={home.openNews} />
+      {measured && ready && !(nudge && home.newcomer) ? <div className={beside ? 'home-news home-news-beside' : 'home-news'}>
+        <NewsChip label={t('home.news')} onPress={home.openNews} />
       </div> : null}
       <NewsSheet visible={home.newsOpen} t={t} locale={home.locale} onClose={home.closeNews} />
       <About t={t} dialog={about} />
@@ -257,18 +257,14 @@ const BadgeButton = memo(function BadgeButton({ icon, label, onPress, iconOnly, 
   )
 })
 
-// What's new in the screen's corner, clear of the actions: a pill over the decorative fan, with a
-// dot while a newer day waits unread.
-const NewsChip = memo(function NewsChip({ label, a11y, unread, onPress }: { readonly label: string; readonly a11y: string; readonly unread: boolean; readonly onPress: () => void }) {
+// What's new in the screen's corner, clear of the actions: a pill over the decorative fan.
+const NewsChip = memo(function NewsChip({ label, onPress }: { readonly label: string; readonly onPress: () => void }) {
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} aria-haspopup="dialog" onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} aria-haspopup="dialog" onPress={onPress}
       style={(state) => [styles.newsChip, { borderColor: velvetPanel.borderColor, backgroundColor: isHovered(state) ? hoverWash.felt : '#100917d0', opacity: state.pressed ? motion.pressedOpacity : 1 },
         focusStyle(palette, isFocused(state) && focusVisible)]}>
-      <View>
-        <Icon name="news" color={palette.accent} size={20} />
-        {unread ? <NewsDot style={styles.chipDot} /> : null}
-      </View>
+      <Icon name="news" color={palette.accent} size={20} />
       <Text style={[type.text.small, { color: palette.text }]}>{label}</Text>
     </Pressable>
   )
@@ -334,7 +330,6 @@ const styles = StyleSheet.create({
   navItemDense: { minHeight: touch, paddingVertical: space.xxs },
   navText: { flex: 1, minWidth: 0, gap: space.xxs },
   newsChip: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: space.sm, paddingRight: space.md, borderRadius: touch / 2, borderWidth: 1 },
-  chipDot: { position: 'absolute', top: -3, right: -4 },
   // As wide as the column, its contents centred, so a crowded row squeezes the badge instead of
   // growing past the column's edges.
   badgeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md },

@@ -31,6 +31,3 @@ export const news: readonly NewsRelease[] = Object.keys(englishUi.news ?? {}).re
   else releases.push({ date, items: [item] })
   return releases
 }, [])
-
-// The newest date, which a device that has read the page has stored as seen.
-export const latestNews: string | undefined = news[0]?.date
