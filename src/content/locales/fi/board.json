@@ -17,6 +17,7 @@
   "spectatorView": "Katsojanäkymä",
   "revealToSpectators": "Paljasta katsojille",
   "revealSeat": "Paljasta {name}",
+  "revealBluffs": "Paljasta bluffit",
   "revealHint": "Napauta merkkiä paljastaaksesi sen katsojille",
   "alive": "Elossa",
   "dead": "Kuollut",

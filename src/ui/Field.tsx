@@ -14,9 +14,11 @@ export interface FieldProps {
   readonly lines?: number // a multiline field's starting height; it grows with its text where the browser can
   readonly maxLength?: number
   readonly autoFocus?: boolean
+  readonly onSubmit?: () => void // Enter on a single line, as a form's button would
+  readonly capitals?: boolean // a code typed in capitals: a phone's keyboard starts in them
 }
 
-export const Field = ({ label, value, onChange, multiline, lines, maxLength, autoFocus }: FieldProps) => {
+export const Field = ({ label, value, onChange, multiline, lines, maxLength, autoFocus, onSubmit, capitals }: FieldProps) => {
   const focusVisible = useFocusVisible()
   const [focused, setFocused] = useState(false)
   const count = maxLength !== undefined ? fieldCount(value.length, maxLength) : 'hidden'
@@ -33,6 +35,8 @@ export const Field = ({ label, value, onChange, multiline, lines, maxLength, aut
       <TextInput value={value} onChangeText={onChange} accessibilityLabel={label}
         multiline={multiline} autoFocus={autoFocus}
         {...(maxLength !== undefined ? { maxLength } : {})}
+        {...(onSubmit ? { onSubmitEditing: onSubmit } : {})}
+        {...(capitals ? { autoCapitalize: 'characters' as const, autoCorrect: false } : {})}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         style={[type.text.body, styles.input, multiline ? (lines ? [styles.inputSized, { minHeight: lines * lineHeight }] : styles.inputTall) : null]} />
     </View>

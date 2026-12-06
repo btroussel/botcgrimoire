@@ -17,6 +17,7 @@
   "spectatorView": "Zuschaueransicht",
   "revealToSpectators": "Für Zuschauer aufdecken",
   "revealSeat": "{name} aufdecken",
+  "revealBluffs": "Bluffs aufdecken",
   "revealHint": "Tippe auf ein Plättchen, um es den Zuschauern zu zeigen",
   "alive": "Lebendig",
   "dead": "Tot",

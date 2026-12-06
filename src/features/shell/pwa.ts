@@ -12,9 +12,10 @@ const serverSnapshot = (): Status => 'unavailable'
 export const usePwa = () => useSyncExternalStore(subscribe, snapshot, serverSnapshot)
 // A new build reloads every window it takes over. A game in view keeps the build it has until the
 // Storyteller leaves it or the page is hidden: a reload there would close a card being shown to a
-// player and drop an open sheet. Nothing saved is at risk either way.
+// player and drop an open sheet. A shared town in view waits the same way, so a player's open
+// notes stay open. Nothing saved is at risk either way.
 let route = ''
-const quiet = () => document.visibilityState === 'hidden' || !route.startsWith('/game/')
+const quiet = () => document.visibilityState === 'hidden' || !(route.startsWith('/game/') || route === '/town')
 const askForUpdate = () => { if (quiet()) registration?.waiting?.postMessage('APPLY_UPDATE') }
 // Chromium can stall a takeover asked for while the screen is still loading its images, then
 // force it minutes later, perhaps in the next game. A page in view asks once its screen settles.

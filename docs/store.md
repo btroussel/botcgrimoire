@@ -20,7 +20,8 @@ tokens between Open grimoire and the deal; taking one appends nothing, and
 [the deal](#the-cursor) removes the bag. The revealed seats list the tokens the
 Storyteller has turned face up after the ending, for
 [the spectator view](model.md#the-spectator-view). Saving them lets that window, which only
-reads, follow the reveal, and a reload keep it. They belong to one ending: undoing it or ending
+reads, follow the reveal, and a reload keep it. A flag beside them says the bluffs are turned up
+too. They belong to one ending: undoing it or ending
 again clears them, while undoing a later edit leaves them alone.
 
 Which nomination's count is open is not saved with the game at all. It is screen state, kept in
@@ -159,6 +160,18 @@ transaction itself: the browser otherwise commits only once the page has heard t
 succeeded, and a page being reloaded or closed never does. Saving or discarding clears
 it; a failed save keeps it. [App](app.md#scripts) owns when it reopens. A draft of an unexpected
 shape is ignored, not migrated: it is work in progress, not a record.
+
+## The shared town
+
+What a device keeps about the towns it shares or follows lives in `localStorage`, like the open
+count: a few short strings that are screen state, never part of a saved game or its file. The
+Storyteller's side keeps `botcgrimoire-town:<game id>`, the code and the secret that owns it, while
+the game is shared. A screen that follows keeps one key for every town, `botcgrimoire-town-key`,
+and for each code the seat it holds or that it only watches, `botcgrimoire-town-seat:<code>`, and
+the player's own grimoire of that town, its log and the town it last followed,
+`botcgrimoire-town-grimoire:<code>`. Storage that refuses a write leaves the town working for as
+long as the page is open. [Model](model.md#the-shared-town) owns what the relay
+holds.
 
 ## Script links
 

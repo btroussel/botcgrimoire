@@ -27,8 +27,8 @@ export interface BoardMeasures {
   readonly width: number // inside the safe insets
   readonly height: number // inside the safe insets, above the replay bar
   readonly landscape: boolean
-  readonly live: boolean // false in replay, where the reference takes no width
-  readonly reserved: number // the width the reference drawer takes from the board
+  readonly live: boolean // false in replay and on a shared town's screen, where nothing docks at the foot
+  readonly reserved: number // the width the reference drawer takes from the board: none in replay
   readonly toolbar: Size // the top-right control: the toolbar, or Exit replay
   readonly bluffs: Size
   readonly clockHeight: number
@@ -41,7 +41,7 @@ export const boardGeometry = ({ width, height, landscape, live, reserved, toolba
   // The foot is two corners, the bluffs and the plaque, with seats between them, on a board on its
   // side and in replay, where no vote docks over it.
   const sideways = (landscape || !live) && !foot
-  const columnWidth = Math.max(0, width - (live ? reserved : 0))
+  const columnWidth = Math.max(0, width - reserved)
   const statusHeight = Math.max(layout.statusBand, space.md + Math.max(clockHeight, bluffs.height))
   const utilitiesHeight = columnWidth < 500 && strip > 0 ? tokenStripHeight + space.md : 0
   const utilitiesWidth = Math.min(strip * tokenStripSlotWidth + 2,

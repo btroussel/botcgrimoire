@@ -1,7 +1,7 @@
 // References reserve board width only when there is room for both. On smaller screens
 // the paper overlays the board, without shrinking the seating circle to an unusable strip.
-import type { ComponentType, ReactNode, RefObject } from 'react'
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ComponentType, ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { ViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,13 +10,13 @@ import { emptySeat, scriptName } from '../../content'
 import type { EventId, SeatId } from '../../engine'
 import type { Chapter } from '../../store/chronicle'
 import { BoardInteractionProvider, useBoardInteraction } from '../../ui/BoardInteraction'
-import { boardLayoutFor, referenceTabWidth } from './boardLayout'
+import { referenceTabWidth } from './boardLayout'
 import { Button } from '../../ui/Button'
 import { EdgeButton } from '../../ui/EdgeButton'
 import { BoardCard } from './BoardCard'
 import { Confirm } from '../../ui/Confirm'
 import { Empty } from '../../ui/Empty'
-import { domElement, layerAbove } from '../../ui/focus'
+import { layerAbove } from '../../ui/focus'
 import type { BoardPanels } from '../../ui/Panel'
 import { PanelVisibilityContext } from '../../ui/Panel'
 import { PageEnter, Screen } from '../../ui/Screen'
@@ -37,9 +37,8 @@ import { NoteEditor } from './NoteEditor'
 import type { NoteTarget } from './NoteEditor'
 import { ReminderPicker } from './ReminderPicker'
 import { ReplayBar, replayBarHeight } from './ReplayBar'
-import { ReferenceRail } from './ReferenceRail'
+import { ReferenceDrawer } from './ReferenceRail'
 import type { ReferenceTab } from './ReferenceRail'
-import { useReferenceDrawer } from './useReferenceDrawer'
 import { boardGeometry, centrePanelWidth, tokenStripHeight, toolbarHeight } from './boardGeometry'
 import { ArrangeControls, hintRoom } from './ArrangeControls'
 import { centreSpot, isFree, layoutPositions, toPlace } from './freeLayout'
@@ -54,6 +53,8 @@ import { useEdits } from './useEdits'
 import { EndGame } from './EndGame'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { watchSpectators } from '../../store/spectators'
+import type { GameId } from '../../store'
+import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 
@@ -103,6 +104,11 @@ export const BoardScreen = (props: BoardScreenProps) => (
 const Board = ({ id, replay = false, openSetup = false, deal = false, panels, timer, History }: BoardScreenProps) => {
   const [historyOpen, setHistoryOpen] = useState(false)
   const b = useBoard(id, replay, historyOpen)
+  // The town shared with other screens follows the game for as long as the board is open.
+  const share = useTownShare(id as GameId)
+  const shared = share.town !== undefined
+  const [shareOpen, setShareOpen] = useState(false)
+  const openShare = useCallback(() => setShareOpen(true), [])
   const e = useEdits()
   const interaction = useBoardInteraction()
   const insets = useSafeAreaInsets()
@@ -237,7 +243,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const seatCount = b.view?.seats.length ?? 0
   const stripCount = b.view ? b.view.loose.length + b.view.grants.length : 0
   const measures = useMemo(() => ({ width: availableWidth, height: availableHeight, landscape, live,
-    reserved: reservedWidth, toolbar: live ? toolbarSize : exitSize, bluffs: bluffsSize, clockHeight, seats: seatCount, strip: stripCount }),
+    reserved: live ? reservedWidth : 0, toolbar: live ? toolbarSize : exitSize, bluffs: bluffsSize, clockHeight, seats: seatCount, strip: stripCount }),
   [availableWidth, availableHeight, landscape, live, reservedWidth, toolbarSize, exitSize, bluffsSize, clockHeight, seatCount, stripCount])
   const opened = useMemo(() => boardGeometry(measures), [measures])
   // Where the seats are drawn: laid out as the room, or on the circle. Keep the same array
@@ -262,7 +268,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     const stop = watchSpectators(id, setWatched)
     return () => { stop(); setWatched(false) }
   }, [id, over])
-  const revealing = over && watched
+  // Screens following a shared town are watching too.
+  const revealing = over && (watched || shared)
   const resultRoom = useMemo(() => revealing ? { width: actionsRoom.width, height: actionsRoom.height + revealHintRoom } : actionsRoom, [revealing])
   const actionsCentred = useMemo(() => over && !!winner && !phone
     && fitsUnder(centreBoxes(placed(opened.ring), seatMetrics, resultWidth), resultRoom), [over, winner, phone, placed, opened, resultRoom])
@@ -318,6 +325,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const { reveal } = b
   const revealSeat = useCallback((seat: SeatId) => reveal([seat]), [reveal])
   const revealRest = useCallback(() => reveal('all'), [reveal])
+  const revealBluffs = useCallback(() => reveal('bluffs'), [reveal])
   // One mode places new seats, turns the ring and moves single seats to where the players sat
   // down, after the draw or later, so the table can be laid out in one pass.
   const toggleArrange = useCallback(() => {
@@ -402,7 +410,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
 
   // After the ending a tap on a token shows it to the spectators, once, and its ring goes.
   const unrevealed = live && over ? view.seats.filter(seat => !b.revealed.includes(seat.id)).map(seat => seat.id) : noSeats
-  const revealHint = revealing ? unrevealed.length > 0 ? t('board.revealHint') : '' : undefined
+  // The bluffs the Storyteller saved go up the same way, from the tray.
+  const bluffsHidden = live && over && view.bluffs.length > 0 && !b.bluffsRevealed
+  const revealHint = revealing ? unrevealed.length > 0 || bluffsHidden ? t('board.revealHint') : '' : undefined
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
@@ -410,7 +420,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
-    onSpectators={secondWindow ? openSpectators : undefined} over={over} onReveal={revealRest} revealed={unrevealed.length === 0}
+    onSpectators={secondWindow ? openSpectators : undefined} onShareTown={live ? openShare : undefined} sharing={shared}
+    over={over} onReveal={revealRest} revealed={unrevealed.length === 0 && !bluffsHidden}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
   const actions = <GameOverActions t={t} hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome} />
@@ -479,7 +490,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           }} {...(actionsDocked ? aside : {})} style={actionsDocked ? styles.aside : null}>
             {/* A small game deals no bluffs, but ones already saved stay where they can be seen. */}
             {evilLearnsTeam(board) || view.bluffs.length > 0
-              ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={openBluffsFromTray} />
+              ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={openBluffsFromTray}
+                onReveal={revealing && bluffsHidden ? revealBluffs : undefined} />
               : null}
           </View>
         </View>
@@ -534,8 +546,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}
         {/* A finished game offers what it has under the result. Its corner keeps More only where a
-            spectator view can be had or is open, for that view and its reveal. */}
-        {live && (!over || secondWindow || watched) ? <View onLayout={event => {
+            spectator view can be had or is open, or the town is shared, for those and the reveal. */}
+        {live && (!over || secondWindow || watched || shared) ? <View onLayout={event => {
           const { width, height } = event.nativeEvent.layout
           setToolbarSize(sameSize({ width, height }))
         }}
@@ -569,6 +581,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <BluffPicker board={board} bluffs={view.bluffs} canEdit={live} showFirst={bluffsToShow} visible={bluffsOpen} onClose={closeBluffs} />
         <LooseCharacters board={board} disabled={b.lookingBack} visible={looseOpen} onClose={closeLoose} />
         <History visible={historyOpen && live} chapters={b.chapters} onClose={closeHistory} />
+        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} t={t} onClose={() => setShareOpen(false)} />
         <EndGame visible={endOpen} t={t} window={window}
           onClose={() => setEndOpen(false)} onEnd={winner => {
             if (b.lookingBack || over) return
@@ -597,77 +610,6 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   )
 }
 
-interface ReferenceDrawerProps {
-  readonly shown: boolean
-  readonly tab: ReferenceTab | null
-  readonly viewport: number // the board's width inside the safe insets
-  readonly upright: boolean // a window no wider than it is tall, which docks the drawer sooner
-  readonly board: RefObject<ViewInstance | null> // the table: seats, ring and bluffs, under the drawer
-  readonly seatTapsAct: boolean // a seat tap only opens its menu: no vote, pick or arrangement is running
-  readonly seatsRight: number // the right edge of the rightmost token, in board coordinates
-  readonly top: number
-  readonly right: number
-  readonly bottom: number
-  readonly height: number
-  readonly bottomClearance: number
-  readonly onTabChange: (tab: ReferenceTab | null) => void
-  readonly onOpen: () => void
-  readonly onClose: () => void
-  readonly onReserve: (width: number) => void // the width the board gives up to the drawer
-}
-
-// The reference and its drawer. The width changes on every frame of a slide or a drag, so it
-// stays here, and the board hears only the width it gives up: below the docking minimum's width
-// that never changes, so the ring and the corners are left alone while the paper moves.
-const ReferenceDrawer = memo(function ReferenceDrawer({ shown, tab, viewport, upright, seatsRight, board, seatTapsAct, top, right, bottom, height,
-  bottomClearance, onTabChange, onOpen, onClose, onReserve }: ReferenceDrawerProps) {
-  const drawer = useReferenceDrawer(tab !== null, viewport, upright, onOpen, onClose, onReserve)
-  const { referenceWidth } = boardLayoutFor(viewport, drawer.width, upright)
-  const overlapsSeats = seatsRight > viewport - referenceWidth
-  // While the paper covers seats, a tap on the board closes it. A plain tap on a seat, the reason
-  // to reach past the paper, also opens that seat's menu, so it is not spent on the drawer. Any
-  // other tap only closes it: a reminder, a gap, a panel's button or a seat while a vote, a pick,
-  // the arrangement or another seat's menu is open would record an edit, and a tap meant to put
-  // the paper away must not. The click is heard on the way down, since a pressable stops its
-  // bubbling, and the drawer closes after its dispatch, so the seat cannot move under the finger
-  // first. A pan, a pinch or a dragged reminder ends far from where it began and leaves it open.
-  const closing = shown && tab !== null && !drawer.dragging && overlapsSeats
-  useEffect(() => {
-    if (!closing) return
-    let pending: ReturnType<typeof setTimeout> | undefined
-    let down = { x: 0, y: 0 }
-    const press = (event: PointerEvent) => { down = { x: event.clientX, y: event.clientY } }
-    const close = (event: MouseEvent) => {
-      const table = domElement(board.current)
-      const target = event.target as Element
-      if (!table?.contains(target)) return
-      // A keyboard or assistive click has no pointer, so it is never a drag.
-      if (event.detail > 0 && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 10) return
-      // An open seat menu is a window of its own, so its rows act as ever.
-      const acts = !!target.closest('[data-layer]') || (seatTapsAct && !!target.closest('[data-seat-context-target]')
-        && !target.closest('[data-chip]') && !table.querySelector('[role="group"][data-layer]'))
-      if (!acts) { event.stopPropagation(); event.preventDefault() }
-      pending = setTimeout(onClose, 0)
-    }
-    document.addEventListener('pointerdown', press, true)
-    document.addEventListener('click', close, true)
-    return () => {
-      document.removeEventListener('pointerdown', press, true)
-      document.removeEventListener('click', close, true)
-      clearTimeout(pending)
-    }
-  }, [closing, seatTapsAct, board, onClose])
-  if (!shown) return null
-  return <>
-    <View style={[styles.referenceRail, { top, right, zIndex: 5, bottom }]}>
-      <ReferenceRail tab={tab} width={referenceWidth} bottomClearance={bottomClearance}
-        height={height} maximumWidth={drawer.maximum}
-        dragging={drawer.dragging} dragHandlers={drawer.handlers} onResizeKey={drawer.keyboard}
-        onTabChange={onTabChange} />
-    </View>
-  </>
-})
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   // Above the reference, so the first tap on a toolbar control acts while the paper is out.
@@ -675,7 +617,6 @@ const styles = StyleSheet.create({
   // The toolbar's frame around one control.
   undo: { padding: space.xxs, borderRadius: radius.control, backgroundColor: palette.ink, borderWidth: hairline,
     borderColor: palette.inkMuted, boxShadow: shadows.lifted },
-  referenceRail: { position: 'absolute' },
   row: { flexDirection: 'row' },
   column: { flex: 1, minWidth: 0 },
   ring: { alignItems: 'center' },

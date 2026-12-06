@@ -7,7 +7,8 @@ import home from '../locales/pl/home.json'
 import night from '../locales/pl/night.json'
 import scripts from '../locales/pl/scripts.json'
 import setup from '../locales/pl/setup.json'
+import town from '../locales/pl/town.json'
 import gameData from '../../../assets/data/raw/translations/game/pl.json'
 
-export const ui = { board, common, day, history, home, night, scripts, setup } as const
+export const ui = { board, common, day, history, home, night, scripts, setup, town } as const
 export const game = gameData

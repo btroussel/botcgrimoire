@@ -31,12 +31,13 @@ export const recordedCharacters = (board: Grimoire): ReadonlySet<CharacterId> =>
 export const evilLearnsTeam = (board: Grimoire): boolean =>
   board.seats.filter(seat => character(seat.character).team !== 'traveller').length >= 7
 
-export const nightEntries = (board: Grimoire, night: 'first' | 'other', orders: SheetNightOrders,
+// With no board, a shared town's screen, the order is the script's alone, every step kept.
+export const nightEntries = (board: Grimoire | undefined, night: 'first' | 'other', orders: SheetNightOrders,
   text: ReturnType<typeof gameText>, filter: 'inPlay' | 'all'): readonly ReferenceEntry[] => {
-  const recorded = recordedCharacters(board)
+  const recorded = board ? recordedCharacters(board) : new Set<CharacterId>()
   const instructionKey = night === 'first' ? 'firstNight' : 'otherNight'
   const markerOrdinals: Readonly<Partial<Record<NightMarker, number>>> = nightMarkers[night]
-  const skipped: ReadonlySet<NightMarker> = new Set(evilLearnsTeam(board) ? [] : ['minionInfo', 'demonInfo'])
+  const skipped: ReadonlySet<NightMarker> = new Set(!board || evilLearnsTeam(board) ? [] : ['minionInfo', 'demonInfo'])
   const entries: ReferenceEntry[] = orders[night].filter(item => item.kind === 'character' || !skipped.has(item.marker)).map(item => item.kind === 'character' ? {
     id: item.id, label: item.name, character: asCharacterId(item.id), marker: undefined,
     ordinal: character(asCharacterId(item.id)).ordinals[night] ?? 10000,

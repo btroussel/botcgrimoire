@@ -54,12 +54,12 @@ test('an open reference on a wide screen narrows the ring to the column it leave
   expect(open.seatsRight).toBeLessThan(closed.seatsRight)
 })
 
-test('replay rings its seats around Exit replay, the bluffs and the plaque, and takes no width for the reference', () => {
+test('replay rings its seats around Exit replay, the bluffs and the plaque', () => {
   const exit = { width: 120, height: 44 }
   const bluffs = { width: 190, height: 76 }
   for (const seats of [7, 15]) {
     // No vote docks in replay, so even upright the seats come down between the bluffs and the plaque.
-    const g = boardGeometry(board({ live: false, toolbar: exit, bluffs, seats, height: 844 - 76 }))
+    const g = boardGeometry(board({ live: false, reserved: 0, toolbar: exit, bluffs, seats, height: 844 - 76 }))
     expect(g.fitted).toBe(true)
     expect(g.columnWidth).toBe(390)
     const corners = [{ left: 390 - 12 - exit.width, top: 12, ...exit }, { left: 12, top: 844 - 76 - 12 - bluffs.height, ...bluffs },
@@ -67,5 +67,5 @@ test('replay rings its seats around Exit replay, the bluffs and the plaque, and 
     for (const box of seatBoxes(g)) for (const corner of corners) expect(clear(box, corner)).toBe(true)
   }
   // A full table on a small phone still needs more height than replay leaves, so its ring scrolls.
-  expect(boardGeometry(board({ live: false, toolbar: exit, bluffs, seats: 20, height: 844 - 76 })).fitted).toBe(false)
+  expect(boardGeometry(board({ live: false, reserved: 0, toolbar: exit, bluffs, seats: 20, height: 844 - 76 })).fitted).toBe(false)
 })

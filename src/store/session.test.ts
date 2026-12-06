@@ -303,6 +303,26 @@ describe('the reveal after the ending', () => {
 
   test('a saved list of anything but seat ids is refused', () => {
     expect(() => deserialize(serialize({ ...over().game, revealed: [asSeatId('')] }))).toThrow()
+    expect(() => deserialize(serialize({ ...over().game, bluffsRevealed: false as unknown as true }))).toThrow()
+  })
+
+  test('turns the bluffs up once there are some and the game is over, with the rest, and forgets them with the ending', () => {
+    const bluffs = { kind: 'setBluffs' as const, characters: [asCharacterId('mayor'), asCharacterId('saint')] }
+    const none = over()
+    expect(reveal(none, 'bluffs')).toBe(none)
+    const playing = append(played(), bluffs, 1002)
+    expect(reveal(playing, 'bluffs')).toBe(playing)
+    const ended = append(playing, { kind: 'endGame', winner: 'evil' }, 1003)
+    const shown = reveal(ended, 'bluffs')
+    expect(shown.game.bluffsRevealed).toBe(true)
+    expect(shown.game.revealed).toBeUndefined()
+    expect(reveal(shown, 'bluffs')).toBe(shown)
+    expect(deserialize(serialize(shown.game)).bluffsRevealed).toBe(true)
+    const all = reveal(ended, 'all')
+    expect(all.game.bluffsRevealed).toBe(true)
+    expect(all.game.revealed).toEqual(['Ann', 'Bob'])
+    expect(reveal(ended, [asSeatId('Ann')]).game.bluffsRevealed).toBeUndefined()
+    expect(undo(shown, 1004).game.bluffsRevealed).toBeUndefined()
   })
 })
 

@@ -37,6 +37,7 @@ export interface SavedGame {
   readonly draw?: Draw // the bag still to deal, outside the log
   // The seats turned face up for the spectators after the ending. Outside the log: showing a token is no board edit.
   readonly revealed?: readonly SeatId[]
+  readonly bluffsRevealed?: true // the Demon's bluffs, turned up with them
   readonly deletedAt?: number // set by an older version's delete; the row stays hidden until purged
 }
 
@@ -221,6 +222,7 @@ const validate = (raw: Record<string, unknown>): SavedGame => {
   if (raw.dayTimer !== undefined && !isDayTimer(raw.dayTimer)) fail('day timer')
   if (raw.draw !== undefined && !isDraw(raw.draw)) fail('bag')
   if (raw.revealed !== undefined && !(Array.isArray(raw.revealed) && raw.revealed.every(id => typeof id === 'string' && id !== ''))) fail('revealed seats')
+  if (raw.bluffsRevealed !== undefined && raw.bluffsRevealed !== true) fail('revealed bluffs')
   return raw as unknown as SavedGame
 }
 

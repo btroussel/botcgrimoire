@@ -48,7 +48,9 @@ for new edits.
 ## One offline device
 
 A game needs no account, server or network, and a future account stays optional for play. The
-Storyteller is the only user: the event audience field is metadata, not access control.
+Storyteller is the only user: the event audience field is metadata, not access control. Sharing
+the town is the one use of the network, and it is optional and one way: the Storyteller's device
+sends, other screens follow, and the game never waits on it.
 
 ## The spectator view
 
@@ -63,6 +65,9 @@ already knows:
   life as it was at dusk, and the night's deaths show when the Storyteller starts the day.
 - The day's nominations, the block and the count while the Storyteller has it open.
 - The phase, how long the game has run, how many are alive and the day's discussion timer.
+- Whether the game is big enough for bluffs, which the seat count already says: their tray shows
+  empty, never whether the Storyteller has chosen them.
+- The script, whole, in the Storyteller's reference: nothing in it says what is in play.
 - A Traveller's character, which is announced when they join, with its art in grey on an
   ordinary token: their side is secret, and a Traveller's art comes only in a good or an evil
   colour. The same drawing is greyed whatever the side, since the grey of the blue one is lighter
@@ -70,7 +75,8 @@ already knows:
 
 Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller
 turns seats face up one by one, or the rest at once, and only then does a seat show its token,
-its side and its reminders; a note never shows. The deaths and ghost votes stay as the game left
+its side and its reminders; a note never shows. The bluffs the Storyteller saved turn up the same
+way, all three at once, or with the rest. The deaths and ghost votes stay as the game left
 them, so the table reads who was alive at the end. Showing a token is display,
 so it records no event and undo leaves it alone. A new fact for the table is added to the allowlist on purpose, never by
 drawing the Storyteller's board in a second place.
@@ -79,8 +85,36 @@ One player's view is the same allowlist with one addition, their own token as th
 a Drunk sees the character they were shown, and a Lunatic or a Marionette the side they think
 they are on, as on the draw and the cards. It adds nothing else. What a player is told at night
 is not recorded, every event's audience is the Storyteller, and who else is evil is for the
-Storyteller to tell, so none of that can show. It is a window on the Storyteller's device like
-the spectators', reached by its address alone until a player's own device can open it.
+Storyteller to tell, so none of that can show. On the Storyteller's device it is a window like
+the spectators', reached by its address alone; a player's own device gets it through the shared
+town.
+
+## The shared town
+
+Sharing the town puts the spectator view on other devices: a television, a laptop, each
+player's phone over a video call. The Storyteller's device builds the same view the spectator
+window draws, from the same allowlist, and sends it to a relay; a screen with the town's code
+draws what the relay hands on. So no device but the Storyteller's ever holds a fact the table may
+not see, and a screen that only receives has nothing hidden to read.
+
+- Each player's own token travels apart from the town, keyed by seat, and the relay hands it only
+  to the screen that claimed that seat. The relay holds what the table may see plus those tokens:
+  never a character, side, reminder or note the Storyteller's board alone shows.
+- The relay is a Cloudflare Durable Object for each code, served from the app's own origin. It
+  keeps the last script, view and tokens it was sent, so a late screen is caught up at once, and
+  passes them on as it got them without reading them. A town nobody pushes to for 12 hours, or
+  one the Storyteller stops sharing, is forgotten.
+- The code is the table's, read off a screen and typed on a phone: six characters with no 0, O, 1,
+  I or L. The first device to push to it with its secret owns it. Anyone with the code can watch
+  and claim a seat nobody holds yet, with a key their device keeps, so a reload sits them back
+  down; a held seat stays theirs until the Storyteller frees it. The Storyteller sees which seats
+  are held and whether each screen is connected.
+- Nothing comes back. A screen only says it watches, claims a seat or leaves one. A player's own
+  grimoire of the town stays on their device: each town that comes in is written into it as the
+  Storyteller's edits, but only what the Storyteller changed since the last one, so whatever the
+  player set down stays until the Storyteller changes that same thing.
+- A clock in a view is a reading when it was made, and the relay adds how long ago that was, so
+  another device's clock never has to agree with the Storyteller's.
 
 ## Boundaries
 

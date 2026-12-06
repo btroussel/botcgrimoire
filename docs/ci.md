@@ -9,6 +9,7 @@ that changes more than Markdown or the license, and when started by hand. It use
 in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
 
 - Types and lint: `npm run typecheck` and `npm run lint`, which also enforces the import layers.
+  The typecheck covers the relay in `worker/` against its own runtime's types.
 - Unit tests: `npm test` covers content, the engine, saved games, the UI and features, the locale
   rules [Content](content.md#ui-strings) lists included.
 - Generated files: `npm run content -- --check` makes sure they're up to date.
@@ -24,7 +25,10 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
   downloads.
 - Browser: `npm run test:browser` drives Chromium through the real export, one case per risk the
   other checks can't reach: offline use, a full game to Replay, phone layout and keyboard, long
-  translated labels, scripts across devices, two windows on one game, what a printed sheet shows.
+  translated labels, scripts across devices, two windows on one game, a town shared with another
+  browser through the relay, what a printed sheet shows. The test server runs the export and the
+  relay as production does; `npm start` has no relay, so to try sharing by hand, build and run
+  `npx wrangler dev`.
   Each page waits for React to hydrate first ([UI](ui.md#the-device)), or a check could pass on the
   static export instead of the app.
 
@@ -47,7 +51,9 @@ an API minimatch 11 kept. Drop the entry once Expo's own range allows a fixed mi
 
 ## Deploy
 
-A push to `main` runs the same checks, then `wrangler deploy` uploads the export to Cloudflare. The
+A push to `main` runs the same checks, then `wrangler deploy` uploads the export to Cloudflare,
+with the shared town's relay: a Worker that answers `/api/*` alone and a Durable Object class,
+which the free plan allows. The
 deploy runs on the same machine as `npm ci`, so an install script could tamper with wrangler while
 the Cloudflare token is around: treat a change to the dependencies or the lockfile as one that
 could deploy. The deploy step names this repository, so a fork runs the checks but never deploys,

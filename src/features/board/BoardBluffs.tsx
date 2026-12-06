@@ -1,10 +1,11 @@
 import { memo, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import type { CharacterId } from '../../content'
+import type { CharacterId, Translate } from '../../content'
 import type { Grimoire } from '../../engine'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button, IconButton } from '../../ui/Button'
 import { Drawer, useOnOpen } from '../../ui/Drawer'
+import { AvailableRing } from '../../ui/SeatMarks'
 import { Token } from '../../ui/Token'
 import type { TokenKeyGroup } from '../../ui/TokenKeys'
 import { TokenKeys } from '../../ui/TokenKeys'
@@ -26,18 +27,39 @@ const useShowBluffs = () => {
 }
 
 // The tray's wells open the drawer the board owns, since a not-in-play card with no bluffs saved
-// opens the same drawer, and a small game shows no tray.
-export const BoardBluffs = memo(function BoardBluffs({ bluffs, boardWidth, clockWidth, canEdit, titled, onOpen }: {
+// opens the same drawer, and a small game shows no tray. After the ending, while the spectators
+// watch, a tap on the tray turns the bluffs up for them instead, once, as a tap on a seat does.
+export const BoardBluffs = memo(function BoardBluffs({ bluffs, boardWidth, clockWidth, canEdit, titled, onOpen, onReveal }: {
   readonly bluffs: readonly CharacterId[]
   readonly boardWidth: number // the plaque shares the bottom edge from the far corner
   readonly clockWidth: number
   readonly canEdit: boolean
   readonly titled: boolean // the title over the wells; a short landscape board keeps its height for the ring
   readonly onOpen: () => void
+  readonly onReveal?: (() => void) | undefined
 }) {
   const e = useEdits()
   const t = e.t
   const showBluffs = useShowBluffs()
+  return <BluffTray bluffs={bluffs} boardWidth={boardWidth} clockWidth={clockWidth} titled={titled} t={t} name={e.name}
+    {...(onReveal ? { onPress: onReveal, ringed: true, pressLabel: t('board.revealBluffs') }
+      : canEdit ? { onPress: onOpen, onLongPress: () => showBluffs(bluffs) } : {})} />
+})
+
+// The three wells in the board's bottom left corner, on the Storyteller's board and on every
+// screen the table watches, where they stay empty until the Storyteller turns the bluffs up.
+export const BluffTray = ({ bluffs, boardWidth, clockWidth, titled, t, name, onPress, onLongPress, ringed = false, pressLabel }: {
+  readonly bluffs: readonly CharacterId[]
+  readonly boardWidth: number
+  readonly clockWidth: number
+  readonly titled: boolean
+  readonly t: Translate
+  readonly name: (id: CharacterId) => string
+  readonly onPress?: () => void
+  readonly onLongPress?: () => void // only on a well with a bluff in it
+  readonly ringed?: boolean // the broken brass ring a token waiting to be revealed wears, as a seat does
+  readonly pressLabel?: string // what a tap does, when it is not opening the picker
+}) => {
   const bluffContentWidth = boardWidth - clockWidth - 2 * space.md - space.sm - 2 - 2 * space.xs
   const bluffSize = Math.max(touch, Math.min(60, bluffContentWidth / bluffCount))
   return (
@@ -48,17 +70,19 @@ export const BoardBluffs = memo(function BoardBluffs({ bluffs, boardWidth, clock
             <View style={[boardBlock, styles.bluffTokens]}>
               {Array.from({ length: bluffCount }, (_, index) => {
                 const c = bluffs[index]
-                return <Token key={index} size={bluffSize} emptyStyle={boardWell}
-                  {...(c ? { character: c, printName: true, name: e.name(c) } : {})}
+                const label = c ? t('board.bluff', { name: name(c) }) : onPress ? t('board.setBluffs') : undefined
+                const token = <Token key={index} size={bluffSize} emptyStyle={boardWell}
+                  {...(c ? { character: c, printName: true, name: name(c) } : {})}
                   alignment="good"
-                  accessibilityLabel={c ? t('board.bluff', { name: e.name(c) }) : t('board.setBluffs')}
-                  {...(canEdit ? { onPress: onOpen, ...(c ? { onLongPress: () => showBluffs(bluffs) } : {}) } : {})}
+                  {...(pressLabel ? { accessibilityLabel: label ? `${label}. ${pressLabel}` : pressLabel } : label ? { accessibilityLabel: label } : {})}
+                  {...(onPress ? { onPress, ...(c && onLongPress ? { onLongPress } : {}) } : {})}
                 />
+                return ringed ? <View key={index}>{token}<AvailableRing size={bluffSize} /></View> : token
               })}
             </View>
           </View>
   )
-})
+}
 
 const emptyBluffData: { readonly choices: readonly CharacterId[]; readonly groups: readonly TokenKeyGroup[] } = { choices: [], groups: [] }
 

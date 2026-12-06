@@ -17,6 +17,7 @@
   "spectatorView": "旁观者视图",
   "revealToSpectators": "向旁观者揭示",
   "revealSeat": "揭示 {name}",
+  "revealBluffs": "揭示伪装",
   "revealHint": "点击标记，向旁观者揭示",
   "alive": "存活",
   "dead": "死亡",
