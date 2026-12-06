@@ -315,10 +315,11 @@ with the Storyteller's top right corner holding the seat and Home, and the Story
 at the right edge. The reference lists the whole script with no In play filter, since nobody but
 the Storyteller knows what is in play, and names beside a row only the seats that screen has seen
 turned up. A player who holds a seat sees their own token with a ring round it. A tap on a seat
-opens notes on it: reminder tokens from the script's characters, placed and taken back as the
-Storyteller does on the grimoire, and for a token face down, on a sheet of its own, the character
-the player thinks it is. Both stay on that device. The page connects again by itself after a drop and says so
-meanwhile.
+opens the Storyteller's seat menu with what a player may note: add a reminder, and on a token face
+down, change its character and its side. The pickers are the Storyteller's, the reminders listing
+the whole script, and a reminder by a seat comes off with a tap. A guess is drawn as the grimoire
+draws a token until the Storyteller turns that token up for everyone, which replaces it. All of it
+stays on that device. The page connects again by itself after a drop and says so meanwhile.
 
 ## Saved games and replay
 

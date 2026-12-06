@@ -32,10 +32,6 @@
   "seatTaken": "Ein anderer Bildschirm hält den Sitz von {name}. Der Erzähler kann ihn freigeben.",
   "justWatch": "Nur zuschauen",
   "you": "Du: {name}",
-  "notesFor": "Notizen zu {name}",
-  "remindersTab": "Erinnerungen",
-  "guessTab": "Charakter",
   "guessLead": "Der Charakter, den du vermutest. Nur dieser Bildschirm zeigt ihn.",
-  "remindersLead": "Erinnerungen, die du an diesen Platz legst. Nur dieser Bildschirm zeigt sie.",
-  "clearNotes": "Notizen löschen"
+  "remindersLead": "Erinnerungen, die du an diesen Platz legst. Nur dieser Bildschirm zeigt sie."
 }

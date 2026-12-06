@@ -32,10 +32,6 @@
   "seatTaken": "Una altra pantalla ocupa el seient de {name}. El Narrador el pot alliberar.",
   "justWatch": "Només mirar",
   "you": "Tu: {name}",
-  "notesFor": "Notes sobre {name}",
-  "remindersTab": "Recordatoris",
-  "guessTab": "Personatge",
   "guessLead": "El personatge que creus que és. Només aquesta pantalla el mostra.",
-  "remindersLead": "Recordatoris que poses al costat d'aquest seient. Només aquesta pantalla els mostra.",
-  "clearNotes": "Esborra les notes"
+  "remindersLead": "Recordatoris que poses al costat d'aquest seient. Només aquesta pantalla els mostra."
 }

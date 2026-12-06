@@ -70,28 +70,34 @@ export const townView = ({ board, log, seats, revealed, ballot, name, colour, pl
 export const withOwnToken = (seats: readonly SeatView[], own: SeatView | undefined): readonly SeatView[] =>
   own ? seats.map(seat => (seat.id === own.id ? own : seat)) : seats
 
-// What a player keeps on their own screen about a seat, the character they think it is and the
-// reminders they put by it, drawn over the town they follow. A face-down seat a player has guessed
-// at shows the guess in grey, as a Traveller's art shows without the side nobody knows, so it never
-// reads as a token the Storyteller turned up. Their own seat and any seat the Storyteller has
-// turned up keep what they were told.
+// What a player keeps on their own screen about a seat, drawn over the town they follow as the
+// Storyteller's grimoire draws it: the character they think a face-down token is, on the side its
+// team takes or the one they gave it, and the reminders they put by any seat, which they can take
+// back. Their own seat and any token the Storyteller has turned up keep what they were told, so
+// the moment a token is turned up for everyone it replaces the guess.
 export const withNotes = (seats: readonly SeatView[], notes: SeatNotes, mine: SeatId | undefined,
   words: { readonly name: (id: CharacterId) => string; readonly reminder: (name: string) => string }): readonly SeatView[] => seats.map(seat => {
   const note = notes[seat.id]
   if (!note) return seat
   const guess = note.character && seat.id !== mine && seat.faceDown ? asCharacterId(note.character) : undefined
   const team = guess ? character(guess).team : undefined
-  const reminders = (note.reminders ?? []).flatMap((key): ChipView[] => {
+  const reminders = (note.reminders ?? []).flatMap((key, i): ChipView[] => {
     const at = key.indexOf('/')
-    return at > 0 ? [{ key: `note/${key}`, label: words.reminder(key.slice(at + 1)), character: key.slice(0, at) }] : []
+    return at > 0 ? [{ key: `note/${i}/${key}`, label: words.reminder(key.slice(at + 1)), character: key.slice(0, at), own: true }] : []
   })
   return {
     ...seat,
-    ...(guess ? { character: guess, characterName: words.name(guess), faceDown: false, veiled: true,
-      alignment: team === 'minion' || team === 'demon' ? 'evil' : 'good' } : {}),
+    ...(guess ? { character: guess, characterName: words.name(guess), faceDown: false,
+      alignment: note.alignment ?? (team === 'minion' || team === 'demon' ? 'evil' : 'good') } : {}),
     ...(reminders.length > 0 ? { chips: [...seat.chips, ...reminders] } : {}),
   }
 })
+
+// Which of a seat's reminders a chip from `withNotes` is, by its place in the list.
+export const noteIndex = (chip: string): number | undefined => {
+  const match = /^note\/(\d+)\//.exec(chip)
+  return match ? Number(match[1]) : undefined
+}
 
 // The script goes out as the file a custom script shares as, and comes back through the same
 // check a file opened from a link gets, so a screen never draws a script it could not read.

@@ -27,6 +27,7 @@ import { ReferenceDrawer } from './ReferenceRail'
 import type { ReferenceTab } from './ReferenceRail'
 import { centreBoxes } from './ringLayout'
 import { SeatRing } from './SeatRing'
+import type { PlayerNotes } from './SeatRing'
 import type { PublicVote } from './spectator'
 import type { TownView } from './town'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
@@ -46,7 +47,8 @@ export interface TownBoardProps {
   readonly clock: { readonly startedAt: number } | { readonly elapsedMs: number }
   readonly timer?: ReactNode // the day's discussion timer, under the plaque
   readonly lit?: readonly SeatId[] // a player's own seat wears the ring
-  readonly onTapSeat?: (seat: SeatId) => void // a player's screen: a tap opens their notes on that seat
+  readonly notes?: PlayerNotes | undefined // a player's screen: their own notes on the seats
+  readonly ringed?: SeatId | undefined // the seat a player's drawer is noting, which keeps the brass ring meanwhile
   readonly toolbar?: ReactNode // a player's screen: its controls, in the Storyteller's top right corner
   // A player's screen: the script for the Storyteller's reference sheet, and the seats whose
   // characters it may name beside their rows, the ones turned up to this screen.
@@ -59,7 +61,7 @@ export const TownBoard = (props: TownBoardProps) => (
   </BoardInteractionProvider>
 )
 
-const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, toolbar, reference }: TownBoardProps) => {
+const Town = ({ view, t, clock, timer, lit = noSeats, notes, ringed, toolbar, reference }: TownBoardProps) => {
   const insets = useSafeAreaInsets()
   const window = useLayoutViewport()
   const [clockHeight, setClockHeight] = useState(68)
@@ -111,7 +113,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, toolbar, refere
             <View style={{ height: top }} />
             <View style={styles.ring}>
               <SeatRing seats={seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly lit={lit}
-                {...(onTapSeat ? { onLook: onTapSeat } : {})}
+                notes={notes} {...(ringed ? { ringed } : {})}
                 {...(vote ? { hands: vote.hands } : {})} />
             </View>
             {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}

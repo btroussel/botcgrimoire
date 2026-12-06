@@ -5,7 +5,7 @@ import { addTraveller, game, kill, token } from '../../engine/testing/board'
 import { boardView } from './board'
 import { playerTokens, spectatorSeats } from './spectator'
 import type { TownInput } from './town'
-import { receivedScript, receivedView, sharedScript, townView, withNotes, withOwnToken } from './town'
+import { noteIndex, receivedScript, receivedView, sharedScript, townView, withNotes, withOwnToken } from './town'
 
 const table = () =>
   game()
@@ -70,16 +70,21 @@ describe('each player\'s own token', () => {
 describe('a player\'s notes', () => {
   const words = { name: (id: string) => id.toUpperCase(), reminder: (name: string) => `~${name}` }
 
-  test('draw a guess on a face-down seat in grey with the side its team takes, and reminders as chips', () => {
+  test('draw a guess on a face-down seat on its team\'s side or the one given it, and reminders as chips a tap takes back', () => {
     const built = table().night(1).build()
     const town = spectatorSeats(built.g, built.log, boardView(built.g, built.log, 'en').seats, [])
     const ann = built.id('Ann')
     const bob = built.id('Bob')
-    const seats = withNotes(town, { [ann]: { character: 'imp', reminders: ['monk/Safe', 'poisoner/Poisoned'] }, [bob]: { character: 'chef' } }, undefined, words)
-    expect(seats.find(seat => seat.id === ann)).toMatchObject({ character: 'imp', characterName: 'IMP', faceDown: false, veiled: true, alignment: 'evil',
-      chips: [{ key: 'note/monk/Safe', label: '~Safe', character: 'monk' }, { key: 'note/poisoner/Poisoned', label: '~Poisoned', character: 'poisoner' }] })
-    expect(seats.find(seat => seat.id === bob)).toMatchObject({ character: 'chef', alignment: 'good', veiled: true })
+    const seats = withNotes(town, { [ann]: { character: 'imp', reminders: ['monk/Safe', 'poisoner/Poisoned', 'monk/Safe'] },
+      [bob]: { character: 'chef', alignment: 'evil' } }, undefined, words)
+    expect(seats.find(seat => seat.id === ann)).toMatchObject({ character: 'imp', characterName: 'IMP', faceDown: false, alignment: 'evil',
+      chips: [{ key: 'note/0/monk/Safe', label: '~Safe', character: 'monk', own: true }, { key: 'note/1/poisoner/Poisoned', label: '~Poisoned', own: true },
+        { key: 'note/2/monk/Safe', own: true }] })
+    expect(seats.find(seat => seat.id === ann)?.veiled).toBeUndefined()
+    expect(seats.find(seat => seat.id === bob)).toMatchObject({ character: 'chef', alignment: 'evil' })
     expect(seats.filter(seat => seat.id !== ann && seat.id !== bob)).toEqual(town.filter(seat => seat.id !== ann && seat.id !== bob))
+    expect(noteIndex('note/2/monk/Safe')).toBe(2)
+    expect(noteIndex('poisoner/Poisoned')).toBeUndefined()
   })
 
   test('never cover a player\'s own token or one the table can see, but still add the reminders', () => {
@@ -88,8 +93,8 @@ describe('a player\'s notes', () => {
     const cat = built.id('Cat')
     const gus = built.id('Gus')
     const mine = spectatorSeats(built.g, built.log, seats, [], cat)
-    const noted = withNotes(mine, { [cat]: { character: 'imp', reminders: ['empath/Safe'] }, [gus]: { character: 'imp' } }, cat, words)
-    expect(noted.find(seat => seat.id === cat)).toMatchObject({ character: 'empath', chips: [{ key: 'note/empath/Safe', label: '~Safe' }] })
+    const noted = withNotes(mine, { [cat]: { character: 'imp', alignment: 'evil', reminders: ['empath/Safe'] }, [gus]: { character: 'imp' } }, cat, words)
+    expect(noted.find(seat => seat.id === cat)).toMatchObject({ character: 'empath', alignment: 'good', chips: [{ key: 'note/0/empath/Safe', label: '~Safe' }] })
     expect(noted.find(seat => seat.id === gus)).toEqual(mine.find(seat => seat.id === gus))
     expect(withNotes(mine, { [asSeatId('nobody')]: { reminders: ['monk/Safe'] } }, cat, words)).toEqual(mine)
   })

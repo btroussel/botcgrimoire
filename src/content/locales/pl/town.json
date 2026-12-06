@@ -34,10 +34,6 @@
   "seatTaken": "Inny ekran trzyma miejsce: {name}. Bajarz może je zwolnić.",
   "justWatch": "Tylko oglądaj",
   "you": "Ty: {name}",
-  "notesFor": "Notatki: {name}",
-  "remindersTab": "Przypominajki",
-  "guessTab": "Postać",
   "guessLead": "Postać, którą według ciebie jest. Pokazuje ją tylko ten ekran.",
-  "remindersLead": "Przypominajki, które kładziesz przy tym miejscu. Widać je tylko na tym ekranie.",
-  "clearNotes": "Wyczyść notatki"
+  "remindersLead": "Przypominajki, które kładziesz przy tym miejscu. Widać je tylko na tym ekranie."
 }

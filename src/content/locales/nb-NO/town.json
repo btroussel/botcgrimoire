@@ -32,10 +32,6 @@
   "seatTaken": "En annen skjerm holder setet til {name}. Fortelleren kan frigjøre det.",
   "justWatch": "Bare se på",
   "you": "Du: {name}",
-  "notesFor": "Notater om {name}",
-  "remindersTab": "Påminnelser",
-  "guessTab": "Karakter",
   "guessLead": "Rollefiguren du tror det er. Bare denne skjermen viser den.",
-  "remindersLead": "Påminnelser du legger ved denne plassen. Bare denne skjermen viser dem.",
-  "clearNotes": "Fjern notatene"
+  "remindersLead": "Påminnelser du legger ved denne plassen. Bare denne skjermen viser dem."
 }
