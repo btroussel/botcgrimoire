@@ -470,7 +470,9 @@ The Pandemonium Institute, and that Steven Medway and The Pandemonium Institute 
 characters, art and ability text.
 The search text calls it an unofficial grimoire for games at a table, never a free app, so it
 never reads as an alternative to the official one, and nothing mentions a price. About invites
-players to buy a physical Grimoire. The contact address belongs to Feedback, apart from the notice
+players to buy a physical Grimoire, and under that, smaller, says anyone who wants to can buy the
+developer a coffee on Ko-fi. That line names no price, sits nowhere else in the app and never
+shows during a game. The contact address belongs to Feedback, apart from the notice
 that names The Pandemonium Institute, so nobody takes it for theirs. [UI](ui.md#settings) owns the
 presentation.
 
