@@ -84,6 +84,8 @@
   "cardSelectedYou": "This character selected you",
   "cardThisIsTheDemon": "This is the Demon",
   "cardTheseAreYourMinions": "These are your Minions",
+  "cardDidYouVote": "Did you vote today?",
+  "cardDidYouNominate": "Did you nominate today?",
   "cardYes": "Yes",
   "cardNo": "No",
   "notePlaceholder": "Write your message",

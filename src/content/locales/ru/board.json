@@ -84,6 +84,8 @@
   "cardSelectedYou": "Обладатель этой роли выбрал вас",
   "cardThisIsTheDemon": "Это Демон",
   "cardTheseAreYourMinions": "Это ваши Приспешники",
+  "cardDidYouVote": "Вы сегодня голосовали?",
+  "cardDidYouNominate": "Вы сегодня номинировали?",
   "cardYes": "Да",
   "cardNo": "Нет",
   "notePlaceholder": "Напишите сообщение",

@@ -17,6 +17,8 @@ const cardNameKey: Readonly<Record<SeatCard | Phrase, string>> = {
   thisIsTheDemon: 'board.cardThisIsTheDemon',
   theseAreYourMinions: 'board.cardTheseAreYourMinions',
   notInPlay: 'board.notInPlayWords',
+  didYouVote: 'board.cardDidYouVote',
+  didYouNominate: 'board.cardDidYouNominate',
 }
 
 // An official card's words, in capitals as the printed info tokens are, so the Storyteller reads

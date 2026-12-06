@@ -12,8 +12,10 @@ import type { CardSpec } from '../../ui/BoardInteraction'
 export type SeatCard = 'youAre' | 'thisPlayerIs'
 
 // The info tokens the night sheet names that are about no seat, offered as phrases on the blank
-// card in the order a first night uses them.
-export const phrases = ['thisIsTheDemon', 'theseAreYourMinions', 'notInPlay', 'selectedYou'] as const
+// card in the order a first night uses them. Then the two the wiki's How to Run names for a
+// Storyteller who forgot the day: the Flowergirl's Demon is asked if they voted, the Town Crier's
+// Minions if they nominated.
+export const phrases = ['thisIsTheDemon', 'theseAreYourMinions', 'notInPlay', 'selectedYou', 'didYouVote', 'didYouNominate'] as const
 export type Phrase = typeof phrases[number]
 
 // What a seat's player believes they are; none for a seat without a token, which takes no tap.

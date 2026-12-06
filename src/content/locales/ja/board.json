@@ -84,6 +84,8 @@
   "cardSelectedYou": "このキャラクターがあなたを選択しました",
   "cardThisIsTheDemon": "この人が悪魔です",
   "cardTheseAreYourMinions": "あなたの手下は",
+  "cardDidYouVote": "今日、投票で賛成しましたか？",
+  "cardDidYouNominate": "今日、告発しましたか？",
   "cardYes": "はい",
   "cardNo": "いいえ",
   "notePlaceholder": "メッセージを入力",

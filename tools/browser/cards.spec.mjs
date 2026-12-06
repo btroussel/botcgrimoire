@@ -68,7 +68,7 @@ test('This player is comes up from the seat\'s menu with its words, the characte
 test('the eye opens the blank card at rest, with the phrases about no seat and neither keyboard up', async ({ page }) => {
   await openBoard(page)
   const card = await openBlank(page)
-  for (const name of ['This is the Demon', 'These are your Minions', 'These characters are not in play', 'This character selected you']) {
+  for (const name of ['This is the Demon', 'These are your Minions', 'These characters are not in play', 'This character selected you', 'Did you vote today?', 'Did you nominate today?']) {
     await expect(card.getByRole('button', { name, exact: true })).toBeVisible()
   }
   // The two cards about a player start from that player's seat.

@@ -84,6 +84,8 @@
   "cardSelectedYou": "ตัวละครนี้เลือกคุณ",
   "cardThisIsTheDemon": "นี่คือปีศาจ",
   "cardTheseAreYourMinions": "นี่คือลูกสมุนของคุณ",
+  "cardDidYouVote": "วันนี้คุณได้โหวตหรือไม่",
+  "cardDidYouNominate": "วันนี้คุณได้เสนอชื่อหรือไม่",
   "cardYes": "ใช่",
   "cardNo": "ไม่ใช่",
   "notePlaceholder": "เขียนข้อความของคุณ",
