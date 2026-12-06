@@ -18,6 +18,7 @@ import type { TownConnection, TownStatus } from '../../store/town'
 import { connectTown, deviceKey, readHeldSeat, readTownGrimoire, writeHeldSeat, writeTownGrimoire } from '../../store/town'
 import type { ViewerMessage } from '../../store/townProtocol'
 import { isTownCode, normalizeTownCode, townCodeLength } from '../../store/townProtocol'
+import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button } from '../../ui/Button'
 import { EdgeButton } from '../../ui/EdgeButton'
 import { formatElapsed } from '../../ui/elapsed'
@@ -248,8 +249,9 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const held = received.view.seats.find(each => each.id === seat)
   const clock = readingClock(received.view.played, received.at)
   const timer = received.view.timer ? <TownTimer reading={received.view.timer} at={received.at} t={t} /> : undefined
-  // The Storyteller's corner: the seat this screen holds, and the way home.
+  // The Storyteller's corner: the eye, the seat this screen holds, and the way home.
   const toolbar = <View style={styles.toolbar}>
+    {local ? <ShowButton label={t('board.show')} /> : null}
     <EdgeButton icon="player" label={held ? t('town.you', { name: held.name }) : t('town.chooseSeat')} onPress={() => setChoosing(true)} expanded={choosing} />
     <EdgeButton icon="home" label={t('common.home')} onPress={() => router.replace(homePath(locale))} />
   </View>
@@ -267,6 +269,14 @@ const FollowTown = ({ code }: { readonly code: string }) => {
       </> : null}
     </View>
   </LocalGrimoireContext.Provider>
+}
+
+// The Storyteller's eye, which brings up the blank card for this screen to show: a token or a few
+// words turned to the Storyteller at night, or to another player in private. It is drawn in the
+// town's corner, inside the board that holds the card. Showing sends nothing.
+const ShowButton = ({ label }: { readonly label: string }) => {
+  const { showCard } = useBoardInteraction()
+  return <EdgeButton icon="show" label={label} onPress={() => showCard({ words: '', characters: [] })} />
 }
 
 // A clock in a view is a reading at the moment it was made: one still running starts from then.
