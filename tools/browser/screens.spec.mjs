@@ -34,7 +34,7 @@ test('a language\'s Home opens in its language and keeps it until another is cho
   // The browser asks for English; a first visit to the French Home stays French.
   await open(page, '/fr')
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
-  await expect(page.getByRole('heading', { name: 'Grimoire BotC', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'BotC Grimoire', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nouvelle partie', exact: true })).toBeVisible()
   // A first visit is offered what the app is; the card's text stays out of sight until asked for,
   // and once the prompt is followed, the button beside the badge still opens it.

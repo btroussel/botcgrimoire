@@ -45,7 +45,7 @@ export const appNames: Readonly<Record<GeneratedLocale, string>> = {
   "en": "BotC Grimoire",
   "es": "BotC Grimoire",
   "es-419": "BotC Grimoire",
-  "fr": "Grimoire BotC",
+  "fr": "BotC Grimoire",
   "hu": "BotC Grimoire",
   "nb-NO": "BotC Grimoire",
   "pl": "BotC Grimoire",

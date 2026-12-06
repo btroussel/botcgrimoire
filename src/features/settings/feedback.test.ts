@@ -17,7 +17,7 @@ describe('feedback', () => {
   test('the email leaves room to write on top and puts the device on one line below, in the app language', () => {
     const { to, subject, body } = mail(feedbackMail(fr, phone))
     expect(to).toBe('contact@botcgrimoire.com')
-    expect(subject).toBe('Retour sur Grimoire BotC')
+    expect(subject).toBe('Retour sur BotC Grimoire')
     expect(body.split('\r\n')).toEqual(['', '', '', '-- ', 'Version 64d1dcc · fr · Safari 18, iOS · 390×844 · appli installée'])
   })
 

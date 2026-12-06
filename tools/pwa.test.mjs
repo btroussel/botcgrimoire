@@ -133,7 +133,7 @@ test('exported HTML exposes every language\'s Home to search and excludes workin
     homes.set(url, {
       lang: html.match(/<html lang="([^"]+)"/)?.[1],
       alternates: [...head.matchAll(/rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map(([, hreflang, href]) => `${hreflang} ${href}`).sort(),
-      siteName: /"@type":"WebSite","name":"BotC Grimoire","alternateName":\["Grimoire BotC"\]/.test(head),
+      siteName: /"@type":"WebSite","name":"BotC Grimoire","url":/.test(head),
       thumbnail: head.includes(`"@type":"WebPage","url":"${url}","primaryImageOfPage":"${site}/search.jpg"`),
       // The window a first visit opens: closed, its text stays in the page for search engines.
       reading: html.match(/<dialog(?![^>]*\bopen\b)[^>]*>[\s\S]*?<h2[^>]*>([^<]+)<\/h2>/)?.[1],
