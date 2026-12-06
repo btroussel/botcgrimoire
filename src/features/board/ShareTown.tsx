@@ -17,14 +17,15 @@ import { elapsedClockStart, elapsedPlayTime, gameClock } from '../../store/gameT
 import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
 import type { HostedTown, TownConnection, TownStatus } from '../../store/town'
 import { connectTown, forgetHostedTown, readHostedTown, startHostedTown } from '../../store/town'
-import type { HostMessage } from '../../store/townProtocol'
-import { townPagePath } from '../../store/townProtocol'
+import type { HostMessage, TownSeat } from '../../store/townProtocol'
+import { townLimits, townPagePath } from '../../store/townProtocol'
 import { Button, focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { Sheet } from '../../ui/Sheet'
 import { font, hairline, palette, radius, space, tabular, type } from '../../ui/theme'
 import { boardView } from './board'
 import type { SeatView } from './board'
+import { edits } from './seat'
 import { playerTokens } from './spectator'
 import type { TownView } from './town'
 import { sharedScript, townView } from './town'
@@ -35,7 +36,7 @@ export interface TownShare {
   readonly town?: HostedTown // set while the game is shared
   readonly status: TownStatus
   readonly watching: number // screens following, players' included
-  readonly seats: readonly { readonly seat: string; readonly online: boolean }[] // seats a player holds
+  readonly seats: readonly TownSeat[] // seats a player holds
   readonly start: () => void
   readonly stop: () => void
   readonly release: (seat: SeatId) => void
@@ -141,6 +142,29 @@ export const useTownShare = (id: GameId): TownShare => {
     }
   }, [owns])
 
+  // A player may type their name as they take a seat. It is recorded once as the Storyteller's
+  // own rename, which they can change or undo like any other, and the relay is told to forget it.
+  // A board looking back records nothing, so the name waits for the present.
+  const { append } = store
+  const present = session !== undefined && session.lookingAt === undefined ? store.board : undefined
+  const named = useRef(new Set<string>())
+  useEffect(() => {
+    const link = connection.current
+    const waiting = presence.seats.filter(each => typeof each.name === 'string')
+    if (link && present) {
+      for (const { seat, name = '' } of waiting) {
+        const key = `${seat}:${name}`
+        if (named.current.has(key)) continue
+        named.current.add(key)
+        const typed = name.trim().slice(0, townLimits.name)
+        const found = present.seats.find(each => each.id === seat)
+        if (found && typed && typed !== found.name) append(edits.renameSeat(found.id, typed))
+        link.send({ t: 'named', seat })
+      }
+    }
+    for (const key of [...named.current]) if (!waiting.some(each => `${each.seat}:${each.name}` === key)) named.current.delete(key)
+  }, [presence.seats, present, append])
+
   const start = useCallback(() => setTown(readHostedTown(id) ?? startHostedTown(id)), [id])
   const stop = useCallback(() => {
     connection.current?.send({ t: 'close' })
@@ -160,11 +184,12 @@ const stable = (view: TownView): string => JSON.stringify({
   ...(view.timer ? { timer: view.timer.running ? { until: Math.round((Date.now() + view.timer.ms) / 1000) } : view.timer } : {}),
 })
 
-export const ShareTown = ({ visible, share, seats, t, onClose }: {
+export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
   readonly visible: boolean
   readonly share: TownShare
   readonly seats: readonly SeatView[]
   readonly t: Translate
+  readonly onOpenWindow?: (() => void) | undefined // the town in a second window on this device, where one can be had
   readonly onClose: () => void
 }) => {
   const p = palette
@@ -194,21 +219,18 @@ export const ShareTown = ({ visible, share, seats, t, onClose }: {
     : status === 'connecting' ? t('town.connecting') : t('town.offline')
 
   return (
-    <Sheet visible={visible} title={t('town.shareTitle')} onClose={close} closeLabel={t('common.close')}>
-      {!town ? <>
-        <Text style={[type.text.body, { color: p.ink }]}>{t('town.shareLead')}</Text>
-        <Text style={[type.text.small, { color: p.inkMuted }]}>{t('town.sharePrivacy')}</Text>
-        <Button label={t('town.shareStart')} icon="screen" onPress={share.start} variant="primary" surface="paper" />
-      </> : <>
-        <Text style={[type.text.body, { color: p.ink }]}>{t('town.codeLead', { address: isWeb ? `${window.location.host}/town` : '/town' })}</Text>
+    <Sheet visible={visible} title={t('town.share')} onClose={close} closeLabel={t('common.close')}>
+      {/* Stopping closes the window, so it is empty only while it fades. */}
+      {!town ? null : <>
         <Text accessibilityLabel={t('town.codeLabel', { code: town.code.split('').join(' ') })}
           selectable style={[styles.code, tabular, { color: p.ink }]}>{town.code}</Text>
         {visible && link ? <Suspense fallback={null}>
           <ShareQr link={link} label={t('town.qrLabel')} tooLong="" />
         </Suspense> : null}
         <Button label={copied === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={copied === 'yes' ? 'check' : 'link'} onPress={copy} surface="paper" />
+        {onOpenWindow ? <Button label={t('town.openWindow')} icon="screen" onPress={() => { close(); onOpenWindow() }} surface="paper" /> : null}
         {copied === 'failed' && link ? <Text selectable style={[type.text.small, styles.link, { color: p.ink }]}>{link}</Text> : null}
-        <Text role="status" aria-live="polite" style={[type.text.small, { color: status === 'open' ? p.inkMuted : p.danger }]}>{statusLine}</Text>
+        <Text role="status" aria-live="polite" style={[type.text.small, styles.centred, { color: status === 'open' ? p.inkMuted : p.danger }]}>{statusLine}</Text>
         {held.length > 0 ? <View style={styles.seats}>
           <Text style={[type.text.label, { color: p.inkMuted }]}>{t('town.seatsTaken')}</Text>
           {held.map(seat => <SeatRow key={seat.id} name={seat.name} online={seat.online} t={t} onRelease={() => share.release(seat.id)} />)}
@@ -218,7 +240,7 @@ export const ShareTown = ({ visible, share, seats, t, onClose }: {
             <Text style={[type.text.small, { color: p.ink }]}>{t('town.stopMessage')}</Text>
             <View style={styles.row}>
               <Button label={t('common.cancel')} onPress={() => setStopping(false)} variant="text" surface="paper" />
-              <Button label={t('town.stop')} onPress={() => { setStopping(false); share.stop() }} variant="danger" surface="paper" />
+              <Button label={t('town.stop')} onPress={() => { close(); share.stop() }} variant="danger" surface="paper" />
             </View>
           </View>
           : <Button label={t('town.stop')} onPress={() => setStopping(true)} variant="dangerText" surface="paper" />}
@@ -246,6 +268,7 @@ const SeatRow = ({ name, online, t, onRelease }: { readonly name: string; readon
 
 const styles = StyleSheet.create({
   code: { fontFamily: font.body.bold, fontSize: 40, lineHeight: 48, letterSpacing: 6, textAlign: 'center' },
+  centred: { textAlign: 'center' },
   link: { wordBreak: 'break-all' } as object,
   seats: { gap: space.xs, borderTopWidth: hairline, borderTopColor: palette.inkMuted, paddingTop: space.sm },
   seatRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40 },

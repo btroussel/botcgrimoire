@@ -54,9 +54,9 @@ sends, other screens follow, and the game never waits on it.
 
 ## The spectator view
 
-The one shared view is a second window on the Storyteller's own device, put on a screen the table
-watches. It reaches no other device, so it needs no network, and the device stays the
-Storyteller's: the window is a screen, not access control. What protects the game is what the
+The one shared view is what the table may see. In a second window on the Storyteller's own
+device, put on a screen the table watches, it reaches no other device, so it needs no network, and
+the device stays the Storyteller's: the window is a screen, not access control. What protects the game is what the
 window draws, which is decided in one place from an allowlist of what everyone at the table
 already knows:
 
@@ -107,9 +107,18 @@ not see, and a screen that only receives has nothing hidden to read.
 - The code is the table's, read off a screen and typed on a phone: six characters with no 0, O, 1,
   I or L. The first device to push to it with its secret owns it. Anyone with the code can watch
   and claim a seat nobody holds yet, with a key their device keeps, so a reload sits them back
-  down; a held seat stays theirs until the Storyteller frees it. The Storyteller sees which seats
-  are held and whether each screen is connected.
-- Nothing comes back. A screen only says it watches, claims a seat or leaves one. A player's own
+  down. A device holds one seat and keeps it: the relay answers a claim for another seat with the
+  one the device holds, and nothing a screen says gives a seat up, so no screen can go round the
+  table's tokens. Only the Storyteller frees a seat. The Storyteller sees which seats are held
+  and whether each screen is connected, and every screen is told which seats are held, which is
+  no secret, so it offers only the free ones. A device that forgets its key is a new device: it
+  can claim a seat still free, and the player whose seat that is finds it taken and says so.
+  The relay never reads the town, so it cannot tell a real seat from an invented one: it holds
+  at most 64 seats a town, so a screen that invents them cannot fill the room.
+- One thing comes back: the name a player may type as they take a seat. The relay keeps it for
+  that seat until the Storyteller's device, with the board at the present, records it as an
+  ordinary rename and says so, which the Storyteller can change or undo like their own. Nothing
+  else a screen says reaches the game: it only watches or claims a seat. A player's own
   grimoire of the town stays on their device: each town that comes in is written into it as the
   Storyteller's edits, but only what the Storyteller changed since the last one, so whatever the
   player set down stays until the Storyteller changes that same thing.

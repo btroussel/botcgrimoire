@@ -9,10 +9,10 @@ const seat = (page, index) => page.locator('[data-seat-context-target]').nth(ind
 const seatLabels = page => page.locator('[data-seat-context-target]').evaluateAll(seats =>
   seats.map(seat => seat.querySelector('[aria-label]')?.getAttribute('aria-label')))
 
-// The spectator view is a second window the Storyteller opens for the table. It follows the game
-// as it is played and shows nothing the table does not know until the Storyteller turns the
-// grimoire up.
-test('the spectator view follows the game, hides every character, and shows each token as it is revealed', async ({ page, context }) => {
+// The town in a second window, which the Storyteller opens for the table from the window that
+// shares it. It follows the game as it is played with no network, and shows nothing the table
+// does not know until the Storyteller turns the grimoire up.
+test('the town in a second window follows the game, hides every character, and shows each token as it is revealed', async ({ page, context }) => {
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
   await button(page, 'Shuffle characters').click()
@@ -28,12 +28,20 @@ test('the spectator view follows the game, hides every character, and shows each
   const bluffs = await tray.getByRole('button').evaluateAll(wells => wells.map(well => well.getAttribute('aria-label').replace(/^Bluff: /, '')))
   expect(bluffs).toHaveLength(3)
 
-  // Opened once a game, so it is in More and not at the edge.
-  await expect(button(page, 'Spectator view')).toHaveCount(0)
+  // Opened once a game, so it is in More and not at the edge, in the window that shares the town.
+  await expect(button(page, 'Share the town')).toHaveCount(0)
   await button(page, 'More').click()
+  await button(page, 'Share the town').click()
   const opened = context.waitForEvent('page')
-  await button(page, 'Spectator view').click()
+  await button(page, 'Open a window').click()
   const spectators = await opened
+  await expect(page.getByRole('dialog', { name: 'Share the town' })).toHaveCount(0)
+  // This window needs no relay, so the town is left unshared and the second window alone watches.
+  await button(page, 'More').click()
+  await button(page, 'Share the town').click()
+  await button(page, 'Stop sharing').click()
+  await page.getByRole('dialog', { name: 'Share the town' }).getByRole('button', { name: 'Stop sharing', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Share the town' })).toHaveCount(0)
   // A window opened by the app, so it waits for the app the way `open` does.
   await expect(spectators.locator('#root')).toHaveAttribute('data-hydrated')
   expect(new URL(spectators.url()).searchParams.get('view')).toBe('spectator')
@@ -132,7 +140,7 @@ test('the spectator view follows the game, hides every character, and shows each
   expect(await seatLabels(spectators)).toEqual(Array.from({ length: 7 }, (_, i) => i === 3 ? 'Seat 4, Dead' : `Seat ${i + 1}`))
   // While the spectators' window is open, the Storyteller's board says a tap reveals a token.
   // Its tokens keep their colours and their reminders stay as they are.
-  const hint = page.getByText('Tap a token to reveal it to the spectators', { exact: true })
+  const hint = page.getByText('Tap a token to reveal it', { exact: true })
   await expect(hint).toBeVisible()
   await expect(seat(page, 1)).toHaveAttribute('aria-label', `${dealt[1]}. Reveal Seat 2`)
   await expect(chip).toHaveAttribute('aria-label', `Remove ${reminder}`)
@@ -155,13 +163,13 @@ test('the spectator view follows the game, hides every character, and shows each
 
   // More shows all that are left, reminders with their tokens, and then has nothing to reveal.
   await button(page, 'More').click()
-  await button(page, 'Reveal to spectators').click()
+  await button(page, 'Reveal all').click()
   await expect.poll(async () => (await seatLabels(spectators)).map(label => label.split(', ').slice(0, 2).join(', ')))
     .toEqual(dealt.map(label => label.split(', ').slice(0, 2).join(', ')))
   await expect(theirs).toContainText(new RegExp(reminder, 'i'))
   await expect(hint).toHaveCount(0)
   await button(page, 'More').click()
-  await expect(button(page, 'Reveal to spectators')).toBeDisabled()
+  await expect(button(page, 'Reveal all')).toBeDisabled()
   await page.keyboard.press('Escape')
 
   // Once the spectators' window closes the board is as any finished game.
@@ -179,12 +187,14 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   // A phone shows one page at a time, and mirroring it would show the grimoire.
-  test('More offers no spectator view', async ({ page }) => {
+  test('sharing the town offers no second window', async ({ page }) => {
     await open(page, '/new')
     await button(page, 'Trouble Brewing').click()
     await button(page, 'Open grimoire').click()
     await button(page, 'More').click()
-    await expect(button(page, 'History')).toBeVisible()
-    await expect(button(page, 'Spectator view')).toHaveCount(0)
+    await button(page, 'Share the town').click()
+    await expect(page.getByLabel(/^Town code /)).toBeVisible()
+    await expect(button(page, 'Copy the link')).toBeVisible()
+    await expect(button(page, 'Open a window')).toHaveCount(0)
   })
 })

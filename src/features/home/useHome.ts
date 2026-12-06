@@ -47,6 +47,7 @@ export const useHome = () => {
     openScripts: () => router.push('/scripts'),
     openSettings: () => router.push('/settings'),
     openFeedback: () => router.push('/settings?section=feedback'),
+    joinTown: () => router.push('/town'),
   }), [router])
   return { t, ready, artwork, current, newcomer, resume, ...navigate }
 }

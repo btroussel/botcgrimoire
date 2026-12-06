@@ -11,8 +11,9 @@ const seatLabels = page => seats(page).evaluateAll(each =>
   each.map(seat => seat.querySelector('[aria-label]')?.getAttribute('aria-label')))
 
 // Sharing the town is the one thing in the app that uses the network: the Storyteller's device
-// sends the spectators' town through the relay, and a player's phone in another browser follows
-// it with their own token, and keeps their own grimoire of the town to itself.
+// sends the town as the table may see it through the relay, and a player's phone in another
+// browser follows it with their own token, and keeps their own grimoire of the town to itself.
+// A seat is taken once: only the Storyteller frees it.
 test('a shared town reaches a player\'s own device with their token alone, and their own grimoire stays there', async ({ page, browser }) => {
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
@@ -24,12 +25,12 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   const characters = dealt.map(label => label.split(', ')[1])
 
   await button(page, 'More').click()
+  // The code is there as the window opens.
   await button(page, 'Share the town').click()
-  await button(page, 'Share').click()
   const shown = page.getByLabel(/^Town code /)
   await expect(shown).toHaveText(/^[A-Z2-9]{6}$/)
   const code = await shown.innerText()
-  await expect(page.getByText('0 screens following')).toBeVisible()
+  await expect(page.getByText('0 screens connected')).toBeVisible()
 
   // Another browser is another device: nothing of this game is stored there.
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
@@ -39,9 +40,17 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await button(player, 'Join').click()
   const chooser = player.getByRole('dialog', { name: 'Choose your seat' })
   await expect(chooser).toBeVisible()
+  // The name is asked again before the token shows, and going back takes no seat.
+  await button(chooser, 'Seat 5').click()
+  const asked = player.getByRole('dialog', { name: 'Seat 5, is that you?' })
+  await button(asked, 'Back').click()
   await button(chooser, 'Seat 2').click()
-  await expect(player.getByRole('dialog', { name: 'Choose your seat' })).toHaveCount(0)
+  await button(player.getByRole('dialog', { name: 'Seat 2, is that you?' }), 'See my token').click()
+  await expect(player.getByRole('dialog')).toHaveCount(0)
   await expect(seats(player)).toHaveCount(7)
+  // The seat is theirs from now on: the corner keeps Home and offers no other seat.
+  await expect(button(player, 'Home')).toBeVisible()
+  await expect(button(player, 'Choose your seat')).toHaveCount(0)
   // Their own token as they believe it, and every other seat face down.
   await expect.poll(() => seatLabels(player).then(labels => labels[1])).toMatch(/^Seat 2, ./)
   const seen = await seatLabels(player)
@@ -51,7 +60,7 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   for (const character of characters.filter((each, i) => i !== 1 && each !== own)) expect(text).not.toContain(character)
 
   // The Storyteller sees the seat held, and the screen connected.
-  await expect(page.getByText('1 screen following')).toBeVisible()
+  await expect(page.getByText('1 screen connected')).toBeVisible()
   await expect(button(page, 'Free Seat 2\'s seat')).toBeVisible()
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -138,18 +147,49 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect.poll(() => seatLabels(player).then(labels => labels[1])).toMatch(/^Seat 2, ./)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)
   await expect(player.getByRole('dialog', { name: 'Choose your seat' })).toHaveCount(0)
-  await expect(button(player, 'You: Seat 2')).toBeVisible()
+  await expect(button(player, 'Choose your seat')).toHaveCount(0)
   // A reminder comes off with a tap, as on the Storyteller's board.
   await button(seats(player).nth(2), 'Remove Poisoned').click()
   await expect(button(seats(player).nth(2), 'Remove Poisoned')).toHaveCount(0)
 
-  // Stopping ends the town on every screen, and its code with it.
+  // A second screen finds that seat taken, and one that only watches may still sit later.
+  const other = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
+  const watcher = await other.newPage()
+  await open(watcher, `/town?code=${code}`)
+  const theirs = watcher.getByRole('dialog', { name: 'Choose your seat' })
+  await expect(button(theirs, 'Seat 2')).toBeDisabled()
+  await expect(button(theirs, 'Seat 3')).toBeEnabled()
+  await button(theirs, 'Just watch').click()
+  expect(await seatLabels(watcher)).toEqual(Array.from({ length: 7 }, (_, i) => i === 3 ? 'Seat 4, Dead' : `Seat ${i + 1}`))
+  await expect(button(watcher, 'Choose your seat')).toBeVisible()
+
+  // Only the Storyteller frees a seat, and its screen may then sit again.
   await button(page, 'More').click()
   await button(page, 'Share the town').click()
+  await expect(page.getByText('2 screens connected')).toBeVisible()
+  await button(page, 'Free Seat 2\'s seat').click()
+  await expect(button(player, 'Choose your seat')).toBeVisible()
+  await button(watcher, 'Choose your seat').click()
+  await expect(button(theirs, 'Seat 2')).toBeEnabled()
+  // A player may type their name as they sit. It renames the seat on the Storyteller's board,
+  // and so on every screen.
+  await button(theirs, 'Seat 3').click()
+  const naming = watcher.getByRole('dialog', { name: 'Seat 3, is that you?' })
+  await expect(naming.getByLabel('Your name')).toHaveValue('Seat 3')
+  await naming.getByLabel('Your name').fill('Ana')
+  await button(naming, 'See my token').click()
+  await expect.poll(() => seatLabels(page).then(labels => labels[2])).toBe(dealt[2].replace('Seat 3', 'Ana'))
+  await expect.poll(() => seatLabels(watcher).then(labels => labels[2])).toMatch(/^Ana, ./)
+  await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Ana, Imp/)
+  await expect(button(page, 'Free Ana\'s seat')).toBeVisible()
+
+  // Stopping ends the town on every screen, and its code with it.
   await button(page, 'Stop sharing').click()
   await page.getByRole('dialog', { name: 'Share the town' }).getByRole('button', { name: 'Stop sharing', exact: true }).click()
-  await expect(player.getByText('The Storyteller stopped sharing this town.')).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Share the town' })).toHaveCount(0)
+  await expect(player.getByText('Sharing has ended.')).toBeVisible()
   await open(player, `/town?code=${code}`)
-  await expect(player.getByText('No town has this code. Check it with the Storyteller.')).toBeVisible()
+  await expect(player.getByText('No town has this code.')).toBeVisible()
+  await other.close()
   await phone.close()
 })

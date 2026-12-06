@@ -18,16 +18,23 @@ import { useHome } from './useHome'
 
 // The fan's own measures; a short window draws it smaller rather than pushing the actions off.
 const fan = { width: 250, height: 194 }
+// A navigation row at its tallest.
+const joinRow = 64
 
 export const HomeScreen = () => {
   const home = useHome()
   const { t } = home
   // The static export has no window, so the first render must draw the regular layout the export
   // drew, or hydration fails; the size is read once the page is live.
-  const { width, height } = useLayoutViewport()
+  const { width, height: windowHeight } = useLayoutViewport()
   const measured = width > 0
   // A phone on its side puts the art beside the actions, so everything fits without scrolling.
-  const beside = measured && width > height && height < 560
+  const beside = measured && width > windowHeight && windowHeight < 560
+  // Join a town is a row of its own where the window has the height for one more. The rest is
+  // then laid out as on a window that much shorter, and the shortest windows are as they were:
+  // a player still joins there by the link or the code's address.
+  const join = !measured || windowHeight >= (home.current ? (beside ? 380 : 550) : (beside ? 360 : 480)) + joinRow
+  const height = join ? windowHeight - joinRow : windowHeight
   const short = measured && !beside && height < 720
   // A game to resume adds a row of actions, so the shortest windows shrink the fan further.
   const tight = short && (height < 600 || (home.current !== undefined && height < 680))
@@ -37,7 +44,8 @@ export const HomeScreen = () => {
   // Beside the actions the fan gives up width rather than height, so a long Resume label fits.
   const fanScale = cramped ? (beside ? 0.8 : 0.35) : tight ? 0.45 : short ? 0.8 : 1
   // The badge goes under the actions only where it fits without making Home scroll. A game to
-  // resume adds a row, so then only tall windows have the room; Settings always shows the badge.
+  // resume adds a row and joining a town another, so then only tall windows have the room;
+  // Settings always shows the badge.
   // It goes before the fan shrinks any further, so a first visit gives it up below 640 points.
   const badge = home.current ? !beside && height >= 800 : !measured || height >= (beside ? 360 : 640)
   const narrow = measured && width < 360
@@ -91,6 +99,7 @@ export const HomeScreen = () => {
             accessibilityLabel={`${t('common.resumeGame')}, ${home.current.a11y}`} onPress={home.resume} narrow={narrow || cramped} dense={cramped} /> : newGame}
           {home.current ? newGame : null}
           <View style={[styles.navigation, { backgroundColor: velvetPanel.backgroundColor, borderColor: velvetPanel.borderColor }]}>
+            {join ? <NavItem icon="players" title={t('town.joinTitle')} hint={t('town.joinHint')} onPress={home.joinTown} compact={short || beside} dense={cramped} divided /> : null}
             <NavItem icon="script" title={t('common.scripts')} hint={t('common.scriptsHint')} onPress={home.openScripts} compact={short || beside} dense={cramped} divided />
             <NavItem icon="history" title={t('common.history')} hint={t('common.historyHint')} onPress={home.openHistory} compact={short || beside} dense={cramped} divided />
             <NavItem icon="settings" title={t('common.settings')} hint={t('common.settingsHint')} onPress={home.openSettings} compact={short || beside} dense={cramped} />

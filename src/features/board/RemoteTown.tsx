@@ -17,7 +17,7 @@ import { useStore } from '../../store'
 import type { TownConnection, TownStatus } from '../../store/town'
 import { connectTown, deviceKey, readHeldSeat, readTownGrimoire, writeHeldSeat, writeTownGrimoire } from '../../store/town'
 import type { ViewerMessage } from '../../store/townProtocol'
-import { isTownCode, normalizeTownCode, townCodeLength } from '../../store/townProtocol'
+import { isTownCode, normalizeTownCode, townCodeLength, townLimits } from '../../store/townProtocol'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button } from '../../ui/Button'
 import { EdgeButton } from '../../ui/EdgeButton'
@@ -54,7 +54,6 @@ const JoinTown = ({ initial }: { readonly initial: string }) => {
   return (
     <Screen surface="paper" title={t('town.joinTitle')} onBack={() => backOrHome(router, settings.locale)} backLabel={t('common.back')}>
       <View style={styles.join}>
-        <Text style={[type.text.body, { color: palette.ink }]}>{t('town.joinLead')}</Text>
         <Field label={t('town.codeField')} value={value} onChange={typed => setValue(normalizeTownCode(typed).slice(0, townCodeLength))}
           maxLength={townCodeLength} onSubmit={join} capitals autoFocus />
         <Button label={t('town.join')} icon="screen" onPress={join} disabled={!isTownCode(code)} variant="primary" surface="paper" />
@@ -77,11 +76,16 @@ const useFollowTown = (code: string) => {
   const [own, setOwn] = useState<SeatView>()
   const [seat, setSeat] = useState<SeatId>()
   const [taken, setTaken] = useState<SeatId>()
+  // The seats some screen holds, so the chooser offers the free ones.
+  const [held, setHeld] = useState<readonly string[]>([])
   // Whether this screen has said what it is for yet: a seat, or only watching.
   const [decided, setDecided] = useState(() => readHeldSeat(code) !== undefined)
   // The seat this device asks for on every connection, kept so a reload or a dropped connection
   // sits the player back down. Null once the screen chose only to watch.
   const wanted = useRef(readHeldSeat(code))
+  // Whether this screen sits, as far as it knows before the relay answers: a seat once taken is
+  // kept until the Storyteller frees it, so the page offers no other from then on.
+  const [seated, setSeated] = useState(() => typeof readHeldSeat(code) === 'string')
   const connection = useRef<TownConnection | undefined>(undefined)
 
   useEffect(() => {
@@ -113,6 +117,7 @@ const useFollowTown = (code: string) => {
           if (held !== null) { wanted.current = held; setDecided(true) }
           writeHeldSeat(code, wanted.current)
           setSeat(held ?? undefined)
+          setSeated(held !== null)
           if (held === null) setOwn(undefined)
           setTaken(undefined)
           return
@@ -120,6 +125,10 @@ const useFollowTown = (code: string) => {
         case 'taken':
           setTaken(message.seat as SeatId)
           wanted.current = undefined
+          setSeated(false)
+          return
+        case 'held':
+          if (Array.isArray(message.seats)) setHeld(message.seats)
           return
         case 'unknown':
         case 'closed':
@@ -132,19 +141,19 @@ const useFollowTown = (code: string) => {
     return () => { link.close(); connection.current = undefined }
   }, [code])
 
-  const claim = useCallback((to: SeatId) => {
+  // The name goes with the first claim alone: it is the player's to give once, as they sit.
+  const claim = useCallback((to: SeatId, name?: string) => {
     wanted.current = to
     setTaken(undefined)
-    connection.current?.send({ t: 'claim', seat: to, key: deviceKey() })
+    connection.current?.send({ t: 'claim', seat: to, key: deviceKey(), ...(name ? { name } : {}) })
   }, [])
   const watch = useCallback(() => {
     wanted.current = null
     setDecided(true)
     writeHeldSeat(code, null)
     setTaken(undefined)
-    connection.current?.send({ t: 'leave' })
   }, [code])
-  return { status, ended, received, script, own: own && own.id === seat ? own : undefined, seat, taken, decided, claim, watch }
+  return { status, ended, received, script, own: own && own.id === seat ? own : undefined, seat, seated, taken, held, decided, claim, watch }
 }
 
 const FollowTown = ({ code }: { readonly code: string }) => {
@@ -246,13 +255,13 @@ const FollowTown = ({ code }: { readonly code: string }) => {
     <Text style={townMessageText}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
   </TownMessage>
 
-  const held = received.view.seats.find(each => each.id === seat)
   const clock = readingClock(received.view.played, received.at)
   const timer = received.view.timer ? <TownTimer reading={received.view.timer} at={received.at} t={t} /> : undefined
-  // The Storyteller's corner: the eye, the seat this screen holds, and the way home.
+  // The Storyteller's corner: the eye, the way home, and a seat to take while this screen only
+  // watches. A screen that sits has the ring round its seat and nothing to choose again.
   const toolbar = <View style={styles.toolbar}>
     {local ? <ShowButton label={t('board.show')} /> : null}
-    <EdgeButton icon="player" label={held ? t('town.you', { name: held.name }) : t('town.chooseSeat')} onPress={() => setChoosing(true)} expanded={choosing} />
+    {town.seated ? null : <EdgeButton icon="player" label={t('town.chooseSeat')} onPress={() => setChoosing(true)} expanded={choosing} />}
     <EdgeButton icon="home" label={t('common.home')} onPress={() => router.replace(homePath(locale))} />
   </View>
   return <LocalGrimoireContext.Provider value={local}>
@@ -261,7 +270,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
       {town.status !== 'open' ? <View pointerEvents="none" style={[styles.banner, { top: insets.top + space.sm }]}>
         <Text role="status" aria-live="polite" style={[type.text.small, { color: palette.text }]}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
       </View> : null}
-      <SeatChooser visible={choosing} seats={received.view.seats} seat={seat} taken={town.taken} t={t}
+      <SeatChooser visible={choosing && !town.seated} seats={received.view.seats} held={town.held} taken={town.taken} t={t}
         onClaim={town.claim} onWatch={() => { town.watch(); setChoosing(false) }} onClose={() => setChoosing(false)} />
       {local ? <>
         <ReminderPicker target={reminderTarget} onClose={closeReminder} onWriteNote={writeNote} />
@@ -310,24 +319,45 @@ const TownTimer = ({ reading, at, t }: { readonly reading: Reading; readonly at:
   </View>
 }
 
-// Where this screen's player sits, which shows them their own token, or only watching.
-const SeatChooser = ({ visible, seats, seat, taken, t, onClaim, onWatch, onClose }: {
+// Where this screen's player sits, which shows them their own token, or only watching. A seat is
+// taken once: the name is asked again before the token shows, since from then on only the
+// Storyteller can free the seat.
+const SeatChooser = ({ visible, seats, held, taken, t, onClaim, onWatch, onClose }: {
   readonly visible: boolean
   readonly seats: readonly SeatView[]
-  readonly seat: SeatId | undefined
+  readonly held: readonly string[]
   readonly taken: SeatId | undefined
   readonly t: Translate
-  readonly onClaim: (seat: SeatId) => void
+  readonly onClaim: (seat: SeatId, name?: string) => void
   readonly onWatch: () => void
   readonly onClose: () => void
 }) => {
+  const [picked, setPicked] = useState<SeatId>()
+  // The seat's name as the player would have it, sent only where they changed it.
+  const [name, setName] = useState('')
+  const pick = (seat: SeatView) => { setPicked(seat.id); setName(seat.name) }
+  const back = () => setPicked(undefined)
+  // Every opening starts on the seats.
+  const [shown, setShown] = useState(visible)
+  if (shown !== visible) {
+    setShown(visible)
+    if (visible) back()
+  }
+  const asked = seats.find(each => each.id === picked)
+  // Another screen took it meanwhile: back to the seats that are left.
+  if (picked !== undefined && (taken === picked || !asked)) back()
   const takenName = seats.find(each => each.id === taken)?.name
+  if (asked) return <Sheet visible={visible} title={t('town.confirmSeat', { name: asked.name })} onClose={onClose} closeLabel={t('common.close')}
+    onBack={back} backLabel={t('common.back')}>
+    <Field label={t('town.yourName')} value={name} onChange={setName} maxLength={townLimits.name} />
+    <Text style={[type.text.body, { color: palette.ink }]}>{t('town.seatKept')}</Text>
+    <Button label={t('town.seeToken')} icon="show" variant="primary" surface="paper"
+      onPress={() => onClaim(asked.id, name.trim() && name.trim() !== asked.name ? name.trim() : undefined)} />
+  </Sheet>
   return <Sheet visible={visible} title={t('town.chooseSeat')} onClose={onClose} closeLabel={t('common.close')}>
-    <Text style={[type.text.body, { color: palette.ink }]}>{t('town.chooseSeatLead')}</Text>
     {takenName ? <Text role="alert" style={[type.text.small, { color: palette.danger }]}>{t('town.seatTaken', { name: takenName })}</Text> : null}
     <View style={styles.seats}>
-      {seats.map(each => <Button key={each.id} label={each.name} onPress={() => onClaim(each.id)} surface="paper"
-        variant={each.id === seat ? 'primary' : 'secondary'} />)}
+      {seats.map(each => <Button key={each.id} label={each.name} onPress={() => pick(each)} surface="paper" disabled={held.includes(each.id)} />)}
     </View>
     <Button label={t('town.justWatch')} icon="screen" onPress={onWatch} variant="text" surface="paper" />
   </Sheet>

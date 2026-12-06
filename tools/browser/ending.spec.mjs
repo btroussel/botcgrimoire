@@ -34,12 +34,12 @@ test.describe('on a tablet', () => {
 
   test('a finished game offers its actions under the result and goes Home without asking', async ({ page }) => {
     await finish(page, 'Good wins')
-    // Show a card has nothing left to do. More stays where a spectator view can be opened, a
-    // device with a mouse, and holds only that view and its reveal.
+    // Show a card has nothing left to do. More stays where the town can go in a second window,
+    // a device with a mouse, and holds only the town's sharing and its reveal.
     await expect(button(page, 'Show a card')).toHaveCount(0)
     await button(page, 'More').click()
-    await expect(button(page, 'Spectator view')).toBeVisible()
-    await expect(button(page, 'Reveal to spectators')).toBeVisible()
+    await expect(button(page, 'Share the town')).toBeVisible()
+    await expect(button(page, 'Reveal all')).toBeVisible()
     await expect(button(page, 'End game')).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(button(page, 'Undo')).toBeVisible()
