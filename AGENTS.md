@@ -58,12 +58,13 @@ pull request states. Most browser specs find controls by their English labels an
 `npm run verify` runs them, so rewording an English string means searching `tools/browser/` for the
 old text and updating the specs in the same change.
 
-Every pull request that changes something a player or Storyteller would notice adds a line to What's
-new, Home's page of changes: `src/content/locales/<tag>/news.json` in all sixteen languages, keyed
+A pull request with a change worth telling players and Storytellers about, such as a new thing to
+do, a screen that works differently or a bug they may have hit, adds a line to What's new, Home's
+page of changes: `src/content/locales/<tag>/news.json` in all sixteen languages, keyed
 `date.kind.name` with the kind `new`, `better` or `fix`, newest date at the top. Write it for someone
 who plays, not someone who codes, in the game's words and the app's own labels.
-[CONTRIBUTING.md](CONTRIBUTING.md#whats-new) has the rules and examples. A refactor, test, docs or
-CI change adds none.
+[CONTRIBUTING.md](CONTRIBUTING.md#whats-new) has the rules and examples. Keep the page to what
+matters: small polish, renames, refactors, tests, docs and CI add none.
 
 A push to `main` deploys botcgrimoire.com once the checks pass. Commit and push only when the
 developer asks or approves; they say when to use a branch.

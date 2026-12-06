@@ -500,8 +500,8 @@ Home's top corner holds What's new: a window listing, newest day first, what cha
 who use the app, each day grouped as new, improved and fixed. It is out of Home's column, so it
 costs no height at any window size, and a first visit's prompt takes the top of the screen instead.
 It carries no unread mark: the page is there for whoever wants it.
-The page is written for players and Storytellers, not developers, in every language, so every
-change someone would notice adds its line in the same pull request:
+The page is written for players and Storytellers, not developers, in every language, and holds only
+the changes worth telling them, each added by its own pull request:
 [Contributing](../CONTRIBUTING.md#whats-new) has the rules and [Content](content.md#whats-new) the format.
 
 ## Offline and installation

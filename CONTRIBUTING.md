@@ -46,10 +46,11 @@ reference. The tests check a few things:
 
 ## What's new
 
-Home has a What's new page that tells players and Storytellers what changed. Any change someone
-using the app would notice adds its line to it in the same pull request: a new thing to do, a
-screen that works better, a bug that no longer happens. A change only a developer would see, such as
-a refactor, a test, the docs or CI, adds nothing.
+Home has a What's new page that tells players and Storytellers what changed. A change worth telling
+them about adds its line in the same pull request: something new they can do, a screen they use
+often that works differently, a bug they may have hit. Keep it to those, a few lines a week rather
+than one per pull request. A small polish, a rename, a refactor, a test, the docs or CI adds
+nothing, and neither does a change that only finishes one already listed.
 
 The lines live in `src/content/locales/<tag>/news.json`, one per change, keyed by the day it goes
 live, its kind and a short name: `"2026-12-05.new.longPress"`. The kind is one of three:
@@ -58,8 +59,9 @@ live, its kind and a short name: `"2026-12-05.new.longPress"`. The kind is one o
 - `better`: something that already existed and now works or reads better.
 - `fix`: something that went wrong and no longer does.
 
-Put the line at the top of the file, under today's date, or start a new date there. Write it in every
-language, as any other string: key parity tests hold each `news.json` to the English one.
+Put the line at the top of the file, under today's date, or start a new date there. Write it in
+English, then in every other language with that language's own labels, as any other string: key
+parity tests hold each `news.json` to the English one.
 [docs/content.md](docs/content.md#whats-new) has the format.
 
 How to write the line:
@@ -114,7 +116,7 @@ explains.
 Fork the repository, work on a branch and open the pull request against `main`. Keep it to one
 change, with a [conventional commit](https://www.conventionalcommits.org) title such as
 `fix(board): the seat sheet no longer swallows the first tap`, and say what was wrong, then what
-you changed. A change people would notice carries its [What's new](#whats-new) line. For a UI change, attach before and after screenshots to the pull request rather than
+you changed. A change worth telling players about carries its [What's new](#whats-new) line. For a UI change, attach before and after screenshots to the pull request rather than
 committing them. The [template](.github/pull_request_template.md) walks you through it.
 
 Bugs and ideas go through the [issue forms](https://github.com/btroussel/botcgrimoire/issues/new/choose).
