@@ -17,13 +17,14 @@ import type { CharacterId, Script, Translate } from '../../content'
 import { gameText } from '../../content'
 import type { EventId, SeatId } from '../../engine'
 import { useStore } from '../../store'
-import { BoardInteractionProvider } from '../../ui/BoardInteraction'
+import { BoardInteractionProvider, useBoardInteraction } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
 import { Velvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
 import type { SeatView } from './board'
 import { BluffTray } from './BoardBluffs'
+import { PlayerCard } from './BoardCard'
 import { boardGeometry, centrePanelWidth, toolbarHeight } from './boardGeometry'
 import { referenceTabWidth } from './boardLayout'
 import { Clock } from './Clock'
@@ -79,6 +80,7 @@ export const TownBoard = (props: TownBoardProps) => (
 const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, reference }: TownBoardProps) => {
   const insets = useSafeAreaInsets()
   const window = useLayoutViewport()
+  const { card } = useBoardInteraction()
   const [clockHeight, setClockHeight] = useState(68)
   const [toolbarSize, setToolbarSize] = useState({ width: 100, height: 52 })
   const [bluffsSize, setBluffsSize] = useState({ width: 190, height: 76 })
@@ -169,6 +171,8 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
             {...clock}
             timer={status === 'day' && !winner ? timer : null} />
         </View>
+        {/* Only a player's screen has the eye that brings one up. */}
+        {card ? <PlayerCard spec={card} /> : null}
       </View>
     </PageEnter>
   )

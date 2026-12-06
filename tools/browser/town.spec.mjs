@@ -111,6 +111,28 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await button(player, 'Characters').click()
   await expect(seats(player)).toHaveCount(7)
 
+  // The Storyteller's eye is on the player's screen too. Its card comes up blank and offers
+  // nothing written; typed words and the script's tokens go on it, as on the Storyteller's.
+  await button(player, 'Show a card').click()
+  const card = player.getByRole('dialog', { name: 'Show a card' })
+  await expect(card.getByRole('textbox', { name: 'Message' })).toHaveValue('')
+  await expect(button(card, 'Yes')).toHaveCount(0)
+  await expect(button(card, 'This is the Demon')).toHaveCount(0)
+  await card.getByRole('radio', { name: 'Tokens', exact: true }).check()
+  await button(card, 'Washerwoman').click()
+  await expect(card.locator('[data-card-tokens] text')).toHaveText(['WASHERWOMAN'])
+  await card.getByRole('radio', { name: 'Letters', exact: true }).check()
+  await card.getByRole('textbox', { name: 'Message' }).fill('I choose Seat 4')
+  await expect(card.locator('[data-card-tokens] text')).toHaveText(['WASHERWOMAN'])
+  await button(card, 'Close').click()
+  await expect(card).toHaveCount(0)
+  // Nothing is kept from one card to the next.
+  await button(player, 'Show a card').click()
+  await expect(card.getByRole('textbox', { name: 'Message' })).toHaveValue('')
+  await expect(card.locator('[data-card-tokens] text')).toHaveCount(0)
+  await player.keyboard.press('Escape')
+  await expect(card).toHaveCount(0)
+
   // A reload sits the player back down with their grimoire, and asks nothing.
   await reload(player)
   await expect.poll(() => seatLabels(player).then(labels => labels[1])).toMatch(/^Seat 2, ./)

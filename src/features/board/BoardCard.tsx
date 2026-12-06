@@ -1,6 +1,7 @@
-// The card as the board brings it up: its dialog, the script's characters as its keys, what it
+// The card as a board brings it up: its dialog, the script's characters as its keys, what it
 // offers while empty and its labels. It is mounted only while a card is up, so none of that is
-// built for a board that shows none.
+// built for a board that shows none. The Storyteller's board and a player's screen of a shared
+// town bring up the same card.
 import { Modal } from 'react-native'
 
 import type { CharacterId } from '../../content'
@@ -15,10 +16,16 @@ export const BoardCard = ({ spec, bluffs, onBluffs }: {
   readonly spec: CardSpec
   readonly bluffs: readonly CharacterId[] // the saved ones, which the not-in-play phrase writes
   readonly onBluffs: () => void // opens the bluffs drawer, on the way to that card
-}) => {
+}) => <CardDialog spec={spec} offers={useCardOffers(bluffs, onBluffs)} />
+
+// The card on a player's own screen of a shared town: the same blank card, offering nothing
+// written, since the answers, the phrases and a script's cards are the Storyteller's to give.
+const nothing = { answers: [], presets: [] }
+export const PlayerCard = ({ spec }: { readonly spec: CardSpec }) => <CardDialog spec={spec} offers={nothing} />
+
+const CardDialog = ({ spec, offers }: { readonly spec: CardSpec; readonly offers: ReturnType<typeof useCardOffers> }) => {
   const e = useEdits()
   const { closeCard } = useBoardInteraction()
-  const offers = useCardOffers(bluffs, onBluffs)
   if (!e.board) return null
   const t = e.t
   return (
