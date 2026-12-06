@@ -326,22 +326,26 @@ control, and the ring does not shift. A nomination still picks its nominee on th
 its own marks; that pick ends on a tap off the seats or Escape, since a phone has no Escape key.
 
 During a vote the controls sit inside the ring, or dock at the foot when the gap is too small, so no
-voter is covered. They name the nomination as the day's list does, nominator then nominee, with a
-pip for each hand the threshold needs, and beside the pips the tally reads "3 of 5". It turns brass
-once the hands reach the count that executes. Under that line the count's two keys share the whole
-width, No hand in the dark fitting on the left and Hand up in brass on the right, each taller than
-any other key with its icon above its word, so a thumb finds them without a look at the screen. A
+voter is covered. An upright phone always docks them at the foot, so the keys are under the thumbs
+in every game whatever the table's size. They name the nomination as the day's list does, nominator
+then nominee, alone on the heading's line so two long names fit it. Under that line the count's two
+keys take the two sides, No hand in the dark fitting on the left and Hand up in brass on the right,
+each taller than any other key with its icon above its word, so a thumb finds them without a look
+at the screen. Between them stands the tally, the largest thing in the dock, over the count it is
+measured against, "of 5", and under that the count that ties where a player is already on the
+block. The number turns brass once the hands reach the count that executes. A
 portrait board's status band is as tall as the dock, so docked there it covers no seat. A small
 cross at the end of the heading line ends the vote where it stands, as the nominee's answer would:
 the seats not reached keep their hands down and the result comes up, and Undo reopens the count. The seat being asked wears a cream ring where
 a recorded hand's is brass, and that ring moving round the board is how the count shows its place.
 No line is drawn round the ring: each recorded hand's badge shows its place in the count, from the
 seat after the nominee round to the nominee, the number the Storyteller says out loud, and a brass
-chevron in the gap after the nominee shows where the count starts and which way it goes. The pips
-and the numbers are references only: an answer is all that moves the count, and nothing times it.
+chevron in the gap after the nominee shows where the count starts and which way it goes. The
+thresholds and the numbers are references only: an answer is all that moves the count, and nothing times it.
+In the ring's centre, where the card is narrower, the tally takes a line of its own under the names.
 
 When the last seat has answered, the two keys give way to the result. A vote that put its nominee
-on the block shows the tally, Cancel, then a brass key that says so, "Chloé is on the block", and
+on the block shows the tally beside the names, Cancel, then a brass key that says so, "Chloé is on the block", and
 puts the result away. Any other vote shows Done alone. The result's keys take no tap for their
 first half second, so a tap still meant for the count cannot land on Cancel. The seats open their
 menus again as soon as the vote has closed.
@@ -354,7 +358,7 @@ By day each seat also says whether it has nominated or been nominated today, so 
 sees it without opening the list: a brass mark low on the left of the rim for the nominator, a
 cream one low on the right for the nominee, the same figure with its arrow leaving or arriving.
 They come from the day's recorded nominations, exiles aside, and go at nightfall. Like the
-threshold pips they are references only: a second nomination records as the first did.
+vote's thresholds they are references only: a second nomination records as the first did.
 
 End game asks its question on the velvet, with no paper: the board goes almost dark and the two
 sides sit on it as tokens over their words, since two tokens stand wider than the ring's middle.

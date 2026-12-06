@@ -328,8 +328,7 @@ export const drawer = { maximum: 640, heightShare: 0.8, leastShare: 0.5 } as con
 // band holds its foot and the ring fits around the corner controls. The outer margin holds half
 // a token, the player's name and a gap; reminder chips face inward.
 export const layout = {
-  // MOCKUP ONLY: each proposal's own height.
-  statusBand: ({ A: 114, B: 140, C: 141, D: 133 } as Record<string, number>)[(() => { try { return localStorage.getItem('vote-variant') ?? '0' } catch { return '0' } })()] ?? 108,
+  statusBand: 114, // the vote dock's height and its gap, since it docks over the band on a portrait board
   contentMax: 720, // sheet content and every non-board screen cap here and centre
   dialogWidth: 320,
 } as const

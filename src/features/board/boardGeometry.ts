@@ -37,8 +37,6 @@ export interface BoardMeasures {
   readonly foot?: boolean // a board on its side keeps its status band whole, for actions docked over it
 }
 
-const mockDock = (() => { try { return (localStorage.getItem('vote-variant') ?? '0') !== '0' } catch { return false } })()
-
 export const boardGeometry = ({ width, height, landscape, live, reserved, toolbar, bluffs, clockHeight, seats, strip, foot = false }: BoardMeasures) => {
   // The foot is two corners, the bluffs and the plaque, with seats between them, on a board on its
   // side and in replay, where no vote docks over it.
@@ -83,8 +81,7 @@ export const boardGeometry = ({ width, height, landscape, live, reserved, toolba
     band,
     ring,
     // Portrait boards reserve the status band, so a docked panel there covers no seat.
-    // MOCKUP ONLY: the proposals always dock the vote at the foot of an upright phone.
-    panelDocks: (mockDock && !landscape && width < 500) || (!(sideways && aroundControls) && !centrePanelFits(band.width, ring.size)),
+    panelDocks: !(sideways && aroundControls) && !centrePanelFits(band.width, ring.size),
     // The drawer can extend into unused board space without covering a token on the circle.
     seatsRight: Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)),
     // The corner controls that reach into the ring's band, in its coordinates, which a seat laid
