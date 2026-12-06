@@ -56,21 +56,30 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 
-  // A guess and a reminder on another seat: drawn on the player's screen alone.
+  // The Storyteller's seat menu, with what a player may note: drawn on the player's screen alone.
   await seat(player, 2).click()
-  const notes = player.getByRole('dialog', { name: 'Notes on Seat 3' })
-  await expect(notes).toBeVisible()
-  // The drawer opens on the reminders; the guess is a sheet of its own.
-  await expect(button(notes, 'Poisoned, Poisoner')).toBeVisible()
-  await expect(button(notes, 'Imp')).toHaveCount(0)
-  await notes.getByRole('radio', { name: 'Character', exact: true }).check()
-  await button(notes, 'Imp').click()
-  await expect(notes).toHaveCount(0)
+  const menu = player.getByRole('group', { name: 'Seat 3' })
+  await expect(menu).toBeVisible()
+  await expect(button(menu, 'Remove seat')).toHaveCount(0)
+  await expect(button(menu, 'Mark dead')).toHaveCount(0)
+  await button(menu, 'Change character').click()
+  const guess = player.getByRole('dialog', { name: 'Character for Seat 3' })
+  await button(guess, 'Imp').click()
+  await expect(guess).toHaveCount(0)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)
   await seat(player, 2).click()
-  await button(notes, 'Poisoned, Poisoner').click()
-  await expect(notes).toHaveCount(0)
-  await expect(seats(player).nth(2).getByLabel('Poisoned', { exact: true })).toBeVisible()
+  await button(menu, 'Make good').click()
+  await expect(button(menu, 'Make evil')).toBeVisible()
+  await button(menu, 'Add a reminder').click()
+  const reminders = player.getByRole('dialog', { name: 'Reminder for Seat 3' })
+  await button(reminders, 'Poisoned, Poisoner').click()
+  await expect(reminders).toHaveCount(0)
+  await expect(button(seats(player).nth(2), 'Remove Poisoned')).toBeVisible()
+  // Their own seat takes reminders, never a guess.
+  await seat(player, 1).click()
+  await expect(button(player.getByRole('group', { name: 'Seat 2' }), 'Add a reminder')).toBeVisible()
+  await expect(button(player.getByRole('group', { name: 'Seat 2' }), 'Change character')).toHaveCount(0)
+  await player.keyboard.press('Escape')
   expect(await seatLabels(page)).toEqual(dealt)
 
   // The game moves on and the town follows, a death read out with the day.
@@ -96,9 +105,11 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await reload(player)
   await expect.poll(() => seatLabels(player).then(labels => labels[1])).toMatch(/^Seat 2, ./)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)
-  await expect(seats(player).nth(2).getByLabel('Poisoned', { exact: true })).toBeVisible()
   await expect(player.getByRole('dialog', { name: 'Choose your seat' })).toHaveCount(0)
   await expect(button(player, 'You: Seat 2')).toBeVisible()
+  // A reminder comes off with a tap, as on the Storyteller's board.
+  await button(seats(player).nth(2), 'Remove Poisoned').click()
+  await expect(button(seats(player).nth(2), 'Remove Poisoned')).toHaveCount(0)
 
   // Stopping ends the town on every screen, and its code with it.
   await button(page, 'More').click()

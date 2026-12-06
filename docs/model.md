@@ -110,8 +110,9 @@ not see, and a screen that only receives has nothing hidden to read.
   down; a held seat stays theirs until the Storyteller frees it. The Storyteller sees which seats
   are held and whether each screen is connected.
 - Nothing comes back. A screen only says it watches, claims a seat or leaves one. The reminders a
-  player puts by seats and the characters they guess for other seats stay on their device, a
-  guess drawn in grey like a Traveller's art so it never reads as a token the Storyteller turned up.
+  player puts by seats and the characters and sides they guess for other seats stay on their
+  device. A guess goes only on a token face down to that player, so a token the Storyteller turns
+  up always replaces it.
 - A clock in a view is a reading when it was made, and the relay adds how long ago that was, so
   another device's clock never has to agree with the Storyteller's.
 

@@ -1,8 +1,9 @@
 // A shared town followed from another screen (docs/app.md, The shared town): a television, a
 // laptop, or a player's phone over a video call. It draws only what the relay hands on, the
 // town as the table may see it and, for a screen that holds a seat, that player's own token.
-// What a player keeps here, a reminder by a seat or the character they think it is, stays on this
-// device and is never sent: the Storyteller's board and every other screen are left as they were.
+// What a player keeps here, through the Storyteller's own seat menu, a reminder by a seat or the
+// character and side they think a token is, stays on this device and is never sent: the
+// Storyteller's board and every other screen are left as they were.
 import { useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -30,10 +31,9 @@ import { Sheet } from '../../ui/Sheet'
 import { TokenKeys } from '../../ui/TokenKeys'
 import { boardBlock, hairline, palette, radius, shadows, space, tabular, type } from '../../ui/theme'
 import type { SeatView } from './board'
-import { characterGroups, scriptReminders } from './seat'
-import { Segment } from './Segment'
+import { characterGroups, scriptReminders, seatSpan } from './seat'
 import type { Reading, TownView } from './town'
-import { receivedScript, receivedView, withNotes, withOwnToken } from './town'
+import { noteIndex, receivedScript, receivedView, withNotes, withOwnToken } from './town'
 import { TownBoard, TownMessage, townMessageText } from './TownBoard'
 
 export const RemoteTown = ({ code }: { readonly code?: string | undefined }) => {
@@ -153,7 +153,8 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const town = useFollowTown(code)
   const { received, script, seat } = town
   const [notes, setNotes] = useState<SeatNotes>(() => readSeatNotes(code))
-  const [noting, setNoting] = useState<SeatId>()
+  // The drawer a seat's menu opened, which keeps the seat ringed while it is up.
+  const [noting, setNoting] = useState<{ readonly seat: SeatId; readonly kind: 'character' | 'reminder' }>()
   const [choosing, setChoosing] = useState(false)
 
   // The script's own characters draw from it, as a script opened from a link does.
@@ -190,15 +191,33 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const reference = useMemo(() => (script && told ? { script, seats: told } : undefined), [script, told])
   const lit = useMemo(() => (seat ? [seat] : []), [seat])
 
-  const save = useCallback((id: SeatId, note: SeatNote) => {
+  const change = useCallback((id: SeatId, edit: (note: SeatNote) => SeatNote) => {
     setNotes(before => {
-      const { [id]: _old, ...rest } = before
-      const kept: SeatNote = { ...(note.character ? { character: note.character } : {}), ...(note.reminders?.length ? { reminders: note.reminders } : {}) }
+      const { [id]: old, ...rest } = before
+      const note = edit(old ?? {})
+      // A side means nothing without the character it is given to.
+      const kept: SeatNote = { ...(note.character ? { character: note.character, ...(note.alignment ? { alignment: note.alignment } : {}) } : {}),
+        ...(note.reminders?.length ? { reminders: note.reminders } : {}) }
       const next = Object.keys(kept).length > 0 ? { ...rest, [id]: kept } : rest
       writeSeatNotes(code, next)
       return next
     })
   }, [code])
+  // The seats whose token this player cannot see, where a guess may go.
+  const guessable = useMemo(() => (told ?? []).filter(each => each.faceDown && each.id !== seat).map(each => each.id), [told, seat])
+  const actions = useMemo(() => ({
+    guessable,
+    onReminder: (id: SeatId) => setNoting({ seat: id, kind: 'reminder' }),
+    onCharacter: (id: SeatId) => setNoting({ seat: id, kind: 'character' }),
+    onAlignment: (id: SeatId) => {
+      const shown = seats?.find(each => each.id === id)
+      if (shown) change(id, note => ({ ...note, alignment: shown.alignment === 'good' ? 'evil' : 'good' }))
+    },
+    onRemoveReminder: (id: SeatId, chip: string) => {
+      const at = noteIndex(chip)
+      if (at !== undefined) change(id, note => ({ ...note, reminders: (note.reminders ?? []).filter((_, i) => i !== at) }))
+    },
+  }), [guessable, seats, change])
 
   const another = () => router.setParams({ code: undefined })
   if (town.ended) return <TownMessage>
@@ -210,7 +229,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
     <Text style={townMessageText}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
   </TownMessage>
 
-  const original = received.view.seats.find(each => each.id === noting)
+  const target = received.view.seats.find(each => each.id === noting?.seat)
   const held = received.view.seats.find(each => each.id === seat)
   const clock = readingClock(received.view.played, received.at)
   const timer = received.view.timer ? <TownTimer reading={received.view.timer} at={received.at} t={t} /> : undefined
@@ -220,14 +239,19 @@ const FollowTown = ({ code }: { readonly code: string }) => {
     <EdgeButton icon="home" label={t('common.home')} onPress={() => router.replace(homePath(locale))} />
   </View>
   return <View style={styles.root}>
-    <TownBoard view={view} t={t} lit={lit} onTapSeat={setNoting} clock={clock} toolbar={toolbar} reference={reference} {...(timer ? { timer } : {})} />
+    <TownBoard view={view} t={t} lit={lit} notes={actions} ringed={noting?.seat} clock={clock} toolbar={toolbar} reference={reference} {...(timer ? { timer } : {})} />
     {town.status !== 'open' ? <View pointerEvents="none" style={[styles.banner, { top: insets.top + space.sm }]}>
       <Text role="status" aria-live="polite" style={[type.text.small, { color: palette.text }]}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
     </View> : null}
     <SeatChooser visible={choosing} seats={received.view.seats} seat={seat} taken={town.taken} t={t}
       onClaim={town.claim} onWatch={() => { town.watch(); setChoosing(false) }} onClose={() => setChoosing(false)} />
-    <NotesDrawer seat={original} note={noting ? notes[noting] : undefined} mine={noting !== undefined && noting === seat} script={script} t={t}
-      onSave={note => { if (noting) save(noting, note) }} onClose={() => setNoting(undefined)} />
+    <GuessDrawer seat={noting?.kind === 'character' ? target : undefined} guess={noting ? notes[noting.seat]?.character : undefined} script={script} t={t}
+      // A new guess takes its own team's side, until the player gives it another.
+      onChoose={to => { if (noting) change(noting.seat, ({ character: _was, alignment: _side, ...rest }) => (to ? { ...rest, character: to } : rest)) }}
+      onClose={() => setNoting(undefined)} />
+    <ReminderDrawer seat={noting?.kind === 'reminder' ? target : undefined} script={script} t={t}
+      onPlace={key => { if (noting) change(noting.seat, note => ({ ...note, reminders: [...(note.reminders ?? []), key] })) }}
+      onClose={() => setNoting(undefined)} />
   </View>
 }
 
@@ -285,18 +309,14 @@ const SeatChooser = ({ visible, seats, seat, taken, t, onClaim, onWatch, onClose
   </Sheet>
 }
 
-// A player's own notes on one seat: the reminders they put by it, as the Storyteller puts them
-// on the grimoire, and for a token they cannot see, the character they think it is, drawn in grey.
-// The two lists both run by team, so each has its own sheet: one after the other they read as one
-// list in the wrong order. A tap puts one down or takes it back, and closes the drawer, as the
-// Storyteller's picker does. Only this screen draws them.
-const NotesDrawer = ({ seat, note, mine, script, t, onSave, onClose }: {
+// A player's guess at a face-down token, as the Storyteller changes a character: the script's
+// characters by team, the guess chosen, and Clear at the foot. Only this screen draws it.
+const GuessDrawer = ({ seat, guess, script, t, onChoose, onClose }: {
   readonly seat: SeatView | undefined
-  readonly note: SeatNote | undefined
-  readonly mine: boolean
+  readonly guess: string | undefined
   readonly script: Script | undefined
   readonly t: Translate
-  readonly onSave: (note: SeatNote) => void
+  readonly onChoose: (character: string | undefined) => void
   readonly onClose: () => void
 }) => {
   const { settings } = useStore()
@@ -304,53 +324,60 @@ const NotesDrawer = ({ seat, note, mine, script, t, onSave, onClose }: {
   const [kept, setKept] = useState(seat)
   if (seat && seat !== kept) setKept(seat)
   const shown = seat ?? kept
-  // Reminders are what a player keeps most, so every opening starts there.
-  const [sheet, setSheet] = useState<'reminders' | 'guess'>('reminders')
-  useOnOpen(seat !== undefined, () => setSheet('reminders'))
+  const [span, setSpan] = useState<ReturnType<typeof seatSpan>>()
+  useOnOpen(seat !== undefined, () => setSpan(seat ? seatSpan(seat.id) : undefined))
   const words = useMemo(() => teamLabels(t), [t])
-  const characterKeys = useMemo(() => {
+  const keys = useMemo(() => {
     if (!script) return []
     const text = gameText(locale)
     return characterGroups(script).map(group => ({ key: group.team, label: words[group.team], color: palette.teamOnPaper[group.team],
       keys: group.ids.map(id => ({ id, name: text.role(id).name })) }))
   }, [script, locale, words])
-  const reminderKeys = useMemo(() => (script ? scriptReminders(script, locale).map(group => ({ key: group.team, label: words[group.team],
-    color: palette.teamOnPaper[group.team], keys: group.entries.map(entry => ({ id: entry.key, name: `${entry.label}, ${entry.characterName}`,
-      label: entry.label, character: entry.character })) })) : []), [script, locale, words])
   if (!shown) return null
-  const guessing = !mine && shown.faceDown === true && characterKeys.length > 0
-  const both = guessing && reminderKeys.length > 0
-  const showing = both ? sheet : guessing ? 'guess' : 'reminders'
-  const placed = note?.reminders ?? noReminders
-  const guess = (id: string) => {
-    const { character: _was, ...rest } = note ?? {}
-    onSave(note?.character === id ? rest : { ...rest, character: id })
-    onClose()
-  }
-  const remind = (key: string) => {
-    onSave({ ...note, reminders: placed.includes(key) ? placed.filter(each => each !== key) : [...placed, key] })
-    onClose()
-  }
-  const blank = !note?.character && placed.length === 0
-  return <Drawer visible={seat !== undefined} title={t('town.notesFor', { name: shown.name })} onClose={onClose} closeLabel={t('common.close')}
-    {...(!blank ? { dock: <View style={styles.clear}><Button variant="text" surface="paper" label={t('town.clearNotes')} onPress={() => { onSave({}); onClose() }} /></View> } : {})}>
+  const choose = (to: string | undefined) => { onChoose(to); onClose() }
+  return <Drawer visible={seat !== undefined} title={t('board.characterFor', { name: shown.name })} onClose={onClose} closeLabel={t('common.close')}
+    {...(span ? { avoid: span } : {})}
+    {...(guess ? { dock: <View style={styles.clear}><Button variant="text" surface="paper" label={t('board.clearCharacter')} onPress={() => choose(undefined)} /></View> } : {})}>
     <View style={styles.notes}>
-      {both ? <Segment accessibilityLabel={t('town.notesFor', { name: shown.name })} value={sheet} onChange={setSheet}
-        options={[{ value: 'reminders', label: t('town.remindersTab') }, { value: 'guess', label: t('town.guessTab') }]} /> : null}
-      {showing === 'guess' ? <>
-        <Text style={[type.text.small, { color: palette.inkMuted }]}>{t('town.guessLead')}</Text>
-        <TokenKeys groups={characterKeys} chosen={note?.character ? [note.character] : noReminders} onPress={key => guess(key.id)} />
-      </> : null}
-      {showing === 'reminders' && reminderKeys.length > 0 ? <>
-        <Text style={[type.text.small, { color: palette.inkMuted }]}>{t('town.remindersLead')}</Text>
-        <TokenKeys groups={reminderKeys} chosen={placed} onPress={key => remind(key.id)} render={(key, size, press) =>
-          <ReminderChip size={size} discHitArea label={key.label} character={key.character} accessibilityLabel={key.name} onPress={press} />} />
-      </> : null}
+      <Text style={[type.text.small, { color: palette.inkMuted }]}>{t('town.guessLead')}</Text>
+      <TokenKeys groups={keys} chosen={guess ? [guess] : noKeys} onPress={key => choose(key.id === guess ? undefined : key.id)} />
     </View>
   </Drawer>
 }
 
-const noReminders: readonly string[] = []
+// A reminder a player puts by a seat, as the Storyteller places one: the script's reminders by
+// team, since nobody but the Storyteller knows what is in play. A tap places it and closes; a tap
+// on it by the seat takes it back. Only this screen draws it.
+const ReminderDrawer = ({ seat, script, t, onPlace, onClose }: {
+  readonly seat: SeatView | undefined
+  readonly script: Script | undefined
+  readonly t: Translate
+  readonly onPlace: (reminder: string) => void
+  readonly onClose: () => void
+}) => {
+  const { settings } = useStore()
+  const locale = settings.locale
+  const [kept, setKept] = useState(seat)
+  if (seat && seat !== kept) setKept(seat)
+  const shown = seat ?? kept
+  const [span, setSpan] = useState<ReturnType<typeof seatSpan>>()
+  useOnOpen(seat !== undefined, () => setSpan(seat ? seatSpan(seat.id) : undefined))
+  const words = useMemo(() => teamLabels(t), [t])
+  const keys = useMemo(() => (script ? scriptReminders(script, locale).map(group => ({ key: group.team, label: words[group.team],
+    color: palette.teamOnPaper[group.team], keys: group.entries.map(entry => ({ id: entry.key, name: `${entry.label}, ${entry.characterName}`,
+      label: entry.label, character: entry.character })) })) : []), [script, locale, words])
+  if (!shown) return null
+  return <Drawer visible={seat !== undefined} title={t('board.reminderFor', { name: shown.name })} onClose={onClose} closeLabel={t('common.close')}
+    {...(span ? { avoid: span } : {})}>
+    <View style={styles.notes}>
+      <Text style={[type.text.small, { color: palette.inkMuted }]}>{t('town.remindersLead')}</Text>
+      <TokenKeys groups={keys} chosen={noKeys} onPress={key => { onPlace(key.id); onClose() }} render={(key, size, press) =>
+        <ReminderChip size={size} discHitArea label={key.label} character={key.character} accessibilityLabel={key.name} onPress={press} />} />
+    </View>
+  </Drawer>
+}
+
+const noKeys: readonly string[] = []
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
