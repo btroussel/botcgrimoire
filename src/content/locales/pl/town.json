@@ -33,7 +33,5 @@
   "chooseSeatLead": "Wybierz, gdzie siedzisz, aby zobaczyć własny żeton. Pokazuje go tylko ten ekran.",
   "seatTaken": "Inny ekran trzyma miejsce: {name}. Bajarz może je zwolnić.",
   "justWatch": "Tylko oglądaj",
-  "you": "Ty: {name}",
-  "guessLead": "Postać, którą według ciebie jest. Pokazuje ją tylko ten ekran.",
-  "remindersLead": "Przypominajki, które kładziesz przy tym miejscu. Widać je tylko na tym ekranie."
+  "you": "Ty: {name}"
 }

@@ -27,16 +27,14 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   readonly onClose: () => void
   readonly onShowCard?: (kind: SeatCard) => void // set on a seat with a token, which a card about its player starts from
   readonly onReminder?: () => void
-  // A player's screen offers only what a player may note: no rename, life, ghost vote or removal,
-  // and a character and alignment only on a token they cannot see.
-  readonly onCharacter?: () => void
-  readonly onAlignment?: () => void
+  readonly onCharacter: () => void
+  readonly onAlignment: () => void
   readonly onNominate?: () => void
   readonly onCallExile?: () => void
-  readonly onRemove?: () => void
-  readonly onRename?: (name: string) => void
-  readonly onLife?: () => void
-  readonly onGhostVote?: () => void
+  readonly onRemove?: () => void // none on a player's own grimoire, whose seats are the Storyteller's
+  readonly onRename: (name: string) => void
+  readonly onLife: () => void
+  readonly onGhostVote: () => void
 }) => {
   const menu = useRef<HTMLDivElement>(null)
   const viewport = useViewport()
@@ -57,7 +55,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     editing.current = false
     setRenaming(false)
     const next = draft.trim()
-    if (next && next !== name) onRename?.(next)
+    if (next && next !== name) onRename(next)
   }
   const focusVisible = useFocusVisible()
   const reduced = useReducedMotion()
@@ -74,7 +72,6 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   const hasReminder = !!onReminder
   const hasNominate = !!onNominate
   const hasExile = !!onCallExile
-  const rows = [onCharacter, onAlignment, onLife, onGhostVote, onRemove].filter(Boolean).length
   useLayoutEffect(() => {
     if (cards) return
     const element = menu.current
@@ -92,7 +89,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     const inside = (value: number, length: number) => Math.max(0, Math.min(length, value))
     element.style.transformOrigin = `${inside(anchor.x - left, size.width)}px ${inside(anchor.y - top, size.height)}px`
   }, [cards, viewport.left, viewport.top, viewport.width, viewport.height, width, anchor.x, anchor.y,
-    name, dead, ghostVote, alignment, renaming, hasShow, hasReminder, hasNominate, hasExile, rows, t])
+    name, dead, ghostVote, alignment, renaming, hasShow, hasReminder, hasNominate, hasExile, t])
   useLayoutEffect(() => {
     const element = menu.current
     element?.animate?.(reduced ? [{ opacity: 0 }, { opacity: 1 }]
@@ -134,10 +131,10 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     ...(onReminder ? [{ label: t('board.addReminder'), icon: 'add' as const, run: onReminder }] : []),
     // By day the next most repeated, and the only way to a nomination.
     ...(onNominate ? [{ label: t('board.nominate'), icon: 'nominate' as const, run: onNominate }] : []),
-    ...(onCharacter ? [{ label: t('board.changeCharacter'), icon: 'character' as const, run: onCharacter }] : []),
-    ...(onAlignment ? [{ label: t(alignment === 'good' ? 'board.makeEvil' : 'board.makeGood'), icon: 'shuffle' as const, run: onAlignment }] : []),
-    ...(onLife ? [{ label: t(dead ? 'board.markAlive' : 'board.markDead'), icon: dead ? 'sun' as const : 'skull' as const, run: onLife }] : []),
-    ...(dead && onGhostVote ? [{ label: t(ghostVote ? 'board.spendGhostVote' : 'board.restoreGhostVote'), icon: 'vote' as const, run: onGhostVote }] : []),
+    { label: t('board.changeCharacter'), icon: 'character', run: onCharacter },
+    { label: t(alignment === 'good' ? 'board.makeEvil' : 'board.makeGood'), icon: 'shuffle', run: onAlignment },
+    { label: t(dead ? 'board.markAlive' : 'board.markDead'), icon: dead ? 'sun' : 'skull', run: onLife },
+    ...(dead ? [{ label: t(ghostVote ? 'board.spendGhostVote' : 'board.restoreGhostVote'), icon: 'vote' as const, run: onGhostVote }] : []),
     ...(onCallExile ? [{ label: t('board.callExile'), icon: 'nominate' as const, run: onCallExile }] : []),
   ]
   const row = (item: { label: string; icon: IconName; run: () => void }) =>
@@ -162,7 +159,6 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
           }
         }}
         style={[type.text.strong, styles.nameInput]} />
-        : !onRename ? <View style={menuStyles.row}><Text numberOfLines={1} style={[type.text.strong, styles.heading]}>{name}</Text></View>
         : <Pressable accessibilityRole="button" accessibilityLabel={t('board.renamePlayer')}
           onPress={() => { setDraft(name); editing.current = true; setRenaming(true) }}
           style={state => [menuStyles.row, isHovered(state) ? { backgroundColor: hoverWash.felt } : null,

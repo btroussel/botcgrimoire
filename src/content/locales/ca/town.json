@@ -31,7 +31,5 @@
   "chooseSeatLead": "Tria on seus per veure la teva pròpia fitxa. Només aquesta pantalla la mostra.",
   "seatTaken": "Una altra pantalla ocupa el seient de {name}. El Narrador el pot alliberar.",
   "justWatch": "Només mirar",
-  "you": "Tu: {name}",
-  "guessLead": "El personatge que creus que és. Només aquesta pantalla el mostra.",
-  "remindersLead": "Recordatoris que poses al costat d'aquest seient. Només aquesta pantalla els mostra."
+  "you": "Tu: {name}"
 }

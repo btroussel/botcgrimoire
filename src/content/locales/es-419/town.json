@@ -31,7 +31,5 @@
   "chooseSeatLead": "Elige dónde te sientas para ver tu propia ficha. Solo esta pantalla la muestra.",
   "seatTaken": "Otra pantalla ocupa el asiento de {name}. El Narrador puede liberarlo.",
   "justWatch": "Solo mirar",
-  "you": "Tú: {name}",
-  "guessLead": "El personaje que crees que es. Solo esta pantalla lo muestra.",
-  "remindersLead": "Recordatorios que pones junto a este asiento. Solo esta pantalla los muestra."
+  "you": "Tú: {name}"
 }

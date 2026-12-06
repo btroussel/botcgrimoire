@@ -1,11 +1,13 @@
 import type { CustomScript } from '../../content'
-import type { Payload } from '../../engine'
-import { asSeatId } from '../../engine'
+import { asCharacterId, emptySeat } from '../../content'
+import type { Event, Payload, SeatId } from '../../engine'
+import { reduce } from '../../engine'
+import type { TownSeen } from '../../store/town'
 import { addTraveller, game, kill, token } from '../../engine/testing/board'
 import { boardView } from './board'
 import { playerTokens, spectatorSeats } from './spectator'
 import type { TownInput } from './town'
-import { noteIndex, receivedScript, receivedView, sharedScript, townView, withNotes, withOwnToken } from './town'
+import { followTown, receivedScript, receivedView, recorded, seenOf, sharedScript, townView, withOwnToken } from './town'
 
 const table = () =>
   game()
@@ -67,36 +69,79 @@ describe('each player\'s own token', () => {
   })
 })
 
-describe('a player\'s notes', () => {
-  const words = { name: (id: string) => id.toUpperCase(), reminder: (name: string) => `~${name}` }
+describe('a player\'s own grimoire', () => {
+  type Built = ReturnType<ReturnType<typeof table>['build']>
+  const seen = (built: Built, holds?: string, extra: Partial<TownInput> = {}) => {
+    const seats = boardView(built.g, built.log, 'en').seats
+    const own = holds ? playerTokens(built.g, built.log, seats, extra.revealed ?? []).get(built.id(holds)) : undefined
+    return seenOf(townView(input(built, extra)), own)
+  }
+  // The player's log, after the town as seen before and now.
+  const follow = (log: readonly Event[], before: TownSeen | undefined, after: TownSeen) => recorded(log, followTown(reduce('tb', log), before, after))
+  const mine = (log: readonly Event[]) => reduce('tb', log)
+  const add = (log: readonly Event[], ...payloads: readonly Payload[]) => recorded(log, payloads, 1)
+  const rename = (who: string, name: string) => (id: (name: string) => SeatId): Payload => ({ kind: 'renameSeat', seat: id(who), name })
 
-  test('draw a guess on a face-down seat on its team\'s side or the one given it, and reminders as chips a tap takes back', () => {
-    const built = table().night(1).build()
-    const town = spectatorSeats(built.g, built.log, boardView(built.g, built.log, 'en').seats, [])
-    const ann = built.id('Ann')
-    const bob = built.id('Bob')
-    const seats = withNotes(town, { [ann]: { character: 'imp', reminders: ['monk/Safe', 'poisoner/Poisoned', 'monk/Safe'] },
-      [bob]: { character: 'chef', alignment: 'evil' } }, undefined, words)
-    expect(seats.find(seat => seat.id === ann)).toMatchObject({ character: 'imp', characterName: 'IMP', faceDown: false, alignment: 'evil',
-      chips: [{ key: 'note/0/monk/Safe', label: '~Safe', character: 'monk', own: true }, { key: 'note/1/poisoner/Poisoned', label: '~Poisoned', own: true },
-        { key: 'note/2/monk/Safe', own: true }] })
-    expect(seats.find(seat => seat.id === ann)?.veiled).toBeUndefined()
-    expect(seats.find(seat => seat.id === bob)).toMatchObject({ character: 'chef', alignment: 'evil' })
-    expect(seats.filter(seat => seat.id !== ann && seat.id !== bob)).toEqual(town.filter(seat => seat.id !== ann && seat.id !== bob))
-    expect(noteIndex('note/2/monk/Safe')).toBe(2)
-    expect(noteIndex('poisoner/Poisoned')).toBeUndefined()
+  test('starts as the town: its seats by name, blank but for the player\'s own token, at the town\'s moment', () => {
+    const built = table().night(1).day().build()
+    const cat = built.id('Cat')
+    const board = mine(follow([], undefined, seen(built, 'Cat')))
+    expect(board.seats.map(seat => [seat.id, seat.name, seat.character, seat.alignment, seat.alive]))
+      .toEqual(built.g.seats.map(seat => [seat.id, seat.name, seat.id === cat ? 'empath' : emptySeat, 'good', true]))
+    expect(board.clock).toEqual({ night: 1, phase: 'day' })
+    expect(board.days).toHaveLength(1)
+    expect(followTown(board, seen(built, 'Cat'), seen(built, 'Cat'))).toEqual([])
   })
 
-  test('never cover a player\'s own token or one the table can see, but still add the reminders', () => {
-    const built = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'evil')]).build()
-    const seats = boardView(built.g, built.log, 'en').seats
-    const cat = built.id('Cat')
-    const gus = built.id('Gus')
-    const mine = spectatorSeats(built.g, built.log, seats, [], cat)
-    const noted = withNotes(mine, { [cat]: { character: 'imp', alignment: 'evil', reminders: ['empath/Safe'] }, [gus]: { character: 'imp' } }, cat, words)
-    expect(noted.find(seat => seat.id === cat)).toMatchObject({ character: 'empath', alignment: 'good', chips: [{ key: 'note/0/empath/Safe', label: '~Safe' }] })
-    expect(noted.find(seat => seat.id === gus)).toEqual(mine.find(seat => seat.id === gus))
-    expect(withNotes(mine, { [asSeatId('nobody')]: { reminders: ['monk/Safe'] } }, cat, words)).toEqual(mine)
+  test('keeps what the player put down, and takes from the town only what the Storyteller changed', () => {
+    const start = table().night(1)
+    const first = seen(start.build(), 'Cat')
+    const seat = start.build().id
+    let log = follow([], undefined, first)
+    log = add(log, { kind: 'setCharacter', seat: seat('Ann'), to: asCharacterId('imp') }, { kind: 'setAlignment', seat: seat('Ann'), to: 'evil' },
+      { kind: 'placeToken', seat: seat('Bob'), token: [asCharacterId('monk'), 'Safe'] }, { kind: 'kill', seat: seat('Dan'), cause: 'storyteller' },
+      { kind: 'renameSeat', seat: seat('Eve'), name: 'Evie' })
+    const later = start.day([kill('Ann', 'storyteller'), rename('Bob', 'Bobby'), id => ({ kind: 'setShown', seat: id('Cat'), to: asCharacterId('chef') })]).build()
+    const board = mine(follow(log, first, seen(later, 'Cat')))
+    const at = (name: string) => board.seats.find(each => each.id === seat(name))
+    expect(at('Ann')).toMatchObject({ character: 'imp', alignment: 'evil', alive: false })
+    expect(at('Bob')).toMatchObject({ name: 'Bobby', tokens: [{ def: ['monk', 'Safe'] }] })
+    expect(at('Cat')).toMatchObject({ character: 'chef', alignment: 'good' })
+    expect(at('Dan')).toMatchObject({ alive: false })
+    expect(at('Eve')).toMatchObject({ name: 'Evie' })
+    expect(board.clock).toEqual({ night: 1, phase: 'day' })
+  })
+
+  test('follows the seats the Storyteller adds, takes away and moves, with the reminders on them', () => {
+    const start = table().night(1)
+    const first = seen(start.build())
+    const seat = start.build().id
+    const log = add(follow([], undefined, first), { kind: 'placeToken', seat: seat('Ann'), token: [asCharacterId('monk'), 'Safe'] })
+    const later = start.add(addTraveller('Gus', 'gunslinger', 2, 'evil'), id => ({ kind: 'removeSeat', seat: id('Eve') }),
+      id => ({ kind: 'moveSeat', seat: id('Ann'), to: 3 })).build()
+    const board = mine(follow(log, first, seen(later)))
+    expect(board.seats.map(each => each.name)).toEqual(later.g.seats.map(each => each.name))
+    expect(board.seats.find(each => each.name === 'Ann')?.tokens).toHaveLength(1)
+    // A Traveller sits face up for the whole table.
+    expect(board.seats.find(each => each.name === 'Gus')?.character).toBe('gunslinger')
+  })
+
+  test('turns up what the table sees, and spends a ghost vote when the town does', () => {
+    const start = table().night(1, [kill('Eve')])
+    const first = seen(start.build())
+    const later = start.day([id => ({ kind: 'setGhostVote', seat: id('Eve'), available: false })]).add(() => ended).build()
+    const board = mine(follow(follow([], undefined, first), first, seen(later, undefined, { revealed: [later.id('Ann')] })))
+    expect(board.seats.find(each => each.id === later.id('Ann'))).toMatchObject({ character: 'imp', alignment: 'evil' })
+    expect(board.seats.find(each => each.id === later.id('Eve'))).toMatchObject({ alive: false, ghostVote: false })
+  })
+
+  test('gives a screen that missed a night that night before the day after it', () => {
+    const start = table().night(1)
+    const first = seen(start.build())
+    const log = follow([], undefined, first)
+    const missed = followTown(mine(log), first, seen(start.day().night(2).day().build()))
+    expect(missed).toEqual([{ kind: 'phase', to: 'night', night: 2 }, { kind: 'phase', to: 'day', night: 2 }])
+    expect(mine(recorded(log, missed)).clock).toEqual({ night: 2, phase: 'day' })
   })
 })
 

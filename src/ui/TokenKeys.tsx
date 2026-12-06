@@ -48,6 +48,7 @@ const TokenKeyCell = memo(function TokenKeyCell<K extends TokenKey>({ item, size
   readonly onPress: (key: K) => void
   readonly onLongPress: (key: K) => void
 }) {
+  const p = palette
   const on = count > 0
   const blocked = full && !on
   return (
@@ -57,7 +58,10 @@ const TokenKeyCell = memo(function TokenKeyCell<K extends TokenKey>({ item, size
         selected={on} dim={blocked} disabled={blocked} surface="paper" onPress={() => onPress(item)}
         {...(hasLongPress ? { onLongPress: () => onLongPress(item) } : {})} />
       {/* Selection never relies on colour alone. */}
-      {on ? <Check count={count} /> : null}
+      {on ? <View pointerEvents="none" aria-hidden style={[styles.check, { backgroundColor: p.ink, borderColor: p.accent }]}>
+        {count > 1 ? <Text style={[type.text.label, tabular, { color: p.parchment }]}>{count}</Text>
+          : <Icon name="check" color={p.parchment} size={checkGlyph} />}
+      </View> : null}
     </View>
   )
 }) as <K extends TokenKey>(props: {
@@ -69,14 +73,6 @@ const TokenKeyCell = memo(function TokenKeyCell<K extends TokenKey>({ item, size
   readonly onPress: (key: K) => void
   readonly onLongPress: (key: K) => void
 }) => ReactNode
-
-// The badge on a chosen key, a key the feature draws included: a check, or how many copies.
-const Check = ({ count }: { readonly count: number }) => (
-  <View pointerEvents="none" aria-hidden style={[styles.check, { backgroundColor: palette.ink, borderColor: palette.accent }]}>
-    {count > 1 ? <Text style={[type.text.label, tabular, { color: palette.parchment }]}>{count}</Text>
-      : <Icon name="check" color={palette.parchment} size={checkGlyph} />}
-  </View>
-)
 
 export const TokenKeys = <K extends TokenKey>({ groups, chosen, full = false, onPress, onLongPress, render }: TokenKeysProps<K>) => {
   const p = palette
@@ -112,10 +108,7 @@ export const TokenKeys = <K extends TokenKey>({ groups, chosen, full = false, on
             </View>
             <View style={[styles.keys, { gap }]}>
               {g.keys.map((k) => {
-                if (render) return <View key={k.id} style={[styles.drawn, { width: size, height: size }]}>
-                  {render(k, size, () => onPress(k))}
-                  {counts.has(k.id) ? <Check count={counts.get(k.id) ?? 0} /> : null}
-                </View>
+                if (render) return <View key={k.id} style={[styles.drawn, { width: size, height: size }]}>{render(k, size, () => onPress(k))}</View>
                 return <TokenKeyCell key={k.id} item={k} size={size} count={counts.get(k.id) ?? 0} full={full} hasLongPress={hasLongPress} onPress={handlePress} onLongPress={handleLongPress} />
               })}
             </View>

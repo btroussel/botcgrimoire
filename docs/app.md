@@ -314,12 +314,15 @@ and it remembers the answer for that code. The page draws the town as the specta
 with the Storyteller's top right corner holding the seat and Home, and the Storyteller's reference
 at the right edge. The reference lists the whole script with no In play filter, since nobody but
 the Storyteller knows what is in play, and names beside a row only the seats that screen has seen
-turned up. A player who holds a seat sees their own token with a ring round it. A tap on a seat
-opens the Storyteller's seat menu with what a player may note: add a reminder, and on a token face
-down, change its character and its side. The pickers are the Storyteller's, the reminders listing
-the whole script, and a reminder by a seat comes off with a tap. A guess is drawn as the grimoire
-draws a token until the Storyteller turns that token up for everyone, which replaces it. All of it
-stays on that device. The page connects again by itself after a drop and says so meanwhile.
+turned up. A player who holds a seat sees their own token with a ring round it.
+
+The ring on that page is the player's own grimoire of the town, worked as the Storyteller works
+the board: the same seat menu, character picker, reminder picker, notes, long press and drag, with
+every row but Remove seat, since the seats are the Storyteller's. It starts with every token face
+down but the player's own. When the Storyteller adds, moves, renames, kills or revives a seat,
+spends a ghost vote, turns a token up for everyone or moves the clock, the player's grimoire
+follows; anything else the player set stays as they set it. All of it stays on that device. The
+page connects again by itself after a drop and says so meanwhile.
 
 ## Saved games and replay
 

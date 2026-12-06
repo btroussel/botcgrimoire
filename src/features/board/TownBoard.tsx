@@ -2,8 +2,9 @@
 // velvet, the ring in the Storyteller's layout, the count while one is open, the result and the
 // plaque. The spectator window draws it from its own device's store, and a screen following a
 // shared town from what the relay sent (docs/model.md), so the two look the same and neither can
-// draw a fact the view left out. A player's screen adds the Storyteller's reference sheet and
-// its own controls in the top right corner.
+// draw a fact the view left out. A player's screen draws its own grimoire of the town on the
+// ring instead, kept on that device from the same view, and adds the Storyteller's reference
+// sheet and its own controls in the top right corner.
 import { useKeepAwake } from 'expo-keep-awake'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -12,7 +13,7 @@ import type { ViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Script, Translate } from '../../content'
-import type { SeatId } from '../../engine'
+import type { EventId, SeatId } from '../../engine'
 import { BoardInteractionProvider } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
@@ -27,7 +28,6 @@ import { ReferenceDrawer } from './ReferenceRail'
 import type { ReferenceTab } from './ReferenceRail'
 import { centreBoxes } from './ringLayout'
 import { SeatRing } from './SeatRing'
-import type { PlayerNotes } from './SeatRing'
 import type { PublicVote } from './spectator'
 import type { TownView } from './town'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
@@ -40,6 +40,18 @@ const noOrnaments = [] as const
 const resultWidth = 560
 const voteHeight = 150
 
+// A player's own grimoire of the town on the ring, edited as the Storyteller edits theirs: its
+// seats as the board draws them, and the board's handlers for reminders and notes. The seats are
+// the Storyteller's, so none is added, moved or removed here.
+export interface TownGrimoireRing {
+  readonly seats: readonly SeatView[]
+  readonly ringed?: SeatId | undefined // the seat a picker is changing, which keeps the brass ring meanwhile
+  readonly onAddReminder: (seat: SeatId) => void
+  readonly onRemoveReminder: (placedBy: EventId) => void
+  readonly onMoveReminder: (placedBy: EventId, to: SeatId) => void
+  readonly onEditNote: (placedBy: EventId) => void
+}
+
 export interface TownBoardProps {
   readonly view: TownView
   readonly t: Translate
@@ -47,8 +59,7 @@ export interface TownBoardProps {
   readonly clock: { readonly startedAt: number } | { readonly elapsedMs: number }
   readonly timer?: ReactNode // the day's discussion timer, under the plaque
   readonly lit?: readonly SeatId[] // a player's own seat wears the ring
-  readonly notes?: PlayerNotes | undefined // a player's screen: their own notes on the seats
-  readonly ringed?: SeatId | undefined // the seat a player's drawer is noting, which keeps the brass ring meanwhile
+  readonly grimoire?: TownGrimoireRing | undefined // a player's screen: their own grimoire of the town
   readonly toolbar?: ReactNode // a player's screen: its controls, in the Storyteller's top right corner
   // A player's screen: the script for the Storyteller's reference sheet, and the seats whose
   // characters it may name beside their rows, the ones turned up to this screen.
@@ -61,7 +72,7 @@ export const TownBoard = (props: TownBoardProps) => (
   </BoardInteractionProvider>
 )
 
-const Town = ({ view, t, clock, timer, lit = noSeats, notes, ringed, toolbar, reference }: TownBoardProps) => {
+const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, reference }: TownBoardProps) => {
   const insets = useSafeAreaInsets()
   const window = useLayoutViewport()
   const [clockHeight, setClockHeight] = useState(68)
@@ -112,8 +123,10 @@ const Town = ({ view, t, clock, timer, lit = noSeats, notes, ringed, toolbar, re
           <View style={{ width: geometry.columnWidth, height }}>
             <View style={{ height: top }} />
             <View style={styles.ring}>
-              <SeatRing seats={seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly lit={lit}
-                notes={notes} {...(ringed ? { ringed } : {})}
+              <SeatRing seats={grimoire ? grimoire.seats : seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} lit={lit}
+                {...(grimoire ? { seatsFixed: true, onAddReminder: grimoire.onAddReminder, onRemoveReminder: grimoire.onRemoveReminder,
+                  onMoveReminder: grimoire.onMoveReminder, onEditNote: grimoire.onEditNote, ...(grimoire.ringed ? { ringed: grimoire.ringed } : {}) }
+                  : { readOnly: true })}
                 {...(vote ? { hands: vote.hands } : {})} />
             </View>
             {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}

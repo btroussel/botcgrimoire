@@ -31,7 +31,5 @@
   "chooseSeatLead": "Velg hvor du sitter for å se din egen brikke. Bare denne skjermen viser den.",
   "seatTaken": "En annen skjerm holder setet til {name}. Fortelleren kan frigjøre det.",
   "justWatch": "Bare se på",
-  "you": "Du: {name}",
-  "guessLead": "Rollefiguren du tror det er. Bare denne skjermen viser den.",
-  "remindersLead": "Påminnelser du legger ved denne plassen. Bare denne skjermen viser dem."
+  "you": "Du: {name}"
 }

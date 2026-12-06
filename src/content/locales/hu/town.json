@@ -31,7 +31,5 @@
   "chooseSeatLead": "Válaszd ki, hol ülsz, hogy lásd a saját zsetonodat. Csak ez a képernyő mutatja.",
   "seatTaken": "Egy másik képernyő tartja {name} helyét. A Mesélő felszabadíthatja.",
   "justWatch": "Csak nézem",
-  "you": "Te: {name}",
-  "guessLead": "A karakter, akinek szerinted ő. Csak ez a képernyő mutatja.",
-  "remindersLead": "Emlékeztetők, amelyeket e hely mellé teszel. Csak ez a képernyő mutatja őket."
+  "you": "Te: {name}"
 }

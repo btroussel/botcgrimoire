@@ -12,8 +12,8 @@ const seatLabels = page => seats(page).evaluateAll(each =>
 
 // Sharing the town is the one thing in the app that uses the network: the Storyteller's device
 // sends the spectators' town through the relay, and a player's phone in another browser follows
-// it with their own token, and keeps their own notes to itself.
-test('a shared town reaches a player\'s own device with their token alone, and their notes stay there', async ({ page, browser }) => {
+// it with their own token, and keeps their own grimoire of the town to itself.
+test('a shared town reaches a player\'s own device with their token alone, and their own grimoire stays there', async ({ page, browser }) => {
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
   await button(page, 'Shuffle characters').click()
@@ -56,29 +56,32 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 
-  // The Storyteller's seat menu, with what a player may note: drawn on the player's screen alone.
+  // The Storyteller's own seat menu, on the player's own grimoire of the town, drawn on the
+  // player's screen alone. The seats are the Storyteller's, so the one row it lacks is Remove seat.
   await seat(player, 2).click()
   const menu = player.getByRole('group', { name: 'Seat 3' })
   await expect(menu).toBeVisible()
   await expect(button(menu, 'Remove seat')).toHaveCount(0)
-  await expect(button(menu, 'Mark dead')).toHaveCount(0)
   await button(menu, 'Change character').click()
   const guess = player.getByRole('dialog', { name: 'Character for Seat 3' })
   await button(guess, 'Imp').click()
   await expect(guess).toHaveCount(0)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)
   await seat(player, 2).click()
-  await button(menu, 'Make good').click()
-  await expect(button(menu, 'Make evil')).toBeVisible()
+  await button(menu, 'Make evil').click()
+  await expect(button(menu, 'Make good')).toBeVisible()
+  await button(menu, 'Mark dead').click()
+  await expect(button(menu, 'Mark alive')).toBeVisible()
   await button(menu, 'Add a reminder').click()
   const reminders = player.getByRole('dialog', { name: 'Reminder for Seat 3' })
   await button(reminders, 'Poisoned, Poisoner').click()
   await expect(reminders).toHaveCount(0)
   await expect(button(seats(player).nth(2), 'Remove Poisoned')).toBeVisible()
-  // Their own seat takes reminders, never a guess.
+  // Their own seat has the same menu.
   await seat(player, 1).click()
-  await expect(button(player.getByRole('group', { name: 'Seat 2' }), 'Add a reminder')).toBeVisible()
-  await expect(button(player.getByRole('group', { name: 'Seat 2' }), 'Change character')).toHaveCount(0)
+  const mine = player.getByRole('group', { name: 'Seat 2' })
+  await expect(button(mine, 'Change character')).toBeVisible()
+  await expect(button(mine, 'Remove seat')).toHaveCount(0)
   await player.keyboard.press('Escape')
   expect(await seatLabels(page)).toEqual(dealt)
 
@@ -93,6 +96,8 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await button(page, 'Start the day').click()
   await expect(player.getByText('Day 1', { exact: true })).toBeVisible()
   await expect.poll(() => seatLabels(player).then(labels => labels[3])).toBe('Seat 4, Dead')
+  // What the player marked stays as they marked it.
+  expect((await seatLabels(player))[2]).toMatch(/^Seat 3, Imp, dead/)
 
   // The Storyteller's reference is on the player's screen too, with the whole script and no filter.
   await button(player, 'Characters').click()
@@ -101,7 +106,7 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await button(player, 'Characters').click()
   await expect(seats(player)).toHaveCount(7)
 
-  // A reload sits the player back down with their notes, and asks nothing.
+  // A reload sits the player back down with their grimoire, and asks nothing.
   await reload(player)
   await expect.poll(() => seatLabels(player).then(labels => labels[1])).toMatch(/^Seat 2, ./)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)

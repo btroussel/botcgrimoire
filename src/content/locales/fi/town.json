@@ -31,7 +31,5 @@
   "chooseSeatLead": "Valitse, missä istut, niin näet oman merkkisi. Vain tämä näyttö näyttää sen.",
   "seatTaken": "Toinen näyttö varaa pelaajan {name} paikan. Tarinankertoja voi vapauttaa sen.",
   "justWatch": "Vain katsele",
-  "you": "Sinä: {name}",
-  "guessLead": "Hahmo, jonka luulet hänen olevan. Vain tämä näyttö näyttää sen.",
-  "remindersLead": "Muistutukset, jotka laitat tämän paikan viereen. Vain tämä näyttö näyttää ne."
+  "you": "Sinä: {name}"
 }

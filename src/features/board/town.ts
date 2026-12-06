@@ -3,13 +3,14 @@
 // shared town). Every seat in it comes from `spectator.ts`, so building the view here is the one
 // place a fact is let out, and a screen that only receives it has nothing hidden to read.
 // Pure, no React.
-import type { Alignment, BoardColour, CharacterId, Script, ScriptId } from '../../content'
-import { asCharacterId, character, editions, isCustom, parseScript, scriptFile } from '../../content'
-import type { Event, EventId, Grimoire, SeatId } from '../../engine'
+import type { Alignment, BoardColour, Script, ScriptId } from '../../content'
+import { asCharacterId, editions, emptySeat, isCustom, parseScript, scriptFile } from '../../content'
+import type { Event, EventId, Grimoire, Payload, Place, SeatId } from '../../engine'
+import { apply, asEventId, asSeatId } from '../../engine'
 import type { DayTimer } from '../../store/dayTimer'
 import { remainingDayTime } from '../../store/dayTimer'
-import type { SeatNotes } from '../../store/town'
-import type { ChipView, SeatView } from './board'
+import type { TownSeen } from '../../store/town'
+import type { SeatView } from './board'
 import type { PublicVote } from './spectator'
 import { openVote, spectatorSeats } from './spectator'
 
@@ -70,33 +71,65 @@ export const townView = ({ board, log, seats, revealed, ballot, name, colour, pl
 export const withOwnToken = (seats: readonly SeatView[], own: SeatView | undefined): readonly SeatView[] =>
   own ? seats.map(seat => (seat.id === own.id ? own : seat)) : seats
 
-// What a player keeps on their own screen about a seat, drawn over the town they follow as the
-// Storyteller's grimoire draws it: the character they think a face-down token is, on the side its
-// team takes or the one they gave it, and the reminders they put by any seat, which they can take
-// back. Their own seat and any token the Storyteller has turned up keep what they were told, so
-// the moment a token is turned up for everyone it replaces the guess.
-export const withNotes = (seats: readonly SeatView[], notes: SeatNotes, mine: SeatId | undefined,
-  words: { readonly name: (id: CharacterId) => string; readonly reminder: (name: string) => string }): readonly SeatView[] => seats.map(seat => {
-  const note = notes[seat.id]
-  if (!note) return seat
-  const guess = note.character && seat.id !== mine && seat.faceDown ? asCharacterId(note.character) : undefined
-  const team = guess ? character(guess).team : undefined
-  const reminders = (note.reminders ?? []).flatMap((key, i): ChipView[] => {
-    const at = key.indexOf('/')
-    return at > 0 ? [{ key: `note/${i}/${key}`, label: words.reminder(key.slice(at + 1)), character: key.slice(0, at), own: true }] : []
-  })
-  return {
-    ...seat,
-    ...(guess ? { character: guess, characterName: words.name(guess), faceDown: false,
-      alignment: note.alignment ?? (team === 'minion' || team === 'demon' ? 'evil' : 'good') } : {}),
-    ...(reminders.length > 0 ? { chips: [...seat.chips, ...reminders] } : {}),
-  }
+// A player's own grimoire follows the town (docs/app.md, The shared town): what the town shows
+// now, against what it showed before, becomes the Storyteller's edits on that grimoire. A seat
+// joins, leaves or moves, is renamed, laid out, dies or comes back, spends its ghost vote, has
+// its token turned up for the table, or holds the player's own token; the clock moves. What the
+// town did not change is left as the player made it.
+export const seenOf = (view: TownView, own: SeatView | undefined): TownSeen => ({
+  seats: view.seats.map(seat => ({ id: seat.id, name: seat.name, dead: seat.dead, ghostVote: seat.ghostVote,
+    ...(seat.place ? { place: { x: seat.place.x, y: seat.place.y } } : {}),
+    ...(seat.character && !seat.faceDown ? { character: seat.character, alignment: seat.alignment } : {}) })),
+  ...(own?.character ? { own: { id: own.id, character: own.character, alignment: own.alignment } } : {}),
+  night: view.night,
+  status: view.status,
 })
 
-// Which of a seat's reminders a chip from `withNotes` is, by its place in the list.
-export const noteIndex = (chip: string): number | undefined => {
-  const match = /^note\/(\d+)\//.exec(chip)
-  return match ? Number(match[1]) : undefined
+export const followTown = (board: Grimoire, before: TownSeen | undefined, after: TownSeen): readonly Payload[] => {
+  const payloads: Payload[] = []
+  let g = board
+  const push = (payload: Payload) => {
+    payloads.push(payload)
+    g = apply(g, { id: asEventId(-1), audience: 'storyteller', manual: true, ...payload } as Event)
+  }
+  const present = new Set(after.seats.map(seat => seat.id))
+  for (const seat of board.seats) if (!present.has(seat.id)) push({ kind: 'removeSeat', seat: seat.id })
+  after.seats.forEach((seat, at) => {
+    if (!g.seats.some(each => each.id === seat.id)) push({ kind: 'addSeat', seat: asSeatId(seat.id), name: seat.name, at, character: emptySeat, alignment: 'good' })
+  })
+  after.seats.forEach((seat, at) => { if (g.seats[at]?.id !== seat.id) push({ kind: 'moveSeat', seat: asSeatId(seat.id), to: at }) })
+  for (const seat of after.seats) {
+    const id = asSeatId(seat.id)
+    const was = before?.seats.find(each => each.id === seat.id)
+    const mine = g.seats.find(each => each.id === seat.id)
+    if (!mine) continue
+    if (seat.name !== (was?.name ?? mine.name)) push({ kind: 'renameSeat', seat: id, name: seat.name })
+    if (!samePlace(seat.place, was ? was.place : mine.place)) push({ kind: 'placeSeat', seat: id, ...(seat.place ? { at: seat.place } : {}) })
+    if (seat.dead !== (was?.dead ?? false) && seat.dead === mine.alive) push(seat.dead ? { kind: 'kill', seat: id, cause: 'storyteller' } : { kind: 'revive', seat: id })
+    if (seat.ghostVote !== (was?.ghostVote ?? true) && seat.ghostVote !== mine.ghostVote) push({ kind: 'setGhostVote', seat: id, available: seat.ghostVote })
+    if (seat.character && (seat.character !== was?.character || seat.alignment !== was.alignment)) {
+      push({ kind: 'setCharacter', seat: id, to: asCharacterId(seat.character), ...(seat.alignment ? { alignment: seat.alignment } : {}) })
+    }
+  }
+  const own = after.own
+  if (own && (own.id !== before?.own?.id || own.character !== before.own.character || own.alignment !== before.own.alignment)) {
+    push({ kind: 'setCharacter', seat: asSeatId(own.id), to: asCharacterId(own.character), alignment: own.alignment })
+  }
+  if (after.status !== (before?.status ?? 'setup') || after.night !== (before?.night ?? 0)) {
+    // A day keeps the night before it, so a screen that missed that night is given it first.
+    if (after.status !== 'night' && after.night !== g.clock.night) push({ kind: 'phase', to: 'night', night: after.night })
+    push({ kind: 'phase', to: after.status, night: after.night })
+  }
+  return payloads
+}
+
+const samePlace = (a: Place | undefined, b: Place | undefined) => a?.x === b?.x && a?.y === b?.y
+
+// Events as the Storyteller's device records them, numbered on from the log they join.
+export const recorded = (log: readonly Event[], payloads: readonly Payload[], recordedAt?: number): readonly Event[] => {
+  const batch = payloads.length > 1 ? { batch: asEventId(log.length) } : {}
+  return [...log, ...payloads.map((payload, i) =>
+    ({ id: asEventId(log.length + i), audience: 'storyteller', ...(recordedAt !== undefined ? { recordedAt } : {}), ...batch, ...payload, manual: true }) as Event)]
 }
 
 // The script goes out as the file a custom script shares as, and comes back through the same

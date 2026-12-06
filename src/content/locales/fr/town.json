@@ -31,7 +31,5 @@
   "chooseSeatLead": "Choisissez où vous êtes assis pour voir votre propre jeton. Seul cet écran l'affiche.",
   "seatTaken": "Un autre écran tient la place de {name}. Le Conteur peut la libérer.",
   "justWatch": "Juste regarder",
-  "you": "Vous : {name}",
-  "guessLead": "Le personnage que vous lui prêtez. Seul cet écran l'affiche.",
-  "remindersLead": "Les rappels que vous posez près de cette place. Seul cet écran les affiche."
+  "you": "Vous : {name}"
 }

@@ -30,7 +30,5 @@
   "chooseSeatLead": "选择你坐的位置，即可看到自己的标记。只有这个屏幕显示它。",
   "seatTaken": "另一个屏幕已占据 {name} 的座位。说书人可以释放它。",
   "justWatch": "仅观看",
-  "you": "你：{name}",
-  "guessLead": "你认为对方的角色。只有这个屏幕显示它。",
-  "remindersLead": "你放在这个座位旁的提示标记。只有这个屏幕会显示。"
+  "you": "你：{name}"
 }

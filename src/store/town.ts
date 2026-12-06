@@ -2,6 +2,8 @@
 // (docs/store.md, The shared town). Sharing is the one thing in the app that uses the network,
 // and only once the Storyteller asks for it: a game never waits on it, and losing the connection
 // only stops the other screens following until it comes back.
+import type { Alignment } from '../content'
+import type { Event, Phase } from '../engine'
 import type { HostMessage, RelayMessage, ViewerMessage } from './townProtocol'
 import { mintTownCode, randomKey, townSocketPath } from './townProtocol'
 
@@ -122,16 +124,31 @@ const seatKey = (code: string) => `botcgrimoire-town-seat:${code}`
 export const readHeldSeat = (code: string): string | null | undefined => read<string | null>(seatKey(code))
 export const writeHeldSeat = (code: string, seat: string | null | undefined) => write(seatKey(code), seat)
 
-// A player's own notes on the seats of one town: the character they think each one is, the side
-// they give it, and the reminders they put by it, each as `character/reminder`. They stay on the
-// device and are never sent.
-export interface SeatNote {
-  readonly character?: string
-  readonly alignment?: 'good' | 'evil'
-  readonly reminders?: readonly string[]
+// A player's own grimoire of one town: the Storyteller's edits as the player's screen makes them,
+// on seats that follow the town, and what the town last showed, so the next town is told apart
+// from the player's own edits. It stays on the device and is never sent.
+export interface TownSeen {
+  readonly seats: readonly {
+    readonly id: string
+    readonly name: string
+    readonly dead: boolean
+    readonly ghostVote: boolean
+    readonly place?: { readonly x: number; readonly y: number }
+    readonly character?: string // turned up for the whole table
+    readonly alignment?: Alignment
+  }[]
+  readonly own?: { readonly id: string; readonly character: string; readonly alignment: Alignment }
+  readonly night: number
+  readonly status: Phase
 }
-export type SeatNotes = Readonly<Record<string, SeatNote>>
+export interface TownGrimoire {
+  readonly log: readonly Event[]
+  readonly seen?: TownSeen
+}
 
-const notesKey = (code: string) => `botcgrimoire-town-notes:${code}`
-export const readSeatNotes = (code: string): SeatNotes => read<SeatNotes>(notesKey(code)) ?? {}
-export const writeSeatNotes = (code: string, notes: SeatNotes) => write(notesKey(code), Object.keys(notes).length > 0 ? notes : undefined)
+const grimoireKey = (code: string) => `botcgrimoire-town-grimoire:${code}`
+export const readTownGrimoire = (code: string): TownGrimoire => {
+  const kept = read<TownGrimoire>(grimoireKey(code))
+  return kept && Array.isArray(kept.log) ? kept : { log: [] }
+}
+export const writeTownGrimoire = (code: string, grimoire: TownGrimoire) => write(grimoireKey(code), grimoire.log.length > 0 ? grimoire : undefined)
