@@ -127,6 +127,7 @@
   "removeImages": "Fjern begge bildene",
   "useSameImage": "Bruk ett bilde for begge sider",
   "sameImageHint": "Samme bilde som den andre siden. Trykk på brikken for å velge et for denne siden.",
+  "tintedImageHint": "Bildet fra den andre siden, farget rødt. Trykk på brikken for å velge et for denne siden.",
   "imageUnreadable": "Bildet kunne ikke leses. Prøv en PNG-, JPEG- eller WebP-fil.",
   "doesNotWake": "Våkner ikke",
   "nightInstruction": "Instruks til fortelleren",

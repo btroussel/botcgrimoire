@@ -125,6 +125,7 @@
   "removeImages": "両面の画像を削除",
   "useSameImage": "両面に同じ画像を使う",
   "sameImageHint": "もう一方の面と同じ画像です。トークンをタップすると、この面用の画像を選べます。",
+  "tintedImageHint": "もう一方の面の画像を赤くしたものです。トークンをタップすると、この面用の画像を選べます。",
   "imageUnreadable": "この画像を読み込めませんでした。PNG、JPEG、WebP ファイルをお試しください。",
   "doesNotWake": "起きない",
   "nightInstruction": "ストーリーテラーへの指示",

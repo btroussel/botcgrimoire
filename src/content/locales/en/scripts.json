@@ -127,6 +127,7 @@
   "removeImages": "Remove both images",
   "useSameImage": "Use one image for both sides",
   "sameImageHint": "Same image as the other side. Tap the token to choose one for this side.",
+  "tintedImageHint": "The other side's image, made red. Tap the token to choose one for this side.",
   "imageUnreadable": "This image could not be read. Try a PNG, JPEG or WebP file.",
   "doesNotWake": "Does not wake",
   "nightInstruction": "Storyteller instruction",

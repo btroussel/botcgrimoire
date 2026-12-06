@@ -131,6 +131,7 @@
   "removeImages": "Usuń oba obrazy",
   "useSameImage": "Jeden obraz dla obu stron",
   "sameImageHint": "Ten sam obraz co po drugiej stronie. Dotknij żetonu, aby wybrać obraz dla tej strony.",
+  "tintedImageHint": "Obraz z drugiej strony zabarwiony na czerwono. Dotknij żetonu, aby wybrać obraz dla tej strony.",
   "imageUnreadable": "Nie udało się odczytać obrazu. Użyj pliku PNG, JPEG lub WebP.",
   "doesNotWake": "Nie budzi się",
   "nightInstruction": "Instrukcja dla Bajarza",

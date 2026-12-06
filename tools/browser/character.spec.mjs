@@ -12,7 +12,7 @@ const choose = async (page, label, file) => {
 
 const sideImages = (page) => page.getByRole('radiogroup', { name: 'Side shown', exact: true }).locator('img').evaluateAll((images) => images.map((image) => image.src))
 
-test('a homebrew character keeps its own image for the other side', async ({ page }) => {
+test('a homebrew character keeps its own image for the other side, or is drawn red from its main one', async ({ page }) => {
   await open(page, '/scripts')
   await page.getByRole('button', { name: 'Create a character', exact: true }).click()
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Lamplighter')
@@ -22,9 +22,12 @@ test('a homebrew character keeps its own image for the other side', async ({ pag
   await choose(page, 'Choose an image', 'chef_g.webp')
 
   await page.getByRole('radio', { name: 'Evil', exact: true }).check()
-  await expect(page.getByText('Same image as the other side. Tap the token to choose one for this side.', { exact: true })).toBeVisible()
-  const [good, same] = await sideImages(page)
-  expect(same).toBe(good)
+  await expect(page.getByText('The other side\'s image, made red. Tap the token to choose one for this side.', { exact: true })).toBeVisible()
+  // A good character with no evil image shows a red copy of its main one, made a moment later.
+  const [good] = await sideImages(page)
+  await expect.poll(async () => (await sideImages(page))[1]).not.toBe(good)
+  const [, red] = await sideImages(page)
+  expect(red).toMatch(/^data:image\//)
   await choose(page, 'Choose the image for the evil side', 'chef_e.webp')
   // The editor decodes and re-encodes a picked file, so its image shows a moment after the pick.
   await expect.poll(async () => (await sideImages(page))[1]).not.toBe(good)
@@ -39,7 +42,7 @@ test('a homebrew character keeps its own image for the other side', async ({ pag
   await expect.poll(() => sideImages(page)).toEqual([good, evil])
   await page.getByRole('radio', { name: 'Evil', exact: true }).check()
   await page.getByRole('button', { name: 'Use one image for both sides', exact: true }).click()
-  await expect.poll(() => sideImages(page)).toEqual([good, good])
+  await expect.poll(() => sideImages(page)).toEqual([good, red])
 })
 
 test('the character editor shows a field\'s limit and stops at twenty reminder tokens', async ({ page }) => {

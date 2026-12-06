@@ -127,6 +127,7 @@
   "removeImages": "Retirer les deux images",
   "useSameImage": "Une seule image pour les deux côtés",
   "sameImageHint": "Même image que l'autre côté. Touchez le jeton pour en choisir une pour ce côté.",
+  "tintedImageHint": "L'image de l'autre côté, passée en rouge. Touchez le jeton pour en choisir une pour ce côté.",
   "imageUnreadable": "Cette image n'a pas pu être lue. Essayez un fichier PNG, JPEG ou WebP.",
   "doesNotWake": "Ne se réveille pas",
   "nightInstruction": "Instruction du Conteur",

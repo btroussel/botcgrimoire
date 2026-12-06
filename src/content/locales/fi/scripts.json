@@ -127,6 +127,7 @@
   "removeImages": "Poista molemmat kuvat",
   "useSameImage": "Sama kuva molemmille puolille",
   "sameImageHint": "Sama kuva kuin toisella puolella. Napauta merkkiä valitaksesi kuvan tälle puolelle.",
+  "tintedImageHint": "Toisen puolen kuva punaiseksi värjättynä. Napauta merkkiä valitaksesi kuvan tälle puolelle.",
   "imageUnreadable": "Kuvaa ei voitu lukea. Kokeile PNG-, JPEG- tai WebP-tiedostoa.",
   "doesNotWake": "Ei herää",
   "nightInstruction": "Ohje Tarinankertojalle",

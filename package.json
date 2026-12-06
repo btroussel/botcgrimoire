@@ -13,7 +13,7 @@
     "test": "vitest run",
     "content": "node tools/build-content.mjs",
     "check": "node tools/check-links.mjs && npm run content -- --check && npm run typecheck && npm run lint && npm run test",
-    "verify": "npm run check && node --test tools/normalize-character-art.test.mjs && node tools/normalize-character-art.mjs --check && npm run build && npm run test:pwa && npm run test:browser"
+    "verify": "npm run check && node --test tools/normalize-character-art.test.mjs && node tools/normalize-character-art.mjs --check && node tools/fit-evil-tint.mjs --check && npm run build && npm run test:pwa && npm run test:browser"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.15",
