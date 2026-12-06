@@ -30,7 +30,7 @@ features.
 
 | Route | Feature | What it is |
 | --- | --- | --- |
-| `/`, `/[lang]` | `home` | Resume or start a game, scripts, history, settings; `/fr` and the like for search |
+| `/`, `/[lang]` | `home` | Resume or start a game, join a shared town, scripts, history, settings; `/fr` and the like for search |
 | `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
 | `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
@@ -252,9 +252,10 @@ End game asks who won, good or evil. The app never detects a win.
 A finished game offers three things under the result: Play again, Replay and Home. Show a card, in
 the toolbar and in a seat's menu, goes, since nothing is left to show, and Undo stays, the way back
 from a wrong winner. More goes too, except where [the spectator view](#the-spectator-view) can be
-opened: there it holds that view and its reveal, and nothing else. Home leaves without asking, as
-there is nothing to resume. While a spectator window is open on the game, a tap on a token shows
-it to the spectators before it opens the seat's menu, as that section says.
+opened in a second window or the town is shared: there it holds Share the town and the reveal,
+and nothing else. Home leaves without asking, as there is nothing to resume. While a spectator
+window is open on the game or the town is shared, a tap on a token shows it to the table before
+it opens the seat's menu, as that section says.
 
 Play again is how a group plays its next game without typing its names again. It opens New game
 on the script list with the finished game's players in the seats, in the order they sat and as
@@ -265,11 +266,13 @@ New game alone still starts every seat at its number.
 
 ### The spectator view
 
-Spectator view, in More after History, opens the game in a window of its own that the Storyteller
-drags to a screen the table watches. The window keeps one name, so asking again, in this game or
-the next, loads the game into the window already on that screen. The item shows only on a device
-with a mouse or a trackpad: a device with a touch screen alone shows one page at a time, and
-mirroring it would put the grimoire on the table's screen.
+The spectator view is the town as the table may see it. It has one way in, Share the town in More
+after History, whose window puts it on other devices ([the shared town](#the-shared-town)) and,
+with Open a window, in a window of its own on this device, which the Storyteller drags to a screen
+the table watches. That window needs no network. It keeps one name, so asking again, in this game
+or the next, loads the game into the window already on that screen. Open a window shows only on a
+device with a mouse or a trackpad: a device with a touch screen alone shows one page at a time,
+and mirroring it would put the grimoire on the table's screen.
 
 The view shows what [Model](model.md#the-spectator-view) allows: the seats as face-down tokens,
 deaths and ghost votes, Travellers in grey, the day's nominations and the block, and the open count with its hands numbered as on the
@@ -285,13 +288,13 @@ no play time itself, so the reading ticks on from the Storyteller's last save an
 clock is paused.
 
 After the ending the view shows the result over the same face-down tokens, the dead still dead
-and the ghost votes where the game left them, and the Storyteller turns them up one at a time. While a spectator window is open on the game, each token not yet
+and the ghost votes where the game left them, and the Storyteller turns them up one at a time. While a spectator window is open on the game or the town is shared, each token not yet
 shown wears the ring of a seat to tap next on the Storyteller's board, which stays in its colours,
-and a line under the result says a tap reveals a token. A tap shows that token to the spectators,
+and a line under the result says a tap reveals a token. A tap shows that token to the table,
 with its side and the reminders beside it and never a note, and its ring goes; from then on a tap
 opens the seat's menu as ever. The bluff tray wears the same rings while the bluffs the
-Storyteller saved are still hidden, and a tap on it shows all three at once. Reveal to spectators,
-in the finished game's More, shows all that are left, bluffs included. With no spectator window open the finished board has no ring and no line, and a tap
+Storyteller saved are still hidden, and a tap on it shows all three at once. Reveal all,
+in the finished game's More, shows all that are left, bluffs included. With no spectator window open and nothing shared the finished board has no ring and no line, and a tap
 opens the menu. The reveal is not an edit ([Model](model.md#the-spectator-view)).
 
 The window follows the game as any other window of the app does, and edits nothing: its only
@@ -304,19 +307,25 @@ it through the shared town.
 
 ### The shared town
 
-Share the town, in More beside Spectator view, works on any device and puts the spectator view
-on other screens ([Model](model.md#the-shared-town)). Its window says what leaves the device
-before Share starts it, then shows the town's code, a QR code and the link, how many screens
-follow, the seats players hold with whether each is connected and a way to free one, and Stop
-sharing behind a confirm. The code is kept with the game on the device, so a reload or the next
+Share the town, in More, works on any device and puts the spectator view on other screens
+([Model](model.md#the-shared-town)). Asking for its window is asking to share, so it opens on the
+town's code with no step before it: the code, a QR code, Copy link, Open a window where a second
+window can be had, how many screens are connected, the seats players hold with whether each is
+connected and a way to free one, and Stop sharing behind a confirm, which closes the window. The
+code is kept with the game on the device, so a reload or the next
 evening shares under the same code and the players' screens follow on. The town is sent while the
 board is open, whatever the Storyteller looks at in it, replay included: it always shows the game
 as it stands. Leaving the board leaves the other screens on the last town they had.
 
-`/town` opens the town on any screen. A screen asked once whether it holds a seat or only watches,
-and it remembers the answer for that code. The page draws the town as the spectator window does,
-with the Storyteller's top right corner holding the seat and Home, and the Storyteller's reference
-at the right edge. The reference lists the whole script with no In play filter, since nobody but
+`/town` opens the town on any screen. A screen is asked once whether it holds a seat or only
+watches, and it remembers the answer for that code. A seat is taken once. The chooser offers the
+seats no screen holds, asks the name again before the token shows, with a field where the player
+may type their own name for the seat, which renames it on the Storyteller's board. From then on
+that screen has no way to another seat: a player who could change seats could look at every token in turn.
+Only the Storyteller frees a seat, from the sharing window, and a screen that only watches may
+still sit later. The page draws the town as the spectator window does, with Home in the
+Storyteller's top right corner, beside the seat chooser while the screen only watches, and the
+Storyteller's reference at the right edge. The reference lists the whole script with no In play filter, since nobody but
 the Storyteller knows what is in play, and names beside a row only the seats that screen has seen
 turned up. A player who holds a seat sees their own token with a ring round it.
 

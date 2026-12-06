@@ -108,7 +108,12 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const share = useTownShare(id as GameId)
   const shared = share.town !== undefined
   const [shareOpen, setShareOpen] = useState(false)
-  const openShare = useCallback(() => setShareOpen(true), [])
+  // Asking for the window is asking to share: the code is there as it opens.
+  const startShare = share.start
+  const openShare = useCallback(() => {
+    startShare()
+    setShareOpen(true)
+  }, [startShare])
   const e = useEdits()
   const interaction = useBoardInteraction()
   const insets = useSafeAreaInsets()
@@ -420,7 +425,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
-    onSpectators={secondWindow ? openSpectators : undefined} onShareTown={live ? openShare : undefined} sharing={shared}
+    onShareTown={live ? openShare : undefined} sharing={shared}
     over={over} onReveal={revealRest} revealed={unrevealed.length === 0 && !bluffsHidden}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
@@ -581,7 +586,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <BluffPicker board={board} bluffs={view.bluffs} canEdit={live} showFirst={bluffsToShow} visible={bluffsOpen} onClose={closeBluffs} />
         <LooseCharacters board={board} disabled={b.lookingBack} visible={looseOpen} onClose={closeLoose} />
         <History visible={historyOpen && live} chapters={b.chapters} onClose={closeHistory} />
-        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} t={t} onClose={() => setShareOpen(false)} />
+        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} t={t}
+          onOpenWindow={secondWindow ? openSpectators : undefined} onClose={() => setShareOpen(false)} />
         <EndGame visible={endOpen} t={t} window={window}
           onClose={() => setEndOpen(false)} onEnd={winner => {
             if (b.lookingBack || over) return

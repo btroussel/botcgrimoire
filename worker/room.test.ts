@@ -120,13 +120,37 @@ describe('shared town relay', () => {
     expect(anaAgain.last('seat')).toEqual({ t: 'seat', seat: 's1' })
   })
 
-  it('moves a device to the seat it claims next', async () => {
-    const { room, connect, store } = await hosted()
+  it('keeps a device in the seat it took, whichever seat it asks for next', async () => {
+    const { room, connect, host, store } = await hosted()
+    await send(room, host, { t: 'own', seat: 's1', token: { character: 'chef' } })
+    await send(room, host, { t: 'own', seat: 's2', token: { character: 'imp' } })
     const ana = connect()
     await send(room, ana, { t: 'watch' })
     await send(room, ana, { t: 'claim', seat: 's1', key: 'ana-key' })
     await send(room, ana, { t: 'claim', seat: 's2', key: 'ana-key' })
-    expect(store.get('claims')).toEqual({ s2: 'ana-key' })
+    expect(store.get('claims')).toEqual({ s1: 'ana-key' })
+    expect(ana.last('seat')).toEqual({ t: 'seat', seat: 's1' })
+    expect(ana.heard.filter(message => message.t === 'own').map(message => message.seat)).toEqual(['s1', 's1'])
+    // Nothing a screen says gives the seat up either.
+    await send(room, ana, { t: 'leave' })
+    expect(store.get('claims')).toEqual({ s1: 'ana-key' })
+    expect(ana.attachment).toEqual({ role: 'viewer', seat: 's1', key: 'ana-key' })
+  })
+
+  it('tells every screen which seats are held, a late one included', async () => {
+    const { room, connect, host } = await hosted()
+    const ana = connect()
+    const ben = connect()
+    await send(room, ana, { t: 'watch' })
+    await send(room, ben, { t: 'watch' })
+    expect(ben.last('held')).toEqual({ t: 'held', seats: [] })
+    await send(room, ana, { t: 'claim', seat: 's1', key: 'ana-key' })
+    expect(ben.last('held')).toEqual({ t: 'held', seats: ['s1'] })
+    const late = connect()
+    await send(room, late, { t: 'watch' })
+    expect(late.last('held')).toEqual({ t: 'held', seats: ['s1'] })
+    await send(room, host, { t: 'release', seat: 's1' })
+    expect(late.last('held')).toEqual({ t: 'held', seats: [] })
   })
 
   it('tells the Storyteller who watches and which seats are taken', async () => {
@@ -138,6 +162,25 @@ describe('shared town relay', () => {
     ana.open = false
     await departed(room)
     expect(host.last('presence')).toEqual({ t: 'presence', watching: 0, seats: [{ seat: 's1', online: false }] })
+  })
+
+  it('keeps the name typed with a new seat until the Storyteller\'s device has recorded it', async () => {
+    const { room, connect, host } = await hosted()
+    const ana = connect()
+    await send(room, ana, { t: 'watch' })
+    await send(room, ana, { t: 'claim', seat: 's1', key: 'ana-key', name: '  Ana  ' })
+    expect(host.last('presence')).toEqual({ t: 'presence', watching: 1, seats: [{ seat: 's1', online: true, name: 'Ana' }] })
+    // A Storyteller's device that connects later is still told.
+    const again = connect()
+    await send(room, again, { t: 'host', secret: 'secret-one' })
+    expect(again.last('presence')).toMatchObject({ seats: [{ seat: 's1', name: 'Ana' }] })
+    await send(room, host, { t: 'named', seat: 's1' })
+    // A name with a seat already held changes nothing, and a name too long is dropped.
+    await send(room, ana, { t: 'claim', seat: 's1', key: 'ana-key', name: 'Other' })
+    const ben = connect()
+    await send(room, ben, { t: 'watch' })
+    await send(room, ben, { t: 'claim', seat: 's2', key: 'ben-key', name: 'x'.repeat(41) })
+    expect(host.last('presence')).toEqual({ t: 'presence', watching: 2, seats: [{ seat: 's1', online: true }, { seat: 's2', online: true }] })
   })
 
   it('lets the Storyteller free a seat', async () => {

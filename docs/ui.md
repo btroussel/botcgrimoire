@@ -168,6 +168,10 @@ Resume game under your finger. The actions stay on screen without scrolling, pho
 included, and the first-visit prompt covers no control. [App](app.md#search-and-sharing) owns when
 the prompt and the About card appear and what they say.
 
+Join a town leads the navigation rows where the window has the height for one more row, laid out
+as a window that much shorter would be. The shortest windows leave it out, as they do the badge: a
+player there still joins by the link, the QR code or the town's address.
+
 The badge's row shows only where it fits and always holds About. Once there are games Feedback
 joins it ([App](app.md#feedback)) and About keeps only its glyph, so both fit beside the badge on a
 phone.
@@ -267,7 +271,7 @@ The status plaque is also the phase control, in thumb reach at the lower right. 
 hover to show it is a button, so a brass border and a chevron mark it. The floating controls, Show
 a card then More, keep that order in every phase and width until the game ends, when the result's
 own actions replace them, and their first tap always acts. A finished game keeps More alone in
-that corner where a spectator view can be opened.
+that corner where a second window can be opened or the town is shared.
 Undo is a small arrow alone in the top left corner, the one corner with no other control, so a
 tap aimed at Show a card or More never lands on it. The ring keeps clear of it as it does of the
 toolbar.
@@ -384,7 +388,7 @@ token turned up flips where it lies, the back turning to its edge and the face t
 and its reminders come with its face. Tokens turned up together flip one after another around the
 ring.
 
-On the Storyteller's finished board a token still to be shown to the spectators wears the dashed
+On the Storyteller's finished board a token still to be shown to the table wears the dashed
 brass ring, the one that marks a seat to tap during a pick, and so does each saved bluff still
 hidden; neither is greyed: the grimoire
 reads the same whether or not anyone is watching.

@@ -37,6 +37,8 @@ export interface Room {
 
 interface Kept { readonly text: string; readonly at: number }
 type Claims = Readonly<Record<string, string>>
+// The name each player typed as they sat, by seat, until the Storyteller's device records it.
+type Names = Readonly<Record<string, string>>
 
 // A town nobody pushes to for this long is forgotten: a game runs an evening, not two.
 export const idleLifetime = 12 * 60 * 60 * 1000
@@ -55,11 +57,17 @@ const isText = (value: unknown, most: number): value is string => typeof value =
 
 const presence = async (room: Room) => {
   const claims = await room.storage.get<Claims>('claims') ?? {}
+  const names = await room.storage.get<Names>('names') ?? {}
   const watching = viewers(room)
   const online = new Set(watching.map(seatOf).filter(seat => seat !== undefined))
   const message: RelayMessage = { t: 'presence', watching: watching.length,
-    seats: Object.keys(claims).map(seat => ({ seat, online: online.has(seat) })) }
+    seats: Object.keys(claims).map(seat => ({ seat, online: online.has(seat), ...(names[seat] !== undefined ? { name: names[seat] } : {}) })) }
   for (const host of hosts(room)) say(host, message)
+}
+
+// Which seats are held is no secret, and a screen choosing its seat offers only the free ones.
+const tellHeld = (claims: Claims, to: readonly RoomSocket[]) => {
+  for (const socket of to) say(socket, { t: 'held', seats: Object.keys(claims) })
 }
 
 const catchUp = async (room: Room, socket: RoomSocket) => {
@@ -67,6 +75,12 @@ const catchUp = async (room: Room, socket: RoomSocket) => {
   if (script !== undefined) socket.send(relayed('script', script))
   const town = await room.storage.get<Kept>('town')
   if (town) socket.send(relayed('town', town.text, Math.max(0, room.now() - town.at)))
+  tellHeld(await room.storage.get<Claims>('claims') ?? {}, [socket])
+}
+
+const forgetName = async (room: Room, seat: string) => {
+  const { [seat]: gone, ...rest } = await room.storage.get<Names>('names') ?? {}
+  if (gone !== undefined) await room.storage.put('names', rest)
 }
 
 const sendOwn = async (room: Room, socket: RoomSocket, seat: string) => {
@@ -103,11 +117,19 @@ const fromHost = async (room: Room, socket: RoomSocket, message: HostMessage) =>
       if (!isText(message.seat, townLimits.seat)) return
       const { [message.seat]: _gone, ...rest } = await room.storage.get<Claims>('claims') ?? {}
       await room.storage.put('claims', rest)
+      await forgetName(room, message.seat)
       for (const viewer of viewers(room)) {
         if (seatOf(viewer) !== message.seat) continue
         viewer.attach({ role: 'viewer' })
         say(viewer, { t: 'seat', seat: null })
       }
+      tellHeld(rest, viewers(room))
+      await presence(room)
+      return
+    }
+    case 'named': {
+      if (!isText(message.seat, townLimits.seat)) return
+      await forgetName(room, message.seat)
       await presence(room)
       return
     }
@@ -127,32 +149,28 @@ const fromHost = async (room: Room, socket: RoomSocket, message: HostMessage) =>
 }
 
 const fromViewer = async (room: Room, socket: RoomSocket, message: ViewerMessage) => {
-  const held = socket.attachment.role === 'viewer' ? socket.attachment : undefined
   switch (message.t) {
     case 'watch':
       return
     case 'claim': {
       if (!isText(message.seat, townLimits.seat) || !isText(message.key, townLimits.key)) return
-      const claims = { ...await room.storage.get<Claims>('claims') ?? {} }
-      const holder = claims[message.seat]
-      if (holder !== undefined && holder !== message.key) { say(socket, { t: 'taken', seat: message.seat }); return }
-      // One seat a device: taking another gives the last one back.
-      for (const [seat, key] of Object.entries(claims)) if (key === message.key && seat !== message.seat) delete claims[seat]
-      claims[message.seat] = message.key
-      await room.storage.put('claims', claims)
-      socket.attach({ role: 'viewer', seat: message.seat, key: message.key })
-      say(socket, { t: 'seat', seat: message.seat })
-      await sendOwn(room, socket, message.seat)
-      await presence(room)
-      return
-    }
-    case 'leave': {
-      if (held?.seat === undefined) return
-      const claims = { ...await room.storage.get<Claims>('claims') ?? {} }
-      if (claims[held.seat] === held.key) delete claims[held.seat]
-      await room.storage.put('claims', claims)
-      socket.attach({ role: 'viewer' })
-      say(socket, { t: 'seat', seat: null })
+      const claims = await room.storage.get<Claims>('claims') ?? {}
+      // One seat a device, and it stays there: a device that could move would see every free
+      // seat's token in turn. Asking for another seat answers with the one it holds.
+      const sits = Object.keys(claims).find(seat => claims[seat] === message.key)
+      const seat = sits ?? message.seat
+      if (sits === undefined) {
+        if (claims[seat] !== undefined) { say(socket, { t: 'taken', seat }); return }
+        const next = { ...claims, [seat]: message.key }
+        await room.storage.put('claims', next)
+        // The name typed with a seat just taken waits here for the Storyteller's device.
+        const name = typeof message.name === 'string' ? message.name.trim() : ''
+        if (isText(name, townLimits.name)) await room.storage.put('names', { ...await room.storage.get<Names>('names') ?? {}, [seat]: name })
+        tellHeld(next, viewers(room))
+      }
+      socket.attach({ role: 'viewer', seat, key: message.key })
+      say(socket, { t: 'seat', seat })
+      await sendOwn(room, socket, seat)
       await presence(room)
       return
     }

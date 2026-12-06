@@ -30,14 +30,17 @@ export type HostMessage =
   | { readonly t: 'town'; readonly view: unknown }
   | { readonly t: 'own'; readonly seat: string; readonly token: unknown } // null takes it back
   | { readonly t: 'release'; readonly seat: string }
+  | { readonly t: 'named'; readonly seat: string } // the name a player typed for this seat is recorded
   | { readonly t: 'close' }
 
 // From a screen. `watch` comes first; `claim` asks for a seat, with a key the device keeps so a
-// reload or a dropped connection gets the same seat back.
+// reload or a dropped connection gets the same seat back. Nothing gives a seat up: a device that
+// could change seats could look at each token in turn, so only the Storyteller frees one.
+// A player may type their name as they sit, the one thing a screen sends for the Storyteller's
+// board: the relay keeps it for the seat until the Storyteller's device has recorded it.
 export type ViewerMessage =
   | { readonly t: 'watch' }
-  | { readonly t: 'claim'; readonly seat: string; readonly key: string }
-  | { readonly t: 'leave' }
+  | { readonly t: 'claim'; readonly seat: string; readonly key: string; readonly name?: string }
 
 // From the relay. `age` is how long ago the Storyteller's device sent the view, so a clock in it
 // reads right on a screen that joined later.
@@ -47,14 +50,24 @@ export type RelayMessage =
   | { readonly t: 'own'; readonly seat: string; readonly token: unknown; readonly age: number }
   | { readonly t: 'seat'; readonly seat: string | null } // the seat this screen now holds, or none
   | { readonly t: 'taken'; readonly seat: string } // another device holds it
-  | { readonly t: 'presence'; readonly watching: number; readonly seats: readonly { readonly seat: string; readonly online: boolean }[] }
+  | { readonly t: 'held'; readonly seats: readonly string[] } // every seat a device holds, for a screen choosing its own
+  | { readonly t: 'presence'; readonly watching: number; readonly seats: readonly TownSeat[] }
   | { readonly t: 'unknown' } // no town under this code
   | { readonly t: 'refused' } // the room belongs to another device
   | { readonly t: 'closed' } // the Storyteller stopped sharing
 
+// A seat a screen holds, as the Storyteller's device is told: whether that screen is connected,
+// and the name its player typed while it is still to be recorded.
+export interface TownSeat {
+  readonly seat: string
+  readonly online: boolean
+  readonly name?: string
+}
+
 // Limits the relay holds every message to, so one room cannot fill its storage.
 export const townLimits = {
   seat: 40, // characters in a seat id
+  name: 40, // characters in the name a player types
   key: 64, // characters in a secret or a player's key
   message: 4_000_000, // characters in one message, a custom script with its own art included
 } as const

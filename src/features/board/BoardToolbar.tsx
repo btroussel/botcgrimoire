@@ -8,7 +8,7 @@ import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 
 export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
-  onLoose, looseDisabled, onHistory, historyDisabled, onSpectators, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome }: {
+  onLoose, looseDisabled, onHistory, historyDisabled, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome }: {
   readonly t: Translate
   readonly arranging: boolean
   readonly arrangeDisabled: boolean
@@ -18,10 +18,9 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   readonly looseDisabled: boolean
   readonly onHistory: () => void
   readonly historyDisabled: boolean // nothing is recorded yet
-  readonly onSpectators?: (() => void) | undefined // opens the spectator view in a window of its own; absent where no second window can be had
-  readonly onShareTown?: (() => void) | undefined // opens the window that shares the town with other screens
+  readonly onShareTown?: (() => void) | undefined // opens the window that puts the town on other screens
   readonly sharing?: boolean // the town is shared now
-  readonly over?: boolean // a finished game: More alone, holding only what the spectators are shown
+  readonly over?: boolean // a finished game: More alone, holding only what the table is shown
   readonly onReveal?: () => void
   readonly revealed?: boolean // the grimoire is already turned up
   readonly onEnd: () => void
@@ -49,15 +48,13 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
     <div ref={menu} popover="auto" aria-label={t('common.more')}
       onToggle={(event) => setMenuOpen(event.newState === 'open')} className={menuClass} style={menuSurface(176)}>
       {over ? <>
-        {onSpectators ? item({ icon: 'screen', label: t('board.spectatorView'), action: onSpectators }) : null}
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}
-        {onReveal ? item({ icon: 'show', label: t('board.revealToSpectators'), action: onReveal, disabled: revealed }) : null}
+        {onReveal ? item({ icon: 'show', label: t('board.revealAll'), action: onReveal, disabled: revealed }) : null}
       </> : <>
         {item({ icon: 'addSeat', label: t('board.arrangeSeats'), action: onArrange, disabled: arrangeDisabled, armed: arranging })}
         {item({ icon: 'add', label: t('board.looseTitle'), action: onLoose, disabled: looseDisabled })}
         {item({ icon: 'history', label: t('common.history'), action: onHistory, disabled: historyDisabled })}
         {/* Opened once a game, so it stays out of the edge. */}
-        {onSpectators ? item({ icon: 'screen', label: t('board.spectatorView'), action: onSpectators }) : null}
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}
         {/* Leaving the game sits apart from the tools for the board. */}
         <View style={menuStyles.rule} />
