@@ -18,12 +18,12 @@ const settled = async page => {
 }
 
 // The list opens at its top: scrolled to the start, its first character clear of the pinned search
-// and chips above it.
+// and filters above it.
 const listAtTop = async page => {
   const picker = page.locator('#script-character-picker')
   const first = picker.getByRole('checkbox').first()
-  const chips = await picker.getByRole('radiogroup').evaluate(element => element.getBoundingClientRect().bottom)
-  expect(await first.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(chips)
+  const filters = await picker.getByRole('combobox', { name: 'Character type', exact: true }).evaluate(element => element.getBoundingClientRect().bottom)
+  expect(await first.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(filters)
   return first
 }
 
@@ -71,7 +71,7 @@ test('the phone catalogue rests at the foot and reaches every stop by tap and by
   // A band's add control opens the list on its team, at that team's top.
   await page.getByRole('button', { name: 'Add Minions', exact: true }).click()
   await settled(page)
-  await expect(page.getByRole('radio', { name: /^Minions, / })).toBeChecked()
+  await expect(page.getByRole('combobox', { name: 'Character type', exact: true })).toHaveValue('minion')
   await expect(await listAtTop(page)).toHaveAccessibleName('Add Mezepheles')
 })
 
