@@ -321,8 +321,9 @@ the Storyteller knows what is in play, and names beside a row only the seats tha
 turned up. A player who holds a seat sees their own token with a ring round it.
 
 The ring on that page is the player's own grimoire of the town, worked as the Storyteller works
-the board: the same seat menu, character picker, reminder picker, notes, long press and drag, with
-every row but Remove seat, since the seats are the Storyteller's. It starts with every token face
+the board: the same seat menu, character picker, reminder picker, notes, long press and drag. The
+menu has every row but Remove seat, the death and the ghost vote, since the seats and their deaths
+are the Storyteller's. It starts with every token face
 down but the player's own. When the Storyteller adds, moves, renames, kills or revives a seat,
 spends a ghost vote, turns a token up for everyone or moves the clock, the player's grimoire
 follows; anything else the player set stays as they set it. All of it stays on that device. The

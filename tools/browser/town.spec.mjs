@@ -57,11 +57,12 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await page.keyboard.press('Escape')
 
   // The Storyteller's own seat menu, on the player's own grimoire of the town, drawn on the
-  // player's screen alone. The seats are the Storyteller's, so the one row it lacks is Remove seat.
+  // player's screen alone. The seats and their deaths are the Storyteller's, so it lacks those rows.
   await seat(player, 2).click()
   const menu = player.getByRole('group', { name: 'Seat 3' })
   await expect(menu).toBeVisible()
   await expect(button(menu, 'Remove seat')).toHaveCount(0)
+  await expect(button(menu, 'Mark dead')).toHaveCount(0)
   await button(menu, 'Change character').click()
   const guess = player.getByRole('dialog', { name: 'Character for Seat 3' })
   await button(guess, 'Imp').click()
@@ -70,8 +71,6 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await seat(player, 2).click()
   await button(menu, 'Make evil').click()
   await expect(button(menu, 'Make good')).toBeVisible()
-  await button(menu, 'Mark dead').click()
-  await expect(button(menu, 'Mark alive')).toBeVisible()
   await button(menu, 'Add a reminder').click()
   const reminders = player.getByRole('dialog', { name: 'Reminder for Seat 3' })
   await button(reminders, 'Poisoned, Poisoner').click()
@@ -96,8 +95,14 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await button(page, 'Start the day').click()
   await expect(player.getByText('Day 1', { exact: true })).toBeVisible()
   await expect.poll(() => seatLabels(player).then(labels => labels[3])).toBe('Seat 4, Dead')
-  // What the player marked stays as they marked it.
-  expect((await seatLabels(player))[2]).toMatch(/^Seat 3, Imp, dead/)
+  // What the player set stays as they set it, and a death has no row to undo it.
+  expect((await seatLabels(player))[2]).toMatch(/^Seat 3, Imp/)
+  await seat(player, 3).click()
+  const dead = player.getByRole('group', { name: 'Seat 4' })
+  await expect(button(dead, 'Change character')).toBeVisible()
+  await expect(button(dead, 'Mark alive')).toHaveCount(0)
+  await expect(button(dead, 'Spend ghost vote')).toHaveCount(0)
+  await player.keyboard.press('Escape')
 
   // The Storyteller's reference is on the player's screen too, with the whole script and no filter.
   await button(player, 'Characters').click()

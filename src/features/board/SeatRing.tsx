@@ -97,7 +97,9 @@ export interface SeatRingProps {
   readonly hands?: readonly SeatId[] // the spectator view: the hands raised, in the count's order
   readonly unrevealed?: readonly SeatId[] // after the ending, the seats the spectators have not seen: a tap shows one
   readonly onReveal?: (seat: SeatId) => void
-  readonly seatsFixed?: boolean // a player's own grimoire of a shared town: the Storyteller's seats, which it cannot remove
+  // A player's own grimoire of a shared town: the seats and their deaths are the Storyteller's, so
+  // the menu cannot remove a seat, kill or revive one, or spend a ghost vote.
+  readonly seatsFixed?: boolean
 }
 
 // A lifted reminder is drawn a little larger, raised off the board. A lifted seat is drawn a
@@ -432,10 +434,12 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           {...(showCards && e.board && believed(e.board, contextPlayer.id) !== undefined
             ? { onShowCard: kind => { closeContext(); openSeat(kind, contextPlayer.id) } } : {})}
           {...(onAddReminder ? { onReminder: () => { closeContext(); onAddReminder(contextPlayer.id) } } : {})}
-          {...(seatsFixed ? {} : { onRemove: () => openSeatAction('remove') })}
           onRename={name => e.append(edits.renameSeat(contextPlayer.id, name))}
-          onLife={() => e.append(contextPlayer.dead ? edits.revive(contextPlayer.id) : edits.kill(contextPlayer.id))}
-          onGhostVote={() => { if (contextPlayer.dead) e.append(edits.setGhostVote(contextPlayer.id, !contextPlayer.ghostVote)) }}
+          {...(seatsFixed ? {} : {
+            onRemove: () => openSeatAction('remove'),
+            onLife: () => e.append(contextPlayer.dead ? edits.revive(contextPlayer.id) : edits.kill(contextPlayer.id)),
+            onGhostVote: () => { if (contextPlayer.dead) e.append(edits.setGhostVote(contextPlayer.id, !contextPlayer.ghostVote)) },
+          })}
           onAlignment={() => e.append(edits.setAlignment(contextPlayer.id, contextPlayer.alignment === 'good' ? 'evil' : 'good'))}
           {...(interaction.nominate ? { onNominate: () => startNomination(contextPlayer.id) } : {})}
           {...(interaction.exile && character(asCharacterId(contextPlayer.character)).team === 'traveller'

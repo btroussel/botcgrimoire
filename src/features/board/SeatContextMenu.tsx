@@ -33,8 +33,8 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   readonly onCallExile?: () => void
   readonly onRemove?: () => void // none on a player's own grimoire, whose seats are the Storyteller's
   readonly onRename: (name: string) => void
-  readonly onLife: () => void
-  readonly onGhostVote: () => void
+  readonly onLife?: () => void // none on a player's own grimoire, whose deaths are the Storyteller's
+  readonly onGhostVote?: () => void
 }) => {
   const menu = useRef<HTMLDivElement>(null)
   const viewport = useViewport()
@@ -133,8 +133,8 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     ...(onNominate ? [{ label: t('board.nominate'), icon: 'nominate' as const, run: onNominate }] : []),
     { label: t('board.changeCharacter'), icon: 'character', run: onCharacter },
     { label: t(alignment === 'good' ? 'board.makeEvil' : 'board.makeGood'), icon: 'shuffle', run: onAlignment },
-    { label: t(dead ? 'board.markAlive' : 'board.markDead'), icon: dead ? 'sun' : 'skull', run: onLife },
-    ...(dead ? [{ label: t(ghostVote ? 'board.spendGhostVote' : 'board.restoreGhostVote'), icon: 'vote' as const, run: onGhostVote }] : []),
+    ...(onLife ? [{ label: t(dead ? 'board.markAlive' : 'board.markDead'), icon: dead ? 'sun' as const : 'skull' as const, run: onLife }] : []),
+    ...(dead && onGhostVote ? [{ label: t(ghostVote ? 'board.spendGhostVote' : 'board.restoreGhostVote'), icon: 'vote' as const, run: onGhostVote }] : []),
     ...(onCallExile ? [{ label: t('board.callExile'), icon: 'nominate' as const, run: onCallExile }] : []),
   ]
   const row = (item: { label: string; icon: IconName; run: () => void }) =>
