@@ -383,10 +383,10 @@ that the script will be stored on the site, who can read it and for how long, an
 link deposits it. The window then shows the link's code, a QR code, Copy the link and the share
 sheet, and opens on them from then on; Delete this link ends the link for everyone. The link
 keeps the script's images. An edited script gets a link of its own, and the window names the
-older one so it can be deleted. Without a connection the window gives the link that holds the
-script in the URL fragment instead, which uploads nothing and drops embedded art
-([Store](store.md#script-links)). The file is always offered, and a script with a logo or icons
-of its own also offers it to the share sheet where the browser can share one.
+older one so it can be deleted. Creating the link needs a connection, and without one the window
+says so ([Store](store.md#script-links)). The file is always offered and needs none, and a script
+with a logo or icons of its own also offers it to the share sheet where the browser can share
+one.
 Editions have no Share, since every device already has them.
 
 ### Homebrew characters

@@ -10,8 +10,7 @@ serves static files, and runs server code for two things only, each started by t
   the link can read it. The device that made it can delete it, and it is forgotten 90 days after
   it was last opened.
 
-Without a connection a script's link carries the script in the address fragment instead, which
-the browser never sends to the host.
+A script's file, exported or shared from the device, goes through no server of ours.
 
 ## Reporting a vulnerability
 

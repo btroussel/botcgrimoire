@@ -197,10 +197,9 @@ days.
 
 A carried link is `/scripts#script=` followed by the script file as compact JSON, raw deflate
 and base64url. Browsers never send the fragment to the host, so the host learns nothing and the
-link opens offline. It is what Share gives when there is no connection to create a short link.
-Reading also accepts the official Script Tool's links, and runs the same checks as an imported
-file. A link that inflates past a size cap is refused.
+link opens offline. The app made these before the site kept scripts and makes none now, but
+those already sent are still read. Reading also accepts the official Script Tool's links, and
+runs the same checks as an imported file. A link that inflates past a size cap is refused.
 
-Carried links leave out embedded `data:` images, a homebrew character's icon or the script's
-logo, which are too long for a chat message or a QR code. Art given as a web address stays. A
-short link keeps them.
+Carried links never held embedded `data:` images, a homebrew character's icon or the script's
+logo, which are too long for a chat message or a QR code. A short link keeps them.

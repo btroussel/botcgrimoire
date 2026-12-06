@@ -25,8 +25,8 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
   downloads.
 - Browser: `npm run test:browser` drives Chromium through the real export, one case per risk the
   other checks can't reach: offline use, a full game to Replay, phone layout and keyboard, long
-  translated labels, scripts across devices by a link the site keeps and by one that carries the
-  script, two windows on one game, a town shared with another browser through the relay, what a
+  translated labels, scripts across devices by a link the site keeps and by an older one that carries
+  the script, two windows on one game, a town shared with another browser through the relay, what a
   printed sheet shows. The test server runs the export and the Worker as production does; `npm start` has no relay, so to try sharing by hand, build and run
   `npx wrangler dev`.
   Each page waits for React to hydrate first ([UI](ui.md#the-device)), or a check could pass on the

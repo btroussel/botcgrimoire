@@ -144,9 +144,10 @@ that does it, and nothing is deposited by opening the window.
 - The host counts how often one address deposits or reads in a minute and turns away more.
   Nothing about the caller is stored.
 
-Without a connection the window falls back on the link that carries the whole script in its
-address ([Store](store.md#script-links)), which deposits nothing and was the only link before
-the site kept any. Links of that kind already sent keep opening.
+Creating a link needs a connection, and without one the window says so. Before the site kept
+scripts, a link carried the whole script in its address ([Store](store.md#script-links)). The
+app no longer makes those, and the ones already sent keep opening, with no network. The file is
+the way to hand a script over with no site in between.
 
 ## Boundaries
 

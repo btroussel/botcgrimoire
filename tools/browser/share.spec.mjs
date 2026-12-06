@@ -1,3 +1,5 @@
+import { deflateRawSync } from 'node:zlib'
+
 import { expect, test } from '@playwright/test'
 
 import { open, reload } from './app.mjs'
@@ -8,6 +10,11 @@ const script = (name) => [
   'virgin', 'slayer', 'soldier', 'mayor', 'butler', 'drunk', 'recluse', 'saint', 'poisoner', 'spy', 'scarletwoman', 'baron', 'imp',
   { id: 'brewerx7k2', name: 'Brewer', team: 'townsfolk', ability: 'Each night, choose a player: you learn whether they are drunk or poisoned.' },
 ]
+
+// The link the app made before the site kept scripts, which carries the file in its address,
+// deflated: it never held an embedded image, and those already sent must keep opening.
+const carriedLink = (items) =>
+  '/scripts#script=' + deflateRawSync(Buffer.from(JSON.stringify(items))).toString('base64url')
 
 const device = async (browser, baseURL, permissions = []) => {
   const context = await browser.newContext({ baseURL, serviceWorkers: 'block', viewport: { width: 390, height: 844 }, permissions })
@@ -55,29 +62,14 @@ test('a file imported twice is kept once', async ({ browser, baseURL }) => {
   }
 })
 
-test('a file shows its own art before it is saved, even over a copy saved from a link', async ({ browser, baseURL }) => {
+test('a file shows its own art before it is saved, even over a copy saved from a link without it', async ({ browser, baseURL }) => {
   const icon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
   const items = script('Drawn Script').map((item) => (typeof item === 'object' && item.id === 'brewerx7k2' ? { ...item, image: icon } : item))
   const brewer = (page) => page.locator('#script-sheet-row-brewerx7k2 img').first()
-  const sender = await device(browser, baseURL, ['clipboard-read', 'clipboard-write'])
-  const receiver = await device(browser, baseURL)
+  const { context, page } = await device(browser, baseURL)
   try {
-    await open(sender.page, '/scripts')
-    await importAndSave(sender.page, items)
-    // Without a connection the window gives the link that carries the script in its address.
-    await unreachable(sender.context)
-    await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
-    await sender.page.getByRole('button', { name: 'Create the link', exact: true }).click()
-    await expect(sender.page.getByText('No connection to create the link.', { exact: false })).toBeVisible()
-    await expect(sender.page.getByText('The link leaves out the art of your own characters', { exact: false })).toBeVisible()
-    await sender.page.getByRole('button', { name: 'Copy the link', exact: true }).click()
-    await expect(sender.page.getByRole('button', { name: 'Link copied', exact: true })).toBeVisible()
-    const link = await sender.page.evaluate(() => navigator.clipboard.readText())
-    expect(link).toMatch(/\/scripts#script=[\w-]+$/)
-
-    // That link leaves the art out, so the copy saved from it draws the team's icon.
-    const { page } = receiver
-    await open(page, link)
+    // A link from before carries no art, so the copy saved from it draws the team's icon.
+    await open(page, carriedLink(script('Drawn Script')))
     await page.getByRole('button', { name: 'Save to your scripts', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await expect(brewer(page)).not.toHaveAttribute('src', icon)
@@ -91,8 +83,7 @@ test('a file shows its own art before it is saved, even over a copy saved from a
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await expect(brewer(page)).toHaveAttribute('src', icon)
   } finally {
-    await sender.context.close()
-    await receiver.context.close()
+    await context.close()
   }
 })
 
@@ -201,35 +192,54 @@ test('a changed script gets a link of its own, and the older link can be deleted
   }
 })
 
-// With no connection the link carries the whole script in its address, as every link did before
-// the site kept any, and such a link opens with no connection either.
-test('without a connection the link carries the script itself, and opens on another device', async ({ browser, baseURL }) => {
-  const sender = await device(browser, baseURL, ['clipboard-read', 'clipboard-write'])
-  const receiver = await device(browser, baseURL)
+// Creating a link is the one step that needs a connection. Without one the window says so, and
+// the file is still there.
+test('without a connection no link is made, and the window says why', async ({ browser, baseURL }) => {
+  const { context, page } = await device(browser, baseURL)
   try {
-    await open(sender.page, '/scripts')
-    await importAndSave(sender.page, script('Carried Script'))
-    await unreachable(sender.context)
-    await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
-    await sender.page.getByRole('button', { name: 'Create the link', exact: true }).click()
-    await expect(sender.page.getByRole('img', { name: 'QR code for Carried Script' })).toBeVisible()
-    await sender.page.getByRole('button', { name: 'Copy the link', exact: true }).click()
-    await expect(sender.page.getByRole('button', { name: 'Link copied', exact: true })).toBeVisible()
-    const link = await sender.page.evaluate(() => navigator.clipboard.readText())
-    expect(link).toMatch(/^http:\/\/127\.0\.0\.1:4173\/scripts#script=[\w-]+$/)
+    await open(page, '/scripts')
+    await importAndSave(page, script('Unsent Script'))
+    await unreachable(context)
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    await page.getByRole('button', { name: 'Create the link', exact: true }).click()
+    await expect(page.getByText('No connection. Creating the link needs the network. Try again once connected, or export the file.', { exact: true })).toBeVisible()
+    await expect(page.getByLabel(/^Script code /)).toHaveCount(0)
+    await expect(page.getByRole('img', { name: 'QR code for Unsent Script' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Export as a file', exact: true })).toBeVisible()
+    // Once the connection is back, the same button makes the link.
+    await context.unroute('**/api/scripts')
+    await page.getByRole('button', { name: 'Create the link', exact: true }).click()
+    await expect(page.getByLabel(/^Script code /)).toHaveText(/^[A-Z2-9]{4} [A-Z2-9]{4}$/)
+  } finally {
+    await context.close()
+  }
+})
 
-    const { page } = receiver
+// The app no longer makes a link that carries its script, but those already sent still open, on
+// a device that has never been online with the site's Worker.
+test('a link from before, which carries its script, still opens and is saved once', async ({ browser, baseURL }) => {
+  const { context, page } = await device(browser, baseURL)
+  try {
+    await unreachable(context)
+    const link = carriedLink(script('Carried Script'))
     await open(page, link)
     await expect(page.getByRole('heading', { name: 'Carried Script', exact: true })).toBeVisible()
     await expect(page.getByText('Brewer', { exact: true })).toBeVisible()
+    // The homebrew rules travel with the link and read under the Bootlegger, whose ability promises them.
     await expect(page.locator('#script-sheet-row-bootlegger').getByRole('list', { name: 'Homebrew rules' }).getByRole('listitem'))
       .toContainText(['Dead players may whisper.'])
     await page.getByRole('button', { name: 'Save to your scripts', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     expect(new URL(page.url()).hash).toBe('')
+    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+    await expect(page.getByRole('button', { name: 'Open Carried Script', exact: true })).toHaveCount(1)
+
+    // Opened again, the link reads as the saved script rather than offering a second copy.
+    await open(page, link)
+    await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save to your scripts', exact: true })).toHaveCount(0)
   } finally {
-    await sender.context.close()
-    await receiver.context.close()
+    await context.close()
   }
 })
 

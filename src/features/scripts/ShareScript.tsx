@@ -1,8 +1,7 @@
 // Sharing a custom script (docs/app.md, Scripts). The Storyteller creates a link: the script file
 // goes to the site, images included, and comes back to whoever has the link or its code, shown as
-// a QR code for a phone across the table, copied, or handed to the device's share sheet. Without
-// a connection the window falls back on the link that carries the whole script in its address but
-// for its embedded images, which uploads nothing and opens offline. The file is always there too.
+// a QR code for a phone across the table, copied, or handed to the device's share sheet. Creating
+// the link needs a connection; the file never does, and is always offered.
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
@@ -10,7 +9,7 @@ import type { CustomScript } from '../../content'
 import { scriptFile } from '../../content'
 import { serializeScript, useStore } from '../../store'
 import { isWeb } from '../../store/browser'
-import { canLink, hasEmbeddedArt, hasEmbeddedLogo, scriptFragment } from '../../store/scriptLink'
+import { hasEmbeddedArt, hasEmbeddedLogo } from '../../store/scriptLink'
 import type { ShareFailure, SharedLink } from '../../store/scriptShare'
 import { deleteSharedScript, forgetSharedLink, readSharedLinks, rememberSharedLink, scriptPrint, sharedLinkFor, shareScript } from '../../store/scriptShare'
 import { shortLinkPath } from '../../store/scriptShareProtocol'
@@ -30,8 +29,6 @@ export interface ShareScriptProps {
 
 const canShare = isWeb && typeof navigator.share === 'function'
 
-type Way = 'short' | 'offline'
-
 // A code in two halves, as it is read aloud.
 const spaced = (code: string) => `${code.slice(0, 4)} ${code.slice(4)}`
 
@@ -46,8 +43,7 @@ const failureWords: Readonly<Record<ShareFailure, string>> = {
 export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptProps) => {
   const { t } = useStore()
   const p = palette
-  const [link, setLink] = useState<string | undefined>(undefined)
-  const [copied, setCopied] = useState<{ readonly way: Way; readonly state: 'yes' | 'failed' } | undefined>(undefined)
+  const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no')
   const art = useMemo(() => hasEmbeddedArt(script), [script])
   const logo = useMemo(() => hasEmbeddedLogo(script), [script])
   // The file as it is deposited, and its fingerprint, which finds the link this device made for it.
@@ -58,16 +54,6 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
   const [deleting, setDeleting] = useState<{ readonly code: string; readonly state: 'asked' | 'yes' | 'failed' } | undefined>(undefined)
   const [older, setOlder] = useState<SharedLink | undefined>(undefined)
 
-  useEffect(() => {
-    if (!visible || !isWeb || !canLink) return
-    let live = true
-    void scriptFragment(script).then((fragment) => {
-      if (live) setLink(`${window.location.origin}/scripts${fragment}`)
-    })
-    return () => {
-      live = false
-    }
-  }, [visible, script])
   useEffect(() => {
     if (!visible || !isWeb) return
     let live = true
@@ -81,36 +67,36 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
     }
   }, [visible, deposit, script.name])
   useEffect(() => {
-    if (copied?.state !== 'yes') return
-    const timer = setTimeout(() => setCopied(undefined), 2000)
+    if (copied !== 'yes') return
+    const timer = setTimeout(() => setCopied('no'), 2000)
     return () => clearTimeout(timer)
   }, [copied])
 
   const close = () => {
-    setCopied(undefined)
+    setCopied('no')
     setCreating(creating === 'yes' ? 'yes' : 'no')
     setDeleting(undefined)
     onClose()
   }
 
   const shortLink = short && isWeb ? `${window.location.origin}${shortLinkPath(short.code)}` : undefined
+
   // Without a secure page or the permission there is no clipboard; the link is then shown to
   // select by hand.
-  const copy = (which: Way, text: string | undefined) => {
-    if (text === undefined) return
-    const failed = () => setCopied({ way: which, state: 'failed' })
+  const copy = () => {
+    if (shortLink === undefined) return
     try {
-      navigator.clipboard.writeText(text).then(() => setCopied({ way: which, state: 'yes' }), failed)
+      navigator.clipboard.writeText(shortLink).then(() => setCopied('yes'), () => setCopied('failed'))
     } catch {
-      failed()
+      setCopied('failed')
     }
   }
   // Cancelling the share sheet rejects too; there is nothing to say about a change of mind.
-  const share = (url: string | undefined) => {
-    if (url !== undefined) navigator.share({ title: script.name, url }).catch(() => undefined)
+  const share = () => {
+    if (shortLink !== undefined) navigator.share({ title: script.name, url: shortLink }).catch(() => undefined)
   }
-  // The file keeps the images the offline link leaves out. Where the browser can hand a file to
-  // the share sheet, a script with such images goes to a chat app whole in one step; elsewhere
+  // The file is the script whole, with no site in between. Where the browser can hand a file to
+  // the share sheet, a script with images of its own goes to a chat app in one step; elsewhere
   // Export downloads it. Not every browser shares a JSON file, so it is asked.
   const file = useMemo(
     () => (canShare && (art || logo) ? new File([serializeScript(script)], fileName(script.name), { type: 'application/json' }) : undefined),
@@ -163,45 +149,19 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
     </>
   }
 
-  const copyRow = (which: Way, text: string | undefined) => {
-    const state = copied?.way === which ? copied.state : undefined
-    return <>
-      <Button label={state === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={state === 'yes' ? 'check' : 'link'} onPress={() => copy(which, text)} variant="primary" surface="paper" />
-      {state === 'failed' ? (
-        <View accessibilityRole="alert" style={styles.failed}>
-          <Text style={[type.text.small, { color: p.inkMuted }]}>{t('scripts.copyFailed')}</Text>
-          <Text selectable style={[type.text.small, styles.link, { color: p.ink }]}>{text}</Text>
-        </View>
-      ) : null}
-    </>
-  }
-
   // A link made before the script was edited still gives the script as it was. It is named here,
   // since this window is the one place it can be deleted from.
   const olderRow = older === undefined ? null : <>
     <Text style={[type.text.body, { color: p.ink }]}>{t('scripts.shortOlder', { code: spaced(older.code) })}</Text>
     {deleteRow(older, t('scripts.shortOlderDelete'))}
   </>
-  const offlineBlock = link === undefined ? null : <>
-    {visible ? (
-      <Suspense fallback={null}>
-        <ShareQr link={link} label={t('scripts.qrLabel', { name: script.name })} tooLong={t('scripts.qrTooLong')} />
-      </Suspense>
-    ) : null}
-    {art ? <Text style={[type.text.small, { color: p.inkMuted }]}>{t('scripts.artLeftOut')}</Text> : null}
-    {logo ? <Text style={[type.text.small, { color: p.inkMuted }]}>{t('scripts.logoLeftOut')}</Text> : null}
-    {copyRow('offline', link)}
-    {canShare ? <Button label={t('scripts.shareLink')} icon="share" onPress={() => share(link)} surface="paper" /> : null}
-  </>
-
   const shortBlock = !short || shortLink === undefined ? <>
     <Text style={[type.text.body, { color: p.ink }]}>{t('scripts.shortLead', { host: isWeb ? window.location.host : '' })}</Text>
     <Button label={creating === 'yes' ? t('scripts.shortCreating') : t('scripts.shortCreate')} icon="link" onPress={() => void create()}
-      disabled={creating === 'yes'} {...(creating === 'offline' ? {} : { variant: 'primary' as const })} surface="paper" />
+      disabled={creating === 'yes'} variant="primary" surface="paper" />
     {creating !== 'no' && creating !== 'yes' ? (
-      <Text accessibilityRole="alert" style={[type.text.body, { color: creating === 'offline' ? p.ink : p.danger }]}>{t(failureWords[creating])}</Text>
+      <Text accessibilityRole="alert" style={[type.text.body, { color: p.danger }]}>{t(failureWords[creating])}</Text>
     ) : null}
-    {creating === 'offline' ? offlineBlock : null}
     {olderRow}
   </> : <>
     <Text style={[type.text.body, { color: p.ink }]}>{t('scripts.shortCodeLead')}</Text>
@@ -212,8 +172,14 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
         <ShareQr link={shortLink} label={t('scripts.qrLabel', { name: script.name })} tooLong="" />
       </Suspense>
     ) : null}
-    {copyRow('short', shortLink)}
-    {canShare ? <Button label={t('scripts.shareLink')} icon="share" onPress={() => share(shortLink)} surface="paper" /> : null}
+    <Button label={copied === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={copied === 'yes' ? 'check' : 'link'} onPress={copy} variant="primary" surface="paper" />
+    {copied === 'failed' ? (
+      <View accessibilityRole="alert" style={styles.failed}>
+        <Text style={[type.text.small, { color: p.inkMuted }]}>{t('scripts.copyFailed')}</Text>
+        <Text selectable style={[type.text.small, styles.link, { color: p.ink }]}>{shortLink}</Text>
+      </View>
+    ) : null}
+    {canShare ? <Button label={t('scripts.shareLink')} icon="share" onPress={share} surface="paper" /> : null}
     {deleteRow(short, t('scripts.shortDelete'))}
     {olderRow}
   </>
