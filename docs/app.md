@@ -372,21 +372,21 @@ homebrew records, rules and kept `_meta`. The copy is unsaved under the original
 copy, and saving it adds a script beside the original. A script received and not yet saved has
 no copy, since saving it is the first step.
 
-Import takes a link, a short link's code, pasted JSON, a QR code or a file. A short link needs
+Import takes a link, pasted JSON, a QR code or a file. A short link needs
 the network to open; a link that carries the whole script, from this app or from the official
 Script Tool, opens offline. An imported script opens unsaved, and
 opening the same one twice keeps one copy. The paste field and the scanner exist because on an
 iPhone a tapped link opens in Safari, whose storage is not the installed app's.
 
-Sharing creates a link when asked ([Model](model.md#short-script-links)): the window first says
-that the script will be stored on the site, who can read it and for how long, and Create the
-link deposits it. The window then shows the link's code, a QR code, Copy the link and the share
-sheet, and opens on them from then on; Delete this link ends the link for everyone. The link
-keeps the script's images. An edited script gets a link of its own, and the window names the
-older one so it can be deleted. Creating the link needs a connection, and without one the window
-says so ([Store](store.md#script-links)). The file is always offered and needs none, and a script
-with a logo or icons of its own also offers it to the share sheet where the browser can share
-one.
+Share opens on the script's link ([Model](model.md#short-script-links)): opening the window
+deposits the script on the site, with nothing to press or read first, and shows a QR code, the
+link, Copy the link and the share sheet. It opens on the same link from then on. Delete this
+link ends the link for everyone, with the links made before the script was edited, and leaves a
+Create the link button in its place. The link keeps the script's images, and an edited script
+gets a link of its own. The link needs a connection, and without one the window says so over the
+same button ([Store](store.md#script-links)). The file is always offered and needs none, and a
+script with a logo or icons of its own also offers it to the share sheet where the browser can
+share one.
 Editions have no Share, since every device already has them.
 
 ### Homebrew characters

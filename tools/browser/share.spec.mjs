@@ -87,34 +87,31 @@ test('a file shows its own art before it is saved, even over a copy saved from a
   }
 })
 
-// The link is made on the site: the script file goes there with its images, and whoever has the
-// link or its code reads it back.
-test('a created link opens the script on another device with its art, by the link or by its code', async ({ browser, baseURL }) => {
+// Opening Share makes the link on the site: the script file goes there with its images, and
+// whoever has the link reads it back.
+const shownLink = (page) => page.getByText(/^http:\/\/127\.0\.0\.1:4173\/scripts#s=[A-Z2-9]{8}$/)
+
+test('Share gives a link that opens the script on another device with its art', async ({ browser, baseURL }) => {
   const icon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
   const items = script('Shared Script').map((item) => (typeof item === 'object' && item.id === 'brewerx7k2' ? { ...item, image: icon } : item))
   const brewer = (page) => page.locator('#script-sheet-row-brewerx7k2 img').first()
   const sender = await device(browser, baseURL, ['clipboard-read', 'clipboard-write'])
   const receiver = await device(browser, baseURL)
-  const typist = await device(browser, baseURL)
+  const paster = await device(browser, baseURL)
   try {
     await open(sender.page, '/scripts')
     await importAndSave(sender.page, items)
     await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
-    // Nothing leaves the device until the link is asked for.
-    await expect(sender.page.getByRole('img', { name: 'QR code for Shared Script' })).toHaveCount(0)
-    await sender.page.getByRole('button', { name: 'Create the link', exact: true }).click()
-    const shown = sender.page.getByLabel(/^Script code /)
-    await expect(shown).toHaveText(/^[A-Z2-9]{4} [A-Z2-9]{4}$/)
-    const code = (await shown.innerText()).replace(' ', '')
+    // The window opens on the link, with nothing to press first.
     await expect(sender.page.getByRole('img', { name: 'QR code for Shared Script' })).toBeVisible()
+    const link = await shownLink(sender.page).innerText()
     await sender.page.getByRole('button', { name: 'Copy the link', exact: true }).click()
     await expect(sender.page.getByRole('button', { name: 'Link copied', exact: true })).toBeVisible()
-    const link = await sender.page.evaluate(() => navigator.clipboard.readText())
-    expect(link).toBe(`http://127.0.0.1:4173/scripts#s=${code}`)
+    expect(await sender.page.evaluate(() => navigator.clipboard.readText())).toBe(link)
     // The window opens on the same link from then on.
     await sender.page.keyboard.press('Escape')
     await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
-    await expect(sender.page.getByLabel(/^Script code /)).toHaveText(`${code.slice(0, 4)} ${code.slice(4)}`)
+    await expect(shownLink(sender.page)).toHaveText(link)
 
     const { page } = receiver
     await open(page, link)
@@ -135,65 +132,68 @@ test('a created link opens the script on another device with its art, by the lin
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Save to your scripts', exact: true })).toHaveCount(0)
 
-    // The code typed where a link goes, in any case, opens the same script.
-    await open(typist.page, '/scripts')
-    await typist.page.getByRole('button', { name: 'Import a script', exact: true }).click()
-    await typist.page.getByLabel('Link, code or script text').fill(`${code.slice(0, 4).toLowerCase()} ${code.slice(4).toLowerCase()}`)
-    await typist.page.getByRole('button', { name: 'Open the link', exact: true }).click()
-    await expect(typist.page.getByRole('heading', { name: 'Shared Script', exact: true })).toBeVisible()
-    await expect(brewer(typist.page)).toHaveAttribute('src', icon)
+    // The link pasted in Import, inside a message, opens the same script.
+    await open(paster.page, '/scripts')
+    await paster.page.getByRole('button', { name: 'Import a script', exact: true }).click()
+    await paster.page.getByLabel('Link or script text').fill(`Tonight's script: ${link}`)
+    await paster.page.getByRole('button', { name: 'Open the link', exact: true }).click()
+    await expect(paster.page.getByRole('heading', { name: 'Shared Script', exact: true })).toBeVisible()
+    await expect(brewer(paster.page)).toHaveAttribute('src', icon)
 
     // Deleting the link ends it for everyone, and a copy already saved stays.
     await sender.page.getByRole('button', { name: 'Delete this link', exact: true }).click()
     await sender.page.getByRole('dialog').getByRole('button', { name: 'Delete this link', exact: true }).click()
     await expect(sender.page.getByRole('button', { name: 'Create the link', exact: true })).toBeVisible()
-    await open(typist.page, link)
-    await expect(typist.page.getByText('No script has this code. Its link may have been deleted or have expired.', { exact: true })).toBeVisible()
+    await expect(sender.page.getByRole('img', { name: 'QR code for Shared Script' })).toHaveCount(0)
+    await open(paster.page, link)
+    await expect(paster.page.getByText('This link no longer leads to a script. It may have been deleted or have expired.', { exact: true })).toBeVisible()
     await open(page, '/scripts')
     await expect(page.getByRole('button', { name: 'Open Shared Script', exact: true })).toHaveCount(1)
+
+    // Nothing is made again until the Storyteller asks: the button, or Share opened anew.
+    expect(await sender.page.evaluate(() => localStorage.getItem('botcgrimoire-script-links'))).toBeNull()
+    await sender.page.keyboard.press('Escape')
+    await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
+    await expect(shownLink(sender.page)).not.toHaveText(link)
   } finally {
     await sender.context.close()
     await receiver.context.close()
-    await typist.context.close()
+    await paster.context.close()
   }
 })
 
-// A link gives the script as it stood. A changed script gets a link of its own, and the window
-// names the older one, since nowhere else can delete it.
-test('a changed script gets a link of its own, and the older link can be deleted beside it', async ({ browser, baseURL }) => {
+// A link gives the script as it stood. A changed script gets a link of its own, and deleting it
+// takes the earlier one with it, so nothing of the script stays on the site.
+test('a changed script gets a link of its own, and deleting it deletes the earlier one too', async ({ browser, baseURL }) => {
   const { context, page } = await device(browser, baseURL)
-  const code = async () => (await page.getByLabel(/^Script code /).innerText()).replace(' ', '')
+  const code = async () => (await shownLink(page).innerText()).slice(-8)
   const kept = async (each) => (await page.request.get(`/api/scripts/${each}`)).status()
   try {
     await open(page, '/scripts')
     await importAndSave(page, script('Twice Shared'))
     await page.getByRole('button', { name: 'Share', exact: true }).click()
-    await page.getByRole('button', { name: 'Create the link', exact: true }).click()
     const first = await code()
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Back', exact: true }).first().click()
 
     await importAndSave(page, script('Twice Shared').filter((item) => item !== 'mayor'))
     await page.getByRole('button', { name: 'Share', exact: true }).click()
-    await expect(page.getByText(`An older link, ${first.slice(0, 4)} ${first.slice(4)}, still gives this script as it was before its last changes.`, { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'Create the link', exact: true }).click()
     const second = await code()
     expect(second).not.toBe(first)
     expect(await kept(first)).toBe(200)
 
-    await page.getByRole('button', { name: 'Delete the older link', exact: true }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Delete the older link', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Delete the older link', exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Delete this link', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete this link', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Create the link', exact: true })).toBeVisible()
     expect(await kept(first)).toBe(404)
-    expect(await kept(second)).toBe(200)
-    await expect(page.getByLabel(/^Script code /)).toHaveText(`${second.slice(0, 4)} ${second.slice(4)}`)
+    expect(await kept(second)).toBe(404)
   } finally {
     await context.close()
   }
 })
 
-// Creating a link is the one step that needs a connection. Without one the window says so, and
-// the file is still there.
+// The link is the one thing that needs a connection. Without one the window says so, and the
+// file is still there.
 test('without a connection no link is made, and the window says why', async ({ browser, baseURL }) => {
   const { context, page } = await device(browser, baseURL)
   try {
@@ -201,15 +201,14 @@ test('without a connection no link is made, and the window says why', async ({ b
     await importAndSave(page, script('Unsent Script'))
     await unreachable(context)
     await page.getByRole('button', { name: 'Share', exact: true }).click()
-    await page.getByRole('button', { name: 'Create the link', exact: true }).click()
     await expect(page.getByText('No connection. Creating the link needs the network. Try again once connected, or export the file.', { exact: true })).toBeVisible()
-    await expect(page.getByLabel(/^Script code /)).toHaveCount(0)
     await expect(page.getByRole('img', { name: 'QR code for Unsent Script' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Export as a file', exact: true })).toBeVisible()
-    // Once the connection is back, the same button makes the link.
+    // Once the connection is back, the button under the message makes the link.
     await context.unroute('**/api/scripts')
     await page.getByRole('button', { name: 'Create the link', exact: true }).click()
-    await expect(page.getByLabel(/^Script code /)).toHaveText(/^[A-Z2-9]{4} [A-Z2-9]{4}$/)
+    await expect(shownLink(page)).toBeVisible()
+    await expect(page.getByRole('img', { name: 'QR code for Unsent Script' })).toBeVisible()
   } finally {
     await context.close()
   }

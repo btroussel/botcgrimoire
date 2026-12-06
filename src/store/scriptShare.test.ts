@@ -1,9 +1,9 @@
-import { deleteSharedScript, fetchSharedScript, forgetSharedLink, readSharedLinks, rememberSharedLink, scriptPrint, sharedLinkFor, shareScript } from './scriptShare'
+import { deleteScriptLinks, deleteSharedScript, fetchSharedScript, forgetSharedLink, linkForScript, readSharedLinks, rememberSharedLink, scriptPrint, sharedLinkFor, shareScript } from './scriptShare'
 import type { SharedLink } from './scriptShare'
 import { isScriptCode, mintScriptCode, sharedScriptLifetime, shortLinkCode, shortLinkPath } from './scriptShareProtocol'
 
 describe('a short link\'s code', () => {
-  test('is eight characters a table can read out, with no 0, O, 1, I or L', () => {
+  test('is eight characters, with no 0, O, 1, I or L', () => {
     for (let i = 0; i < 50; i++) expect(mintScriptCode()).toMatch(/^[A-HJKMNP-Z2-9]{8}$/)
     expect(isScriptCode('K7M2XQ9R')).toBe(true)
     expect(isScriptCode('K7M2XQ9')).toBe(false)
@@ -11,20 +11,18 @@ describe('a short link\'s code', () => {
     expect(isScriptCode('k7m2xq9r')).toBe(false)
   })
 
-  test('is read from a link, or typed alone in any case with spaces or dashes', () => {
+  test('is read from a link, wherever the link stands', () => {
     expect(shortLinkCode(`https://botcgrimoire.com${shortLinkPath('K7M2XQ9R')}`)).toBe('K7M2XQ9R')
     expect(shortLinkCode('Here it is: https://botcgrimoire.com/scripts#s=k7m2xq9r.')).toBe('K7M2XQ9R')
     expect(shortLinkCode('#s=K7M2XQ9R')).toBe('K7M2XQ9R')
-    expect(shortLinkCode(' k7m2 xq9r ')).toBe('K7M2XQ9R')
-    expect(shortLinkCode('K7M2-XQ9R')).toBe('K7M2XQ9R')
   })
 
   test('is not found in anything else', () => {
     expect(shortLinkCode('')).toBeUndefined()
     expect(shortLinkCode('not a script')).toBeUndefined()
-    expect(shortLinkCode('K7M2XQ9')).toBeUndefined()
-    expect(shortLinkCode('K7M2XQ9RR')).toBeUndefined()
-    expect(shortLinkCode('K7M2XQ9O')).toBeUndefined()
+    expect(shortLinkCode('K7M2XQ9R')).toBeUndefined()
+    expect(shortLinkCode('https://botcgrimoire.com/scripts#s=K7M2XQ9RR')).toBeUndefined()
+    expect(shortLinkCode('https://botcgrimoire.com/scripts#s=K7M2XQ9O')).toBeUndefined()
     expect(shortLinkCode('https://botcgrimoire.com/scripts#s=K7M2')).toBeUndefined()
     expect(shortLinkCode('https://botcgrimoire.com/scripts#script=K7M2XQ9R')).toBeUndefined()
     expect(shortLinkCode('https://example.com/K7M2XQ9R')).toBeUndefined()
@@ -152,5 +150,50 @@ describe('the links a device made', () => {
     site(404)
     expect(await sharedLinkFor('p', later)).toBeUndefined()
     expect(readSharedLinks()).toEqual([])
+  })
+
+  test('a script asked for twice at once is deposited once, and its link is found from then on', async () => {
+    let deposits = 0
+    vi.stubGlobal('fetch', async () => {
+      deposits++
+      await new Promise(resolve => setTimeout(resolve, 5))
+      return Response.json({ code: 'AAAAAAAA', key: 'k'.repeat(32), expires: 100 }, { status: 201 })
+    })
+    const [first, second] = await Promise.all([linkForScript('[1]', 'Mine', 50), linkForScript('[1]', 'Mine', 50)])
+    expect(first).toMatchObject({ code: 'AAAAAAAA', name: 'Mine', created: 50, print: await scriptPrint('[1]') })
+    expect(second).toEqual(first)
+    expect(await linkForScript('[1]', 'Mine', 60)).toEqual(first)
+    expect(deposits).toBe(1)
+    expect(readSharedLinks()).toEqual([first])
+  })
+
+  test('a deposit that fails says why, keeps nothing and can be tried again', async () => {
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline') })
+    expect(await linkForScript('[1]', 'Mine', 50)).toBe('offline')
+    expect(readSharedLinks()).toEqual([])
+    vi.stubGlobal('fetch', async () => Response.json({ code: 'AAAAAAAA', key: 'k'.repeat(32), expires: 100 }, { status: 201 }))
+    expect(await linkForScript('[1]', 'Mine', 50)).toMatchObject({ code: 'AAAAAAAA' })
+  })
+
+  test('deleting a script\'s link deletes the links of its earlier versions too', async () => {
+    const mine = link('AAAAAAAA', 'now', 100)
+    rememberSharedLink(link('BBBBBBBB', 'before', 100))
+    rememberSharedLink({ ...link('CCCCCCCC', 'other', 100), name: 'Another' })
+    rememberSharedLink(mine)
+    const asked: string[] = []
+    const site = (refused: readonly string[]) => vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      asked.push(`${init.method} ${url}`)
+      return new Response(null, { status: refused.some(code => url.endsWith(code)) ? 503 : 204 })
+    })
+    // An earlier link the site could not delete stays for the next time; the link itself is gone.
+    site(['BBBBBBBB'])
+    expect(await deleteScriptLinks(mine)).toBe(true)
+    expect(asked.sort()).toEqual(['DELETE /api/scripts/AAAAAAAA', 'DELETE /api/scripts/BBBBBBBB'])
+    expect(readSharedLinks().map(each => each.code)).toEqual(['BBBBBBBB', 'CCCCCCCC'])
+    // The link itself not deleted is a failure, and it is kept.
+    rememberSharedLink(mine)
+    site(['AAAAAAAA'])
+    expect(await deleteScriptLinks(mine)).toBe(false)
+    expect(readSharedLinks().map(each => each.code)).toEqual(['CCCCCCCC', 'AAAAAAAA'])
   })
 })

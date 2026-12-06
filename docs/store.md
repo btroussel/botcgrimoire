@@ -178,7 +178,7 @@ holds.
 There are two kinds, and Import reads both.
 
 A short link is `/scripts#s=` followed by an eight-character code, in the town's alphabet with no
-0, O, 1, I or L. The code alone, typed in any case with or without spaces, reads the same. The
+0, O, 1, I or L. The code is never shown or typed alone: the link is the whole of it. The
 script file it names is kept by the site ([Model](model.md#short-script-links)): `POST
 /api/scripts` deposits the file and answers a code, a deletion key and when the script would be
 forgotten; `GET /api/scripts/<code>` gives the file back, `HEAD` says whether it is still kept,
@@ -189,8 +189,9 @@ items. `src/store/scriptShareProtocol.ts` holds these for the app and the Worker
 
 A device keeps the links it made in `localStorage` under `botcgrimoire-script-links`: for each
 its code, its key, when it would be forgotten, the script's name and a fingerprint of the file.
-The Share window finds a script's link by that fingerprint, so an edited script has none yet,
-and the link made before the edit is offered for deletion beside it. Once a link's 90 days are
+The Share window finds a script's link by that fingerprint and deposits the file when there is
+none, so an edited script gets a link of its own the next time it is shared. Deleting a link
+also deletes the links of the same name made before an edit. Once a link's 90 days are
 up the device asks the site whether it lives on, which it does if anyone opened it since.
 Clearing the site's data loses the keys, and the links then last until nobody opens them for 90
 days.

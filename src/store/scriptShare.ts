@@ -1,8 +1,8 @@
 // A script's short link (docs/store.md, Script links): the app's side of depositing a
 // script file with the site's Worker, reading one back by its code, and deleting it. With the
 // shared town it is the only thing in the app that uses the network, and only when asked: the
-// Storyteller creates the link, or someone opens one. The link that carries the whole script in
-// its address (scriptLink.ts) stays, and needs no server.
+// Storyteller opens Share on a script, or someone opens a link. A link from before, which carries
+// the whole script in its address (scriptLink.ts), is still read and needs no server.
 import type { SharedScriptReceipt } from './scriptShareProtocol'
 import { sharedScriptLifetime, sharedScriptPath, sharedScriptsPath } from './scriptShareProtocol'
 
@@ -109,4 +109,35 @@ export const sharedLinkFor = async (print: string, now = Date.now()): Promise<Sh
   const kept = { ...link, expires: now + sharedScriptLifetime }
   rememberSharedLink(kept)
   return kept
+}
+
+// The link Share shows for this file: the one this device already made, or a new one. A window
+// can ask twice at once, so a deposit under way is waited on and never repeated.
+const underway = new Map<string, Promise<SharedLink | ShareFailure>>()
+
+export const linkForScript = async (file: string, name: string, now = Date.now()): Promise<SharedLink | ShareFailure> => {
+  const print = await scriptPrint(file)
+  const kept = await sharedLinkFor(print, now)
+  if (kept) return kept
+  let making = underway.get(print)
+  if (!making) {
+    making = shareScript(file).then((receipt): SharedLink | ShareFailure => {
+      if (typeof receipt === 'string') return receipt
+      const made: SharedLink = { ...receipt, print, name, created: now }
+      rememberSharedLink(made)
+      return made
+    }).finally(() => underway.delete(print))
+    underway.set(print, making)
+  }
+  return making
+}
+
+// Deleting a script's link takes with it the links this device made for the script before it was
+// edited, which still give it as it was. True once the link itself is gone; an earlier one the
+// Worker could not be asked about stays on the device's list for the next time.
+export const deleteScriptLinks = async (link: SharedLink): Promise<boolean> => {
+  const earlier = readSharedLinks().filter(each => each.name === link.name && each.code !== link.code)
+  const gone = await Promise.all([link, ...earlier].map(async each => ({ code: each.code, gone: await deleteSharedScript(each) })))
+  for (const each of gone) if (each.gone) forgetSharedLink(each.code)
+  return gone[0]!.gone
 }

@@ -1,12 +1,12 @@
 // What the app and the site's Worker agree on for a script's short link (docs/model.md, Short
 // script links): the code, the addresses, and the limits a deposit is held to. The Worker keeps
-// the script file under a code it mints, and gives it back to whoever has the code.
+// the script file under a code it mints, and gives it back to whoever has the link.
 //
 // Pure, with no I/O, so the Worker and the app share it.
 import { townCodeAlphabet } from './townProtocol'
 
-// Read off a screen and typed like a town's code, and long enough that nobody finds one by
-// trying: 31 to the 8th is close to a million million codes.
+// Short enough for a small QR code, and long enough that nobody finds one by trying: 31 to the
+// 8th is close to a million million codes.
 export const scriptCodeLength = 8
 
 const scriptCodePattern = new RegExp(`^[${townCodeAlphabet}]{${scriptCodeLength}}$`)
@@ -28,12 +28,10 @@ export const shortLinkPath = (code: string): string => `/scripts${shortLinkKey}$
 export const sharedScriptsPath = '/api/scripts'
 export const sharedScriptPath = (code: string): string => `${sharedScriptsPath}/${code}`
 
-// The code in what someone pasted, scanned or typed: a short link, or the code alone, where case,
-// spaces and dashes don't matter. Nothing when the text is anything else.
+// The code in a short link, wherever the link stands in what someone pasted or scanned. Nothing
+// when the text holds no such link.
 export const shortLinkCode = (text: string): string | undefined => {
-  const linked = /#s=([A-Za-z0-9]+)/.exec(text)?.[1]
-  const typed = linked ?? (/^[A-Za-z0-9 -]+$/.test(text.trim()) ? text.replace(/[ -]/g, '') : undefined)
-  const code = typed?.toUpperCase()
+  const code = /#s=([A-Za-z0-9]+)/.exec(text)?.[1]?.toUpperCase()
   return code !== undefined && isScriptCode(code) ? code : undefined
 }
 

@@ -51,7 +51,7 @@ A game needs no account, server or network, and a future account stays optional 
 Storyteller is the only user: the event audience field is metadata, not access control. Two
 things use the network, each only when asked and neither one a game waits on. Sharing the town
 is one way: the Storyteller's device sends and other screens follow. A script's short link keeps
-a custom script on the site for whoever has its code.
+a custom script on the site for whoever has its link.
 
 ## The spectator view
 
@@ -119,10 +119,10 @@ not see, and a screen that only receives has nothing hidden to read.
 
 ## Short script links
 
-Sharing a custom script creates a short link: the device deposits the script file on the site,
-and whoever has the link or its eight-character code reads it back, images included. It is the
-one thing a person chooses to store on the site, so the Share window says so before the button
-that does it, and nothing is deposited by opening the window.
+Sharing a custom script creates a short link: opening Share on the script deposits its file on
+the site, and whoever has the link reads it back, images included. It is the one thing a person
+stores on the site. Share is the act that does it, with no step between: the window opens on
+the link, as the town's does on its code.
 
 - What is deposited is the script file as Export writes it: its name, author, characters and
   rules, and the images embedded in it. An official character is its id alone in a file
@@ -133,18 +133,19 @@ that does it, and nothing is deposited by opening the window.
   and put back when the script is read. The Worker checks a deposit is a script file, keeps
   only PNG, JPEG and WebP images, told by their first bytes, and holds a deposit, its text, each
   image and a day's total to fixed sizes ([Store](store.md#script-links)).
-- A link is unlisted: nothing on the site lists or searches scripts, and a code is one of about
-  a million million, so a script is found only by someone who was given its link. Anyone who has
-  it can read the script, so the window says that too.
+- A link is unlisted: nothing on the site lists or searches scripts, and the code in a link is
+  one of about a million million, so a script is found only by someone who was given its link.
+  Anyone who has it can read the script.
 - A deposit is a copy as the script stood. Editing the script afterwards does not change what
   the link gives; sharing the edited script creates another link.
 - The deposit answers with a key that the device keeps. That key deletes the script, from the
-  Share window, at once and for everyone. A script nobody opens for 90 days is forgotten, and
-  each opening starts the wait again.
+  Share window, at once and for everyone, along with the links the device made for the script
+  before it was edited. A script nobody opens for 90 days is forgotten, and each opening starts
+  the wait again.
 - The host counts how often one address deposits or reads in a minute and turns away more.
   Nothing about the caller is stored.
 
-Creating a link needs a connection, and without one the window says so. Before the site kept
+A link needs a connection, and without one the window says so and offers to try again. Before the site kept
 scripts, a link carried the whole script in its address ([Store](store.md#script-links)). The
 app no longer makes those, and the ones already sent keep opening, with no network. The file is
 the way to hand a script over with no site in between.
