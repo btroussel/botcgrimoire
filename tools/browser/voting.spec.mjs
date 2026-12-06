@@ -73,9 +73,9 @@ test.use({ isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotio
 test('the two keys count round the ring, Undo takes back one answer, and Cancel takes the skull off', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)
-  // The vote opens on the seat after the nominee, with no other key in the dock.
+  // The vote opens on the seat after the nominee, with the two keys and the cross that ends it.
   const controls = await nominate(page, 0, 2)
-  await expect(controls.getByRole('button')).toHaveCount(2)
+  await expect(controls.getByRole('button')).toHaveCount(3)
   expect(await asked(page)).toEqual([4])
   const up = controls.getByRole('button', { name: /^Hand up\. / })
   const down = controls.getByRole('button', { name: /^No hand\. / })
@@ -102,6 +102,24 @@ test('the two keys count round the ring, Undo takes back one answer, and Cancel 
   expect(await onTheBlock(page)).toEqual([])
   await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
   await expect(page.getByRole('button', { name: 'Seat 1 → Seat 3: 5 votes', exact: true })).toBeVisible()
+})
+
+test('the cross ends a vote where it stands, and Undo opens the count again', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openDay(page, 7)
+  const controls = await nominate(page, 0, 2, [3, 4, 5, 6])
+  const end = controls.getByRole('button', { name: 'End vote', exact: true })
+  // The seats not reached keep their hands down, and the result comes up as after the last answer.
+  await end.tap()
+  await expect(end).toHaveCount(0)
+  await expect(controls.getByRole('button', { name: /^Hand up\. / })).toHaveCount(0)
+  await expect(controls.locator('[aria-live]')).toHaveText(/^4\s*of 4$/)
+  expect(await asked(page)).toEqual([])
+  expect(await onTheBlock(page)).toEqual([3])
+  await page.getByRole('button', { name: 'Undo', exact: true }).tap()
+  await expect(end).toBeVisible()
+  expect(await asked(page)).toEqual([1])
+  expect(await onTheBlock(page)).toEqual([])
 })
 
 test('a failed vote leaves the leader on the block, and History tells that day', async ({ page }) => {
@@ -296,12 +314,15 @@ const seatBoxes = page => page.locator('[data-seat-context-target]').evaluateAll
     .map(part => { const { x, y, width, height } = part.getBoundingClientRect(); return { x, y, width, height } })))
 const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 
-for (const players of [6, 12]) {
-  test(`the docked voting controls cover no seat or name, ${players} seats on a portrait phone`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+// Fifteen seats on a short phone leave the ring's middle wide enough for a card, and the vote
+// still docks at the foot there, as on every upright phone.
+for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375, 667]]) {
+  test(`the docked voting controls cover no seat or name, ${players} seats on a ${width} by ${height} phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
     await openDay(page, players)
-    const controls = await nominate(page, 0, players / 2)
+    const controls = await nominate(page, 0, Math.floor(players / 2))
     const dock = await controls.boundingBox()
+    expect(dock.y + dock.height).toBeGreaterThan(height - 16)
     const covered = (await seatBoxes(page)).flatMap((parts, index) => parts.some(part => overlap(part, dock)) ? [index + 1] : [])
     expect(covered).toEqual([])
   })
@@ -324,7 +345,7 @@ test.describe(`in ${locale}`, () => {
     const controls = page.getByRole('region', { name: text.nomination(1, 4) })
     await expect(controls).toBeVisible()
     // Each label is one line: every character of it shares the first character's line.
-    const lines = await controls.getByRole('button').evaluateAll(buttons => buttons.map(button => {
+    const lines = await controls.getByRole('button').filter({ hasText: /\S/ }).evaluateAll(buttons => buttons.map(button => {
       const text = [...button.querySelectorAll('div')].find(part => part.childElementCount === 0 && part.textContent.trim())
       const range = document.createRange()
       range.selectNodeContents(text)

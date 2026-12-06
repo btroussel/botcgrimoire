@@ -31,6 +31,7 @@
   "timerSummary": "Debat: {time}",
   "noHand": "Sense mà",
   "handUp": "Mà alçada",
+  "endVote": "Acaba la votació",
   "asked": "Vota ara",
   "votesToExecute": {
     "one": "{count} vot per a executar",

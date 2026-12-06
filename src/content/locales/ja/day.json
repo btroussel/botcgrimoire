@@ -28,6 +28,7 @@
   "timerSummary": "議論：{time}",
   "noHand": "挙手なし",
   "handUp": "挙手",
+  "endVote": "投票を終える",
   "asked": "投票中",
   "votesToExecute": {
     "other": "{count}票で処刑"

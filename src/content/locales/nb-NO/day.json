@@ -31,6 +31,7 @@
   "timerSummary": "Diskusjon: {time}",
   "noHand": "Ingen hånd",
   "handUp": "Hånd opp",
+  "endVote": "Avslutt avstemningen",
   "asked": "Stemmer nå",
   "votesToExecute": {
     "one": "{count} stemme for å henrette",

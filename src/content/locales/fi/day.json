@@ -31,6 +31,7 @@
   "timerSummary": "Keskustelu: {time}",
   "noHand": "Ei kättä",
   "handUp": "Käsi ylös",
+  "endVote": "Lopeta äänestys",
   "asked": "Äänestää nyt",
   "votesToExecute": {
     "one": "{count} ääni teloitukseen",

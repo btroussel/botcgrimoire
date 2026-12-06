@@ -28,6 +28,7 @@
   "timerSummary": "讨论：{time}",
   "noHand": "未举手",
   "handUp": "举手",
+  "endVote": "结束投票",
   "asked": "正在表决",
   "votesToExecute": {
     "other": "{count} 票即可处决"

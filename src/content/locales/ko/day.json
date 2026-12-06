@@ -28,6 +28,7 @@
   "timerSummary": "토론: {time}",
   "noHand": "손 안 듦",
   "handUp": "손 듦",
+  "endVote": "투표 끝내기",
   "asked": "투표 중",
   "votesToExecute": {
     "other": "처형에는 {count}표가 필요합니다"

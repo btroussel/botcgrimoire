@@ -31,6 +31,7 @@
   "timerSummary": "Vita: {time}",
   "noHand": "Nincs kéz",
   "handUp": "Kéz fent",
+  "endVote": "Szavazás lezárása",
   "asked": "Most szavaz",
   "votesToExecute": {
     "one": "Kivégzéshez {count} szavazat kell",
