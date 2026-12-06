@@ -66,5 +66,7 @@
   "feedbackInstalled": "telepített app",
   "version": "Verzió: {version}",
   "settingsHint": "Nyelv, grimoár stílusa, visszajelzés és névjegy",
-  "historyHint": "Korábbi játékok, visszajátszás és importálás"
+  "historyHint": "Korábbi játékok, visszajátszás és importálás",
+  "notFoundTitle": "Az oldal nem található",
+  "notFound": "Ezen a címen nincs semmi. A játékaidat és szkriptjeidet a kezdőlapon találod."
 }

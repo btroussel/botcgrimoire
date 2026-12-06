@@ -66,5 +66,7 @@
   "feedbackInstalled": "installierte App",
   "version": "Version {version}",
   "settingsHint": "Sprache, Grimoire-Stil, Feedback und Info",
-  "historyHint": "Frühere Spiele, Replays und Importe"
+  "historyHint": "Frühere Spiele, Replays und Importe",
+  "notFoundTitle": "Seite nicht gefunden",
+  "notFound": "Unter dieser Adresse gibt es nichts. Deine Spiele und Skripte findest du auf der Startseite."
 }

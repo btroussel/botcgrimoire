@@ -19,8 +19,17 @@ const matchLocale = (tag: string): Locale | undefined => {
   return locales.find((l) => l.toLowerCase().split('-')[0] === base)
 }
 
-// The browser's language when it is one we have, English otherwise.
-const browserLocale = (): Locale => matchLocale(typeof navigator !== 'undefined' ? navigator.language : 'en') ?? 'en'
+// The first of the browser's languages that we have, English otherwise: a reader who lists
+// Portuguese, then Spanish, reads Spanish rather than English.
+const browserLocale = (): Locale => {
+  if (typeof navigator === 'undefined') return 'en'
+  const tags = navigator.languages?.length ? navigator.languages : [navigator.language]
+  for (const tag of tags) {
+    const found = matchLocale(tag)
+    if (found) return found
+  }
+  return 'en'
+}
 
 // The export and the first browser render must match: English, or the language of a page that
 // has one. The device's locale is applied after mount.

@@ -6,6 +6,7 @@
   "2026-12-06.new.homebrewEvil": "Un personnage maison qui n'a qu'une icône du bien devient rouge quand il passe du côté du mal.",
   "2026-12-06.better.vote": "Votes : Main levée et Pas de main sont deux grandes touches avec le compte entre elles, et la croix termine un vote plus tôt.",
   "2026-12-06.better.endOfDay": "Fin de journée : lancez la nuit 2 avec deux touches courtes, Pas d’exécution ou Exécuter le joueur sur le billot.",
+  "2026-12-06.fix.seatLanguage": "Sur le téléphone d'un joueur, les places s'affichent dans la langue du téléphone, même si le Conteur joue dans une autre.",
   "2026-12-05.new.longPress": "Sur téléphone ou tablette, un appui long sur le jeton d'un personnage ouvre ses rappels.",
   "2026-12-04.new.spectator": "Vue spectateur : une seconde fenêtre montre le village à la table sans les personnages, et les révèle une fois la partie terminée.",
   "2026-12-04.new.voteCount": "Les votes se comptent place par place autour du cercle, une touche pour une main levée, une pour pas de main.",

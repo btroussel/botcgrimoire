@@ -10,10 +10,10 @@ import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Script, Translate } from '../../content'
-import { asCharacterId, gameText } from '../../content'
+import { asCharacterId, gameText, scriptName, seatName } from '../../content'
 import type { EventId, Payload, SeatId } from '../../engine'
 import { isBoardEdit, reduce } from '../../engine'
-import { useStore } from '../../store'
+import { inLocale, useStore } from '../../store'
 import type { TownConnection, TownStatus } from '../../store/town'
 import { connectTown, deviceKey, readHeldSeat, readTownGrimoire, writeHeldSeat, writeTownGrimoire } from '../../store/town'
 import type { ViewerMessage } from '../../store/townProtocol'
@@ -187,7 +187,9 @@ const FollowTown = ({ code }: { readonly code: string }) => {
       return { log: payloads.length > 0 ? recorded(before.log, payloads) : before.log, seen }
     })
   }
-  const board = useMemo(() => (script ? reduce(script, grimoire.log) : undefined), [script, grimoire.log])
+  // Seats keep the names the Storyteller's device gave them, so a default one reads here as this
+  // screen's own "Seat 3" whatever language the Storyteller plays in.
+  const board = useMemo(() => (script ? inLocale(reduce(script, grimoire.log), locale) : undefined), [script, grimoire.log, locale])
   const append = useCallback((payload: Payload) => {
     if (isBoardEdit(payload)) setGrimoire(before => ({ ...before, log: recorded(before.log, [payload], Date.now()) }))
   }, [])
@@ -205,12 +207,15 @@ const FollowTown = ({ code }: { readonly code: string }) => {
 
   const text = useMemo(() => gameText(locale), [locale])
   // Names in this screen's language: the Storyteller's device may be set to another.
-  const localized = useCallback((each: SeatView): SeatView => (each.character ? { ...each, characterName: text.role(asCharacterId(each.character)).name } : each), [text])
+  const localized = useCallback((each: SeatView): SeatView => ({ ...each, name: seatName(locale, each.name),
+    ...(each.character ? { characterName: text.role(asCharacterId(each.character)).name } : {}) }), [text, locale])
+  const offered = useMemo(() => received?.view.seats.map(localized), [received, localized])
   // The town as it was told to this screen, which the plaque counts and the reference names
   // beside its rows.
   const told = useMemo(() => (received ? withOwnToken(received.view.seats.map(localized), own ? localized(own) : undefined) : undefined),
     [received, own, localized])
-  const view = useMemo(() => (received && told ? { ...received.view, seats: told } : undefined), [received, told])
+  const view = useMemo(() => (received && told ? { ...received.view, seats: told, ...(script ? { name: scriptName(script, locale) } : {}) } : undefined),
+    [received, told, script, locale])
   const reference = useMemo(() => (script && told ? { script, seats: told } : undefined), [script, told])
   const lit = useMemo(() => (seat ? [seat] : []), [seat])
   // The player's grimoire as the board draws it. A seat they have given no character shows its
@@ -257,7 +262,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
       {town.status !== 'open' ? <View pointerEvents="none" style={[styles.banner, { top: insets.top + space.sm }]}>
         <Text role="status" aria-live="polite" style={[type.text.small, { color: palette.text }]}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
       </View> : null}
-      <SeatChooser visible={choosing && !town.seated} seats={received.view.seats} held={town.held} taken={town.taken} t={t}
+      <SeatChooser visible={choosing && !town.seated} seats={offered ?? []} held={town.held} taken={town.taken} t={t}
         onClaim={town.claim} onWatch={() => { town.watch(); setChoosing(false) }} onClose={() => setChoosing(false)} />
       {local ? <>
         <ReminderPicker target={reminderTarget} onClose={closeReminder} onWriteNote={writeNote} />

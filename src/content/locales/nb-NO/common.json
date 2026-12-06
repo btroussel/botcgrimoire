@@ -66,5 +66,7 @@
   "feedbackInstalled": "installert app",
   "version": "Versjon {version}",
   "settingsHint": "Språk, Grimoire-stil, tilbakemelding og om appen",
-  "historyHint": "Tidligere spill, avspillinger og importer"
+  "historyHint": "Tidligere spill, avspillinger og importer",
+  "notFoundTitle": "Fant ikke siden",
+  "notFound": "Det finnes ingenting på denne adressen. Spillene og manuskriptene dine er på Hjem."
 }

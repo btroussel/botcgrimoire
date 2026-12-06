@@ -6,7 +6,7 @@ import { rawJinxes, rawNightsheet, rawRoles } from './upstream'
 
 export type { Locale, Translate, Values } from './i18n'
 export { appNames, homeLocalePayload, homeLocaleScriptId, isDefaultSeat, isLocaleLoaded, loadLocale, localeNames, locales, seatName, t } from './i18n'
-export { gameText } from './gameText'
+export { gameText, scriptName } from './gameText'
 export { boardColours } from './appearance'
 export type { BoardColour } from './appearance'
 export { contentPin } from './upstream'

@@ -42,7 +42,7 @@ const described = new WeakMap<SavedGame, { readonly t: Translate; readonly local
 export const describeGame = (game: SavedGame, t: Translate, locale: Locale): GameRow => {
   const cached = described.get(game)
   if (cached && cached.t === t && cached.locale === locale) return cached.row
-  const name = scriptName(game.script)
+  const name = scriptName(game.script, locale)
   const board = boardOf({ game, redo: [] })
   // Older endings saved no verdict. Keep that absence rather than inventing a winner.
   const winner = board.clock.phase === 'over' ? board.result?.winner : undefined

@@ -62,5 +62,7 @@
   "feedbackInstalled": "已安装的应用",
   "version": "版本 {version}",
   "settingsHint": "语言、魔典样式、反馈和关于",
-  "historyHint": "过往游戏、回放和导入"
+  "historyHint": "过往游戏、回放和导入",
+  "notFoundTitle": "找不到页面",
+  "notFound": "此地址没有内容。你的对局和剧本都在主页。"
 }

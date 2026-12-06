@@ -3,7 +3,7 @@
 import { englishNightText } from './generated/nightText'
 import { homebrew } from './homebrew'
 import { t, type Locale } from './i18n'
-import { editions } from './scripts'
+import { editions, isCustom, type Script } from './scripts'
 import type { CharacterId } from './types'
 import { rawJinxes, rawRoleById, rawTranslations, type RawTranslation } from './upstream'
 
@@ -62,3 +62,8 @@ export const gameText = (locale: Locale): GameText => {
   cache.set(locale, { tr, text })
   return text
 }
+
+// A script's title as a screen reads it: an edition in the chosen language, a custom script as its
+// author named it.
+export const scriptName = (script: Script, locale: Locale): string =>
+  isCustom(script) ? script.name : gameText(locale).edition(script).name

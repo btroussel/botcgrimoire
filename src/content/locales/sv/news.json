@@ -6,6 +6,7 @@
   "2026-12-06.new.homebrewEvil": "En hemgjord karaktär som bara har en god ikon blir röd när den blir ond.",
   "2026-12-06.better.vote": "Omröstningar: Hand upp och Ingen hand är två stora tangenter med räkningen mellan dem, och krysset avslutar en omröstning i förtid.",
   "2026-12-06.better.endOfDay": "Dagens slut: starta natt 2 med två korta tangenter, Ingen avrättning eller avrätta den dömda spelaren.",
+  "2026-12-06.fix.seatLanguage": "I en spelares mobil visas platserna på mobilens språk, även när Berättaren spelar på ett annat.",
   "2026-12-05.new.longPress": "I mobil eller surfplatta öppnar en lång tryckning på en karaktärs spelbricka dess påminnelser.",
   "2026-12-04.new.spectator": "Åskådarvy: ett andra fönster visar byn för bordet utan karaktärerna, och avslöjar dem när spelet är slut.",
   "2026-12-04.new.voteCount": "Rösterna räknas plats för plats runt cirkeln, en tangent för hand upp och en för ingen hand.",

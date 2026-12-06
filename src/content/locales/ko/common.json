@@ -62,5 +62,7 @@
   "feedbackInstalled": "설치된 앱",
   "version": "버전 {version}",
   "settingsHint": "언어, 마도서 스타일, 피드백, 정보",
-  "historyHint": "지난 게임, 다시 보기, 가져오기"
+  "historyHint": "지난 게임, 다시 보기, 가져오기",
+  "notFoundTitle": "페이지를 찾을 수 없음",
+  "notFound": "이 주소에는 아무것도 없습니다. 게임과 스크립트는 홈에 있습니다."
 }

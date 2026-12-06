@@ -62,5 +62,7 @@
   "feedbackInstalled": "インストール版アプリ",
   "version": "バージョン {version}",
   "settingsHint": "言語、グリモワールのスタイル、フィードバック、アプリについて",
-  "historyHint": "過去のゲーム、リプレイ、インポート"
+  "historyHint": "過去のゲーム、リプレイ、インポート",
+  "notFoundTitle": "ページが見つかりません",
+  "notFound": "このアドレスには何もありません。ゲームと台本はホームにあります。"
 }

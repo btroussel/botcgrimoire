@@ -87,3 +87,19 @@ test('a character created from the phone catalogue joins the draft', async ({ pa
   await page.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Remove Lamplighter', exact: true })).toBeVisible()
 })
+
+test('an address with no page says so in the chosen language, and leads back to Home', async ({ page }) => {
+  await open(page, '/nowhere')
+  await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible()
+  await open(page, '/settings')
+  await page.getByRole('button', { name: 'Language, English', exact: true }).click()
+  await page.getByRole('button', { name: 'Français (fr)', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Langue, Français', exact: true })).toBeVisible()
+  for (const address of ['/nowhere', '/fr/nowhere', '/_sitemap']) {
+    await open(page, address)
+    await expect(page.getByRole('heading', { name: 'Page introuvable', exact: true })).toBeVisible()
+    await expect(page.getByText('Unmatched Route')).toHaveCount(0)
+  }
+  await page.getByRole('button', { name: 'Accueil', exact: true }).last().click()
+  await expect(page).toHaveURL(/\/fr$/)
+})

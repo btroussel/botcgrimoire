@@ -37,6 +37,7 @@ features.
 | `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#s=` or `#script=` link opens its script |
 | `/settings` | `settings` | Language, grimoire colour, feedback and About |
 | `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the screen is sent to Home, which asks for it |
+| any other address | `shell` | Page not found, in the chosen language, with the way back to Home; Expo's `/_sitemap` shows it too |
 
 ## The Storyteller's path
 

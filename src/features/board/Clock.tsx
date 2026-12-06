@@ -12,6 +12,7 @@ import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { boardBlock, hoverWash, motion, palette, space, tabular, type } from '../../ui/theme'
+import { slack, widthAtOnePoint } from './textWidth'
 
 export interface ClockProps {
   readonly width: number
@@ -73,7 +74,8 @@ export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', al
     return () => clearTimeout(handle)
   }, [startedAt, elapsedMs])
   // A long reading or a long phase name ("Préparation") takes its own line rather than truncating.
-  const stacked = (elapsedMs !== undefined ? elapsedMs >= oneHour : overHour) || phase.length > 9
+  // A name of few letters can still be wide, as Japanese "1日目の夜" is, so its width is measured too.
+  const stacked = (elapsedMs !== undefined ? elapsedMs >= oneHour : overHour) || phase.length > 9 || !besideReading(phase, width)
   const elapsedText = <ElapsedReading startedAt={startedAt} elapsedMs={elapsedMs} />
   // The chevron turns to point where the window is, rather than swapping glyphs.
   const chevron = onPress ? <div aria-hidden style={{ display: 'flex', transform: expanded ? 'rotate(180deg)' : 'none',
@@ -111,6 +113,11 @@ export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', al
     </View>
   )
 })
+
+// Whether the phase name fits on the row it shares with the elapsed time. A 146 point plaque leaves
+// the name 81 points beside "0:04", and a few of those are kept for a longer reading.
+const besideReading = (phase: string, width: number): boolean =>
+  widthAtOnePoint(phase, String(type.display.title.fontFamily)) * styles.reading.fontSize * slack <= width - 70
 
 const styles = StyleSheet.create({
   block: { alignSelf: 'flex-end', padding: space.sm },

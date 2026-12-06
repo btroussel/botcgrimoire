@@ -74,5 +74,7 @@
   "feedbackInstalled": "zainstalowana aplikacja",
   "version": "Wersja {version}",
   "settingsHint": "Język, styl Grymuaru, opinie i informacje",
-  "historyHint": "Rozegrane gry, powtórki i importy"
+  "historyHint": "Rozegrane gry, powtórki i importy",
+  "notFoundTitle": "Nie znaleziono strony",
+  "notFound": "Pod tym adresem nic nie ma. Twoje gry i skrypty są na stronie Start."
 }

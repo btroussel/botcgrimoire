@@ -15,11 +15,12 @@ for (const [from, to] of [
 ]) await rename(path.join(root, from), path.join(root, to))
 // Each language's Home is exported under its own name, so its template serves nothing.
 await rm(path.join(root, '[lang].html'))
-// Expo's built-in pages bypass our navigator and its search metadata.
+// Neither the not-found page nor the sitemap may be indexed. Both are the app's own page now, which
+// already says so; one that still came from Expo would carry no tag of its own.
 for (const file of ['404.html', '_sitemap.html']) {
   const location = path.join(root, file)
   const html = await readFile(location, 'utf8')
-  await writeFile(location, html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>'))
+  if (!/name="robots"/.test(html)) await writeFile(location, html.replace('</head>', '<meta name="robots" content="noindex, follow"/></head>'))
 }
 // Include exported routes, scripts, fonts and all art, even files never opened online.
 // Crawler and build-only files stay out of the offline download.

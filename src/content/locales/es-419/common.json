@@ -66,5 +66,7 @@
   "feedbackInstalled": "app instalada",
   "version": "Versión {version}",
   "settingsHint": "Idioma, estilo del Grimorio, comentarios y acerca de",
-  "historyHint": "Partidas pasadas, repeticiones e importaciones"
+  "historyHint": "Partidas pasadas, repeticiones e importaciones",
+  "notFoundTitle": "Página no encontrada",
+  "notFound": "No hay nada en esta dirección. Tus partidas y escenarios están en Inicio."
 }

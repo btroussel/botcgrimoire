@@ -83,7 +83,7 @@ const Spectator = ({ id, timer, player }: { readonly id: GameId; readonly timer:
   const view = useMemo(() => {
     if (!board || !log) return undefined
     const all = boardView(board, log, locale).seats
-    const town = townView({ board, log, seats: all, revealed, bluffsRevealed, ballot, name: scriptName(board.script),
+    const town = townView({ board, log, seats: all, revealed, bluffsRevealed, ballot, name: scriptName(board.script, locale),
       colour, played: { ms: 0, running: false }, timer: undefined, now: 0 })
     const own = player !== undefined ? board.seats[player - 1]?.id : undefined
     if (own === undefined) return { town, own }

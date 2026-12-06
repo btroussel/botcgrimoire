@@ -45,7 +45,7 @@ export const Navigator = () => {
       <Head>
         {/* The chosen language, so screen readers pick the right voice and spell-check the right dictionary. */}
         <html lang={locale} />
-        {pageTags(pathname, t, phase ?? (read ? scriptName(read.script) : undefined))}
+        {pageTags(pathname, t, phase ?? (read ? scriptName(read.script, locale) : undefined))}
       </Head>
       <Stack screenOptions={screenOptions} />
     </VelvetColourContext>
