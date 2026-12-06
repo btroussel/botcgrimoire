@@ -6,13 +6,13 @@ import { layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { usePresence } from '../../ui/motion'
-import { motion, palette, radius, space, tabular, touch, type, voteDock } from '../../ui/theme'
+import { motion, palette, radius, space, tabular, type, voteDock } from '../../ui/theme'
 
-// What the dock offers beside the tally. While the count runs, the two answers for the seat being
-// asked. Once it has closed, the result: the nominee on the block, with a way to take the skull
-// back off, or nothing more to say.
+// What the dock offers under its heading. While the count runs, the two answers for the seat being
+// asked, and a cross that ends the vote where it stands. Once it has closed, the result: the
+// nominee on the block, with a way to take the skull back off, or nothing more to say.
 export type VoteKeys =
-  | { readonly kind: 'count'; readonly asked: string; readonly onAnswer: (up: boolean) => void }
+  | { readonly kind: 'count'; readonly asked: string; readonly onAnswer: (up: boolean) => void; readonly onEnd: () => void }
   | { readonly kind: 'block'; readonly onKeep: () => void; readonly onCancel: () => void }
   | { readonly kind: 'done'; readonly onDone: () => void }
 
@@ -28,8 +28,9 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
   readonly t: Translate
 }) => {
   const { opacity, scale } = usePresence(true)
-  // The tally and its keys share one row when docked across a board; in the ring's centre, where
-  // the card is narrower, the tally takes a row of its own above them.
+  const focusVisible = useFocusVisible()
+  // The names, the pips and the tally share one line when docked across a board; in the ring's
+  // centre, where the card is narrower, the names take a line of their own above the other two.
   const [oneRow, setOneRow] = useState(false)
   useEffect(() => {
     const leave = (event: KeyboardEvent) => {
@@ -53,30 +54,39 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
   return <Animated.View role="region" accessibilityLabel={title}
     onLayout={event => setOneRow(event.nativeEvent.layout.width >= 300)}
     style={[styles.card, { opacity, transform: [{ scale }] }]}>
-    {/* Docked, the names and the pips share a line so the card stays inside the status band. */}
-    <View style={[styles.heading, !oneRow && styles.stackedHeading]}>
-      <Text style={[type.text.strong, styles.who]}>
-        {exile ? t('day.exileOf', { of }) : <>{by}<Text style={styles.arrow}>{' → '}</Text>{of}</>}
-      </Text>
-      <View role="img" accessibilityLabel={threshold} style={styles.pips}>
-        {pips.map(pip => <View key={pip} style={[styles.pip, pip <= count && styles.pipOn,
-          pip === thresholds.tie && styles.pipTie, pip === thresholds.execute && styles.pipGoal]} />)}
-        {thresholds.tie === undefined ? null : <Text style={[type.text.small, tabular, styles.tie]}>{t('day.tieAt', { count: thresholds.tie })}</Text>}
+    {/* The keys take the whole width under the heading, so the tally sits up here by the pips
+        it fills, and the cross that ends the vote keeps to the heading's corner. */}
+    <View style={styles.headingRow}>
+      <View style={[styles.heading, !oneRow && styles.stackedHeading]}>
+        <Text style={[type.text.strong, styles.who]}>
+          {exile ? t('day.exileOf', { of }) : <>{by}<Text style={styles.arrow}>{' → '}</Text>{of}</>}
+        </Text>
+        <View style={styles.measure}>
+          <View role="img" accessibilityLabel={threshold} style={styles.pips}>
+            {pips.map(pip => <View key={pip} style={[styles.pip, pip <= count && styles.pipOn,
+              pip === thresholds.tie && styles.pipTie, pip === thresholds.execute && styles.pipGoal]} />)}
+            {thresholds.tie === undefined ? null : <Text style={[type.text.small, tabular, styles.tie]}>{t('day.tieAt', { count: thresholds.tie })}</Text>}
+          </View>
+          {/* Atomic, so a new count is announced with its threshold, "3 of 5", not as a bare number. */}
+          <View accessibilityLiveRegion="polite" aria-atomic style={styles.tally}>
+            {/* One text, so the count and its word read as one phrase. */}
+            <Text style={styles.tallyText}>
+              <Text style={[styles.count, reached && styles.countReached]}>{count}</Text>
+              {' '}
+              <Text style={[type.text.small, tabular, styles.countLabel]}>{t('day.outOf', { count: thresholds.execute })}</Text>
+            </Text>
+          </View>
+        </View>
       </View>
+      {keys.kind === 'count' ? <Pressable accessibilityRole="button" accessibilityLabel={t('day.endVote')} hitSlop={space.sm} onPress={keys.onEnd}
+        style={state => [styles.end, { opacity: state.pressed ? motion.pressedOpacity : 1 }, focusStyle(palette, focusVisible && isFocused(state))]}>
+        <Icon name="close" size={16} color={palette.text} />
+      </Pressable> : null}
     </View>
     <View style={styles.actions}>
-      {/* Atomic, so a new count is announced with its threshold, "3 of 5", not as a bare number. */}
-      <View accessibilityLiveRegion="polite" aria-atomic style={[styles.tally, oneRow && styles.tallyBeside]}>
-        {/* One text, so the count and its word read as one phrase. */}
-        <Text style={styles.tallyText}>
-          <Text style={[styles.count, reached && styles.countReached]}>{count}</Text>
-          {'\n'}
-          <Text style={[type.text.small, tabular, styles.stackedLabel, styles.countLabel]}>{t('day.outOf', { count: thresholds.execute })}</Text>
-        </Text>
-      </View>
       {keys.kind === 'count' ? <>
-        <VoteButton label={t('day.noHand')} spoken={`${t('day.noHand')}. ${keys.asked}`} icon="noHand" stacked={oneRow} onPress={() => keys.onAnswer(false)} />
-        <VoteButton label={t('day.handUp')} spoken={`${t('day.handUp')}. ${keys.asked}`} icon="hand" brass stacked={oneRow} onPress={() => keys.onAnswer(true)} />
+        <VoteButton label={t('day.noHand')} spoken={`${t('day.noHand')}. ${keys.asked}`} icon="noHand" onPress={() => keys.onAnswer(false)} />
+        <VoteButton label={t('day.handUp')} spoken={`${t('day.handUp')}. ${keys.asked}`} icon="hand" brass onPress={() => keys.onAnswer(true)} />
       </> : <Result keys={keys} of={of} t={t} />}
     </View>
   </Animated.View>
@@ -98,59 +108,62 @@ const Result = ({ keys, of, t }: { readonly keys: Exclude<VoteKeys, { kind: 'cou
 }
 
 // Brass marks the key that records a hand or keeps the skull; the rest share the dark fitting.
-const VoteButton = ({ label, spoken, icon, brass, stacked, wide, waiting, onPress }: {
+// Each key is a tall half of the dock, its icon above its word, so a thumb finds it without a look.
+const VoteButton = ({ label, spoken, icon, brass, wide, waiting, onPress }: {
   readonly label: string
   readonly spoken?: string // the label with the player it answers for
   readonly icon?: IconName
   readonly brass?: boolean
-  readonly stacked?: boolean // the icon above the word, where three share a phone's width
-  readonly wide?: boolean // a sentence rather than a word: twice the room and a second line
+  readonly wide?: boolean // a sentence rather than a word: twice the room, the icon beside it and a second line
   readonly waiting?: boolean // drawn as ready, but not yet taking a tap
   readonly onPress: () => void
 }) => {
   const focusVisible = useFocusVisible()
   const ink = brass ? palette.onAccent : palette.text
   return <Pressable accessibilityRole="button" {...(spoken ? { accessibilityLabel: spoken } : {})} disabled={waiting} onPress={onPress}
-    style={state => [styles.key, wide && styles.wide, stacked && styles.stacked, { backgroundColor: brass ? palette.accent : voteDock.fitting,
+    style={state => [styles.key, wide && styles.wide, { backgroundColor: brass ? palette.accent : voteDock.fitting,
       opacity: state.pressed ? motion.pressedOpacity : 1 },
       focusStyle(palette, focusVisible && isFocused(state))]}>
-    {icon ? <View style={styles.icon}><Icon name={icon} size={18} color={ink} /></View> : null}
-    <Text numberOfLines={wide ? 2 : 1} style={[type.text.strong, styles.keyLabel, { color: ink }, (stacked || wide) && styles.stackedLabel]}>{label}</Text>
+    {icon ? <View style={styles.icon}><Icon name={icon} size={wide ? 20 : 24} color={ink} /></View> : null}
+    <Text numberOfLines={wide ? 2 : 1} style={[type.text.strong, styles.keyLabel, { color: ink }]}>{label}</Text>
   </Pressable>
 }
+
+// The keys' height: half again a touch target, which the status band leaves room for.
+const keyHeight = 60
+// The cross that ends a vote: small, as it is not a key for the count, in the heading's corner.
+const endSize = 28
 
 const styles = StyleSheet.create({
   card: { width: '100%', padding: space.xs, gap: space.xs, backgroundColor: voteDock.surface,
     borderColor: voteDock.edge, borderWidth: 1, borderRadius: radius.control },
-  heading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space.sm, rowGap: space.xxs },
-  stackedHeading: { flexDirection: 'column', alignItems: 'center' },
-  who: { color: palette.text, textAlign: 'center', paddingTop: 2 },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  // The heading centres in the room the cross leaves, so a 320-point phone keeps it on one line.
+  heading: { flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center',
+    columnGap: space.sm, rowGap: space.xxs },
+  stackedHeading: { flexDirection: 'column' },
+  who: { color: palette.text, textAlign: 'center' },
   arrow: { color: palette.accent },
-  pips: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, flexShrink: 1, minWidth: 0, paddingBottom: 2 },
+  measure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexShrink: 1, minWidth: 0 },
+  pips: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, flexShrink: 1, minWidth: 0 },
   // A twentieth hand still fits a 320-point phone: pips narrow before the row wraps.
   pip: { width: 14, flexShrink: 1, minWidth: 4, height: 6, borderRadius: 3, backgroundColor: voteDock.fitting },
   pipOn: { backgroundColor: palette.accent },
   pipGoal: { outlineWidth: 1.5, outlineStyle: 'solid', outlineColor: palette.accent, outlineOffset: 1 },
   pipTie: { outlineWidth: 1.5, outlineStyle: 'solid', outlineColor: palette.muted, outlineOffset: 1 },
   tie: { color: palette.muted, marginLeft: space.xxs },
-  // The tally is the number the table watches, so it is the largest thing in the dock. Its 26
-  // point line and the label's 16 fill the docked row's 44 without growing it; the outer text
-  // takes the label's line too, or the browser's default line would add its own height.
-  count: { ...type.text.tally, fontSize: 24, lineHeight: 26, color: palette.text, textAlign: 'center' },
+  // The tally is the number the table watches, so it is the largest thing in the dock. The outer
+  // text takes the count's line, or the browser's default line would add its own height.
+  count: { ...type.text.tally, fontSize: 24, lineHeight: 26, color: palette.text },
   countReached: { color: palette.accent },
   countLabel: { color: palette.muted },
-  tallyText: { textAlign: 'center', fontSize: 13, lineHeight: 16 },
-  tally: { flexBasis: '100%', minHeight: touch, justifyContent: 'center' },
-  // Beside its keys the tally keeps the width of its own words and the keys share the rest.
-  tallyBeside: { flexBasis: 'auto', minWidth: 64 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  key: { flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: touch, paddingHorizontal: space.xs, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'center', gap: space.xs, borderRadius: radius.control, boxShadow: 'inset 0 1px 0 #ffffff30, inset 0 -2px 3px #00000055' },
-  wide: { flexGrow: 2 },
+  tallyText: { fontSize: 13, lineHeight: 26 },
+  tally: { flexShrink: 0 },
+  end: { width: endSize, height: endSize, borderRadius: endSize / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: voteDock.fitting },
+  actions: { flexDirection: 'row', gap: space.xs },
+  key: { flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: keyHeight, paddingHorizontal: space.xs, paddingVertical: space.xs, flexDirection: 'column',
+    alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: radius.control, boxShadow: 'inset 0 1px 0 #ffffff30, inset 0 -2px 3px #00000055' },
+  wide: { flexGrow: 2, flexDirection: 'row', gap: space.xs },
   icon: { flexShrink: 0 },
-  keyLabel: { color: palette.text, fontSize: 14, minWidth: 0, flexShrink: 1 },
-  // Three across a 320-point phone leave a label under 90 points, so the icon sits above it and
-  // a longer language keeps one line. 4 + 18 + 2 + 16 + 4 keeps the 44-point row.
-  stacked: { flexDirection: 'column', gap: 2, paddingVertical: space.xs },
-  stackedLabel: { fontSize: 13, lineHeight: 16, textAlign: 'center' },
+  keyLabel: { color: palette.text, fontSize: 15, lineHeight: 18, textAlign: 'center', minWidth: 0, flexShrink: 1 },
 })

@@ -30,6 +30,7 @@
   "timerSummary": "Diskussion: {time}",
   "noHand": "Ingen hand",
   "handUp": "Hand upp",
+  "endVote": "Avsluta omröstningen",
   "asked": "Röstar nu",
   "votesToExecute": {
     "one": "{count} röst för att avrätta",

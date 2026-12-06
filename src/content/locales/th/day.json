@@ -27,6 +27,7 @@
   "timerSummary": "พูดคุย: {time}",
   "noHand": "ไม่ยกมือ",
   "handUp": "ยกมือ",
+  "endVote": "จบการโหวต",
   "asked": "กำลังโหวต",
   "votesToExecute": {
     "other": "{count} โหวต เพื่อประหารชีวิต"

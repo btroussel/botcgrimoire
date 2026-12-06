@@ -327,10 +327,13 @@ its own marks; that pick ends on a tap off the seats or Escape, since a phone ha
 
 During a vote the controls sit inside the ring, or dock at the foot when the gap is too small, so no
 voter is covered. They name the nomination as the day's list does, nominator then nominee, with a
-pip for each hand the threshold needs, and the tally reads "3 of 5". It turns brass once the hands
-reach the count that executes. Beside the tally sit the count's only two keys, No hand in the dark
-fitting and Hand up in brass, the size of any other key; where the ring leaves too little width
-for three across, the tally takes a row above them. The seat being asked wears a cream ring where
+pip for each hand the threshold needs, and beside the pips the tally reads "3 of 5". It turns brass
+once the hands reach the count that executes. Under that line the count's two keys share the whole
+width, No hand in the dark fitting on the left and Hand up in brass on the right, each taller than
+any other key with its icon above its word, so a thumb finds them without a look at the screen. A
+portrait board's status band is as tall as the dock, so docked there it covers no seat. A small
+cross at the end of the heading line ends the vote where it stands, as the nominee's answer would:
+the seats not reached keep their hands down and the result comes up, and Undo reopens the count. The seat being asked wears a cream ring where
 a recorded hand's is brass, and that ring moving round the board is how the count shows its place.
 No line is drawn round the ring: each recorded hand's badge shows its place in the count, from the
 seat after the nominee round to the nominee, the number the Storyteller says out loud, and a brass

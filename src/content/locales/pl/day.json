@@ -36,6 +36,7 @@
   "timerSummary": "Dyskusja: {time}",
   "noHand": "Bez ręki",
   "handUp": "Ręka w górze",
+  "endVote": "Zakończ głosowanie",
   "asked": "Głosuje teraz",
   "votesToExecute": {
     "one": "{count} głos do egzekucji",

@@ -30,6 +30,7 @@
   "timerSummary": "Diskussion: {time}",
   "noHand": "Keine Hand",
   "handUp": "Hand oben",
+  "endVote": "Abstimmung beenden",
   "asked": "Stimmt jetzt ab",
   "votesToExecute": {
     "one": "{count} Stimme zur Hinrichtung",

@@ -139,7 +139,10 @@ export const DayPanel = () => {
       if (!result) appendAll(confirmNomination(board, log, current))
       closeVoting()
     }
-    const keys: VoteKeys = asked ? { kind: 'count', asked: name(asked), onAnswer: up => appendAll(countEdits(board, log, current, asked, up)) }
+    // The cross ends the count where it stands, as the nominee's own answer would: the seats not
+    // reached keep their hands down and the result comes up, so Undo opens the count again.
+    const keys: VoteKeys = asked ? { kind: 'count', asked: name(asked), onAnswer: up => appendAll(countEdits(board, log, current, asked, up)),
+      onEnd: () => appendAll(confirmNomination(board, log, current)) }
       : result?.onBlock ? { kind: 'block', onKeep: closeVoting, onCancel: () => { append({ kind: 'markForExecution', seat: result.before }); closeVoting() } }
       : { kind: 'done', onDone: close }
     return <NominationControls title={ballotTitle(current)} by={name(current.by)} of={name(current.of)} exile={!!current.exile} count={current.weight}

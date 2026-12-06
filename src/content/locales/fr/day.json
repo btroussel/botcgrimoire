@@ -30,6 +30,7 @@
   "timerSummary": "Discussion : {time}",
   "noHand": "Pas de main",
   "handUp": "Main levée",
+  "endVote": "Terminer le vote",
   "asked": "Vote maintenant",
   "votesToExecute": {
     "one": "{count} vote pour exécuter",

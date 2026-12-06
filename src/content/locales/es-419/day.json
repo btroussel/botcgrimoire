@@ -30,6 +30,7 @@
   "timerSummary": "Debate: {time}",
   "noHand": "Sin mano",
   "handUp": "Mano arriba",
+  "endVote": "Terminar la votación",
   "asked": "Vota ahora",
   "votesToExecute": {
     "one": "{count} voto para ejecutar",

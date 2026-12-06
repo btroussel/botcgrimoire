@@ -36,6 +36,7 @@
   "timerSummary": "Обсуждение: {time}",
   "noHand": "Нет руки",
   "handUp": "Рука поднята",
+  "endVote": "Завершить голосование",
   "asked": "Голосует сейчас",
   "votesToExecute": {
     "one": "{count} голос, чтобы казнить",
