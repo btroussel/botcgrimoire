@@ -9,8 +9,9 @@
   "nominationArrow": "{by} เสนอชื่อ {of}",
   "exileOf": "ขับไล่: {of}",
   "manualNight": "เริ่มคืนถัดไป",
-  "executeNight": "ประหารชีวิต {name} แล้วเริ่มคืนที่ {n}",
-  "noExecutionNight": "ไม่มีการประหารชีวิต เริ่มคืนที่ {n}",
+  "startNight": "เริ่มคืนที่ {n}",
+  "execute": "ประหารชีวิต {name}",
+  "noExecution": "ไม่มีการประหารชีวิต",
   "manualNomination": {
     "other": "{by} → {of}: {count} โหวต"
   },

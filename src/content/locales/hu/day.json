@@ -10,8 +10,9 @@
   "nominationArrow": "{by} gyanúsít: {of}",
   "exileOf": "Száműzés: {of}",
   "manualNight": "Következő éjszaka",
-  "executeNight": "Kivégzés: {name}, {n}. éjszaka",
-  "noExecutionNight": "Nincs kivégzés, {n}. éjszaka",
+  "startNight": "{n}. éjszaka indítása",
+  "execute": "Kivégzés: {name}",
+  "noExecution": "Nincs kivégzés",
   "manualNomination": {
     "one": "{by} → {of}: {count} szavazat",
     "other": "{by} → {of}: {count} szavazat"

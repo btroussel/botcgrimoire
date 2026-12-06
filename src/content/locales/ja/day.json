@@ -9,8 +9,9 @@
   "nominationArrow": "{by}が{of}を告発",
   "exileOf": "追放：{of}",
   "manualNight": "次の夜を開始",
-  "executeNight": "{name}を処刑して{n}日目の夜を開始",
-  "noExecutionNight": "処刑なしで{n}日目の夜を開始",
+  "startNight": "{n}日目の夜を開始",
+  "execute": "{name}を処刑",
+  "noExecution": "処刑なし",
   "manualNomination": {
     "other": "{by} → {of}：{count}票"
   },

@@ -10,8 +10,9 @@
   "nominationArrow": "{by} nomina {of}",
   "exileOf": "Exili: {of}",
   "manualNight": "Comença la nit següent",
-  "executeNight": "Executa {name} i comença la nit {n}",
-  "noExecutionNight": "Sense execució, comença la nit {n}",
+  "startNight": "Comença la nit {n}",
+  "execute": "Executa {name}",
+  "noExecution": "Sense execució",
   "manualNomination": {
     "one": "{by} → {of}: {count} vot",
     "other": "{by} → {of}: {count} vots"
