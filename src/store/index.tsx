@@ -63,7 +63,7 @@ export interface Store {
   readonly returnToPresent: () => void
   readonly updateDayTimer: (action: DayTimerAction) => void
   readonly setDraw: (draw: Draw | undefined) => void // the bag set aside for the players to draw
-  readonly reveal: (seats: readonly SeatId[] | 'all') => void // turn tokens face up for the spectators, after the ending
+  readonly reveal: (seats: readonly SeatId[] | 'all' | 'bluffs') => void // turn tokens, or the bluffs, face up for the spectators, after the ending
   readonly t: Translate
 }
 
@@ -540,7 +540,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const setDraw = useCallback((draw: Draw | undefined) => {
     change((s) => cursor.setDraw(s, draw))
   }, [change])
-  const reveal = useCallback((seats: readonly SeatId[] | 'all') => {
+  const reveal = useCallback((seats: readonly SeatId[] | 'all' | 'bluffs') => {
     change((s) => cursor.reveal(s, seats))
   }, [change])
   const returnToPresent = useCallback(() => {

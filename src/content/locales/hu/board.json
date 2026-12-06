@@ -17,6 +17,7 @@
   "spectatorView": "Nézői nézet",
   "revealToSpectators": "Felfedés a nézőknek",
   "revealSeat": "{name} felfedése",
+  "revealBluffs": "Blöffök felfedése",
   "revealHint": "Koppints egy jelölőre, hogy felfedd a nézőknek",
   "alive": "Élő",
   "dead": "Halott",

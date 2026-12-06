@@ -17,6 +17,7 @@
   "spectatorView": "หน้าจอสำหรับผู้ชม",
   "revealToSpectators": "เปิดเผยให้ผู้ชม",
   "revealSeat": "เปิดเผย {name}",
+  "revealBluffs": "เปิดเผยบลัฟ",
   "revealHint": "แตะโทเคนเพื่อเปิดเผยให้ผู้ชมเห็น",
   "alive": "มีชีวิต",
   "dead": "ตาย",

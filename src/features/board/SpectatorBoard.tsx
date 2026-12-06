@@ -3,10 +3,10 @@
 // any other window of the app does, and records nothing: no edit, no play time, no undo. It
 // builds the same `TownView` a shared town sends (town.ts), so a hidden fact never reaches this
 // screen either.
-import { useIsFocused } from 'expo-router'
+import { useIsFocused, useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { Text } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { scriptName } from '../../content'
 import type { SeatId } from '../../engine'
@@ -15,6 +15,9 @@ import { useStore } from '../../store'
 import { elapsedClockStart, elapsedPlayTime, gameClock } from '../../store/gameTiming'
 import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
 import { announceSpectator } from '../../store/spectators'
+import { EdgeButton } from '../../ui/EdgeButton'
+import { homePath } from '../../ui/homePath'
+import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { boardView } from './board'
 import { playerTokens } from './spectator'
 import { townView, withOwnToken } from './town'
@@ -53,6 +56,7 @@ const Spectator = ({ id, timer, player }: { readonly id: GameId; readonly timer:
   const game = open ? session?.game : undefined
   const log = game?.log
   const revealed = game?.revealed ?? noSeats
+  const bluffsRevealed = game?.bluffsRevealed ?? false
   // The Storyteller's board offers the reveal only while a window like this one is open on the game.
   useEffect(() => announceSpectator(id), [id])
   // The count shows while the Storyteller has it open, which their window says as it changes.
@@ -79,17 +83,33 @@ const Spectator = ({ id, timer, player }: { readonly id: GameId; readonly timer:
   const view = useMemo(() => {
     if (!board || !log) return undefined
     const all = boardView(board, log, locale).seats
-    const town = townView({ board, log, seats: all, revealed, ballot, name: scriptName(board.script),
+    const town = townView({ board, log, seats: all, revealed, bluffsRevealed, ballot, name: scriptName(board.script),
       colour, played: { ms: 0, running: false }, timer: undefined, now: 0 })
     const own = player !== undefined ? board.seats[player - 1]?.id : undefined
     if (own === undefined) return { town, own }
     return { town: { ...town, seats: withOwnToken(town.seats, playerTokens(board, log, all, revealed).get(own)) }, own }
-  }, [board, log, locale, revealed, ballot, colour, player])
+  }, [board, log, locale, revealed, bluffsRevealed, ballot, colour, player])
   const own = view?.own
   const lit = useMemo(() => (own !== undefined ? [own] : noSeats), [own])
+  // The Storyteller's reference, whole: the sheet names beside its rows only the seats this
+  // screen shows face up, and marks nothing in play, so it tells the table nothing.
+  const script = board?.script
+  const seats = view?.town.seats
+  const reference = useMemo(() => (script && seats ? { script, seats } : undefined), [script, seats])
+  const router = useRouter()
 
   if (missing) return <TownMessage><Text style={townMessageText}>{t('board.missing')}</Text></TownMessage>
   if (!view) return <TownMessage><Text style={townMessageText}>{t('common.loading')}</Text></TownMessage>
-  return <TownBoard view={view.town} t={t} lit={lit} timer={timer}
+  // The way home sits where the Storyteller's toolbar does, as on a shared town's screen.
+  const toolbar = <View style={styles.toolbar}>
+    <EdgeButton icon="home" label={t('common.home')} onPress={() => router.replace(homePath(locale))} />
+  </View>
+  return <TownBoard view={view.town} t={t} lit={lit} timer={timer} toolbar={toolbar} reference={reference}
     clock={playingSince !== undefined ? { startedAt: playingSince } : { elapsedMs: played ?? 0 }} />
 }
+
+const styles = StyleSheet.create({
+  // The Storyteller's toolbar frame.
+  toolbar: { flexDirection: 'row', alignItems: 'center', padding: space.xxs, borderRadius: radius.control,
+    backgroundColor: palette.ink, borderWidth: hairline, borderColor: palette.inkMuted, boxShadow: shadows.lifted },
+})

@@ -1,9 +1,9 @@
 // The town as the table may see it, drawn from a `TownView` (town.ts) and nothing else: the
-// velvet, the ring in the Storyteller's layout, the count while one is open, the result and the
-// plaque. The spectator window draws it from its own device's store, and a screen following a
+// velvet, the ring in the Storyteller's layout, the count while one is open, the result, the
+// bluffs face down and the plaque. The spectator window draws it from its own device's store, and a screen following a
 // shared town from what the relay sent (docs/model.md), so the two look the same and neither can
-// draw a fact the view left out. A player's screen adds the Storyteller's reference sheet and
-// its own controls in the top right corner.
+// draw a fact the view left out. Each screen adds the Storyteller's reference sheet, the whole
+// script with nothing marked in play, and its own controls in the top right corner.
 import { useKeepAwake } from 'expo-keep-awake'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -11,14 +11,17 @@ import { StyleSheet, Text, View } from 'react-native'
 import type { ViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import type { Script, Translate } from '../../content'
+import type { CharacterId, Script, Translate } from '../../content'
+import { gameText } from '../../content'
 import type { SeatId } from '../../engine'
+import { useStore } from '../../store'
 import { BoardInteractionProvider } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
 import { Velvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
 import type { SeatView } from './board'
+import { BluffTray } from './BoardBluffs'
 import { boardGeometry, centrePanelWidth, toolbarHeight } from './boardGeometry'
 import { referenceTabWidth } from './boardLayout'
 import { Clock } from './Clock'
@@ -64,6 +67,11 @@ const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, toolbar, refere
   const window = useLayoutViewport()
   const [clockHeight, setClockHeight] = useState(68)
   const [toolbarSize, setToolbarSize] = useState({ width: 100, height: 52 })
+  const [bluffsSize, setBluffsSize] = useState({ width: 190, height: 76 })
+  // The bluffs' names in this screen's language, as its seats have them.
+  const locale = useStore().settings.locale
+  const text = useMemo(() => gameText(locale), [locale])
+  const roleName = useCallback((id: CharacterId) => text.role(id).name, [text])
   // A screen the table watches should not go dark mid-day.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true })
 
@@ -76,14 +84,16 @@ const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, toolbar, refere
   const [reservedWidth, setReservedWidth] = useState(referenceTabWidth)
   const tableView = useRef<ViewInstance>(null)
 
-  const { seats, vote, winner, status } = view
+  const { seats, vote, winner, status, bluffs } = view
+  const hasBluffs = bluffs !== undefined
   const width = window.width - insets.left - insets.right
   const height = Math.max(0, window.height - insets.top - insets.bottom)
   const landscape = window.width > window.height
   const reserved = reference ? reservedWidth : 0
   const controls = toolbar ? toolbarSize : noControl
   const geometry = useMemo(() => boardGeometry({ width, height, landscape, live: false, reserved, toolbar: controls,
-    bluffs: noControl, clockHeight, seats: seats.length, strip: 0 }), [width, height, landscape, reserved, controls, clockHeight, seats.length])
+    bluffs: hasBluffs ? bluffsSize : noControl, clockHeight, seats: seats.length, strip: 0 }),
+  [width, height, landscape, reserved, controls, hasBluffs, bluffsSize, clockHeight, seats.length])
   const places = useMemo(() => seats.map(seat => seat.place), [seats])
   const free = isFree(places)
   const ring = useMemo(() => free ? { ...geometry.ring, positions: layoutPositions(geometry.ring, places, seatMetrics) } : geometry.ring,
@@ -121,6 +131,12 @@ const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, toolbar, refere
                 : { left: (geometry.columnWidth - voteWidth) / 2, bottom: space.md }} /> : null}
           </View>
         </View>
+        {bluffs ? <View onLayout={event => {
+          const { width: across, height: down } = event.nativeEvent.layout
+          setBluffsSize(before => (before.width === across && before.height === down ? before : { width: across, height: down }))
+        }} style={[styles.bluffs, { left: insets.left + space.md, bottom: insets.bottom + space.md }]}>
+          <BluffTray bluffs={bluffs} boardWidth={geometry.columnWidth} clockWidth={geometry.clockWidth} titled t={t} name={roleName} />
+        </View> : null}
         {toolbar ? <View onLayout={event => {
           const { width: across, height: down } = event.nativeEvent.layout
           setToolbarSize(before => (before.width === across && before.height === down ? before : { width: across, height: down }))
@@ -171,6 +187,7 @@ const styles = StyleSheet.create({
   // The plaque and the controls stay above an open reference, as on the Storyteller's board.
   clock: { position: 'absolute', zIndex: 6 },
   toolbar: { position: 'absolute', zIndex: 6 },
+  bluffs: { position: 'absolute', zIndex: 1 },
   vote: { position: 'absolute', zIndex: 2, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.md,
     backgroundColor: voteDock.surface, borderColor: voteDock.edge, borderWidth: 1, borderRadius: radius.control },
   voteTitle: { color: palette.text, textAlign: 'center' },

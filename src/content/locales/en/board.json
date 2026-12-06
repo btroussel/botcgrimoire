@@ -17,6 +17,7 @@
   "spectatorView": "Spectator view",
   "revealToSpectators": "Reveal to spectators",
   "revealSeat": "Reveal {name}",
+  "revealBluffs": "Reveal the bluffs",
   "revealHint": "Tap a token to reveal it to the spectators",
   "alive": "Alive",
   "dead": "Dead",
