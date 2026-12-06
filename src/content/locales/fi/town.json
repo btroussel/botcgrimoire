@@ -32,10 +32,8 @@
   "seatTaken": "Toinen näyttö varaa pelaajan {name} paikan. Tarinankertoja voi vapauttaa sen.",
   "justWatch": "Vain katsele",
   "you": "Sinä: {name}",
-  "script": "Kässäri",
-  "backToTown": "Takaisin kylään",
   "notesFor": "Muistiinpanot: {name}",
-  "noteLabel": "Muistiinpano",
   "guessLead": "Hahmo, jonka luulet hänen olevan. Vain tämä näyttö näyttää sen.",
+  "remindersLead": "Muistutukset, jotka laitat tämän paikan viereen. Vain tämä näyttö näyttää ne.",
   "clearNotes": "Tyhjennä muistiinpanot"
 }

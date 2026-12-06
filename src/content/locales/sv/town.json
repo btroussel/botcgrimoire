@@ -32,10 +32,8 @@
   "seatTaken": "En annan skärm håller platsen för {name}. Berättaren kan frigöra den.",
   "justWatch": "Bara titta",
   "you": "Du: {name}",
-  "script": "Manus",
-  "backToTown": "Tillbaka till byn",
   "notesFor": "Anteckningar om {name}",
-  "noteLabel": "Anteckning",
   "guessLead": "Rollen du tror att det är. Bara den här skärmen visar den.",
+  "remindersLead": "Påminnelser du lägger vid den här platsen. Bara den här skärmen visar dem.",
   "clearNotes": "Rensa anteckningarna"
 }

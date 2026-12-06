@@ -31,10 +31,8 @@
   "seatTaken": "另一个屏幕已占据 {name} 的座位。说书人可以释放它。",
   "justWatch": "仅观看",
   "you": "你：{name}",
-  "script": "剧本",
-  "backToTown": "返回小镇",
   "notesFor": "关于 {name} 的笔记",
-  "noteLabel": "笔记",
   "guessLead": "你认为对方的角色。只有这个屏幕显示它。",
+  "remindersLead": "你放在这个座位旁的提示标记。只有这个屏幕会显示。",
   "clearNotes": "清除笔记"
 }

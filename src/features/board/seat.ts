@@ -71,6 +71,14 @@ export const reminderGroups = (g: Grimoire, locale: Locale): readonly ReminderGr
     .filter((group) => group.entries.length > 0)
 }
 
+// Every reminder the script's characters bring, by team, for a shared town's screen: it cannot
+// know who is in play, so it offers them all.
+export const scriptReminders = (script: Script, locale: Locale): readonly { readonly team: Team; readonly entries: readonly ReminderEntry[] }[] => {
+  const text = gameText(locale)
+  return characterGroups(script).map(group => ({ team: group.team, entries: group.ids.flatMap(id => entriesOf(id, text)) }))
+    .filter(group => group.entries.length > 0)
+}
+
 // Every note written this game, newest first and each text once, so the picker can place one
 // again. A rewritten note offers only its new text; a removed one is still offered.
 export const writtenNotes = (log: readonly Event[]): readonly string[] => {

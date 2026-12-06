@@ -68,30 +68,30 @@ describe('each player\'s own token', () => {
 })
 
 describe('a player\'s notes', () => {
-  const name = (id: string) => id.toUpperCase()
+  const words = { name: (id: string) => id.toUpperCase(), reminder: (name: string) => `~${name}` }
 
-  test('draw a guess on a face-down seat in grey with the side its team takes, and a note as a chip', () => {
+  test('draw a guess on a face-down seat in grey with the side its team takes, and reminders as chips', () => {
     const built = table().night(1).build()
     const town = spectatorSeats(built.g, built.log, boardView(built.g, built.log, 'en').seats, [])
     const ann = built.id('Ann')
     const bob = built.id('Bob')
-    const seats = withNotes(town, { [ann]: { character: 'imp', text: 'Too quiet' }, [bob]: { character: 'chef' } }, undefined, name)
+    const seats = withNotes(town, { [ann]: { character: 'imp', reminders: ['monk/Safe', 'poisoner/Poisoned'] }, [bob]: { character: 'chef' } }, undefined, words)
     expect(seats.find(seat => seat.id === ann)).toMatchObject({ character: 'imp', characterName: 'IMP', faceDown: false, veiled: true, alignment: 'evil',
-      chips: [{ key: 'note', label: 'Too quiet' }] })
+      chips: [{ key: 'note/monk/Safe', label: '~Safe', character: 'monk' }, { key: 'note/poisoner/Poisoned', label: '~Poisoned', character: 'poisoner' }] })
     expect(seats.find(seat => seat.id === bob)).toMatchObject({ character: 'chef', alignment: 'good', veiled: true })
     expect(seats.filter(seat => seat.id !== ann && seat.id !== bob)).toEqual(town.filter(seat => seat.id !== ann && seat.id !== bob))
   })
 
-  test('never cover a player\'s own token or one the table can see, but still add the note', () => {
+  test('never cover a player\'s own token or one the table can see, but still add the reminders', () => {
     const built = table().night(1, [addTraveller('Gus', 'gunslinger', 5, 'evil')]).build()
     const seats = boardView(built.g, built.log, 'en').seats
     const cat = built.id('Cat')
     const gus = built.id('Gus')
     const mine = spectatorSeats(built.g, built.log, seats, [], cat)
-    const noted = withNotes(mine, { [cat]: { character: 'imp', text: 'Me' }, [gus]: { character: 'imp' } }, cat, name)
-    expect(noted.find(seat => seat.id === cat)).toMatchObject({ character: 'empath', chips: [{ key: 'note', label: 'Me' }] })
+    const noted = withNotes(mine, { [cat]: { character: 'imp', reminders: ['empath/Safe'] }, [gus]: { character: 'imp' } }, cat, words)
+    expect(noted.find(seat => seat.id === cat)).toMatchObject({ character: 'empath', chips: [{ key: 'note/empath/Safe', label: '~Safe' }] })
     expect(noted.find(seat => seat.id === gus)).toEqual(mine.find(seat => seat.id === gus))
-    expect(withNotes(mine, { [asSeatId('nobody')]: { text: 'x' } }, cat, name)).toEqual(mine)
+    expect(withNotes(mine, { [asSeatId('nobody')]: { reminders: ['monk/Safe'] } }, cat, words)).toEqual(mine)
   })
 })
 

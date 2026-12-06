@@ -32,10 +32,8 @@
   "seatTaken": "Ein anderer Bildschirm hält den Sitz von {name}. Der Erzähler kann ihn freigeben.",
   "justWatch": "Nur zuschauen",
   "you": "Du: {name}",
-  "script": "Skript",
-  "backToTown": "Zurück zum Dorf",
   "notesFor": "Notizen zu {name}",
-  "noteLabel": "Notiz",
   "guessLead": "Der Charakter, den du vermutest. Nur dieser Bildschirm zeigt ihn.",
+  "remindersLead": "Erinnerungen, die du an diesen Platz legst. Nur dieser Bildschirm zeigt sie.",
   "clearNotes": "Notizen löschen"
 }

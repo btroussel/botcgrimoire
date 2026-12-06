@@ -167,7 +167,7 @@ count: a few short strings that are screen state, never part of a saved game or 
 Storyteller's side keeps `botcgrimoire-town:<game id>`, the code and the secret that owns it, while
 the game is shared. A screen that follows keeps one key for every town, `botcgrimoire-town-key`,
 and for each code the seat it holds or that it only watches, `botcgrimoire-town-seat:<code>`, and
-the player's notes, `botcgrimoire-town-notes:<code>`. Storage that refuses a write leaves the town
+the player's notes, the guess and reminders for each seat, `botcgrimoire-town-notes:<code>`. Storage that refuses a write leaves the town
 working for as long as the page is open. [Model](model.md#the-shared-town) owns what the relay
 holds.
 

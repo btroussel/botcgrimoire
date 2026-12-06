@@ -32,10 +32,8 @@
   "seatTaken": "Otra pantalla ocupa el asiento de {name}. El Narrador puede liberarlo.",
   "justWatch": "Solo mirar",
   "you": "Tú: {name}",
-  "script": "Escenario",
-  "backToTown": "Volver al pueblo",
   "notesFor": "Notas sobre {name}",
-  "noteLabel": "Nota",
   "guessLead": "El personaje que crees que es. Solo esta pantalla lo muestra.",
+  "remindersLead": "Recordatorios que pones junto a este asiento. Solo esta pantalla los muestra.",
   "clearNotes": "Borrar las notas"
 }

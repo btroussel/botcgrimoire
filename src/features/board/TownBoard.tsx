@@ -2,30 +2,36 @@
 // velvet, the ring in the Storyteller's layout, the count while one is open, the result and the
 // plaque. The spectator window draws it from its own device's store, and a screen following a
 // shared town from what the relay sent (docs/model.md), so the two look the same and neither can
-// draw a fact the view left out.
+// draw a fact the view left out. A player's screen adds the Storyteller's reference sheet and
+// its own controls in the top right corner.
 import { useKeepAwake } from 'expo-keep-awake'
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import type { ViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import type { Translate } from '../../content'
+import type { Script, Translate } from '../../content'
 import type { SeatId } from '../../engine'
 import { BoardInteractionProvider } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
 import { Velvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
-import { boardGeometry, centrePanelWidth } from './boardGeometry'
+import type { SeatView } from './board'
+import { boardGeometry, centrePanelWidth, toolbarHeight } from './boardGeometry'
+import { referenceTabWidth } from './boardLayout'
 import { Clock } from './Clock'
 import { centreSpot, isFree, layoutPositions } from './freeLayout'
+import { ReferenceDrawer } from './ReferenceRail'
+import type { ReferenceTab } from './ReferenceRail'
 import { centreBoxes } from './ringLayout'
 import { SeatRing } from './SeatRing'
 import type { PublicVote } from './spectator'
 import type { TownView } from './town'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 
-// The Storyteller's corners hold controls; this view has none but the plaque.
+// The Storyteller's corners hold controls; the spectator window has none but the plaque.
 const noControl = { width: 0, height: 0 }
 const noSeats: readonly SeatId[] = []
 const noOrnaments = [] as const
@@ -41,7 +47,10 @@ export interface TownBoardProps {
   readonly timer?: ReactNode // the day's discussion timer, under the plaque
   readonly lit?: readonly SeatId[] // a player's own seat wears the ring
   readonly onTapSeat?: (seat: SeatId) => void // a player's screen: a tap opens their notes on that seat
-  readonly foot?: number // room kept at the foot, for a player's tabs
+  readonly toolbar?: ReactNode // a player's screen: its controls, in the Storyteller's top right corner
+  // A player's screen: the script for the Storyteller's reference sheet, and the seats whose
+  // characters it may name beside their rows, the ones turned up to this screen.
+  readonly reference?: { readonly script: Script; readonly seats: readonly SeatView[] } | undefined
 }
 
 export const TownBoard = (props: TownBoardProps) => (
@@ -50,19 +59,31 @@ export const TownBoard = (props: TownBoardProps) => (
   </BoardInteractionProvider>
 )
 
-const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, foot = 0 }: TownBoardProps) => {
+const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, toolbar, reference }: TownBoardProps) => {
   const insets = useSafeAreaInsets()
   const window = useLayoutViewport()
   const [clockHeight, setClockHeight] = useState(68)
+  const [toolbarSize, setToolbarSize] = useState({ width: 100, height: 52 })
   // A screen the table watches should not go dark mid-day.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true })
 
+  // The reference opens on the sheet it last showed, as the Storyteller's does.
+  const [tab, setTab] = useState<ReferenceTab | null>(null)
+  const lastTab = useRef<ReferenceTab>('characters')
+  useEffect(() => { if (tab) lastTab.current = tab }, [tab])
+  const openReference = useCallback(() => setTab(lastTab.current), [])
+  const closeReference = useCallback(() => setTab(null), [])
+  const [reservedWidth, setReservedWidth] = useState(referenceTabWidth)
+  const tableView = useRef<ViewInstance>(null)
+
   const { seats, vote, winner, status } = view
   const width = window.width - insets.left - insets.right
-  const height = Math.max(0, window.height - insets.top - insets.bottom - foot)
+  const height = Math.max(0, window.height - insets.top - insets.bottom)
   const landscape = window.width > window.height
-  const geometry = useMemo(() => boardGeometry({ width, height, landscape, live: false, reserved: 0, toolbar: noControl,
-    bluffs: noControl, clockHeight, seats: seats.length, strip: 0 }), [width, height, landscape, clockHeight, seats.length])
+  const reserved = reference ? reservedWidth : 0
+  const controls = toolbar ? toolbarSize : noControl
+  const geometry = useMemo(() => boardGeometry({ width, height, landscape, live: false, reserved, toolbar: controls,
+    bluffs: noControl, clockHeight, seats: seats.length, strip: 0 }), [width, height, landscape, reserved, controls, clockHeight, seats.length])
   const places = useMemo(() => seats.map(seat => seat.place), [seats])
   const free = isFree(places)
   const ring = useMemo(() => free ? { ...geometry.ring, positions: layoutPositions(geometry.ring, places, seatMetrics) } : geometry.ring,
@@ -76,6 +97,8 @@ const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, foot = 0 }: Tow
   const voteAt = vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
     : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined
   const alive = seats.filter(seat => !seat.dead).length
+  const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
+  const sheet = useMemo(() => (reference ? { ...reference, moment: `${view.night}:${status}` } : undefined), [reference, view.night, status])
   const statusLabel = status === 'over' ? t('board.over') : status === 'setup' ? t('board.setup')
     : t(status === 'day' ? 'board.day' : 'board.night', { n: view.night })
 
@@ -83,7 +106,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, foot = 0 }: Tow
     <PageEnter>
       <View style={[styles.root, { backgroundColor: palette.felt }]} accessibilityLabel={view.name}>
         <Velvet colour={view.colour} ornaments={noOrnaments} />
-        <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom + foot }]}>
+        <View ref={tableView} style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
           <View style={{ width: geometry.columnWidth, height }}>
             <View style={{ height: top }} />
             <View style={styles.ring}>
@@ -98,8 +121,16 @@ const Town = ({ view, t, clock, timer, lit = noSeats, onTapSeat, foot = 0 }: Tow
                 : { left: (geometry.columnWidth - voteWidth) / 2, bottom: space.md }} /> : null}
           </View>
         </View>
+        {toolbar ? <View onLayout={event => {
+          const { width: across, height: down } = event.nativeEvent.layout
+          setToolbarSize(before => (before.width === across && before.height === down ? before : { width: across, height: down }))
+        }} style={[styles.toolbar, { top: insets.top + space.md, right: insets.right + space.md }]}>{toolbar}</View> : null}
+        {sheet ? <ReferenceDrawer shown tab={tab} viewport={width} upright={!landscape} seatsRight={seatsRight} board={tableView} seatTapsAct
+          top={insets.top + toolbarHeight} right={insets.right} bottom={insets.bottom + space.sm}
+          height={window.height - insets.top - insets.bottom - toolbarHeight - space.sm} bottomClearance={clockHeight + space.md}
+          onTabChange={setTab} onOpen={openReference} onClose={closeReference} onReserve={setReservedWidth} town={sheet} /> : null}
         <View onLayout={event => setClockHeight(event.nativeEvent.layout.height)}
-          style={[styles.clock, { right: insets.right + space.md, bottom: insets.bottom + foot + space.md }]}>
+          style={[styles.clock, { right: insets.right + space.md, bottom: insets.bottom + space.md }]}>
           <Clock width={geometry.clockWidth} phase={statusLabel}
             phaseIcon={status === 'day' ? 'sun' : status === 'night' ? 'order' : 'setup'}
             aliveLabel={t('board.aliveCount', { alive, total: seats.length })}
@@ -137,7 +168,9 @@ const VoteCount = ({ vote, name, width, t, style }: {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   ring: { alignItems: 'center' },
-  clock: { position: 'absolute', zIndex: 2 },
+  // The plaque and the controls stay above an open reference, as on the Storyteller's board.
+  clock: { position: 'absolute', zIndex: 6 },
+  toolbar: { position: 'absolute', zIndex: 6 },
   vote: { position: 'absolute', zIndex: 2, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.md,
     backgroundColor: voteDock.surface, borderColor: voteDock.edge, borderWidth: 1, borderRadius: radius.control },
   voteTitle: { color: palette.text, textAlign: 'center' },

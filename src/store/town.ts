@@ -122,11 +122,11 @@ const seatKey = (code: string) => `botcgrimoire-town-seat:${code}`
 export const readHeldSeat = (code: string): string | null | undefined => read<string | null>(seatKey(code))
 export const writeHeldSeat = (code: string, seat: string | null | undefined) => write(seatKey(code), seat)
 
-// A player's own notes on the seats of one town: the character they think each one is and a few
-// words. They stay on the device and are never sent.
+// A player's own notes on the seats of one town: the character they think each one is and the
+// reminders they put by it, each as `character/reminder`. They stay on the device and are never sent.
 export interface SeatNote {
   readonly character?: string
-  readonly text?: string
+  readonly reminders?: readonly string[]
 }
 export type SeatNotes = Readonly<Record<string, SeatNote>>
 

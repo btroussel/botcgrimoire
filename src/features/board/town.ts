@@ -9,7 +9,7 @@ import type { Event, EventId, Grimoire, SeatId } from '../../engine'
 import type { DayTimer } from '../../store/dayTimer'
 import { remainingDayTime } from '../../store/dayTimer'
 import type { SeatNotes } from '../../store/town'
-import type { SeatView } from './board'
+import type { ChipView, SeatView } from './board'
 import type { PublicVote } from './spectator'
 import { openVote, spectatorSeats } from './spectator'
 
@@ -70,22 +70,26 @@ export const townView = ({ board, log, seats, revealed, ballot, name, colour, pl
 export const withOwnToken = (seats: readonly SeatView[], own: SeatView | undefined): readonly SeatView[] =>
   own ? seats.map(seat => (seat.id === own.id ? own : seat)) : seats
 
-// What a player writes on their own screen about a seat, the character they think it is and a
-// note, drawn over the town they follow. A face-down seat a player has guessed at shows the guess in grey, as a Traveller's art shows
-// without the side nobody knows, so it never reads as a token the Storyteller turned up. Their own
-// seat and any seat the Storyteller has turned up keep what they were told.
+// What a player keeps on their own screen about a seat, the character they think it is and the
+// reminders they put by it, drawn over the town they follow. A face-down seat a player has guessed
+// at shows the guess in grey, as a Traveller's art shows without the side nobody knows, so it never
+// reads as a token the Storyteller turned up. Their own seat and any seat the Storyteller has
+// turned up keep what they were told.
 export const withNotes = (seats: readonly SeatView[], notes: SeatNotes, mine: SeatId | undefined,
-  name: (id: CharacterId) => string): readonly SeatView[] => seats.map(seat => {
+  words: { readonly name: (id: CharacterId) => string; readonly reminder: (name: string) => string }): readonly SeatView[] => seats.map(seat => {
   const note = notes[seat.id]
   if (!note) return seat
   const guess = note.character && seat.id !== mine && seat.faceDown ? asCharacterId(note.character) : undefined
   const team = guess ? character(guess).team : undefined
-  const text = note.text?.trim()
+  const reminders = (note.reminders ?? []).flatMap((key): ChipView[] => {
+    const at = key.indexOf('/')
+    return at > 0 ? [{ key: `note/${key}`, label: words.reminder(key.slice(at + 1)), character: key.slice(0, at) }] : []
+  })
   return {
     ...seat,
-    ...(guess ? { character: guess, characterName: name(guess), faceDown: false, veiled: true,
+    ...(guess ? { character: guess, characterName: words.name(guess), faceDown: false, veiled: true,
       alignment: team === 'minion' || team === 'demon' ? 'evil' : 'good' } : {}),
-    ...(text ? { chips: [...seat.chips, { key: 'note', label: text }] } : {}),
+    ...(reminders.length > 0 ? { chips: [...seat.chips, ...reminders] } : {}),
   }
 })
 

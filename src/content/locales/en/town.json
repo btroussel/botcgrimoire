@@ -32,10 +32,8 @@
   "seatTaken": "Another screen holds {name}'s seat. The Storyteller can free it.",
   "justWatch": "Just watch",
   "you": "You: {name}",
-  "script": "Script",
-  "backToTown": "Back to the town",
   "notesFor": "Notes on {name}",
-  "noteLabel": "Note",
   "guessLead": "The character you think they are. Only this screen shows it.",
+  "remindersLead": "Reminders you put by this seat. Only this screen shows them.",
   "clearNotes": "Clear notes"
 }

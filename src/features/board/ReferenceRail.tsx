@@ -1,9 +1,9 @@
 import { createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Dispatch, HTMLAttributes, ReactNode, SetStateAction } from 'react'
+import type { Dispatch, HTMLAttributes, ReactNode, RefObject, SetStateAction } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import type { TextStyle } from 'react-native'
+import type { TextStyle, ViewInstance } from 'react-native'
 
-import type { CharacterId, NightMarker, Team } from '../../content'
+import type { CharacterId, NightMarker, Script, Team } from '../../content'
 import { asCharacterId, character, gameText, scriptName, scriptRules } from '../../content'
 import { useStore } from '../../store'
 import { jinxesAmong, listed, nightOrders, sheetTeams, teamLabels } from '../../store/scriptSheet'
@@ -11,8 +11,9 @@ import { AbilityText } from '../../ui/AbilityText'
 import { Art } from '../../ui/Art'
 import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
-import { referenceCompactWidth, referenceTabWidth } from './boardLayout'
-import { layerAbove, useFocusVisible } from '../../ui/focus'
+import type { SeatView } from './board'
+import { boardLayoutFor, referenceCompactWidth, referenceTabWidth } from './boardLayout'
+import { domElement, layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { nightInstruction } from './nightInstruction'
 import { PaperTexture } from '../../ui/PaperTexture'
@@ -21,6 +22,7 @@ import { RuleList } from '../../ui/scriptSheet/Rules'
 import { Segment } from './Segment'
 import { font, indexTab, palette, space, touch, type } from '../../ui/theme'
 import { nightEntries, recordedCharacters, seatCharacters } from './nightReference'
+import { useReferenceDrawer } from './useReferenceDrawer'
 
 export type ReferenceTab = 'characters' | 'first' | 'other'
 
@@ -34,6 +36,15 @@ export interface ReferenceRailProps {
   readonly dragHandlers: HTMLAttributes<HTMLDivElement>
   readonly onResizeKey: HTMLAttributes<HTMLDivElement>['onKeyDown']
   readonly bottomClearance: number // the status plaque floats over the paper's foot
+  readonly town?: ReferenceTown | undefined
+}
+
+// A shared town's sheet, on a screen with no grimoire: the script, the seats as that screen draws
+// them, and the moment of the game, which clears the nights' rows as the Storyteller's does.
+export interface ReferenceTown {
+  readonly script: Script
+  readonly seats: readonly SeatView[]
+  readonly moment: string
 }
 
 const tabKeys = {
@@ -245,8 +256,11 @@ const NightRow = memo(function NightRow({ layout, id: entry, label, character: i
 
 type Filter = 'inPlay' | 'all'
 
-export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, dragging, dragHandlers, onResizeKey, bottomClearance }: ReferenceRailProps) => {
-  const { board, t, settings } = useStore()
+export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, dragging, dragHandlers, onResizeKey, bottomClearance, town }: ReferenceRailProps) => {
+  const store = useStore()
+  const { t, settings } = store
+  // A shared town's screen cannot know what is in play, so its sheets list the whole script.
+  const board = town ? undefined : store.board
   const viewport = useWindowDimensions().width
   const phone = viewport <= 480
   const compactWidth = referenceCompactWidth(viewport)
@@ -321,45 +335,51 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
     }
   }, [])
 
-  const script = board?.script
+  const script = town ? town.script : board?.script
   const locale = settings.locale
   const text = useMemo(() => (open ? gameText(locale) : undefined), [open, locale])
   const list = useMemo(() => (open && script ? listed(script, locale) : []), [open, script, locale])
   const rules = useMemo(() => (open && script ? scriptRules(script) : []), [open, script])
   const recorded = useMemo(() => (open && board ? recordedCharacters(board) : new Set<CharacterId>()), [open, board])
-  const shownList = useMemo(() => filters.characters === 'all' ? list : list.filter(row => recorded.has(row.id)), [filters.characters, list, recorded])
+  const filter = (sheet: 'characters' | 'night'): Filter => (town ? 'all' : filters[sheet])
+  const characterFilter = filter('characters')
+  const nightFilter = filter('night')
+  const shownList = useMemo(() => characterFilter === 'all' ? list : list.filter(row => recorded.has(row.id)), [characterFilter, list, recorded])
   const jinxes = useMemo(() => (open && shownTab === 'characters' ? jinxesAmong(shownList, locale) : []), [open, shownTab, shownList, locale])
   const teams = useMemo(() => teamLabels(t), [t])
   const orders = useMemo(() => (open && shownTab !== 'characters' && script
     ? nightOrders(script, list, locale, marker => t(markerKeys[marker]))
     : { first: [], other: [] }), [open, shownTab, script, list, locale, t])
   const night = shownTab === 'other' ? 'other' : 'first'
-  const entries = useMemo(() => (open && shownTab !== 'characters' && board && text
-    ? nightEntries(board, night, orders, text, filters.night)
-    : []), [open, shownTab, board, night, orders, text, filters.night])
+  const entries = useMemo(() => (open && shownTab !== 'characters' && text
+    ? nightEntries(board, night, orders, text, nightFilter)
+    : []), [open, shownTab, board, night, orders, text, nightFilter])
   const seats = board?.seats
+  const townSeats = town?.seats
+  // Each row names the seats holding its character: on a shared town, the ones that screen shows.
   const playersByChar = useMemo(() => {
     const map = new Map<CharacterId, Player[]>()
-    if (!open || !seats) return map
-    for (const seat of seats) {
-      const player: Player = { id: seat.id, name: seat.name, alive: seat.alive }
-      for (const id of seatCharacters(seat)) {
-        const listForChar = map.get(id)
-        if (listForChar) listForChar.push(player)
-        else map.set(id, [player])
-      }
+    const add = (id: CharacterId, player: Player) => {
+      const listForChar = map.get(id)
+      if (listForChar) listForChar.push(player)
+      else map.set(id, [player])
+    }
+    if (!open) return map
+    for (const seat of seats ?? []) for (const id of seatCharacters(seat)) add(id, { id: seat.id, name: seat.name, alive: seat.alive })
+    for (const seat of townSeats ?? []) {
+      if (seat.character && !seat.faceDown) add(asCharacterId(seat.character), { id: seat.id, name: seat.name, alive: !seat.dead })
     }
     return map
-  }, [open, seats])
+  }, [open, seats, townSeats])
   const pick = useCallback((id: string) =>
     setPicked(previous => ({ ...previous, [shownTab]: previous[shownTab] === id ? undefined : id })), [shownTab])
   // A place in one night says nothing about the next, so a new phase clears the nights' rows.
-  const moment = board ? `${board.clock.night}:${board.clock.phase}` : ''
+  const moment = town ? town.moment : board ? `${board.clock.night}:${board.clock.phase}` : ''
   if (moment !== pickedIn) {
     setPickedIn(moment)
     setPicked(previous => ({ characters: previous.characters }))
   }
-  if (!board || !script) return null
+  if (!script) return null
 
   // Pull out a fixed sheet: only its visible portion changes, never its typesetting.
   const artSize = phone ? 36 : 42
@@ -427,14 +447,15 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
     <View style={[styles.paper, { width: maximumWidth }]}>
       <PaperTexture />
       {/* The filter reads as the sheet's heading on all three sheets, so its state is visible in
-          words and stays in place while the rows scroll. The open tab names the sheet. */}
-      <View style={styles.header}>
+          words and stays in place while the rows scroll. The open tab names the sheet. A shared
+          town has the whole script alone, so it has no filter. */}
+      {town ? null : <View style={styles.header}>
         <View style={[styles.filter, { width: headingWidth }]}>
           <Segment accessibilityLabel={t('board.referenceFilter')}
             value={filters[sheet]} onChange={value => setFilters(previous => ({ ...previous, [sheet]: value }))}
             options={[{ value: 'inPlay', label: t('board.referenceInPlay') }, { value: 'all', label: t('board.referenceAll') }]} />
         </View>
-      </View>
+      </View>}
       <ScrollView key={shownTab} style={styles.scroll} contentContainerStyle={[styles.content, { paddingBottom: bottomClearance }]} showsVerticalScrollIndicator={false}>
         {shownTab === 'characters' ? <>
           {sheetTeams.map(team => {
@@ -509,4 +530,80 @@ const styles = StyleSheet.create({
   jinxArt: { flexShrink: 0, flexDirection: 'row', gap: space.xs },
   crossed: { textDecorationLine: 'line-through', color: palette.inkMuted },
   emphasis: { fontFamily: font.body.bold },
+})
+
+interface ReferenceDrawerProps {
+  readonly shown: boolean
+  readonly tab: ReferenceTab | null
+  readonly viewport: number // the board's width inside the safe insets
+  readonly upright: boolean // a window no wider than it is tall, which docks the drawer sooner
+  readonly board: RefObject<ViewInstance | null> // the table: seats, ring and bluffs, under the drawer
+  readonly seatTapsAct: boolean // a seat tap only opens its menu: no vote, pick or arrangement is running
+  readonly seatsRight: number // the right edge of the rightmost token, in board coordinates
+  readonly top: number
+  readonly right: number
+  readonly bottom: number
+  readonly height: number
+  readonly bottomClearance: number
+  readonly onTabChange: (tab: ReferenceTab | null) => void
+  readonly onOpen: () => void
+  readonly onClose: () => void
+  readonly onReserve: (width: number) => void // the width the board gives up to the drawer
+  readonly town?: ReferenceTown | undefined
+}
+
+// The reference and its drawer. The width changes on every frame of a slide or a drag, so it
+// stays here, and the board hears only the width it gives up: below the docking minimum's width
+// that never changes, so the ring and the corners are left alone while the paper moves.
+export const ReferenceDrawer = memo(function ReferenceDrawer({ shown, tab, viewport, upright, seatsRight, board, seatTapsAct, top, right, bottom, height,
+  bottomClearance, onTabChange, onOpen, onClose, onReserve, town }: ReferenceDrawerProps) {
+  const drawer = useReferenceDrawer(tab !== null, viewport, upright, onOpen, onClose, onReserve)
+  const { referenceWidth } = boardLayoutFor(viewport, drawer.width, upright)
+  const overlapsSeats = seatsRight > viewport - referenceWidth
+  // While the paper covers seats, a tap on the board closes it. A plain tap on a seat, the reason
+  // to reach past the paper, also opens that seat's menu, so it is not spent on the drawer. Any
+  // other tap only closes it: a reminder, a gap, a panel's button or a seat while a vote, a pick,
+  // the arrangement or another seat's menu is open would record an edit, and a tap meant to put
+  // the paper away must not. The click is heard on the way down, since a pressable stops its
+  // bubbling, and the drawer closes after its dispatch, so the seat cannot move under the finger
+  // first. A pan, a pinch or a dragged reminder ends far from where it began and leaves it open.
+  const closing = shown && tab !== null && !drawer.dragging && overlapsSeats
+  useEffect(() => {
+    if (!closing) return
+    let pending: ReturnType<typeof setTimeout> | undefined
+    let down = { x: 0, y: 0 }
+    const press = (event: PointerEvent) => { down = { x: event.clientX, y: event.clientY } }
+    const close = (event: MouseEvent) => {
+      const table = domElement(board.current)
+      const target = event.target as Element
+      if (!table?.contains(target)) return
+      // A keyboard or assistive click has no pointer, so it is never a drag.
+      if (event.detail > 0 && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 10) return
+      // An open seat menu is a window of its own, so its rows act as ever.
+      const acts = !!target.closest('[data-layer]') || (seatTapsAct && !!target.closest('[data-seat-context-target]')
+        && !target.closest('[data-chip]') && !table.querySelector('[role="group"][data-layer]'))
+      if (!acts) { event.stopPropagation(); event.preventDefault() }
+      pending = setTimeout(onClose, 0)
+    }
+    document.addEventListener('pointerdown', press, true)
+    document.addEventListener('click', close, true)
+    return () => {
+      document.removeEventListener('pointerdown', press, true)
+      document.removeEventListener('click', close, true)
+      clearTimeout(pending)
+    }
+  }, [closing, seatTapsAct, board, onClose])
+  if (!shown) return null
+  return <>
+    <View style={[drawerStyles.rail, { top, right, zIndex: 5, bottom }]}>
+      <ReferenceRail tab={tab} width={referenceWidth} bottomClearance={bottomClearance} town={town}
+        height={height} maximumWidth={drawer.maximum}
+        dragging={drawer.dragging} dragHandlers={drawer.handlers} onResizeKey={drawer.keyboard}
+        onTabChange={onTabChange} />
+    </View>
+  </>
+})
+
+const drawerStyles = StyleSheet.create({
+  rail: { position: 'absolute' },
 })

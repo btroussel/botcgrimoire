@@ -31,10 +31,8 @@
   "seatTaken": "다른 화면이 {name}의 자리를 가지고 있습니다. 이야기꾼이 비울 수 있습니다.",
   "justWatch": "관전만 하기",
   "you": "나: {name}",
-  "script": "스크립트",
-  "backToTown": "마을로 돌아가기",
   "notesFor": "{name} 메모",
-  "noteLabel": "메모",
   "guessLead": "그 사람이라고 생각하는 캐릭터. 이 화면에만 표시됩니다.",
+  "remindersLead": "이 자리에 놓는 기록 토큰입니다. 이 화면에만 보입니다.",
   "clearNotes": "메모 지우기"
 }

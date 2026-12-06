@@ -56,14 +56,17 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
 
-  // A note and a guess on another seat: drawn on the player's screen alone.
+  // A guess and a reminder on another seat: drawn on the player's screen alone.
   await seat(player, 2).click()
   const notes = player.getByRole('dialog', { name: 'Notes on Seat 3' })
   await expect(notes).toBeVisible()
-  await notes.getByRole('textbox', { name: 'Note' }).fill('Too quiet')
   await button(notes, 'Imp').click()
   await expect(notes).toHaveCount(0)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)
+  await seat(player, 2).click()
+  await button(notes, 'Poisoned, Poisoner').click()
+  await expect(notes).toHaveCount(0)
+  await expect(seats(player).nth(2).getByLabel('Poisoned', { exact: true })).toBeVisible()
   expect(await seatLabels(page)).toEqual(dealt)
 
   // The game moves on and the town follows, a death read out with the day.
@@ -78,17 +81,20 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect(player.getByText('Day 1', { exact: true })).toBeVisible()
   await expect.poll(() => seatLabels(player).then(labels => labels[3])).toBe('Seat 4, Dead')
 
-  // The script is on the player's screen too.
-  await button(player, 'Script').click()
+  // The Storyteller's reference is on the player's screen too, with the whole script and no filter.
+  await button(player, 'Characters').click()
   await expect(player.getByText('Washerwoman').first()).toBeVisible()
-  await button(player, 'Back to the town').click()
+  await expect(player.getByRole('radio', { name: 'In play', exact: true })).toHaveCount(0)
+  await button(player, 'Characters').click()
   await expect(seats(player)).toHaveCount(7)
 
   // A reload sits the player back down with their notes, and asks nothing.
   await reload(player)
   await expect.poll(() => seatLabels(player).then(labels => labels[1])).toMatch(/^Seat 2, ./)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)
+  await expect(seats(player).nth(2).getByLabel('Poisoned', { exact: true })).toBeVisible()
   await expect(player.getByRole('dialog', { name: 'Choose your seat' })).toHaveCount(0)
+  await expect(button(player, 'You: Seat 2')).toBeVisible()
 
   // Stopping ends the town on every screen, and its code with it.
   await button(page, 'More').click()
