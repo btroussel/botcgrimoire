@@ -346,7 +346,8 @@ const Keyboards = ({ up, labels, onUp }: { readonly up: Up; readonly labels: Car
               }}
               onFocus={() => setFocused(on)} onBlur={() => setFocused(undefined)} style={hiddenRadio} />
             <Icon name={icon} color={checked ? palette.accent : palette.text} />
-            <Text aria-hidden numberOfLines={1} style={[type.text.strong, { color: checked ? palette.accent : palette.text }]}>{label}</Text>
+            {/* The press goes through the word to the label, as it does through the glyph. */}
+            <Text aria-hidden numberOfLines={1} style={[type.text.strong, { color: checked ? palette.accent : palette.text, pointerEvents: 'none' }]}>{label}</Text>
           </label>
         )
       })}
