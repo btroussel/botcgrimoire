@@ -25,9 +25,9 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
   downloads.
 - Browser: `npm run test:browser` drives Chromium through the real export, one case per risk the
   other checks can't reach: offline use, a full game to Replay, phone layout and keyboard, long
-  translated labels, scripts across devices, two windows on one game, a town shared with another
-  browser through the relay, what a printed sheet shows. The test server runs the export and the
-  relay as production does; `npm start` has no relay, so to try sharing by hand, build and run
+  translated labels, scripts across devices by a link the site keeps and by one that carries the
+  script, two windows on one game, a town shared with another browser through the relay, what a
+  printed sheet shows. The test server runs the export and the Worker as production does; `npm start` has no relay, so to try sharing by hand, build and run
   `npx wrangler dev`.
   Each page waits for React to hydrate first ([UI](ui.md#the-device)), or a check could pass on the
   static export instead of the app.
@@ -52,8 +52,8 @@ an API minimatch 11 kept. Drop the entry once Expo's own range allows a fixed mi
 ## Deploy
 
 A push to `main` runs the same checks, then `wrangler deploy` uploads the export to Cloudflare,
-with the shared town's relay: a Worker that answers `/api/*` alone and a Durable Object class,
-which the free plan allows. The
+with the Worker that answers `/api/*` alone: the shared town's relay and the short script
+links, each a Durable Object class, and two rate limits, all of which the free plan allows. The
 deploy runs on the same machine as `npm ci`, so an install script could tamper with wrangler while
 the Cloudflare token is around: treat a change to the dependencies or the lockfile as one that
 could deploy. The deploy step names this repository, so a fork runs the checks but never deploys,

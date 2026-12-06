@@ -48,9 +48,10 @@ for new edits.
 ## One offline device
 
 A game needs no account, server or network, and a future account stays optional for play. The
-Storyteller is the only user: the event audience field is metadata, not access control. Sharing
-the town is the one use of the network, and it is optional and one way: the Storyteller's device
-sends, other screens follow, and the game never waits on it.
+Storyteller is the only user: the event audience field is metadata, not access control. Two
+things use the network, each only when asked and neither one a game waits on. Sharing the town
+is one way: the Storyteller's device sends and other screens follow. A script's short link keeps
+a custom script on the site for whoever has its code.
 
 ## The spectator view
 
@@ -115,6 +116,37 @@ not see, and a screen that only receives has nothing hidden to read.
   player set down stays until the Storyteller changes that same thing.
 - A clock in a view is a reading when it was made, and the relay adds how long ago that was, so
   another device's clock never has to agree with the Storyteller's.
+
+## Short script links
+
+Sharing a custom script creates a short link: the device deposits the script file on the site,
+and whoever has the link or its eight-character code reads it back, images included. It is the
+one thing a person chooses to store on the site, so the Share window says so before the button
+that does it, and nothing is deposited by opening the window.
+
+- What is deposited is the script file as Export writes it: its name, author, characters and
+  rules, and the images embedded in it. An official character is its id alone in a file
+  ([Content](content.md#script-data)), so no official text or art is ever deposited. Nothing
+  about the device or the person goes with it, and there is no account.
+- The site keeps it in one Cloudflare Durable Object, served from the app's own origin. Embedded
+  images are set aside as bytes under their SHA-256, each kept once however many scripts use it,
+  and put back when the script is read. The Worker checks a deposit is a script file, keeps
+  only PNG, JPEG and WebP images, told by their first bytes, and holds a deposit, its text, each
+  image and a day's total to fixed sizes ([Store](store.md#script-links)).
+- A link is unlisted: nothing on the site lists or searches scripts, and a code is one of about
+  a million million, so a script is found only by someone who was given its link. Anyone who has
+  it can read the script, so the window says that too.
+- A deposit is a copy as the script stood. Editing the script afterwards does not change what
+  the link gives; sharing the edited script creates another link.
+- The deposit answers with a key that the device keeps. That key deletes the script, from the
+  Share window, at once and for everyone. A script nobody opens for 90 days is forgotten, and
+  each opening starts the wait again.
+- The host counts how often one address deposits or reads in a minute and turns away more.
+  Nothing about the caller is stored.
+
+Without a connection the window falls back on the link that carries the whole script in its
+address ([Store](store.md#script-links)), which deposits nothing and was the only link before
+the site kept any. Links of that kind already sent keep opening.
 
 ## Boundaries
 

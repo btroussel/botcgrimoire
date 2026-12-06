@@ -175,10 +175,32 @@ holds.
 
 ## Script links
 
-A share link is `/scripts#script=` followed by the script file as compact JSON, raw deflate and
-base64url. Browsers never send the fragment to the host, so the host learns nothing and the link
-opens offline. Reading also accepts the official Script Tool's links, and runs the same checks as
-an imported file. A link that inflates past a size cap is refused.
+There are two kinds, and Import reads both.
 
-Links leave out embedded `data:` images, a homebrew character's icon or the script's logo, which
-are too long for a chat message or a QR code. Art given as a web address stays.
+A short link is `/scripts#s=` followed by an eight-character code, in the town's alphabet with no
+0, O, 1, I or L. The code alone, typed in any case with or without spaces, reads the same. The
+script file it names is kept by the site ([Model](model.md#short-script-links)): `POST
+/api/scripts` deposits the file and answers a code, a deletion key and when the script would be
+forgotten; `GET /api/scripts/<code>` gives the file back, `HEAD` says whether it is still kept,
+and `DELETE` with the key removes it. The page itself is the scripts page, so it opens offline
+like any other and only the script waits on the network. A deposit is refused past 3 MB in all,
+256 kB of text once its images are set aside, 500 kB for one image, 120 different images or 250
+items. `src/store/scriptShareProtocol.ts` holds these for the app and the Worker alike.
+
+A device keeps the links it made in `localStorage` under `botcgrimoire-script-links`: for each
+its code, its key, when it would be forgotten, the script's name and a fingerprint of the file.
+The Share window finds a script's link by that fingerprint, so an edited script has none yet,
+and the link made before the edit is offered for deletion beside it. Once a link's 90 days are
+up the device asks the site whether it lives on, which it does if anyone opened it since.
+Clearing the site's data loses the keys, and the links then last until nobody opens them for 90
+days.
+
+A carried link is `/scripts#script=` followed by the script file as compact JSON, raw deflate
+and base64url. Browsers never send the fragment to the host, so the host learns nothing and the
+link opens offline. It is what Share gives when there is no connection to create a short link.
+Reading also accepts the official Script Tool's links, and runs the same checks as an imported
+file. A link that inflates past a size cap is refused.
+
+Carried links leave out embedded `data:` images, a homebrew character's icon or the script's
+logo, which are too long for a chat message or a QR code. Art given as a web address stays. A
+short link keeps them.

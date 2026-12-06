@@ -230,6 +230,36 @@ describe('importText', () => {
     expect(await importLink(`  ${text}\n`)).toEqual(importText(text))
     expect(await importLink('not a script')).toBe('none')
   })
+
+  test('a short link or its code alone reads the file the site keeps, and says why when it cannot', async () => {
+    const text = JSON.stringify([{ id: '_meta', name: 'Mine' }, 'imp', 'chef', 'spy', 'butler', 'monk'])
+    const asked: string[] = []
+    const site = (answer: Response | Error) => vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url)
+      if (answer instanceof Error) throw answer
+      return answer.clone()
+    })
+    try {
+      site(new Response(text))
+      expect(await importLink('https://botcgrimoire.com/scripts#s=K7M2XQ9R')).toEqual(importText(text))
+      expect(await importLink(' k7m2 xq9r ')).toEqual(importText(text))
+      expect(asked).toEqual(['/api/scripts/K7M2XQ9R', '/api/scripts/K7M2XQ9R'])
+      site(new Response(null, { status: 404 }))
+      expect(await importLink('K7M2XQ9R')).toBe('gone')
+      site(new TypeError('offline'))
+      expect(await importLink('K7M2XQ9R')).toBe('offline')
+      site(new Response(null, { status: 500 }))
+      expect(await importLink('K7M2XQ9R')).toBe('failed')
+      site(new Response('not a script'))
+      expect(await importLink('K7M2XQ9R')).toEqual({ errors: ['not JSON'] })
+      // Neither a link that carries its script nor plain words ask the site anything.
+      asked.length = 0
+      expect(await importLink('seven words that are not a code')).toBe('none')
+      expect(asked).toEqual([])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 test('fileName is the slug of the name', () => {

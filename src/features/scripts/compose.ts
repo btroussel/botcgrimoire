@@ -5,7 +5,9 @@
 import type { CharacterId, CustomScript, CustomScriptItem, Homebrew, Locale, ScriptId, ScriptMeta, Team } from '../../content'
 import { asCharacterId, characters, parseScript, scriptHomebrew, scriptMeta } from '../../content'
 import type { SavedScript, SavedScriptId } from '../../store'
-import { linkedScriptText } from '../../store/scriptLink'
+import { linkedScriptText, linkKey } from '../../store/scriptLink'
+import { fetchSharedScript } from '../../store/scriptShare'
+import { shortLinkCode } from '../../store/scriptShareProtocol'
 import type { Listed } from '../../store/scriptSheet'
 import { everyCharacter, listed, listHomebrew, sheetTeams } from '../../store/scriptSheet'
 
@@ -176,9 +178,18 @@ export const importText = (text: string): Imported => {
 
 // A shared link, read like a picked file once it gives up the file, or the file's own text pasted
 // from a chat. A link with no script in it and one cut short in a chat app are told apart, since
-// the second is worth asking for again.
-export const importLink = async (link: string): Promise<Imported | 'none' | 'broken'> => {
+// the second is worth asking for again. A short link, or its code typed alone, names a file the
+// site keeps, the one read that needs the network: its code may name nothing (any more), the
+// device may be offline, or the site may not answer.
+export type Unread = 'none' | 'broken' | 'gone' | 'offline' | 'failed'
+
+export const importLink = async (link: string): Promise<Imported | Unread> => {
   if (link.trim().startsWith('[')) return importText(link.trim())
+  const code = link.includes(linkKey) ? undefined : shortLinkCode(link)
+  if (code !== undefined) {
+    const kept = await fetchSharedScript(code)
+    return typeof kept === 'string' ? kept : importText(kept.file)
+  }
   let text: string | undefined
   try {
     text = await linkedScriptText(link)
