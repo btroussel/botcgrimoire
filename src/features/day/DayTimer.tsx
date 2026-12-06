@@ -1,5 +1,5 @@
 import { useIsFocused } from 'expo-router'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { useStore } from '../../store'
@@ -8,6 +8,7 @@ import type { DayTimer } from '../../store/dayTimer'
 import { dayTimerOf } from '../../store/session'
 import { IconButton } from '../../ui/Button'
 import { formatElapsed } from '../../ui/elapsed'
+import { freeKey, letter } from '../../ui/keys'
 import { Icon } from '../../ui/icons'
 import { PanelVisibilityContext } from '../../ui/Panel'
 import { boardBlock, palette, radius, space, tabular, type } from '../../ui/theme'
@@ -44,12 +45,33 @@ const useRemaining = (timer: DayTimer | undefined, active: boolean) => {
   return timer ? remainingDayTime(timer, now) : 0
 }
 
+// T starts or pauses the day's timer, from wherever the board's focus is (the board lists it in
+// its keyboard help). The summary is on the plaque all day, so the key works with the day's
+// window closed too.
+const timerKey = 't'
+
 export const DayTimerSummary = () => {
-  const { board, session, t } = useStore()
+  const { board, session, t, updateDayTimer } = useStore()
   const focused = useIsFocused()
   const timer = session?.game.dayTimer
   const visible = !!timer && board?.clock.phase === 'day' && session?.lookingAt === undefined
   const remaining = useRemaining(timer, focused && visible)
+  // Before its first start the day's timer is the default one, which is not saved yet.
+  const keyTimer = session && board?.clock.phase === 'day' && session.lookingAt === undefined ? dayTimerOf(session) : undefined
+  const latest = useRef({ timer: keyTimer, on: false, updateDayTimer })
+  useLayoutEffect(() => { latest.current = { timer: keyTimer, on: focused && !!keyTimer, updateDayTimer } })
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      const { timer: now, on, updateDayTimer: update } = latest.current
+      if (!on || !now || letter(event) !== timerKey || !freeKey(event)) return
+      const left = remainingDayTime(now, Date.now())
+      if (left === 0) return
+      event.preventDefault()
+      update(now.deadline !== undefined ? 'pause' : 'start')
+    }
+    document.addEventListener('keydown', press)
+    return () => document.removeEventListener('keydown', press)
+  }, [])
   if (!visible) return null
   const time = formatElapsed(Math.ceil(remaining / 1000) * 1000)
   const paused = timer.deadline === undefined && remaining > 0

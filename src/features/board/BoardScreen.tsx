@@ -1,7 +1,7 @@
 // References reserve board width only when there is room for both. On smaller screens
 // the paper overlays the board, without shrinking the seating circle to an unusable strip.
 import type { ComponentType, ReactNode } from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { ViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -27,6 +27,8 @@ import { Token } from '../../ui/Token'
 import { Velvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
 import { useWakeLock } from '../../ui/wakeLock'
+import { digit, freeKey, letter } from '../../ui/keys'
+import { ShortcutHelp } from '../../ui/ShortcutHelp'
 import { looseChoices } from './board'
 import { BluffPicker, BoardBluffs } from './BoardBluffs'
 import { evilLearnsTeam } from './nightReference'
@@ -57,6 +59,7 @@ import type { GameId } from '../../store'
 import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
+import { boardKeys, referenceDigits, shortcutGroups } from './shortcuts'
 
 export interface BoardHistoryProps {
   readonly visible: boolean
@@ -148,6 +151,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // which changes on screens wide enough to yield space; on a narrower one the board never redraws.
   const [reservedWidth, setReservedWidth] = useState(referenceTabWidth)
   const [confirmHome, setConfirmHome] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [endOpen, setEndOpen] = useState(false)
   const [reminderTarget, setReminderTarget] = useState<SeatId | undefined>(undefined)
   const closeReminder = useCallback(() => setReminderTarget(undefined), [])
@@ -316,6 +320,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // written or typed in tokens on it.
   const { showCard } = interaction
   const openShow = useCallback(() => showCard({ words: '', characters: [] }), [showCard])
+  const openHelp = useCallback(() => setHelpOpen(true), [])
   const openLoose = useCallback(() => setLooseOpen(true), [])
   const openHistory = useCallback(() => setHistoryOpen(true), [])
   const openEnd = useCallback(() => setEndOpen(true), [])
@@ -343,6 +348,41 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const stopArranging = useCallback(() => setArranging(false), [])
   const updateTurnSize = useCallback((size: Size) =>
     setTurnSize(previous => previous && previous.width === size.width && previous.height === size.height ? previous : size), [])
+
+  // The board's own keys: ? for the help, digits for the reference's tabs, S for the eye's card
+  // and B for the bluffs. The toolbar, the plaque, the ring, the timer and the vote listen for
+  // theirs. Handlers read the latest board when a key arrives, so they are added once.
+  const latestKeys = useRef({ helpOpen, live, over, hasCenterPanel, openShow, openBluffs, changeReference, referenceTab, bluffs: false })
+  useLayoutEffect(() => {
+    latestKeys.current = { helpOpen, live, over, hasCenterPanel, openShow, openBluffs, changeReference, referenceTab,
+      bluffs: !!b.board && (evilLearnsTeam(b.board) || (b.view?.bluffs.length ?? 0) > 0) }
+  })
+  useEffect(() => {
+    const press = (event: KeyboardEvent) => {
+      const k = latestKeys.current
+      if (event.key === boardKeys.help) {
+        if (!freeKey(event, { underLayer: true })) return
+        if (!k.helpOpen && layerAbove()) return
+        event.preventDefault()
+        setHelpOpen(!k.helpOpen)
+        return
+      }
+      if (!k.live || !freeKey(event)) return
+      const d = digit(event)
+      const tab = d === undefined ? undefined : referenceDigits[d - 1]
+      if (tab && !k.hasCenterPanel) {
+        event.preventDefault()
+        k.changeReference(k.referenceTab === tab ? null : tab)
+        return
+      }
+      const key = letter(event)
+      if (key === boardKeys.show && !k.over) { event.preventDefault(); k.openShow() }
+      else if (key === boardKeys.bluffs && k.bluffs) { event.preventDefault(); k.openBluffs(false) }
+    }
+    document.addEventListener('keydown', press)
+    return () => document.removeEventListener('keydown', press)
+  }, [])
+  const mac = useMemo(() => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), [])
 
   // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
   // on screen and active, and release it once the game ends, enters replay or loses focus.
@@ -423,6 +463,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     arranging={arranging} onArrange={toggleArrange}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
+    onShortcuts={openHelp}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
     onShareTown={live ? openShare : undefined} sharing={shared}
@@ -610,6 +651,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           }}
           onCancel={() => setConfirmHome(false)}
         />
+        <ShortcutHelp visible={helpOpen} title={t('board.shortcutsTitle')} groups={shortcutGroups(t, mac)}
+          onClose={() => setHelpOpen(false)} closeLabel={t('common.close')} orLabel={t('board.keyOr')} />
         {interaction.card ? <BoardCard spec={interaction.card} bluffs={view.bluffs} onBluffs={() => openBluffs(true)} /> : null}
       </View>
     </PageEnter>

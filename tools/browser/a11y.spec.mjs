@@ -80,4 +80,8 @@ test('the board passes axe from setup to a vote', async ({ page }) => {
   await seat(page, 2).tap()
   await expect(page.getByRole('region', { name: 'Seat 1 nominates Seat 3' })).toBeVisible()
   await audit(page, 'a vote')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('?')
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible()
+  await audit(page, 'the keyboard help')
 })

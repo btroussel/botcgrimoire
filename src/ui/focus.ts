@@ -16,7 +16,7 @@ const install = () => {
     listeners.forEach((l) => l(on))
   }
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') set(true)
+    if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ' || e.key === '[' || e.key === ']') set(true)
   })
   window.addEventListener('pointerdown', () => set(false))
 }

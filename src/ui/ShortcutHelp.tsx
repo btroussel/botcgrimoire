@@ -3,7 +3,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 
 import { Sheet } from './Sheet'
-import { border, palette, radius, space, type } from './theme'
+import { border, focusRing, palette, radius, space, type } from './theme'
 
 export interface ShortcutRow {
   readonly keys: readonly (readonly string[])[] // alternatives, each a chord: [['Ctrl', 'Z'], ['⌘', 'Z']]
@@ -25,7 +25,12 @@ export const ShortcutHelp = ({ visible, title, groups, onClose, closeLabel, orLa
   readonly orLabel: string
 }) => (
   <Sheet visible={visible} title={title} onClose={onClose} closeLabel={closeLabel} width={720}>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: `${space.lg}px ${space.xl}px` }}>
+    {/* Taking the focus, the list scrolls with the arrow keys where it runs past a short window. */}
+    <style href="grimoire-shortcut-help" precedence="default">{`
+      .grimoire-shortcut-help:focus { outline: none; }
+      .grimoire-shortcut-help:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; border-radius: ${radius.control}px; }
+    `}</style>
+    <div tabIndex={0} role="group" aria-label={title} className="grimoire-shortcut-help" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: `${space.lg}px ${space.xl}px` }}>
       {groups.map(group => (
         <View key={group.title} style={styles.group}>
           <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, styles.heading]}>{group.title}</Text>
