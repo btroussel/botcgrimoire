@@ -1,6 +1,5 @@
 {
   "share": "共享小镇",
-  "codeLead": "扫描，或在 {address} 输入此代码。",
   "codeLabel": "小镇代码 {code}",
   "qrLabel": "打开小镇的二维码",
   "openWindow": "打开窗口",

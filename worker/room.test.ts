@@ -1,3 +1,4 @@
+import { townLimits } from '../src/store/townProtocol'
 import type { Attachment, Room, RoomSocket } from './room'
 import { departed, expire, idleLifetime, receive } from './room'
 
@@ -135,6 +136,15 @@ describe('shared town relay', () => {
     await send(room, ana, { t: 'leave' })
     expect(store.get('claims')).toEqual({ s1: 'ana-key' })
     expect(ana.attachment).toEqual({ role: 'viewer', seat: 's1', key: 'ana-key' })
+  })
+
+  it('holds no more seats than a town could have', async () => {
+    const { room, connect, store } = await hosted()
+    const screen = connect()
+    await send(room, screen, { t: 'watch' })
+    for (let i = 0; i < townLimits.claims + 5; i++) await send(room, screen, { t: 'claim', seat: `invented-${i}`, key: `key-${i}` })
+    expect(Object.keys(store.get('claims') as object)).toHaveLength(townLimits.claims)
+    expect(screen.last('taken')).toEqual({ t: 'taken', seat: `invented-${townLimits.claims + 4}` })
   })
 
   it('tells every screen which seats are held, a late one included', async () => {

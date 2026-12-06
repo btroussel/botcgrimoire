@@ -1,6 +1,5 @@
 {
   "share": "町を共有",
-  "codeLead": "読み取るか、{address} でこのコードを入力してください。",
   "codeLabel": "町のコード {code}",
   "qrLabel": "町を開くQRコード",
   "openWindow": "ウィンドウを開く",

@@ -1,6 +1,5 @@
 {
   "share": "Comparteix el poble",
-  "codeLead": "Escaneja-ho, o escriu aquest codi a {address}.",
   "codeLabel": "Codi del poble {code}",
   "qrLabel": "Codi QR que obre el poble",
   "openWindow": "Obre una finestra",

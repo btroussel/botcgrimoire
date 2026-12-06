@@ -1,6 +1,5 @@
 {
   "share": "Dorf teilen",
-  "codeLead": "Scanne ihn oder gib diesen Code auf {address} ein.",
   "codeLabel": "Dorfcode {code}",
   "qrLabel": "QR-Code, der das Dorf öffnet",
   "openWindow": "Fenster öffnen",

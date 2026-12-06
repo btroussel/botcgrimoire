@@ -1,6 +1,5 @@
 {
   "share": "Del landsbyen",
-  "codeLead": "Skann den, eller skriv inn denne koden på {address}.",
   "codeLabel": "Landsbykode {code}",
   "qrLabel": "QR-kode som åpner landsbyen",
   "openWindow": "Åpne et vindu",

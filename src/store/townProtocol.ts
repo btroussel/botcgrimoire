@@ -69,6 +69,7 @@ export const townLimits = {
   seat: 40, // characters in a seat id
   name: 40, // characters in the name a player types
   key: 64, // characters in a secret or a player's key
+  claims: 64, // seats held at once in one town, well past the largest board
   message: 4_000_000, // characters in one message, a custom script with its own art included
 } as const
 

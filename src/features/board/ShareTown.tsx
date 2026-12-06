@@ -222,7 +222,6 @@ export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
     <Sheet visible={visible} title={t('town.share')} onClose={close} closeLabel={t('common.close')}>
       {/* Stopping closes the window, so it is empty only while it fades. */}
       {!town ? null : <>
-        <Text style={[type.text.body, styles.centred, { color: p.ink }]}>{t('town.codeLead', { address: isWeb ? `${window.location.host}/town` : '/town' })}</Text>
         <Text accessibilityLabel={t('town.codeLabel', { code: town.code.split('').join(' ') })}
           selectable style={[styles.code, tabular, { color: p.ink }]}>{town.code}</Text>
         {visible && link ? <Suspense fallback={null}>

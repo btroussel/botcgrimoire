@@ -113,6 +113,8 @@ not see, and a screen that only receives has nothing hidden to read.
   and whether each screen is connected, and every screen is told which seats are held, which is
   no secret, so it offers only the free ones. A device that forgets its key is a new device: it
   can claim a seat still free, and the player whose seat that is finds it taken and says so.
+  The relay never reads the town, so it cannot tell a real seat from an invented one: it holds
+  at most 64 seats a town, so a screen that invents them cannot fill the room.
 - One thing comes back: the name a player may type as they take a seat. The relay keeps it for
   that seat until the Storyteller's device, with the board at the present, records it as an
   ordinary rename and says so, which the Storyteller can change or undo like their own. Nothing

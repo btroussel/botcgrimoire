@@ -1,6 +1,5 @@
 {
   "share": "Partager le village",
-  "codeLead": "Scannez, ou tapez ce code sur {address}.",
   "codeLabel": "Code du village {code}",
   "qrLabel": "QR code qui ouvre le village",
   "openWindow": "Ouvrir une fenêtre",

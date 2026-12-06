@@ -160,7 +160,9 @@ const fromViewer = async (room: Room, socket: RoomSocket, message: ViewerMessage
       const sits = Object.keys(claims).find(seat => claims[seat] === message.key)
       const seat = sits ?? message.seat
       if (sits === undefined) {
-        if (claims[seat] !== undefined) { say(socket, { t: 'taken', seat }); return }
+        // The relay never reads the town, so it cannot tell a real seat from an invented one: a
+        // cap keeps a screen that invents them from filling the room.
+        if (claims[seat] !== undefined || Object.keys(claims).length >= townLimits.claims) { say(socket, { t: 'taken', seat }); return }
         const next = { ...claims, [seat]: message.key }
         await room.storage.put('claims', next)
         // The name typed with a seat just taken waits here for the Storyteller's device.

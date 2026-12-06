@@ -1,6 +1,5 @@
 {
   "share": "Dela byn",
-  "codeLead": "Skanna den, eller skriv in den här koden på {address}.",
   "codeLabel": "Bykod {code}",
   "qrLabel": "QR-kod som öppnar byn",
   "openWindow": "Öppna ett fönster",

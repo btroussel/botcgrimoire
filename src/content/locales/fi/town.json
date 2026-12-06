@@ -1,6 +1,5 @@
 {
   "share": "Jaa kylä",
-  "codeLead": "Skannaa se tai kirjoita tämä koodi osoitteessa {address}.",
   "codeLabel": "Kylän koodi {code}",
   "qrLabel": "QR-koodi, joka avaa kylän",
   "openWindow": "Avaa ikkuna",

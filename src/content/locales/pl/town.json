@@ -1,6 +1,5 @@
 {
   "share": "Udostępnij miasteczko",
-  "codeLead": "Zeskanuj albo wpisz ten kod na {address}.",
   "codeLabel": "Kod miasteczka {code}",
   "qrLabel": "Kod QR otwierający miasteczko",
   "openWindow": "Otwórz okno",

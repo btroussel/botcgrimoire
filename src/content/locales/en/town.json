@@ -1,6 +1,5 @@
 {
   "share": "Share the town",
-  "codeLead": "Scan it, or type this code at {address}.",
   "codeLabel": "Town code {code}",
   "qrLabel": "QR code that opens the town",
   "openWindow": "Open a window",

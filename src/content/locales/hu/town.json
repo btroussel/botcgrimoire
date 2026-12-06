@@ -1,6 +1,5 @@
 {
   "share": "Falu megosztása",
-  "codeLead": "Olvasd be, vagy írd be ezt a kódot itt: {address}.",
   "codeLabel": "Falukód {code}",
   "qrLabel": "QR-kód, amely megnyitja a falut",
   "openWindow": "Ablak megnyitása",

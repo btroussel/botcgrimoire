@@ -1,6 +1,5 @@
 {
   "share": "Compartir el pueblo",
-  "codeLead": "Escanéalo, o escribe este código en {address}.",
   "codeLabel": "Código del pueblo {code}",
   "qrLabel": "Código QR que abre el pueblo",
   "openWindow": "Abrir una ventana",
