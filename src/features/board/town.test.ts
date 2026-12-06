@@ -21,7 +21,7 @@ const ended = { kind: 'endGame', winner: 'good' } as Payload
 const timer = { durationMs: 300_000, remainingMs: 120_000, pauseOnNomination: false, nominationPaused: false }
 
 const input = (built: ReturnType<ReturnType<typeof table>['build']>, extra: Partial<TownInput> = {}): TownInput => ({
-  board: built.g, log: built.log, seats: boardView(built.g, built.log, 'en').seats, revealed: [], ballot: undefined,
+  board: built.g, log: built.log, seats: boardView(built.g, built.log, 'en').seats, revealed: [], bluffsRevealed: false, ballot: undefined,
   name: 'Trouble Brewing', colour: 'burgundy', played: { ms: 60_000, running: true }, timer: undefined, now: 1_000, ...extra,
 })
 
@@ -40,6 +40,22 @@ describe('the town a shared game sends', () => {
     expect(townView(input(day, { timer })).timer).toEqual({ ms: 120_000, running: false })
     expect(townView(input(day, { timer: { ...timer, deadline: 31_000 } })).timer).toEqual({ ms: 30_000, running: true })
     expect(townView(input(table().night(1).build(), { timer })).timer).toBeUndefined()
+  })
+
+  test('keeps the bluffs face down where a game has them, until the Storyteller turns them up after the ending', () => {
+    const bluffs = { kind: 'setBluffs', characters: ['mayor', 'saint', 'soldier'] } as unknown as Payload
+    const seven = () => table().seat('Fay', 'mayor').seat('Gil', 'virgin')
+    expect(townView(input(table().add(() => bluffs).build())).bluffs).toBeUndefined()
+    const playing = seven().add(() => bluffs).night(1).build()
+    expect(townView(input(playing)).bluffs).toEqual([])
+    expect(townView(input(playing, { bluffsRevealed: true })).bluffs).toEqual([])
+    expect(JSON.stringify(townView(input(playing)))).not.toContain('saint')
+    const over = seven().add(() => bluffs).night(1).add(() => ended).build()
+    expect(townView(input(over)).bluffs).toEqual([])
+    expect(townView(input(over, { bluffsRevealed: true })).bluffs).toEqual(['mayor', 'saint', 'soldier'])
+    // A small game the Storyteller gave bluffs to anyway shows them once turned up.
+    const small = table().add(() => bluffs).add(() => ended).build()
+    expect(townView(input(small, { bluffsRevealed: true })).bluffs).toEqual(['mayor', 'saint', 'soldier'])
   })
 
   test('after the ending shows the winner and keeps the phase the game ended in', () => {
@@ -157,7 +173,7 @@ describe('what a screen reads off the relay', () => {
   test('a view is drawn only when it has the shape of one', () => {
     const view = townView(input(table().night(1).build()))
     expect(receivedView(JSON.parse(JSON.stringify(view)))).toEqual(view)
-    for (const junk of [null, 'town', { ...view, seats: 'none' }, { ...view, status: 'dusk' }, { ...view, seats: [{ id: 'a' }] }, { ...view, played: 5 }])
+    for (const junk of [null, 'town', { ...view, seats: 'none' }, { ...view, status: 'dusk' }, { ...view, seats: [{ id: 'a' }] }, { ...view, played: 5 }, { ...view, bluffs: 'imp' }, { ...view, bluffs: [3] }])
       expect(receivedView(junk)).toBeUndefined()
   })
 })

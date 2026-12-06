@@ -23,27 +23,29 @@ export const openSession = (game: SavedGame): Session => ({ game, redo: [] })
 const isLookingBack = (s: Session): boolean => s.lookingAt !== undefined
 
 const withLog = (s: Session, log: readonly Event[], now: number): SavedGame => {
-  const { dayTimer, revealed, ...game } = s.game
+  const { dayTimer, revealed, bluffsRevealed, ...game } = s.game
   const changed = log.length < s.game.log.length ? s.game.log.slice(log.length) : log.slice(s.game.log.length)
   const timer = log.length < s.game.log.length && !changed.some(e => e.kind === 'phase' || e.kind === 'endGame')
     ? dayTimer : dayTimerAfterEvents(dayTimer, changed, now)
   // The reveal belongs to one ending: undoing it, or ending again, starts with every token face down.
   const ended = changed.some(e => e.kind === 'endGame')
   return { ...game, log, updatedAt: now, ...(timer ? { dayTimer: timer } : {}),
-    ...(revealed && !ended ? { revealed } : {}) }
+    ...(revealed && !ended ? { revealed } : {}), ...(bluffsRevealed && !ended ? { bluffsRevealed } : {}) }
 }
 
 // After the ending the Storyteller turns tokens face up for the spectators, one by one or the
-// rest at once. It is display, like an open reference, so it records no event and undo leaves it
-// alone.
-export const reveal = (s: Session, seats: readonly SeatId[] | 'all'): Session => {
+// rest at once, and the Demon's bluffs with them. It is display, like an open reference, so it
+// records no event and undo leaves it alone. `all` turns up every seat and the bluffs.
+export const reveal = (s: Session, seats: readonly SeatId[] | 'all' | 'bluffs'): Session => {
   if (isLookingBack(s)) return s
   const board = boardOf(s)
   if (board.clock.phase !== 'over') return s
+  const bluffs = (seats === 'all' || seats === 'bluffs') && !s.game.bluffsRevealed && bluffsOf(board, s.game.log).length > 0
   const shown = s.game.revealed ?? []
-  const turned = (seats === 'all' ? board.seats.map(seat => seat.id) : [...new Set(seats)])
+  const turned = seats === 'bluffs' ? [] : (seats === 'all' ? board.seats.map(seat => seat.id) : [...new Set(seats)])
     .filter(seat => !shown.includes(seat) && board.seats.some(each => each.id === seat))
-  return turned.length === 0 ? s : { ...s, game: { ...s.game, revealed: [...shown, ...turned] } }
+  if (turned.length === 0 && !bluffs) return s
+  return { ...s, game: { ...s.game, ...(turned.length > 0 ? { revealed: [...shown, ...turned] } : {}), ...(bluffs ? { bluffsRevealed: true } : {}) } }
 }
 
 // The day's timer as the screen shows it: the saved one, or the untouched default.

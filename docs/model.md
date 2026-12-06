@@ -65,6 +65,9 @@ already knows:
   life as it was at dusk, and the night's deaths show when the Storyteller starts the day.
 - The day's nominations, the block and the count while the Storyteller has it open.
 - The phase, how long the game has run, how many are alive and the day's discussion timer.
+- Whether the game is big enough for bluffs, which the seat count already says: their tray shows
+  empty, never whether the Storyteller has chosen them.
+- The script, whole, in the Storyteller's reference: nothing in it says what is in play.
 - A Traveller's character, which is announced when they join, with its art in grey on an
   ordinary token: their side is secret, and a Traveller's art comes only in a good or an evil
   colour. The same drawing is greyed whatever the side, since the grey of the blue one is lighter
@@ -72,7 +75,8 @@ already knows:
 
 Characters, sides, reminders, notes and bluffs stay off it. After the ending the Storyteller
 turns seats face up one by one, or the rest at once, and only then does a seat show its token,
-its side and its reminders; a note never shows. The deaths and ghost votes stay as the game left
+its side and its reminders; a note never shows. The bluffs the Storyteller saved turn up the same
+way, all three at once, or with the rest. The deaths and ghost votes stay as the game left
 them, so the table reads who was alive at the end. Showing a token is display,
 so it records no event and undo leaves it alone. A new fact for the table is added to the allowlist on purpose, never by
 drawing the Storyteller's board in a second place.

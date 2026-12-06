@@ -17,6 +17,7 @@
   "spectatorView": "Vista de espectador",
   "revealToSpectators": "Revelar a los espectadores",
   "revealSeat": "Revelar a {name}",
+  "revealBluffs": "Revelar las coartadas",
   "revealHint": "Toca una ficha para revelarla a los espectadores",
   "alive": "Vivo",
   "dead": "Muerto",

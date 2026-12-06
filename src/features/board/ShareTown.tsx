@@ -67,7 +67,8 @@ export const useTownShare = (id: GameId): TownShare => {
   // What is sent, made at the moment of sending so the clocks in it read right.
   const make = useCallback((now: number): TownView | undefined => {
     if (!live || !game || !seats) return undefined
-    return townView({ board: live, log: game.log, seats, revealed: game.revealed ?? [], ballot, name: scriptName(live.script), colour,
+    return townView({ board: live, log: game.log, seats, revealed: game.revealed ?? [],
+      bluffsRevealed: game.bluffsRevealed ?? false, ballot, name: scriptName(live.script), colour,
       played: playStart !== undefined ? { ms: now - playStart, running: true } : { ms: playTotal, running: false },
       timer: game.dayTimer, now })
   }, [live, game, seats, ballot, colour, playStart, playTotal])

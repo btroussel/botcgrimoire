@@ -20,7 +20,8 @@ tokens between Open grimoire and the deal; taking one appends nothing, and
 [the deal](#the-cursor) removes the bag. The revealed seats list the tokens the
 Storyteller has turned face up after the ending, for
 [the spectator view](model.md#the-spectator-view). Saving them lets that window, which only
-reads, follow the reveal, and a reload keep it. They belong to one ending: undoing it or ending
+reads, follow the reveal, and a reload keep it. A flag beside them says the bluffs are turned up
+too. They belong to one ending: undoing it or ending
 again clears them, while undoing a later edit leaves them alone.
 
 Which nomination's count is open is not saved with the game at all. It is screen state, kept in
