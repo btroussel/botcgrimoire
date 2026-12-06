@@ -438,7 +438,7 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
         display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8, pointerEvents: 'none' }}>
       {gripFocused ? <div style={{ width: 4, height: 52, borderRadius: 4, background: palette.accent, boxShadow: '0 0 0 3px #2c211b80' }} /> : null}
     </div>
-    <div role="region" aria-label={shownTab === 'characters' ? scriptName(script) : t(tabKeys[shownTab])}
+    <div role="region" aria-label={shownTab === 'characters' ? scriptName(script, locale) : t(tabKeys[shownTab])}
       inert={!tab} aria-hidden={!tab} {...dragHandlers}
       // The paper is wider than its opening, and focus on a row would scroll the rest into view.
       onScroll={event => { event.currentTarget.scrollLeft = 0 }}

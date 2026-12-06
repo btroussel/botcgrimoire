@@ -4,7 +4,7 @@
 import { useIsFocused, useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import type { BoardColour, Translate } from '../../content'
+import type { BoardColour, Locale, Translate } from '../../content'
 import type { Grimoire, SeatId } from '../../engine'
 import type { GameId } from '../../store'
 import { canUndo, useStore } from '../../store'
@@ -21,6 +21,7 @@ import { replayStart } from '../../store/replay'
 
 export interface BoardBinding {
   readonly boardColour: BoardColour
+  readonly locale: Locale
   readonly t: Translate
   readonly focused: boolean
   readonly missing: boolean // the store has no game under this id
@@ -140,6 +141,7 @@ export const useBoard = (raw: string, replay = false, wantChapters = true): Boar
 
   return {
     boardColour: store.settings.boardColour,
+    locale,
     t,
     focused,
     missing,

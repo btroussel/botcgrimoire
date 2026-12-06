@@ -66,5 +66,7 @@
   "feedbackInstalled": "installerad app",
   "version": "Version {version}",
   "settingsHint": "Språk, grimoarstil, feedback och om appen",
-  "historyHint": "Tidigare spel, repriser och importer"
+  "historyHint": "Tidigare spel, repriser och importer",
+  "notFoundTitle": "Sidan hittades inte",
+  "notFound": "Det finns inget på den här adressen. Dina spel och manus finns på Hem."
 }

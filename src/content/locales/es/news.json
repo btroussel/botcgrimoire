@@ -6,6 +6,7 @@
   "2026-12-06.new.homebrewEvil": "Un personaje casero que solo tiene icono bueno se vuelve rojo cuando pasa a ser malvado.",
   "2026-12-06.better.vote": "Votaciones: Mano alzada y Sin mano son dos teclas grandes con el recuento entre ellas, y la cruz termina una votación antes.",
   "2026-12-06.better.endOfDay": "Fin del día: empieza la noche 2 con dos teclas cortas, Sin ejecución o Ejecutar al jugador en el patíbulo.",
+  "2026-12-06.fix.seatLanguage": "En el móvil de un jugador, los asientos aparecen en el idioma del móvil, aunque el Narrador juegue en otro.",
   "2026-12-05.new.longPress": "En móvil o tableta, una pulsación larga en la ficha de un personaje abre sus recordatorios.",
   "2026-12-04.new.spectator": "Vista de espectador: una segunda ventana muestra el pueblo a la mesa sin los personajes, y los revela al terminar la partida.",
   "2026-12-04.new.voteCount": "Los votos se cuentan asiento por asiento alrededor del círculo, una tecla para mano alzada y otra para sin mano.",

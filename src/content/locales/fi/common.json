@@ -66,5 +66,7 @@
   "feedbackInstalled": "asennettu sovellus",
   "version": "Versio {version}",
   "settingsHint": "Kieli, Loitsukirjan tyyli, palaute ja tietoja",
-  "historyHint": "Menneet pelit, toistot ja tuonnit"
+  "historyHint": "Menneet pelit, toistot ja tuonnit",
+  "notFoundTitle": "Sivua ei löytynyt",
+  "notFound": "Tässä osoitteessa ei ole mitään. Pelisi ja kässärisi löytyvät alkunäkymästä."
 }

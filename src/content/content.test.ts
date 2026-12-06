@@ -1,5 +1,5 @@
 import { appNames, bundles, homeLocalePayload, loadLocale, localeNames, locales, seatName, t } from './i18n'
-import { characters, gameText, jinxes, nightMarkers } from './index'
+import { characters, gameText, jinxes, nightMarkers, scriptName } from './index'
 import enJson from '../../assets/data/raw/translations/game/en.json'
 import { rawRoles, rawJinxes, rawTranslations, type RawTranslation } from './upstream'
 
@@ -102,5 +102,14 @@ describe('locales', () => {
     expect(parsed.locale).toBe('fr')
     expect(Object.keys(parsed.ui).sort()).toEqual(['common', 'home'])
     await expect(loadLocale('fr')).resolves.toBeUndefined()
+  })
+})
+
+describe('script names', () => {
+  test('an edition is named in the chosen language and a custom script as written', async () => {
+    await loadLocale('ru')
+    expect(scriptName('tb', 'en')).toBe('Trouble Brewing')
+    expect(scriptName('tb', 'ru')).toBe('Тучи Сгущаются')
+    expect(scriptName({ name: 'Ma soirée', characters: [] } as never, 'ja')).toBe('Ma soirée')
   })
 })

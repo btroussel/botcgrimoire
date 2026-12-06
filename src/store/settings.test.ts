@@ -37,6 +37,13 @@ describe('settings at startup', () => {
     expect(withDefaults(undefined).locale).toBe('en')
   })
 
+  it('takes the first of the browser\'s languages that the app has', () => {
+    vi.stubGlobal('navigator', { language: 'pt-BR', languages: ['pt-BR', 'pt', 'es-MX', 'en'] })
+    expect(withDefaults(undefined).locale).toBe('es-419')
+    vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US', 'fr-FR'] })
+    expect(withDefaults(undefined).locale).toBe('en')
+  })
+
   it.each([
     ['de-AT', 'de'], ['es-ES', 'es'], ['es', 'es'], ['es-MX', 'es-419'], ['es-419', 'es-419'], ['pl-PL', 'pl'],
     ['sv-FI', 'sv'], ['fi', 'fi'], ['hu-HU', 'hu'], ['nb-NO', 'nb-NO'], ['no', 'nb-NO'], ['nn-NO', 'nb-NO'], ['EN-gb', 'en'],

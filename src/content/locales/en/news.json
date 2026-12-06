@@ -6,6 +6,7 @@
   "2026-12-06.new.homebrewEvil": "A homebrew character with only a good icon turns red when it becomes evil.",
   "2026-12-06.better.vote": "Votes: Hand up and No hand are two large keys with the count between them, and the cross ends a vote early.",
   "2026-12-06.better.endOfDay": "End of day: Start night 2 with two short keys, No execution or Execute the player on the block.",
+  "2026-12-06.fix.seatLanguage": "On a player's phone, seats read in the phone's own language, even when the Storyteller plays in another.",
   "2026-12-05.new.longPress": "On a phone or tablet, a long press on a character's token opens its reminders.",
   "2026-12-04.new.spectator": "Spectator view: a second window shows the town to the table without the characters, and reveals them once the game ends.",
   "2026-12-04.new.voteCount": "Votes are counted seat by seat around the circle, one key for a hand up and one for no hand.",

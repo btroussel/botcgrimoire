@@ -242,9 +242,6 @@ export const embeddedLogo = (script: Script): string | undefined => {
 // The homebrew rules a script prints for the Bootlegger, in its author's words.
 export const scriptRules = (script: Script): readonly string[] => scriptMeta(script)?.bootlegger ?? []
 
-export const scriptName = (script: Script): string =>
-  isCustom(script) ? script.name : (editions.find((e) => e.id === script)?.name ?? script)
-
 // A script with homebrew characters or rules has the Bootlegger in play, as the official tool
 // insists, so a file that leaves it out still lists it.
 export const impliesBootlegger = (script: Script): boolean =>

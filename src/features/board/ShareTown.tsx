@@ -69,10 +69,10 @@ export const useTownShare = (id: GameId): TownShare => {
   const make = useCallback((now: number): TownView | undefined => {
     if (!live || !game || !seats) return undefined
     return townView({ board: live, log: game.log, seats, revealed: game.revealed ?? [],
-      bluffsRevealed: game.bluffsRevealed ?? false, ballot, name: scriptName(live.script), colour,
+      bluffsRevealed: game.bluffsRevealed ?? false, ballot, name: scriptName(live.script, locale), colour,
       played: playStart !== undefined ? { ms: now - playStart, running: true } : { ms: playTotal, running: false },
       timer: game.dayTimer, now })
-  }, [live, game, seats, ballot, colour, playStart, playTotal])
+  }, [live, game, seats, ballot, colour, playStart, playTotal, locale])
   const owns = useMemo(() => (live && game && seats ? playerTokens(live, game.log, seats, game.revealed ?? []) : undefined), [live, game, seats])
   const script: Script | undefined = game?.script
 

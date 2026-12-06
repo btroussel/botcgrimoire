@@ -6,6 +6,7 @@
   "2026-12-06.new.homebrewEvil": "Kotitekoinen hahmo, jolla on vain hyvän puolen kuvake, muuttuu punaiseksi, kun se kääntyy pahaksi.",
   "2026-12-06.better.vote": "Äänestykset: Käsi ylös ja Ei kättä ovat kaksi isoa näppäintä, laskenta niiden välissä, ja risti päättää äänestyksen etuajassa.",
   "2026-12-06.better.endOfDay": "Päivän loppu: aloita yö 2 kahdella lyhyellä näppäimellä, Ei teloitusta tai teloita pölkyllä oleva pelaaja.",
+  "2026-12-06.fix.seatLanguage": "Pelaajan puhelimessa paikat näkyvät puhelimen kielellä, vaikka Tarinankertoja pelaisi toisella kielellä.",
   "2026-12-05.new.longPress": "Puhelimessa tai tabletissa pitkä painallus hahmon merkillä avaa sen muistutukset.",
   "2026-12-04.new.spectator": "Katsojanäkymä: toinen ikkuna näyttää pöydälle kylän ilman hahmoja ja paljastaa ne pelin päätyttyä.",
   "2026-12-04.new.voteCount": "Äänet lasketaan paikka kerrallaan piirin ympäri, yksi näppäin kädelle ylhäällä ja yksi kädelle alhaalla.",

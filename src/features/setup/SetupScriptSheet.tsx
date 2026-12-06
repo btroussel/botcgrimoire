@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
 import type { CharacterId, Script } from '../../content'
-import { editionAuthor, gameText, isLoose, scriptAuthor, scriptName, scriptRules } from '../../content'
+import { editionAuthor, isLoose, scriptAuthor, scriptName, scriptRules } from '../../content'
 import { useStore } from '../../store'
 import { djinnText, jinxesAmong, listed, sheetGroups, sheetLabels, teamLabels, unknownNotice } from '../../store/scriptSheet'
 import { Button, IconButton } from '../../ui/Button'
@@ -48,7 +48,6 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   const [choosing, setChoosing] = useState<{ readonly character: CharacterId; readonly open: boolean }>()
   const { width } = useWindowDimensions()
   const compact = width < 640
-  const text = useMemo(() => gameText(locale), [locale])
   const { roles, roleById } = useMemo(() => {
     const map = new Map(listed(script, locale).map(role => [role.id, role]))
     return { roles: [...map.values()], roleById: map }
@@ -162,7 +161,7 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
       <View style={[styles.identity, compact && styles.stackedIdentity]}>
         <Image source={listedLogo(script)} style={styles.logo} resizeMode="contain" />
         <View style={styles.identityText}>
-          <Text style={[type.text.strong, { color: palette.ink }]}>{typeof script === 'string' ? text.edition(script).name : scriptName(script)}</Text>
+          <Text style={[type.text.strong, { color: palette.ink }]}>{scriptName(script, locale)}</Text>
           {author ? <Text style={[type.text.small, { color: palette.inkMuted }]}>{t('scripts.byAuthor', { author })}</Text> : null}
         </View>
       </View>

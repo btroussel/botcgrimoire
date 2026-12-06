@@ -56,7 +56,7 @@
   "supportDeveloper": "BotC Grimoire est un projet de fan, développé sur du temps libre. Si le cœur vous en dit, vous pouvez {link}.",
   "buyCoffee": "offrir un café à son développeur",
   "feedback": "Vos retours",
-  "feedbackLead": "Un bug, une idée\u00a0?",
+  "feedbackLead": "Un bug, une idée ?",
   "sendFeedback": "Envoyer un retour",
   "copyAddress": "Copier l'adresse",
   "addressCopied": "Adresse copiée",
@@ -66,5 +66,7 @@
   "feedbackInstalled": "appli installée",
   "version": "Version {version}",
   "settingsHint": "Langue, style du grimoire, retours et à propos",
-  "historyHint": "Parties passées, replays et imports"
+  "historyHint": "Parties passées, replays et imports",
+  "notFoundTitle": "Page introuvable",
+  "notFound": "Rien à cette adresse. Vos parties et vos scripts sont sur l'accueil."
 }

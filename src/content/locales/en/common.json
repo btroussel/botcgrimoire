@@ -66,5 +66,7 @@
   "feedbackInstalled": "installed app",
   "version": "Version {version}",
   "settingsHint": "Language, grimoire style, feedback and about",
-  "historyHint": "Past games, replays and imports"
+  "historyHint": "Past games, replays and imports",
+  "notFoundTitle": "Page not found",
+  "notFound": "Nothing is at this address. Your games and scripts are on Home."
 }
