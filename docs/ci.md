@@ -14,7 +14,8 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
 - Generated files: `npm run content -- --check` makes sure they're up to date.
 - Links: `node tools/check-links.mjs` checks every relative link and `#anchor` in the Markdown.
 - Art: `node tools/normalize-character-art.mjs --check` and its unit test make sure no character
-  icon keeps empty edges.
+  icon keeps empty edges, and `node tools/fit-evil-tint.mjs --check` that the homebrew evil tint
+  was learned from the art in the tree.
 - Build: `npm run build` exports the site and its service worker. After changing `app.json` or
   `metro.config.js`, export once with `npx expo export --platform web --clear`, since Metro's cache
   doesn't notice those.

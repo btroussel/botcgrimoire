@@ -10,6 +10,9 @@ Node scripts, run from the repository root by hand or through `package.json`. Ea
 - [normalize-character-art.mjs](normalize-character-art.mjs): crops the transparent edges of the
   character icons with the sync's filter; `--check` fails when one still has them. Its test is
   `node --test tools/normalize-character-art.test.mjs`.
+- [fit-evil-tint.mjs](fit-evil-tint.mjs): learns the colour table that draws a good homebrew icon
+  evil from the official good and evil pairs, and writes `src/ui/evilTintTable.ts`. Run it after a
+  sync brings new art; `--check` fails when the table is stale.
 - [build-icons.mjs](build-icons.mjs): redraws `public/icons/` from the logo SVGs in
   `assets/art/logo/` and the textures they use, as [Icons](../assets/README.md#icons) describes.
 - [build-pwa.mjs](build-pwa.mjs): the last step of `npm run build`. Hashes the export and writes its
