@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { focusStyle } from './Button'
 import { fieldCount } from './fieldCount'
 import { useFocusVisible } from './focus'
-import { palette, radius, space, tabular, touch, type } from './theme'
+import { font, palette, radius, space, tabular, touch, type } from './theme'
 
 export interface FieldProps {
   readonly label: string
@@ -15,10 +15,9 @@ export interface FieldProps {
   readonly maxLength?: number
   readonly autoFocus?: boolean
   readonly onSubmit?: () => void // Enter on a single line, as a form's button would
-  readonly capitals?: boolean // a code typed in capitals: a phone's keyboard starts in them
 }
 
-export const Field = ({ label, value, onChange, multiline, lines, maxLength, autoFocus, onSubmit, capitals }: FieldProps) => {
+export const Field = ({ label, value, onChange, multiline, lines, maxLength, autoFocus, onSubmit }: FieldProps) => {
   const focusVisible = useFocusVisible()
   const [focused, setFocused] = useState(false)
   const count = maxLength !== undefined ? fieldCount(value.length, maxLength) : 'hidden'
@@ -36,12 +35,42 @@ export const Field = ({ label, value, onChange, multiline, lines, maxLength, aut
         multiline={multiline} autoFocus={autoFocus}
         {...(maxLength !== undefined ? { maxLength } : {})}
         {...(onSubmit ? { onSubmitEditing: onSubmit } : {})}
-        {...(capitals ? { autoCapitalize: 'characters' as const, autoCorrect: false } : {})}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         style={[type.text.body, styles.input, multiline ? (lines ? [styles.inputSized, { minHeight: lines * lineHeight }] : styles.inputTall) : null]} />
     </View>
   </View>
 }
+
+// A town's code, typed as large as the Storyteller's screen shows it. The dots say how many
+// characters it has, so the field needs no label above it.
+export const CodeField = ({ label, value, onChange, length, onSubmit, autoFocus, surface = 'paper' }: {
+  readonly label: string
+  readonly value: string
+  readonly onChange: (value: string) => void
+  readonly length: number
+  readonly onSubmit?: () => void
+  readonly autoFocus?: boolean
+  readonly surface?: 'paper' | 'felt'
+}) => {
+  const focusVisible = useFocusVisible()
+  const [focused, setFocused] = useState(false)
+  const felt = surface === 'felt'
+  return <View style={[styles.field, codeStyles.field, felt ? codeStyles.felt : null, focusStyle(palette, focused && focusVisible, surface)]}>
+    {/* No maximum on the input: a code pasted with spaces or a dash is cut by the caller, once cleaned. */}
+    <TextInput value={value} onChangeText={onChange} accessibilityLabel={label} autoFocus={autoFocus}
+      placeholder={'·'.repeat(length)} placeholderTextColor={felt ? '#a89f8c80' : '#66533f66'}
+      {...(onSubmit ? { onSubmitEditing: onSubmit } : {})} autoCapitalize="characters" autoCorrect={false}
+      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+      style={[styles.input, codeStyles.input, tabular, { color: felt ? palette.text : palette.ink }]} />
+  </View>
+}
+
+const codeStyles = StyleSheet.create({
+  field: { minHeight: 72, paddingHorizontal: space.sm },
+  felt: { backgroundColor: '#10091799', borderColor: '#ac874e65' },
+  // The spacing after the last letter is matched on the left, so the code sits in the middle.
+  input: { fontFamily: font.body.bold, fontSize: 36, lineHeight: 44, letterSpacing: 8, paddingLeft: 8, textAlign: 'center', minHeight: 72 },
+})
 
 const lineHeight = type.text.body.lineHeight ?? 22
 

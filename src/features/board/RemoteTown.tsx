@@ -4,7 +4,7 @@
 // A player keeps their own grimoire of the town here, edited with the Storyteller's own seat
 // menu, pickers and notes. It stays on this device and is never sent: the Storyteller's board
 // and every other screen are left as they were.
-import { useRouter } from 'expo-router'
+import { Redirect, useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -17,15 +17,14 @@ import { useStore } from '../../store'
 import type { TownConnection, TownStatus } from '../../store/town'
 import { connectTown, deviceKey, readHeldSeat, readTownGrimoire, writeHeldSeat, writeTownGrimoire } from '../../store/town'
 import type { ViewerMessage } from '../../store/townProtocol'
-import { isTownCode, normalizeTownCode, townCodeLength, townLimits } from '../../store/townProtocol'
+import { isTownCode, normalizeTownCode, townLimits } from '../../store/townProtocol'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button } from '../../ui/Button'
 import { EdgeButton } from '../../ui/EdgeButton'
 import { formatElapsed } from '../../ui/elapsed'
 import { Field } from '../../ui/Field'
-import { backOrHome, homePath } from '../../ui/homePath'
+import { homePath, joinPath } from '../../ui/homePath'
 import { Icon } from '../../ui/icons'
-import { Screen } from '../../ui/Screen'
 import { Sheet } from '../../ui/Sheet'
 import { boardBlock, hairline, palette, radius, shadows, space, tabular, type } from '../../ui/theme'
 import type { SeatView } from './board'
@@ -41,25 +40,13 @@ import { LocalGrimoireContext } from './useEdits'
 
 export const RemoteTown = ({ code }: { readonly code?: string | undefined }) => {
   const typed = normalizeTownCode(code ?? '')
-  return isTownCode(typed) ? <FollowTown key={typed} code={typed} /> : <JoinTown initial={typed.slice(0, townCodeLength)} />
+  return isTownCode(typed) ? <FollowTown key={typed} code={typed} /> : <AskCode />
 }
 
-// The page a screen opens without a code, or with one that is not a town's.
-const JoinTown = ({ initial }: { readonly initial: string }) => {
-  const { t, settings } = useStore()
-  const router = useRouter()
-  const [value, setValue] = useState(initial)
-  const code = normalizeTownCode(value)
-  const join = () => { if (isTownCode(code)) router.setParams({ code }) }
-  return (
-    <Screen surface="paper" title={t('town.joinTitle')} onBack={() => backOrHome(router, settings.locale)} backLabel={t('common.back')}>
-      <View style={styles.join}>
-        <Field label={t('town.codeField')} value={value} onChange={typed => setValue(normalizeTownCode(typed).slice(0, townCodeLength))}
-          maxLength={townCodeLength} onSubmit={join} capitals autoFocus />
-        <Button label={t('town.join')} icon="screen" onPress={join} disabled={!isTownCode(code)} variant="primary" surface="paper" />
-      </View>
-    </Screen>
-  )
+// Opened without a code, or with one that is not a town's: the code is asked for on Home.
+const AskCode = () => {
+  const { settings } = useStore()
+  return <Redirect href={joinPath(settings.locale)} />
 }
 
 interface Received {
@@ -245,7 +232,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
     }
   }, [board, received, grimoire.log, locale, reminderTarget, append, appendAll])
 
-  const another = () => router.setParams({ code: undefined })
+  const another = () => router.replace(joinPath(locale))
   if (town.ended) return <TownMessage>
     <Text style={townMessageText}>{t(town.ended === 'unknown' ? 'town.unknown' : 'town.closed')}</Text>
     <Button label={t('town.otherCode')} onPress={another} />
@@ -365,7 +352,6 @@ const SeatChooser = ({ visible, seats, held, taken, t, onClaim, onWatch, onClose
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  join: { gap: space.md, maxWidth: 420 },
   banner: { position: 'absolute', alignSelf: 'center', zIndex: 3, paddingHorizontal: space.md, paddingVertical: space.xs,
     borderRadius: radius.control, backgroundColor: palette.ink, borderWidth: hairline, borderColor: palette.inkMuted },
   // The Storyteller's toolbar frame.

@@ -20,7 +20,7 @@ import { useStore } from '../../store'
 import { BoardInteractionProvider, useBoardInteraction } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
-import { Velvet } from '../../ui/Velvet'
+import { PageVelvet, Velvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
 import type { SeatView } from './board'
 import { BluffTray } from './BoardBluffs'
@@ -221,7 +221,12 @@ const styles = StyleSheet.create({
 // page live as the board would.
 export const TownMessage = ({ children }: { readonly children: ReactNode }) => (
   <PageEnter>
-    <View style={[styles.root, messageStyles.message, { backgroundColor: palette.felt }]}>{children}</View>
+    {/* On the fabric every page stands on, so a screen that waits or is told its code is wrong
+        has not left the app. */}
+    <View style={[styles.root, messageStyles.message, { backgroundColor: palette.felt }]}>
+      <PageVelvet />
+      {children}
+    </View>
   </PageEnter>
 )
 

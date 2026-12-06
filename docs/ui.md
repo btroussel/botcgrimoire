@@ -169,8 +169,9 @@ included, and the first-visit prompt covers no control. [App](app.md#search-and-
 the prompt and the About card appear and what they say.
 
 Join a town leads the navigation rows where the window has the height for one more row, laid out
-as a window that much shorter would be. The shortest windows leave it out, as they do the badge: a
-player there still joins by the link, the QR code or the town's address.
+as a window that much shorter would be. It opens a window over Home that asks for the town's code
+([App](app.md#the-shared-town)). The shortest windows leave the row out, as they do the badge: a
+player there still joins by the link, the QR code or the town's address, which opens that window.
 
 The badge's row shows only where it fits and always holds About. Once there are games Feedback
 joins it ([App](app.md#feedback)) and About keeps only its glyph, so both fit beside the badge on a
