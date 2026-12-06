@@ -65,5 +65,9 @@ export const useHome = () => {
     if (sent) router.replace(townPagePath(code))
     else router.push(townPagePath(code))
   }, [sent, router])
-  return { t, ready, artwork, current, newcomer, resume, ...navigate, joining: joining || sent, joinTown, closeJoin, enterTown }
+  // What's new is a window over Home, as joining a town is.
+  const [newsOpen, setNewsOpen] = useState(false)
+  const openNews = useCallback(() => setNewsOpen(true), [])
+  const closeNews = useCallback(() => setNewsOpen(false), [])
+  return { t, locale: settings.locale, ready, artwork, newsOpen, openNews, closeNews, current, newcomer, resume, ...navigate, joining: joining || sent, joinTown, closeJoin, enterTown }
 }

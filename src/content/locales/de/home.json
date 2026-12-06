@@ -7,5 +7,9 @@
   "featureScripts": "Alle Szenarien und eigene Skripte",
   "featureDraw": "Die Spieler ziehen ihre Plättchen am Gerät",
   "featureNight": "Die Nachtreihenfolge neben dem Brett",
-  "featureVotes": "Stimmen notiert, Partien als Replay"
+  "featureVotes": "Stimmen notiert, Partien als Replay",
+  "news": "Neuigkeiten",
+  "newsNew": "Neu",
+  "newsBetter": "Verbessert",
+  "newsFix": "Behoben"
 }

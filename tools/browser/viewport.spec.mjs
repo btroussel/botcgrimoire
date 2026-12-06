@@ -185,6 +185,17 @@ test.describe(`${homeLocale} Home`, () => {
         // A box placed at a fractional offset can measure 43.99998, which is still 44 on screen.
         expect(Math.round((await action.boundingBox()).height)).toBeGreaterThanOrEqual(44)
       }
+      // What's new sits in a corner, out of the column, and covers none of the actions.
+      const news = page.getByRole('button', { name: stringsIn(homeLocale).home.news, exact: true })
+      await expect(news).toBeInViewport({ ratio: 1 })
+      const corner = await news.boundingBox()
+      for (const action of await page.getByRole('button').all()) {
+        if (!(await action.isVisible())) continue
+        const box = await action.boundingBox()
+        if ((await action.getAttribute('aria-label')) === stringsIn(homeLocale).home.news) continue
+        const apart = box.x >= corner.x + corner.width || corner.x >= box.x + box.width || box.y >= corner.y + corner.height || corner.y >= box.y + box.height
+        expect(apart, await action.getAttribute('aria-label')).toBe(true)
+      }
     }
   })
 })

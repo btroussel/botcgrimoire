@@ -1,0 +1,15 @@
+{
+  "2026-12-06.new.shareTown": "Dorf teilen: Die Spieler verfolgen das Spiel auf dem eigenen Handy per Code oder QR-Code. Jeder nimmt einen Sitz und sieht nur sein eigenes Token.",
+  "2026-12-06.new.joinTown": "Einem Dorf beitreten, von der Startseite aus: den Code eingeben, den der Bildschirm des Erzählers zeigt.",
+  "2026-12-06.new.playerEye": "Auf dem Handy eines Spielers öffnet das Auge eine leere Karte, um dem Erzähler einen Charakter oder ein paar Worte zu zeigen.",
+  "2026-12-06.new.scriptLink": "Ein eigenes Skript teilen erzeugt einen kurzen Link und einen QR-Code, mit seinen Homebrew-Bildern.",
+  "2026-12-06.new.homebrewEvil": "Ein Homebrew-Charakter, der nur ein gutes Symbol hat, wird rot, wenn er böse wird.",
+  "2026-12-06.better.vote": "Abstimmungen: Hand oben und Keine Hand sind zwei große Tasten mit der Zählung dazwischen, und das Kreuz beendet eine Abstimmung vorzeitig.",
+  "2026-12-06.better.endOfDay": "Ende des Tages: Nacht 2 mit zwei kurzen Tasten beginnen, Keine Hinrichtung oder den Spieler auf dem Richtblock hinrichten.",
+  "2026-12-05.new.longPress": "Auf Handy oder Tablet öffnet langes Drücken auf das Token eines Charakters seine Erinnerungen.",
+  "2026-12-04.new.spectator": "Zuschaueransicht: Ein zweites Fenster zeigt dem Tisch das Dorf ohne die Charaktere und deckt sie nach Spielende auf.",
+  "2026-12-04.new.voteCount": "Abstimmungen werden Sitz für Sitz im Kreis gezählt, eine Taste für Hand oben, eine für keine Hand.",
+  "2026-12-04.better.speed": "Die App startet schneller und verbraucht während eines Spiels weniger Akku.",
+  "2026-12-04.fix.reload": "Eine Änderung kurz vor dem Neuladen der Seite geht nicht mehr verloren.",
+  "2026-12-04.fix.sideways": "Das Spielbrett rutscht auf dem Handy nicht mehr zur Seite."
+}

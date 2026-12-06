@@ -1,0 +1,15 @@
+{
+  "2026-12-06.new.shareTown": "Share the town: players follow the game on their own phone from a code or a QR code. Each player takes one seat and sees only their own token.",
+  "2026-12-06.new.joinTown": "Join a town from Home: type the code the Storyteller's screen shows.",
+  "2026-12-06.new.playerEye": "On a player's phone, the eye opens a blank card, to show a character or a few words to the Storyteller.",
+  "2026-12-06.new.scriptLink": "Sharing a custom script makes a short link and QR code, with its homebrew images.",
+  "2026-12-06.new.homebrewEvil": "A homebrew character with only a good icon turns red when it becomes evil.",
+  "2026-12-06.better.vote": "Votes: Hand up and No hand are two large keys with the count between them, and the cross ends a vote early.",
+  "2026-12-06.better.endOfDay": "End of day: Start night 2 with two short keys, No execution or Execute the player on the block.",
+  "2026-12-05.new.longPress": "On a phone or tablet, a long press on a character's token opens its reminders.",
+  "2026-12-04.new.spectator": "Spectator view: a second window shows the town to the table without the characters, and reveals them once the game ends.",
+  "2026-12-04.new.voteCount": "Votes are counted seat by seat around the circle, one key for a hand up and one for no hand.",
+  "2026-12-04.better.speed": "The app opens faster and uses less battery during a game.",
+  "2026-12-04.fix.reload": "A change made just before the page reloads is no longer lost.",
+  "2026-12-04.fix.sideways": "The board no longer slides sideways on a phone."
+}

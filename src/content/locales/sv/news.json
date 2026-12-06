@@ -1,0 +1,15 @@
+{
+  "2026-12-06.new.shareTown": "Dela byn: spelarna följer spelet i sin egen mobil med en kod eller QR-kod. Var och en tar en plats och ser bara sin egen spelbricka.",
+  "2026-12-06.new.joinTown": "Gå med i en by från Hem: skriv koden som Berättarens skärm visar.",
+  "2026-12-06.new.playerEye": "I en spelares mobil öppnar ögat ett tomt kort, för att visa Berättaren en karaktär eller några ord.",
+  "2026-12-06.new.scriptLink": "Att dela ett eget manus skapar en kort länk och QR-kod, med de egna bilderna.",
+  "2026-12-06.new.homebrewEvil": "En hemgjord karaktär som bara har en god ikon blir röd när den blir ond.",
+  "2026-12-06.better.vote": "Omröstningar: Hand upp och Ingen hand är två stora tangenter med räkningen mellan dem, och krysset avslutar en omröstning i förtid.",
+  "2026-12-06.better.endOfDay": "Dagens slut: starta natt 2 med två korta tangenter, Ingen avrättning eller avrätta den dömda spelaren.",
+  "2026-12-05.new.longPress": "I mobil eller surfplatta öppnar en lång tryckning på en karaktärs spelbricka dess påminnelser.",
+  "2026-12-04.new.spectator": "Åskådarvy: ett andra fönster visar byn för bordet utan karaktärerna, och avslöjar dem när spelet är slut.",
+  "2026-12-04.new.voteCount": "Rösterna räknas plats för plats runt cirkeln, en tangent för hand upp och en för ingen hand.",
+  "2026-12-04.better.speed": "Appen startar snabbare och drar mindre batteri under spelet.",
+  "2026-12-04.fix.reload": "En ändring gjord precis innan sidan laddas om går inte längre förlorad.",
+  "2026-12-04.fix.sideways": "Spelplanen glider inte längre i sidled i mobilen."
+}

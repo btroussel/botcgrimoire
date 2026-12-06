@@ -7,5 +7,9 @@
   "featureScripts": "Minden kiadás és a saját szkriptjeid",
   "featureDraw": "A játékosok az eszközön húzzák ki a jelölőjüket",
   "featureNight": "Az éjszakai sorrend a tábla mellett",
-  "featureVotes": "Rögzített szavazatok, visszajátszható játékok"
+  "featureVotes": "Rögzített szavazatok, visszajátszható játékok",
+  "news": "Újdonságok",
+  "newsNew": "Új",
+  "newsBetter": "Javított",
+  "newsFix": "Hibajavítás"
 }

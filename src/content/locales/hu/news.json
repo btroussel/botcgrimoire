@@ -1,0 +1,15 @@
+{
+  "2026-12-06.new.shareTown": "Falu megosztása: a játékosok a saját telefonjukon követik a játékot egy kóddal vagy QR-kóddal. Mindenki egy helyet foglal, és csak a saját lapkáját látja.",
+  "2026-12-06.new.joinTown": "Csatlakozás egy faluhoz a kezdőlapról: írd be a kódot, amit a Mesélő képernyője mutat.",
+  "2026-12-06.new.playerEye": "A játékos telefonján a szem egy üres lapot nyit, amivel egy karaktert vagy pár szót mutathat a Mesélőnek.",
+  "2026-12-06.new.scriptLink": "Egy saját szkript megosztása rövid linket és QR-kódot készít, a házi képeivel együtt.",
+  "2026-12-06.new.homebrewEvil": "Az a házi karakter, amelynek csak jó ikonja van, pirosra vált, amikor gonosszá válik.",
+  "2026-12-06.better.vote": "Szavazás: a Kéz fent és a Nincs kéz két nagy gomb, köztük az állással, és az X idő előtt lezárja a szavazást.",
+  "2026-12-06.better.endOfDay": "A nap vége: indítsd a 2. éjszakát két rövid gombbal, Nincs kivégzés vagy a kivégzésre váró játékos kivégzése.",
+  "2026-12-05.new.longPress": "Telefonon vagy tableten egy karakter lapkájának hosszú megnyomása megnyitja az emlékeztetőit.",
+  "2026-12-04.new.spectator": "Nézői nézet: egy második ablak a karakterek nélkül mutatja a falut az asztalnak, és a játék végén felfedi őket.",
+  "2026-12-04.new.voteCount": "A szavazatokat helyről helyre számoljuk a kör mentén, egy gomb a felemelt kéznek, egy a lent maradónak.",
+  "2026-12-04.better.speed": "Az alkalmazás gyorsabban indul, és játék közben kevesebb akkut használ.",
+  "2026-12-04.fix.reload": "Az oldal újratöltése előtt közvetlenül tett változtatás már nem vész el.",
+  "2026-12-04.fix.sideways": "A tábla már nem csúszik oldalra telefonon."
+}

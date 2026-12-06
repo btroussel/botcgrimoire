@@ -44,6 +44,47 @@ reference. The tests check a few things:
 
 [docs/content.md](docs/content.md#ui-strings) has the details, including how to add a language.
 
+## What's new
+
+Home has a What's new page that tells players and Storytellers what changed. A change worth telling
+them about adds its line in the same pull request: something new they can do, a screen they use
+often that works differently, a bug they may have hit. Keep it to those, a few lines a week rather
+than one per pull request. A small polish, a rename, a refactor, a test, the docs or CI adds
+nothing, and neither does a change that only finishes one already listed.
+
+The lines live in `src/content/locales/<tag>/news.json`, one per change, keyed by the day it goes
+live, its kind and a short name: `"2026-12-05.new.longPress"`. The kind is one of three:
+
+- `new`: something you could not do before.
+- `better`: something that already existed and now works or reads better.
+- `fix`: something that went wrong and no longer does.
+
+Put the line at the top of the file, under today's date, or start a new date there. Write it in
+English, then in every other language with that language's own labels, as any other string: key
+parity tests hold each `news.json` to the English one.
+[docs/content.md](docs/content.md#whats-new) has the format.
+
+How to write the line:
+
+- **Write for someone who plays, not someone who codes.** Say what they see or can do now, never how
+  it was built: no component, file, function or pull request names.
+- **Use the game's words and the app's own labels.** Storyteller, player, seat, token, reminder,
+  night, nomination, vote, execution, on the block, script. Name a control as it reads on screen,
+  such as Share the town or Hand up, and use the same words the language's other files use.
+- **Start with where it happens** when that helps: On a phone, End of day, Settings, About.
+- **A fix says what works now.** The page already heads it Fixed, so write "A game's play time is
+  kept when the app is closed", not "Fixed: play time lost" or what the bug was in code.
+- **One change, one or two short sentences**, under 160 characters in English, in the present
+  tense. No dashes, exclamation marks or selling words such as easily, seamless or powerful.
+
+| Kind | Write | Not |
+| --- | --- | --- |
+| `new` | On a phone or tablet, a long press on a character's token opens its reminders. | Add a hold grab to useBoardDrag that opens the reminder drawer. |
+| `new` | Share the town: players follow the game on their own phone from a code or a QR code. | Online mode via a Durable Object relay. |
+| `better` | End of day: Start night 2 with two short keys, No execution or Execute the player on the block. | Refactor the day footer into two buttons. |
+| `fix` | The board no longer slides sideways on a phone. | Fixed overflow-x on body. |
+| `fix` | A change made just before the page reloads is no longer lost. | IndexedDB writes now commit their own transaction. |
+
 ## Making a change
 
 Use the Node version in `.nvmrc` (`nvm use` picks it up), then:
@@ -75,7 +116,7 @@ explains.
 Fork the repository, work on a branch and open the pull request against `main`. Keep it to one
 change, with a [conventional commit](https://www.conventionalcommits.org) title such as
 `fix(board): the seat sheet no longer swallows the first tap`, and say what was wrong, then what
-you changed. For a UI change, attach before and after screenshots to the pull request rather than
+you changed. A change worth telling players about carries its [What's new](#whats-new) line. For a UI change, attach before and after screenshots to the pull request rather than
 committing them. The [template](.github/pull_request_template.md) walks you through it.
 
 Bugs and ideas go through the [issue forms](https://github.com/btroussel/botcgrimoire/issues/new/choose).

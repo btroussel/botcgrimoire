@@ -1,0 +1,15 @@
+{
+  "2026-12-06.new.shareTown": "Compartir el pueblo: los jugadores siguen la partida en su propio celular con un código o un código QR. Cada uno ocupa un asiento y solo ve su propia ficha.",
+  "2026-12-06.new.joinTown": "Unirse a un pueblo desde Inicio: escribe el código que muestra la pantalla del Narrador.",
+  "2026-12-06.new.playerEye": "En el celular de un jugador, el ojo abre una carta en blanco para mostrar un personaje o unas palabras al Narrador.",
+  "2026-12-06.new.scriptLink": "Compartir un escenario propio crea un enlace corto y un código QR, con sus imágenes caseras.",
+  "2026-12-06.new.homebrewEvil": "Un personaje casero que solo tiene ícono bueno se vuelve rojo cuando pasa a ser malvado.",
+  "2026-12-06.better.vote": "Votaciones: Mano arriba y Sin mano son dos teclas grandes con el conteo entre ellas, y la cruz termina una votación antes.",
+  "2026-12-06.better.endOfDay": "Fin del día: empieza la noche 2 con dos teclas cortas, Sin ejecución o Ejecutar al jugador en el patíbulo.",
+  "2026-12-05.new.longPress": "En celular o tableta, mantener presionada la ficha de un personaje abre sus recordatorios.",
+  "2026-12-04.new.spectator": "Vista de espectador: una segunda ventana muestra el pueblo a la mesa sin los personajes, y los revela al terminar la partida.",
+  "2026-12-04.new.voteCount": "Los votos se cuentan asiento por asiento alrededor del círculo, una tecla para mano arriba y otra para sin mano.",
+  "2026-12-04.better.speed": "La app abre más rápido y gasta menos batería durante la partida.",
+  "2026-12-04.fix.reload": "Un cambio hecho justo antes de recargar la página ya no se pierde.",
+  "2026-12-04.fix.sideways": "El tablero ya no se desliza hacia un lado en el celular."
+}

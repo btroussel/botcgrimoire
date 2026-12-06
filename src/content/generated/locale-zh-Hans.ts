@@ -4,11 +4,12 @@ import common from '../locales/zh-Hans/common.json'
 import day from '../locales/zh-Hans/day.json'
 import history from '../locales/zh-Hans/history.json'
 import home from '../locales/zh-Hans/home.json'
+import news from '../locales/zh-Hans/news.json'
 import night from '../locales/zh-Hans/night.json'
 import scripts from '../locales/zh-Hans/scripts.json'
 import setup from '../locales/zh-Hans/setup.json'
 import town from '../locales/zh-Hans/town.json'
 import gameData from '../../../assets/data/raw/translations/game/zh_Hans.json'
 
-export const ui = { board, common, day, history, home, night, scripts, setup, town } as const
+export const ui = { board, common, day, history, home, news, night, scripts, setup, town } as const
 export const game = gameData

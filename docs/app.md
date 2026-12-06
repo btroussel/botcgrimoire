@@ -30,7 +30,7 @@ features.
 
 | Route | Feature | What it is |
 | --- | --- | --- |
-| `/`, `/[lang]` | `home` | Resume or start a game, join a shared town, scripts, history, settings; `/fr` and the like for search, `?join` opens the window that asks for a town's code |
+| `/`, `/[lang]` | `home` | Resume or start a game, join a shared town, scripts, history, settings, What's new; `/fr` and the like for search, `?join` opens the window that asks for a town's code |
 | `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
 | `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
@@ -493,6 +493,16 @@ foot. A page no worker controls yet, the very first load, has none, and the emai
 
 Home offers Feedback beside the badge and About to someone who has played, and opens Settings on
 its group. Settings always has it.
+
+## What's new
+
+Home's top corner holds What's new: a window listing, newest day first, what changed for the people
+who use the app, each day grouped as new, improved and fixed. It is out of Home's column, so it
+costs no height at any window size, and a first visit's prompt takes the top of the screen instead.
+It carries no unread mark: the page is there for whoever wants it.
+The page is written for players and Storytellers, not developers, in every language, and holds only
+the changes worth telling them, each added by its own pull request:
+[Contributing](../CONTRIBUTING.md#whats-new) has the rules and [Content](content.md#whats-new) the format.
 
 ## Offline and installation
 
