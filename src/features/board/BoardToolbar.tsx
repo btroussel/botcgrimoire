@@ -45,7 +45,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>
     </View>
-    <div ref={menu} popover="auto" aria-label={t('common.more')}
+    <div ref={menu} popover="auto" role="group" aria-label={t('common.more')}
       onToggle={(event) => setMenuOpen(event.newState === 'open')} className={menuClass} style={menuSurface(176)}>
       {over ? <>
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}

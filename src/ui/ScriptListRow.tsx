@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { Script } from '../content'
@@ -45,9 +45,12 @@ export const ScriptListRow = ({ logo, leading, name, detail, detail2, accessibil
   const focusVisible = useFocusVisible()
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
+  // The name stays the button's name; the lines under it describe it, so a voice command or a
+  // screen reader's list of buttons still finds the script by the name it shows.
+  const detailId = useId()
   return <View style={[styles.row, focusStyle(palette, (focused && focusVisible) || hovered)]}>
     <PaperTexture radius={radius.tile} />
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} aria-describedby={detailId} onPress={onPress}
       {...(onLongPress ? { onLongPress } : {})}
       onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
@@ -57,8 +60,10 @@ export const ScriptListRow = ({ logo, leading, name, detail, detail2, accessibil
       </View>
       <View style={styles.text}>
         <Text style={[type.display.title, { color: palette.ink }]}>{name}</Text>
-        <Text style={[type.text.small, { color: palette.inkMuted }]}>{detail}</Text>
-        {detail2 ? <Text style={[type.text.small, { color: palette.inkMuted }]}>{detail2}</Text> : null}
+        <View id={detailId}>
+          <Text style={[type.text.small, { color: palette.inkMuted }]}>{detail}</Text>
+          {detail2 ? <Text style={[type.text.small, { color: palette.inkMuted }]}>{detail2}</Text> : null}
+        </View>
       </View>
       {!right ? <Icon name="chevronRight" color={palette.inkMuted} /> : null}
     </Pressable>

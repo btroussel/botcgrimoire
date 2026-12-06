@@ -130,7 +130,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
 
   return (
     <PageEnter>
-      <View style={[styles.root, { backgroundColor: palette.felt }]} accessibilityLabel={view.name}>
+      <View role="main" style={[styles.root, { backgroundColor: palette.felt }]} accessibilityLabel={view.name}>
         <Velvet colour={view.colour} ornaments={noOrnaments} />
         <View ref={tableView} style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
           <View style={{ width: geometry.columnWidth, height }}>

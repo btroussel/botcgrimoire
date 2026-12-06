@@ -27,7 +27,7 @@ test('an edit in a second window of the same game keeps the first window\'s edit
   await expect(seat(other, 2)).toHaveAttribute('aria-label', /, dead, /)
 
   await seat(other, 0).click()
-  await other.getByRole('button', { name: 'Rename player', exact: true }).click()
+  await other.getByRole('button', { name: /, Rename player$/ }).click()
   await other.getByRole('textbox', { name: 'Player name', exact: true }).fill('Ana')
   await other.getByRole('textbox', { name: 'Player name', exact: true }).press('Enter')
   await expect(seat(other, 0)).toHaveAttribute('aria-label', /^Ana, /)
@@ -44,7 +44,7 @@ test('an edit in a second window of the same game keeps the first window\'s edit
 // shows the stored copy with the other window's edit, so the Storyteller makes the edit again.
 const renameFirstSeat = async (page) => {
   await seat(page, 0).click()
-  await page.getByRole('button', { name: 'Rename player', exact: true }).click()
+  await page.getByRole('button', { name: /, Rename player$/ }).click()
   await page.getByRole('textbox', { name: 'Player name', exact: true }).fill('Ana')
   await page.getByRole('textbox', { name: 'Player name', exact: true }).press('Enter')
 }

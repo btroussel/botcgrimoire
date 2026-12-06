@@ -35,7 +35,7 @@ export const PhasePlaque = memo(function PhasePlaque({ t, clock, onPhase, onStar
         onPress: () => onStartDay ? togglePopover(menu.current, anchor.current, { above: true, reduced }) : onPhase?.(),
         expanded: onStartDay ? menuOpen : windowOpen } : {})} />
     </div>
-    <div ref={menu} popover="auto" aria-label={clock.phase} className={menuClass}
+    <div ref={menu} popover="auto" role="group" aria-label={clock.phase} className={menuClass}
       onToggle={event => setMenuOpen(event.newState === 'open')} style={menuSurface(176)}>
       {onStartDay ? <>
         <View style={styles.deaths}>

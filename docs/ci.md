@@ -25,7 +25,8 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
   downloads.
 - Browser: `npm run test:browser` drives Chromium through the real export, one case per risk the
   other checks can't reach: offline use, a full game to Replay, phone layout and keyboard, long
-  translated labels, scripts across devices by a link the site keeps and by an older one that carries
+  translated labels, axe-core's WCAG 2.2 A and AA rules on the main screens from Home to a vote,
+  scripts across devices by a link the site keeps and by an older one that carries
   the script, two windows on one game, a town shared with another browser through the relay, what a
   printed sheet shows. The test server runs the export and the Worker as production does; `npm start` has no relay, so to try sharing by hand, build and run
   `npx wrangler dev`.
@@ -69,7 +70,9 @@ from. A commit hash would not do: it would change the bundle on every push. `wra
 
 - The browser tests run in Chromium only, one case per risk, not every screen, language or phone.
   Safari, a real phone keyboard, the QR scanner and sharing still need a manual try, and so does the
-  printed page's layout: the test checks what prints, not how it falls on A4.
+  printed page's layout: the test checks what prints, not how it falls on A4. axe can't read text
+  drawn over the felt or the vellum, so colour contrast there rests on the palette's own notes, and
+  a screen reader still needs a try by ear.
 - After an Expo upgrade, export twice with `--clear` and compare with `diff -r`: nothing checks that
   two builds still match.
 - Green means the app records what the Storyteller enters. It says nothing about rulings.

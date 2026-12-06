@@ -159,7 +159,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
           }
         }}
         style={[type.text.strong, styles.nameInput]} />
-        : <Pressable accessibilityRole="button" accessibilityLabel={t('board.renamePlayer')}
+        : <Pressable accessibilityRole="button" accessibilityLabel={`${name}, ${t('board.renamePlayer')}`}
           onPress={() => { setDraft(name); editing.current = true; setRenaming(true) }}
           style={state => [menuStyles.row, isHovered(state) ? { backgroundColor: hoverWash.felt } : null,
             focusStyle(palette, isFocused(state) && focusVisible)]}>

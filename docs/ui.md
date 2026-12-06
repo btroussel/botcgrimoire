@@ -49,6 +49,9 @@ is read from the brackets.
 - Keyboard focus always shows: a brass outline on felt, an ink outline on paper.
 - Escape closes only the topmost layer.
 - Icon buttons carry a translated name, for hover and for screen readers.
+- A control's name holds the words it shows, so a voice command that says them reaches it. Lines
+  that only describe it, such as a row's hint under its title, are its description instead.
+- Each page's content sits in one `main` landmark, and a menu that opens names itself as a group.
 - Selection never relies on colour alone: a selected token gets a check as well as an outline.
 - A choice among a few options is a set of native radios under a group label, one tab stop.
 - A field keeps a visible label, which the heading right above it can be. The one exception is a

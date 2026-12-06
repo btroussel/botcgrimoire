@@ -80,7 +80,7 @@ test.describe('on a tablet', () => {
     await expect(page.locator('[data-seat-context-target]')).toHaveCount(8)
     for (const [at, name] of [[0, 'Ana'], [2, 'Ben']]) {
       await seat(page, at).click()
-      await button(page, 'Rename player').click()
+      await page.getByRole('button', { name: /, Rename player$/ }).click()
       await page.getByRole('textbox', { name: 'Player name', exact: true }).fill(name)
       await page.getByRole('textbox', { name: 'Player name', exact: true }).press('Enter')
       await page.keyboard.press('Escape')

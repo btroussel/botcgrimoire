@@ -508,7 +508,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
 
   return (
     <PageEnter>
-      <View style={[styles.root, { backgroundColor: p.felt }]} accessibilityLabel={scriptName(board.script)}>
+      <View role="main" style={[styles.root, { backgroundColor: p.felt }]} accessibilityLabel={scriptName(board.script)}>
         <Velvet colour={b.boardColour} ornaments={live ? noOrnaments : replayOrnaments} />
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { Locale, Translate } from '../../content'
@@ -24,6 +24,7 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
   // The bug form's link learns the device once the page is live, so it hydrates as exported.
   const device = useLive() ? thisDevice(locale, version) : undefined
   const focusVisible = useFocusVisible()
+  const leadId = useId()
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no')
   useEffect(() => {
     if (copied !== 'yes') return
@@ -42,13 +43,13 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
   }
   return (
     <View style={styles.body}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} onPress={send}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} aria-describedby={leadId} onPress={send}
         style={(state) => [styles.row, { backgroundColor: state.pressed ? palette.paperPressed : 'transparent' },
           focusStyle(palette, isFocused(state) && focusVisible, 'paper')]}>
         <Icon name="mail" color={palette.ink} size={22} />
         <View style={styles.words}>
           <Text style={[type.text.strong, styles.ink]}>{t('common.sendFeedback')}</Text>
-          <Text style={[type.text.small, styles.muted]}>{t('common.feedbackLead')}</Text>
+          <Text id={leadId} style={[type.text.small, styles.muted]}>{t('common.feedbackLead')}</Text>
         </View>
         <Icon name="chevronRight" color={palette.ink} size={22} />
       </Pressable>
