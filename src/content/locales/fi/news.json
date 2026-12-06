@@ -1,0 +1,22 @@
+{
+  "2026-12-06.new.shareTown": "Jaa kylä: pelaajat seuraavat peliä omalla puhelimellaan koodilla tai QR-koodilla. Jokainen valitsee paikan ja näkee vain oman merkkinsä.",
+  "2026-12-06.new.joinTown": "Liity kylään alkunäkymästä: kirjoita koodi, jonka Tarinankertojan näyttö näyttää.",
+  "2026-12-06.new.playerEye": "Pelaajan puhelimessa silmä avaa tyhjän kortin, jolla voi näyttää Tarinankertojalle hahmon tai muutaman sanan.",
+  "2026-12-06.new.scriptLink": "Oman kässärin jakaminen luo lyhyen linkin ja QR-koodin, kotitekoisine kuvineen.",
+  "2026-12-06.new.homebrewEvil": "Kotitekoinen hahmo, jolla on vain hyvän puolen kuvake, muuttuu punaiseksi, kun se kääntyy pahaksi.",
+  "2026-12-06.new.news": "Tämä sivu: mitä sovelluksessa on muuttunut, alkunäkymästä.",
+  "2026-12-06.new.coffee": "Asetukset, Tietoja: halutessasi voit tarjota kehittäjälle kahvit.",
+  "2026-12-06.better.vote": "Äänestykset: Käsi ylös ja Ei kättä ovat kaksi isoa näppäintä, laskenta niiden välissä, ja risti päättää äänestyksen etuajassa.",
+  "2026-12-06.better.endOfDay": "Päivän loppu: aloita yö 2 kahdella lyhyellä näppäimellä, Ei teloitusta tai teloita pölkyllä oleva pelaaja.",
+  "2026-12-06.better.timer": "Päivän ajastimen nollaus pysyy paikallaan, joten mikään painike ei liiku ajastimen käynnistyessä.",
+  "2026-12-06.better.filters": "Hahmojen lisääminen kässäriin: kaksi valikkoa haun alla valitsee hahmotyypin ja painoksen.",
+  "2026-12-06.better.spectator": "Katsojanäkymä löytyy nyt kohdasta Jaa kylä, valinnasta Avaa ikkuna.",
+  "2026-12-06.better.name": "Sovelluksen nimi on BotC Grimoire kaikilla kielillä.",
+  "2026-12-05.new.longPress": "Puhelimessa tai tabletissa pitkä painallus hahmon merkillä avaa sen muistutukset.",
+  "2026-12-04.new.spectator": "Katsojanäkymä: toinen ikkuna näyttää pöydälle kylän ilman hahmoja ja paljastaa ne pelin päätyttyä.",
+  "2026-12-04.new.voteCount": "Äänet lasketaan paikka kerrallaan piirin ympäri, yksi näppäin kädelle ylhäällä ja yksi kädelle alhaalla.",
+  "2026-12-04.better.speed": "Sovellus aukeaa nopeammin ja kuluttaa vähemmän akkua pelin aikana.",
+  "2026-12-04.fix.reload": "Juuri ennen sivun uudelleenlatausta tehty muutos ei enää katoa.",
+  "2026-12-04.fix.playTime": "Pelin peliaika säilyy, kun sovellus suljetaan.",
+  "2026-12-04.fix.sideways": "Pelilauta ei enää liu'u sivuttain puhelimessa."
+}

@@ -7,5 +7,10 @@
   "featureScripts": "모든 에디션과 커스텀 스크립트",
   "featureDraw": "플레이어가 기기에서 직접 토큰을 뽑습니다",
   "featureNight": "마도서 옆에 밤 순서 표시",
-  "featureVotes": "투표 기록과 게임 다시 보기"
+  "featureVotes": "투표 기록과 게임 다시 보기",
+  "news": "새 소식",
+  "newsUnread": "새 소식, 읽지 않음",
+  "newsNew": "새 기능",
+  "newsBetter": "개선",
+  "newsFix": "수정"
 }

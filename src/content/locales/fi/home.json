@@ -7,5 +7,10 @@
   "featureScripts": "Kaikki painokset ja omat kässärit",
   "featureDraw": "Pelaajat nostavat merkkinsä laitteelta",
   "featureNight": "Yöjärjestys pöydän vieressä",
-  "featureVotes": "Äänet kirjataan, pelit voi toistaa"
+  "featureVotes": "Äänet kirjataan, pelit voi toistaa",
+  "news": "Uutta",
+  "newsUnread": "Uutta, lukematta",
+  "newsNew": "Uusi",
+  "newsBetter": "Parannettu",
+  "newsFix": "Korjattu"
 }

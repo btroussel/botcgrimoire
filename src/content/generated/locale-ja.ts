@@ -4,11 +4,12 @@ import common from '../locales/ja/common.json'
 import day from '../locales/ja/day.json'
 import history from '../locales/ja/history.json'
 import home from '../locales/ja/home.json'
+import news from '../locales/ja/news.json'
 import night from '../locales/ja/night.json'
 import scripts from '../locales/ja/scripts.json'
 import setup from '../locales/ja/setup.json'
 import town from '../locales/ja/town.json'
 import gameData from '../../../assets/data/raw/translations/game/ja.json'
 
-export const ui = { board, common, day, history, home, night, scripts, setup, town } as const
+export const ui = { board, common, day, history, home, news, night, scripts, setup, town } as const
 export const game = gameData

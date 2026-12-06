@@ -7,5 +7,10 @@
   "featureScripts": "Alla utgåvor och dina egna manus",
   "featureDraw": "Spelarna drar sina brickor på enheten",
   "featureNight": "Nattordningen bredvid bordet",
-  "featureVotes": "Röster sparade, partier i repris"
+  "featureVotes": "Röster sparade, partier i repris",
+  "news": "Nyheter",
+  "newsUnread": "Nyheter, olästa",
+  "newsNew": "Nytt",
+  "newsBetter": "Förbättrat",
+  "newsFix": "Åtgärdat"
 }

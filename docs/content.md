@@ -104,6 +104,14 @@ piece of game text a locale writes itself is the Minion and Demon info instructi
 upstream's sentence without the player count lead-in, which the night reference checks itself
 ([App](app.md#night)). The app never parses ability text or notes for rules.
 
+## What's new
+
+`news.json` in each locale folder is the What's new page ([App](app.md#whats-new)). Each line is one
+change, keyed `YYYY-MM-DD.kind.name`, where the date is the day it went live and the kind is `new`,
+`better` or `fix`. Lines are newest date first, and the English file sets the order; key parity makes
+every language carry every line. `src/content/news.ts` groups them by day and tests check the keys,
+the order and that an English line stays under 160 characters.
+
 ## Character art
 
 Character and team icons keep upstream's names. The sync crops their fully transparent edges without

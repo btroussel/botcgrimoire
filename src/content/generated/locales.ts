@@ -4,6 +4,7 @@ import en_common from '../locales/en/common.json'
 import en_day from '../locales/en/day.json'
 import en_history from '../locales/en/history.json'
 import en_home from '../locales/en/home.json'
+import en_news from '../locales/en/news.json'
 import en_night from '../locales/en/night.json'
 import en_scripts from '../locales/en/scripts.json'
 import en_setup from '../locales/en/setup.json'
@@ -60,7 +61,7 @@ export const appNames: Readonly<Record<GeneratedLocale, string>> = {
 
 export const defaultSeatTemplates: readonly string[] = ["Seient {n}","Sitz {n}","Seat {n}","Asiento {n}","Place {n}","{n}. hely","Sete {n}","Miejsce {n}","Paikka {n}","Plats {n}","Место {n}","ที่นั่ง {n}","{n}번 자리","座席{n}","{n} 号座位"]
 
-export const englishUi: UiBundle = { board: en_board, common: en_common, day: en_day, history: en_history, home: en_home, night: en_night, scripts: en_scripts, setup: en_setup, town: en_town }
+export const englishUi: UiBundle = { board: en_board, common: en_common, day: en_day, history: en_history, home: en_home, news: en_news, night: en_night, scripts: en_scripts, setup: en_setup, town: en_town }
 
 export const localeLoaders: Readonly<Record<Exclude<GeneratedLocale, 'en'>, () => Promise<LocaleChunk>>> = {
   "ca": () => import('./locale-ca'),

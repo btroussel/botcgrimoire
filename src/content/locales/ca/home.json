@@ -7,5 +7,10 @@
   "featureScripts": "Totes les edicions i els guions personalitzats",
   "featureDraw": "Els jugadors treuen la fitxa al dispositiu",
   "featureNight": "L’ordre de nit al costat del tauler",
-  "featureVotes": "Vots anotats i partides per a tornar a veure"
+  "featureVotes": "Vots anotats i partides per a tornar a veure",
+  "news": "Novetats",
+  "newsUnread": "Novetats, sense llegir",
+  "newsNew": "Nou",
+  "newsBetter": "Millorat",
+  "newsFix": "Corregit"
 }

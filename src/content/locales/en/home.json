@@ -7,5 +7,10 @@
   "featureScripts": "Every edition and custom script",
   "featureDraw": "Players draw their tokens on the device",
   "featureNight": "The night order beside the board",
-  "featureVotes": "Votes recorded, games replayed"
+  "featureVotes": "Votes recorded, games replayed",
+  "news": "What's new",
+  "newsUnread": "What's new, unread",
+  "newsNew": "New",
+  "newsBetter": "Improved",
+  "newsFix": "Fixed"
 }

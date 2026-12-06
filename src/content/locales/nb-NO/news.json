@@ -1,0 +1,22 @@
+{
+  "2026-12-06.new.shareTown": "Del landsbyen: spillerne følger spillet på sin egen mobil med en kode eller QR-kode. Hver spiller tar ett sete og ser bare sin egen brikke.",
+  "2026-12-06.new.joinTown": "Bli med i en landsby fra Hjem: skriv inn koden som Fortellerens skjerm viser.",
+  "2026-12-06.new.playerEye": "På en spillers mobil åpner øyet et blankt kort, for å vise Fortelleren en karakter eller noen ord.",
+  "2026-12-06.new.scriptLink": "Å dele et eget manuskript lager en kort lenke og QR-kode, med de hjemmelagde bildene.",
+  "2026-12-06.new.homebrewEvil": "En hjemmelaget karakter som bare har et godt ikon, blir rød når den blir ond.",
+  "2026-12-06.new.news": "Denne siden: hva som er nytt i appen, fra Hjem.",
+  "2026-12-06.new.coffee": "Innstillinger, Om: om du vil, kan du spandere en kaffe på utvikleren.",
+  "2026-12-06.better.vote": "Avstemninger: Hånd opp og Ingen hånd er to store taster med tellingen mellom dem, og krysset avslutter en avstemning tidlig.",
+  "2026-12-06.better.endOfDay": "Slutten av dagen: start natt 2 med to korte taster, Ingen henrettelse eller henrett spilleren på skafottet.",
+  "2026-12-06.better.timer": "Dagtimeren holder tilbakestillingsknappen på plass, så ingen knapp flytter seg når den starter.",
+  "2026-12-06.better.filters": "Legge til karakterer i et manuskript: to menyer under søket velger karaktertype og utgave.",
+  "2026-12-06.better.spectator": "Tilskuervisningen ligger nå i Del landsbyen, under Åpne et vindu.",
+  "2026-12-06.better.name": "Appen heter BotC Grimoire på alle språk.",
+  "2026-12-05.new.longPress": "På mobil eller nettbrett åpner et langt trykk på en karakters brikke påminnelsene.",
+  "2026-12-04.new.spectator": "Tilskuervisning: et nytt vindu viser landsbyen til bordet uten karakterene, og avslører dem når spillet er slutt.",
+  "2026-12-04.new.voteCount": "Stemmer telles sete for sete rundt sirkelen, én tast for hånd opp og én for ingen hånd.",
+  "2026-12-04.better.speed": "Appen åpner raskere og bruker mindre batteri under spillet.",
+  "2026-12-04.fix.reload": "En endring gjort rett før siden lastes på nytt, går ikke lenger tapt.",
+  "2026-12-04.fix.playTime": "Spilletiden for et spill beholdes når appen lukkes.",
+  "2026-12-04.fix.sideways": "Brettet glir ikke lenger sidelengs på mobil."
+}

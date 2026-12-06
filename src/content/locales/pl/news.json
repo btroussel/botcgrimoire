@@ -1,0 +1,22 @@
+{
+  "2026-12-06.new.shareTown": "Udostępnij miasteczko: gracze śledzą grę na swoim telefonie dzięki kodowi lub kodowi QR. Każdy zajmuje jedno miejsce i widzi tylko swój żeton.",
+  "2026-12-06.new.joinTown": "Dołącz do miasteczka ze strony Start: wpisz kod, który pokazuje ekran Bajarza.",
+  "2026-12-06.new.playerEye": "Na telefonie gracza oko otwiera pustą kartę, by pokazać Bajarzowi postać lub kilka słów.",
+  "2026-12-06.new.scriptLink": "Udostępnienie własnego skryptu tworzy krótki link i kod QR, razem z jego własnymi obrazkami.",
+  "2026-12-06.new.homebrewEvil": "Własna postać, która ma tylko dobrą ikonę, staje się czerwona, gdy przechodzi na stronę zła.",
+  "2026-12-06.new.news": "Ta strona: co się zmieniło w aplikacji, ze strony Start.",
+  "2026-12-06.new.coffee": "Ustawienia, O aplikacji: jeśli chcesz, możesz postawić twórcy kawę.",
+  "2026-12-06.better.vote": "Głosowania: Ręka w górze i Bez ręki to dwa duże przyciski z wynikiem pomiędzy nimi, a krzyżyk kończy głosowanie wcześniej.",
+  "2026-12-06.better.endOfDay": "Koniec dnia: zacznij noc 2 dwoma krótkimi przyciskami, Bez egzekucji albo stracenie gracza na szafocie.",
+  "2026-12-06.better.timer": "Minutnik dnia trzyma przycisk resetu w jednym miejscu, więc nic się nie przesuwa po starcie.",
+  "2026-12-06.better.filters": "Dodawanie postaci do skryptu: dwa menu pod wyszukiwarką wybierają typ postaci i edycję.",
+  "2026-12-06.better.spectator": "Widok widza jest teraz w Udostępnij miasteczko, pod Otwórz okno.",
+  "2026-12-06.better.name": "Aplikacja nazywa się BotC Grimoire w każdym języku.",
+  "2026-12-05.new.longPress": "Na telefonie lub tablecie długie przytrzymanie żetonu postaci otwiera jej przypominajki.",
+  "2026-12-04.new.spectator": "Widok widza: drugie okno pokazuje stołowi miasteczko bez postaci i odsłania je po końcu gry.",
+  "2026-12-04.new.voteCount": "Głosy liczy się miejsce po miejscu wokół kręgu, jeden przycisk dla ręki w górze, drugi dla braku ręki.",
+  "2026-12-04.better.speed": "Aplikacja uruchamia się szybciej i zużywa mniej baterii podczas gry.",
+  "2026-12-04.fix.reload": "Zmiana zrobiona tuż przed przeładowaniem strony już nie przepada.",
+  "2026-12-04.fix.playTime": "Czas gry zostaje zachowany po zamknięciu aplikacji.",
+  "2026-12-04.fix.sideways": "Plansza nie przesuwa się już na boki na telefonie."
+}

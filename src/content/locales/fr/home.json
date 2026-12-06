@@ -7,5 +7,10 @@
   "featureScripts": "Toutes les éditions et vos scripts",
   "featureDraw": "Les joueurs piochent leur jeton sur l'appareil",
   "featureNight": "L'ordre de nuit à côté du plateau",
-  "featureVotes": "Votes enregistrés, parties à revoir"
+  "featureVotes": "Votes enregistrés, parties à revoir",
+  "news": "Nouveautés",
+  "newsUnread": "Nouveautés, non lues",
+  "newsNew": "Nouveau",
+  "newsBetter": "Amélioré",
+  "newsFix": "Corrigé"
 }

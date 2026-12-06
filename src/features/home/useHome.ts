@@ -1,9 +1,11 @@
 import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { latestNews } from '../../content'
 import { useStore } from '../../store'
 import { describeGame } from '../../store/gameSummary'
 import { isGameOver } from '../../store/gameTiming'
+import { readNewsSeen, writeNewsSeen } from '../../store/newsSeen'
 import { townPagePath } from '../../store/townProtocol'
 import { randomHomeCharacters } from './artwork'
 
@@ -65,5 +67,20 @@ export const useHome = () => {
     if (sent) router.replace(townPagePath(code))
     else router.push(townPagePath(code))
   }, [sent, router])
-  return { t, ready, artwork, current, newcomer, resume, ...navigate, joining: joining || sent, joinTown, closeJoin, enterTown }
+  // What's new is marked while a newer day than the one last read waits. Storage is read once
+  // the saved games are, never on the export's render. A first visit has nothing new to it, so
+  // it starts as read.
+  const [readNow, setReadNow] = useState<string>()
+  const seen = readNow ?? (ready ? readNewsSeen() : undefined)
+  const newsUnread = ready && !newcomer && latestNews !== undefined && (seen === undefined || seen < latestNews)
+  useEffect(() => {
+    if (ready && newcomer && latestNews && readNewsSeen() === undefined) writeNewsSeen(latestNews)
+  }, [ready, newcomer])
+  const [newsOpen, setNewsOpen] = useState(false)
+  const openNews = useCallback(() => {
+    setNewsOpen(true)
+    if (latestNews) { writeNewsSeen(latestNews); setReadNow(latestNews) }
+  }, [])
+  const closeNews = useCallback(() => setNewsOpen(false), [])
+  return { t, locale: settings.locale, ready, artwork, newsUnread, newsOpen, openNews, closeNews, current, newcomer, resume, ...navigate, joining: joining || sent, joinTown, closeJoin, enterTown }
 }

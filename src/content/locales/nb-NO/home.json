@@ -7,5 +7,10 @@
   "featureScripts": "Alle utgaver og dine egne manuskript",
   "featureDraw": "Spillerne trekker brikkene sine på enheten",
   "featureNight": "Nattrekkefølgen ved siden av brettet",
-  "featureVotes": "Stemmer registrert, spill kan spilles av"
+  "featureVotes": "Stemmer registrert, spill kan spilles av",
+  "news": "Nytt",
+  "newsUnread": "Nytt, ulest",
+  "newsNew": "Nytt",
+  "newsBetter": "Forbedret",
+  "newsFix": "Rettet"
 }
