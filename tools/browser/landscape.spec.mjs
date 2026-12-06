@@ -74,7 +74,7 @@ test.describe(`${locale} landscape board`, () => {
       // Fitting the tokens visually must also leave their actual touch targets reachable.
       for (const token of await tokens.all()) {
         await token.getByRole('button').first().tap()
-        await expect(page.getByRole('button', { name: text.rename, exact: true })).toBeVisible()
+        await expect(page.getByRole('button', { name: new RegExp(`, ${text.rename}$`) })).toBeVisible()
         // Touch has no plus on the rim; the seat menu leads to the reminder picker.
         await page.getByRole('button', { name: text.reminder, exact: true }).tap()
         const close = page.getByRole('button', { name: text.close, exact: true })
