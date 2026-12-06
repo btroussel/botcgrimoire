@@ -30,13 +30,13 @@ features.
 
 | Route | Feature | What it is |
 | --- | --- | --- |
-| `/`, `/[lang]` | `home` | Resume or start a game, join a shared town, scripts, history, settings; `/fr` and the like for search |
+| `/`, `/[lang]` | `home` | Resume or start a game, join a shared town, scripts, history, settings; `/fr` and the like for search, `?join` opens the window that asks for a town's code |
 | `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
 | `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
 | `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#s=` or `#script=` link opens its script |
 | `/settings` | `settings` | Language, grimoire colour, feedback and About |
-| `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the page asks for it |
+| `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the screen is sent to Home, which asks for it |
 
 ## The Storyteller's path
 
@@ -316,6 +316,13 @@ code is kept with the game on the device, so a reload or the next
 evening shares under the same code and the players' screens follow on. The town is sent while the
 board is open, whatever the Storyteller looks at in it, replay included: it always shows the game
 as it stands. Leaving the board leaves the other screens on the last town they had.
+
+Joining is the sharing window from the other side: Join a town, on Home, opens a window over Home
+with the code to type, as large as the Storyteller's screen shows it, and Join. Case, spaces and
+dashes in what is typed or pasted do not matter. It is not a page, since one field alone on a page
+looked like no other screen of the app. `/town` with no code, or with one that is not a code, goes
+to Home with that window open, and so does Type another code after a code no town has. The town
+then takes that address's place, so Back from a town never reopens the window.
 
 `/town` opens the town on any screen. A screen is asked once whether it holds a seat or only
 watches, and it remembers the answer for that code. A seat is taken once. The chooser offers the

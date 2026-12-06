@@ -35,9 +35,18 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   // Another browser is another device: nothing of this game is stored there.
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
   const player = await phone.newPage()
-  await open(player, '/town')
-  await player.getByLabel('Town code').fill(code.toLowerCase())
-  await button(player, 'Join').click()
+  // Home asks for the code in a window, which closes back to Home. A code typed in small letters
+  // with a dash is the same code.
+  await open(player, '/')
+  await button(player, 'Join a town').click()
+  const joining = player.getByRole('dialog', { name: 'Join a town' })
+  await expect(button(joining, 'Join')).toBeDisabled()
+  await button(joining, 'Close').click()
+  await expect(joining).toHaveCount(0)
+  await button(player, 'Join a town').click()
+  await player.getByLabel('Town code').fill(`${code.slice(0, 3)}-${code.slice(3)}`.toLowerCase())
+  await expect(player.getByLabel('Town code')).toHaveValue(code)
+  await button(joining, 'Join').click()
   const chooser = player.getByRole('dialog', { name: 'Choose your seat' })
   await expect(chooser).toBeVisible()
   // The name is asked again before the token shows, and going back takes no seat.
@@ -190,6 +199,15 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect(player.getByText('Sharing has ended.')).toBeVisible()
   await open(player, `/town?code=${code}`)
   await expect(player.getByText('No town has this code.')).toBeVisible()
+  // Another code is asked for on Home, in the same window, and so is one the address lacks.
+  await button(player, 'Type another code').click()
+  await expect(player.getByRole('dialog', { name: 'Join a town' })).toBeVisible()
+  await expect(player.getByLabel('Town code')).toHaveValue('')
+  await player.keyboard.press('Escape')
+  await expect(player.getByRole('dialog', { name: 'Join a town' })).toHaveCount(0)
+  await expect(button(player, 'Join a town')).toBeVisible()
+  await player.goto('/town')
+  await expect(player.getByRole('dialog', { name: 'Join a town' })).toBeVisible()
   await other.close()
   await phone.close()
 })

@@ -14,6 +14,7 @@ import { Token } from '../../ui/Token'
 import { useLayoutViewport } from '../../ui/Viewport'
 import { focusRing, font, hoverWash, motion, palette, radius, shadows, space, touch, type, velvetPanel } from '../../ui/theme'
 import { About } from './About'
+import { JoinTown } from './JoinTown'
 import { useHome } from './useHome'
 
 // The fan's own measures; a short window draws it smaller rather than pushing the actions off.
@@ -99,7 +100,7 @@ export const HomeScreen = () => {
             accessibilityLabel={`${t('common.resumeGame')}, ${home.current.a11y}`} onPress={home.resume} narrow={narrow || cramped} dense={cramped} /> : newGame}
           {home.current ? newGame : null}
           <View style={[styles.navigation, { backgroundColor: velvetPanel.backgroundColor, borderColor: velvetPanel.borderColor }]}>
-            {join ? <NavItem icon="players" title={t('town.joinTitle')} hint={t('town.joinHint')} onPress={home.joinTown} compact={short || beside} dense={cramped} divided /> : null}
+            {join ? <NavItem icon="players" title={t('town.joinTitle')} hint={t('town.joinHint')} onPress={home.joinTown} compact={short || beside} dense={cramped} divided dialog /> : null}
             <NavItem icon="script" title={t('common.scripts')} hint={t('common.scriptsHint')} onPress={home.openScripts} compact={short || beside} dense={cramped} divided />
             <NavItem icon="history" title={t('common.history')} hint={t('common.historyHint')} onPress={home.openHistory} compact={short || beside} dense={cramped} divided />
             <NavItem icon="settings" title={t('common.settings')} hint={t('common.settingsHint')} onPress={home.openSettings} compact={short || beside} dense={cramped} />
@@ -116,6 +117,8 @@ export const HomeScreen = () => {
           </View> : null}
         </div>
       </View>
+      {/* Not on the export's first render, which has no address to read. */}
+      <JoinTown visible={measured && home.joining} t={t} onJoin={home.enterTown} onClose={home.closeJoin} />
       {nudging ? <Nudge label={t('home.nudge')} closeLabel={t('common.close')} onFollow={followNudge} onDismiss={dismissNudge} beside={beside} /> : null}
       <About t={t} dialog={about} />
     </Screen>
@@ -196,15 +199,17 @@ interface NavItemProps {
   readonly divided?: boolean
   readonly compact?: boolean // the title alone, where height is short
   readonly dense?: boolean // the shortest windows: down to the touch target
+  readonly dialog?: boolean // opens a window over Home rather than another screen
 }
 
-const NavItem = memo(function NavItem({ icon, title, hint, onPress, divided, compact, dense }: NavItemProps) {
+const NavItem = memo(function NavItem({ icon, title, hint, onPress, divided, compact, dense, dialog }: NavItemProps) {
   const p = palette
   const focusVisible = useFocusVisible()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
+      aria-haspopup={dialog ? 'dialog' : undefined}
       onPress={onPress}
       style={(state) => [
         styles.navItem,

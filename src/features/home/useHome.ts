@@ -1,9 +1,10 @@
-import { useFocusEffect, useIsFocused, useRouter } from 'expo-router'
+import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 
 import { useStore } from '../../store'
 import { describeGame } from '../../store/gameSummary'
 import { isGameOver } from '../../store/gameTiming'
+import { townPagePath } from '../../store/townProtocol'
 import { randomHomeCharacters } from './artwork'
 
 export const useHome = () => {
@@ -47,7 +48,22 @@ export const useHome = () => {
     openScripts: () => router.push('/scripts'),
     openSettings: () => router.push('/settings'),
     openFeedback: () => router.push('/settings?section=feedback'),
-    joinTown: () => router.push('/town'),
   }), [router])
-  return { t, ready, artwork, current, newcomer, resume, ...navigate }
+  // Joining a town is a window over Home. The town's page sends a screen here with `?join` when
+  // it has no code to follow, so the window is open on arriving; the town then takes this
+  // address's place, and Back from it never reopens the window.
+  const { join: asked } = useLocalSearchParams<{ join?: string }>()
+  const sent = asked !== undefined
+  const [joining, setJoining] = useState(false)
+  const joinTown = useCallback(() => setJoining(true), [])
+  const closeJoin = useCallback(() => {
+    setJoining(false)
+    if (sent) router.setParams({ join: undefined })
+  }, [sent, router])
+  const enterTown = useCallback((code: string) => {
+    setJoining(false)
+    if (sent) router.replace(townPagePath(code))
+    else router.push(townPagePath(code))
+  }, [sent, router])
+  return { t, ready, artwork, current, newcomer, resume, ...navigate, joining: joining || sent, joinTown, closeJoin, enterTown }
 }
