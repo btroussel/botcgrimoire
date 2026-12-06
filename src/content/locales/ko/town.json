@@ -14,7 +14,16 @@
   "releaseSeat": "{name}의 자리 비우기",
   "release": "비우기",
   "stop": "공유 중지",
-  "stopMessage": "이 코드는 더 이상 작동하지 않습니다.",
+  "stopTitle": "공유를 중지할까요?",
+  "stopScreens": {
+    "other": "연결된 화면 {count}개에서 마을이 사라집니다"
+  },
+  "stopSeat": "{name}의 자리가 비워집니다",
+  "stopSeats": {
+    "other": "자리 {count}개가 비워집니다"
+  },
+  "stopMessage": "이 코드는 더 이상 작동하지 않습니다",
+  "keepSharing": "계속 공유",
   "joinTitle": "마을 참여",
   "joinHint": "이야기꾼의 코드로",
   "codeField": "마을 코드",

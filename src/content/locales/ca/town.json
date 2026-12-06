@@ -15,7 +15,18 @@
   "releaseSeat": "Allibera el seient de {name}",
   "release": "Allibera",
   "stop": "Deixa de compartir",
-  "stopMessage": "Aquest codi deixarà de funcionar.",
+  "stopTitle": "Vols deixar de compartir?",
+  "stopScreens": {
+    "one": "{count} pantalla connectada perd el poble",
+    "other": "{count} pantalles connectades perden el poble"
+  },
+  "stopSeat": "El seient de {name} queda lliure",
+  "stopSeats": {
+    "one": "{count} seient queda lliure",
+    "other": "{count} seients queden lliures"
+  },
+  "stopMessage": "Aquest codi deixarà de funcionar",
+  "keepSharing": "Continuar",
   "joinTitle": "Uneix-te a un poble",
   "joinHint": "Amb el codi del Narrador",
   "codeField": "Codi del poble",

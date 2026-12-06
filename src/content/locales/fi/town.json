@@ -15,7 +15,18 @@
   "releaseSeat": "Vapauta pelaajan {name} paikka",
   "release": "Vapauta",
   "stop": "Lopeta jakaminen",
-  "stopMessage": "Tämä koodi lakkaa toimimasta.",
+  "stopTitle": "Lopetetaanko jakaminen?",
+  "stopScreens": {
+    "one": "{count} yhdistetty näyttö menettää kylän",
+    "other": "{count} yhdistettyä näyttöä menettää kylän"
+  },
+  "stopSeat": "Pelaajan {name} paikka vapautuu",
+  "stopSeats": {
+    "one": "{count} paikka vapautuu",
+    "other": "{count} paikkaa vapautuu"
+  },
+  "stopMessage": "Tämä koodi lakkaa toimimasta",
+  "keepSharing": "Jatka jakamista",
   "joinTitle": "Liity kylään",
   "joinHint": "Tarinankertojan koodilla",
   "codeField": "Kylän koodi",

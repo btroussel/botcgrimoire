@@ -15,7 +15,18 @@
   "releaseSeat": "Libérer la place de {name}",
   "release": "Libérer",
   "stop": "Arrêter le partage",
-  "stopMessage": "Ce code ne marchera plus.",
+  "stopTitle": "Arrêter le partage ?",
+  "stopScreens": {
+    "one": "{count} écran connecté perd le village",
+    "other": "{count} écrans connectés perdent le village"
+  },
+  "stopSeat": "La place de {name} est libérée",
+  "stopSeats": {
+    "one": "{count} place est libérée",
+    "other": "{count} places sont libérées"
+  },
+  "stopMessage": "Ce code ne marchera plus",
+  "keepSharing": "Continuer",
   "joinTitle": "Rejoindre un village",
   "joinHint": "Avec le code du Conteur",
   "codeField": "Code du village",

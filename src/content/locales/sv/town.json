@@ -15,7 +15,18 @@
   "releaseSeat": "Frigör platsen för {name}",
   "release": "Frigör",
   "stop": "Sluta dela",
-  "stopMessage": "Den här koden slutar fungera.",
+  "stopTitle": "Sluta dela?",
+  "stopScreens": {
+    "one": "{count} ansluten skärm tappar byn",
+    "other": "{count} anslutna skärmar tappar byn"
+  },
+  "stopSeat": "Platsen för {name} blir ledig",
+  "stopSeats": {
+    "one": "{count} plats blir ledig",
+    "other": "{count} platser blir lediga"
+  },
+  "stopMessage": "Den här koden slutar fungera",
+  "keepSharing": "Fortsätt dela",
   "joinTitle": "Gå med i en by",
   "joinHint": "Med berättarens kod",
   "codeField": "Bykod",

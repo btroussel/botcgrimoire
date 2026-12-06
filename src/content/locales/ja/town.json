@@ -14,7 +14,16 @@
   "releaseSeat": "{name} の席を空ける",
   "release": "空ける",
   "stop": "共有をやめる",
-  "stopMessage": "このコードは使えなくなります。",
+  "stopTitle": "共有をやめますか？",
+  "stopScreens": {
+    "other": "接続中の {count} 台の画面から町が消えます"
+  },
+  "stopSeat": "{name} の席が空きます",
+  "stopSeats": {
+    "other": "{count} 席が空きます"
+  },
+  "stopMessage": "このコードは使えなくなります",
+  "keepSharing": "共有を続ける",
   "joinTitle": "町に参加",
   "joinHint": "ストーリーテラーのコードで",
   "codeField": "町のコード",

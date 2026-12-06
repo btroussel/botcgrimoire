@@ -15,7 +15,18 @@
   "releaseSeat": "Free {name}'s seat",
   "release": "Free",
   "stop": "Stop sharing",
-  "stopMessage": "This code will stop working.",
+  "stopTitle": "Stop sharing?",
+  "stopScreens": {
+    "one": "{count} connected screen loses the town",
+    "other": "{count} connected screens lose the town"
+  },
+  "stopSeat": "{name}'s seat is freed",
+  "stopSeats": {
+    "one": "{count} seat is freed",
+    "other": "{count} seats are freed"
+  },
+  "stopMessage": "This code will stop working",
+  "keepSharing": "Keep sharing",
   "joinTitle": "Join a town",
   "joinHint": "With the Storyteller's code",
   "codeField": "Town code",

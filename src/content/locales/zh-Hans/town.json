@@ -14,7 +14,16 @@
   "releaseSeat": "释放 {name} 的座位",
   "release": "释放",
   "stop": "停止共享",
-  "stopMessage": "此代码将失效。",
+  "stopTitle": "停止共享？",
+  "stopScreens": {
+    "other": "{count} 个已连接的屏幕将看不到小镇"
+  },
+  "stopSeat": "{name} 的座位将被释放",
+  "stopSeats": {
+    "other": "{count} 个座位将被释放"
+  },
+  "stopMessage": "此代码将失效",
+  "keepSharing": "继续共享",
   "joinTitle": "加入小镇",
   "joinHint": "使用说书人的代码",
   "codeField": "小镇代码",
