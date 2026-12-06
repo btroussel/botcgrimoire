@@ -32,6 +32,8 @@
   "justWatch": "観戦だけする",
   "you": "あなた：{name}",
   "notesFor": "{name} のメモ",
+  "remindersTab": "リマインダー",
+  "guessTab": "キャラクター",
   "guessLead": "あなたが思うその人のキャラクター。表示されるのはこの画面だけです。",
   "remindersLead": "この席に置くリマインダー。この画面にだけ表示されます。",
   "clearNotes": "メモを消す"

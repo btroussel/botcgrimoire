@@ -316,8 +316,8 @@ at the right edge. The reference lists the whole script with no In play filter, 
 the Storyteller knows what is in play, and names beside a row only the seats that screen has seen
 turned up. A player who holds a seat sees their own token with a ring round it. A tap on a seat
 opens notes on it: reminder tokens from the script's characters, placed and taken back as the
-Storyteller does on the grimoire, and for a token face down, the character the player thinks it
-is. Both stay on that device. The page connects again by itself after a drop and says so
+Storyteller does on the grimoire, and for a token face down, on a sheet of its own, the character
+the player thinks it is. Both stay on that device. The page connects again by itself after a drop and says so
 meanwhile.
 
 ## Saved games and replay

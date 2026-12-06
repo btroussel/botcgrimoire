@@ -33,6 +33,8 @@
   "justWatch": "Vain katsele",
   "you": "Sinä: {name}",
   "notesFor": "Muistiinpanot: {name}",
+  "remindersTab": "Muistutukset",
+  "guessTab": "Hahmo",
   "guessLead": "Hahmo, jonka luulet hänen olevan. Vain tämä näyttö näyttää sen.",
   "remindersLead": "Muistutukset, jotka laitat tämän paikan viereen. Vain tämä näyttö näyttää ne.",
   "clearNotes": "Tyhjennä muistiinpanot"

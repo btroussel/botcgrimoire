@@ -32,6 +32,8 @@
   "justWatch": "관전만 하기",
   "you": "나: {name}",
   "notesFor": "{name} 메모",
+  "remindersTab": "기록 토큰",
+  "guessTab": "캐릭터",
   "guessLead": "그 사람이라고 생각하는 캐릭터. 이 화면에만 표시됩니다.",
   "remindersLead": "이 자리에 놓는 기록 토큰입니다. 이 화면에만 보입니다.",
   "clearNotes": "메모 지우기"

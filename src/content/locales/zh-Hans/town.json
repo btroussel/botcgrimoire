@@ -32,6 +32,8 @@
   "justWatch": "仅观看",
   "you": "你：{name}",
   "notesFor": "关于 {name} 的笔记",
+  "remindersTab": "提示标记",
+  "guessTab": "角色",
   "guessLead": "你认为对方的角色。只有这个屏幕显示它。",
   "remindersLead": "你放在这个座位旁的提示标记。只有这个屏幕会显示。",
   "clearNotes": "清除笔记"

@@ -33,6 +33,8 @@
   "justWatch": "Just watch",
   "you": "You: {name}",
   "notesFor": "Notes on {name}",
+  "remindersTab": "Reminders",
+  "guessTab": "Character",
   "guessLead": "The character you think they are. Only this screen shows it.",
   "remindersLead": "Reminders you put by this seat. Only this screen shows them.",
   "clearNotes": "Clear notes"

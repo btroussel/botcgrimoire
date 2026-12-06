@@ -60,6 +60,10 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await seat(player, 2).click()
   const notes = player.getByRole('dialog', { name: 'Notes on Seat 3' })
   await expect(notes).toBeVisible()
+  // The drawer opens on the reminders; the guess is a sheet of its own.
+  await expect(button(notes, 'Poisoned, Poisoner')).toBeVisible()
+  await expect(button(notes, 'Imp')).toHaveCount(0)
+  await notes.getByRole('radio', { name: 'Character', exact: true }).check()
   await button(notes, 'Imp').click()
   await expect(notes).toHaveCount(0)
   await expect.poll(() => seatLabels(player).then(labels => labels[2])).toMatch(/^Seat 3, Imp/)
