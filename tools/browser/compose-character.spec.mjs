@@ -58,9 +58,11 @@ test('an empty draft shows every team without scrolling, and a search that finds
     await expect(page.getByRole('button', { name: `Add ${team}`, exact: true })).toBeInViewport({ ratio: 1 })
   }
 
-  // A band's add control opens the catalogue on its team, whose chip says what the script has of it.
+  // A band's add control opens the catalogue on its team, whose menu says what the script has of it.
   await page.getByRole('button', { name: 'Add Minions', exact: true }).click()
-  await expect(page.getByRole('radio', { name: 'Minions, 0 of 4', exact: true })).toBeChecked()
+  const teamMenu = page.getByRole('combobox', { name: 'Character type', exact: true })
+  await expect(teamMenu).toHaveValue('minion')
+  await expect(teamMenu.locator('option:checked')).toHaveText('Minions, 0 of 4')
   await page.getByRole('textbox', { name: 'Search characters', exact: true }).fill('Lamplighter')
   await page.getByRole('button', { name: 'Create a character', exact: true }).click()
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Lamplighter')
