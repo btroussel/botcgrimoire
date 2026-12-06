@@ -10,8 +10,9 @@
   "nominationArrow": "{by} nimittää pelaajan {of}",
   "exileOf": "Karkotus: {of}",
   "manualNight": "Aloita seuraava yö",
-  "executeNight": "Teloita {name}, aloita yö {n}",
-  "noExecutionNight": "Ei teloitusta, aloita yö {n}",
+  "startNight": "Aloita yö {n}",
+  "execute": "Teloita {name}",
+  "noExecution": "Ei teloitusta",
   "manualNomination": {
     "one": "{by} → {of}: {count} ääni",
     "other": "{by} → {of}: {count} ääntä"

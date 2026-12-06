@@ -159,7 +159,7 @@ test('hands are numbered in counting order, Execute ends the day, and dawn lists
   await expect.poll(() => place(3)).toBeUndefined()
 
   await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
-  await page.getByRole('button', { name: 'Execute Seat 3, start night 2', exact: true }).tap()
+  await page.getByRole('button', { name: 'Execute Seat 3', exact: true }).tap()
   await expect(page.getByRole('button', { name: 'Night 2', exact: true })).toBeVisible()
   await expect(page.getByText('6 / 7 alive')).toBeVisible()
 
@@ -187,7 +187,7 @@ test('No execution starts the night with the player on the block alive', async (
   await finish(page)
   await page.getByRole('button', { name: 'Seat 3 is on the block', exact: true }).tap()
   await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
-  await page.getByRole('button', { name: 'No execution, start night 2', exact: true }).tap()
+  await page.getByRole('button', { name: 'No execution', exact: true }).tap()
   await expect(page.getByText('7 / 7 alive')).toBeVisible()
 })
 

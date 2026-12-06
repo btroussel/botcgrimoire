@@ -10,8 +10,9 @@
   "nominationArrow": "{by} nominates {of}",
   "exileOf": "Exile: {of}",
   "manualNight": "Start the next night",
-  "executeNight": "Execute {name}, start night {n}",
-  "noExecutionNight": "No execution, start night {n}",
+  "startNight": "Start night {n}",
+  "execute": "Execute {name}",
+  "noExecution": "No execution",
   "manualNomination": {
     "one": "{by} → {of}: {count} vote",
     "other": "{by} → {of}: {count} votes"

@@ -165,11 +165,16 @@ export const DayPanel = () => {
   const blockRow = nominations.findLast(n => !n.exile && n.of === blocked)?.opened
   const next = board.clock.night + 1
   const startNight = (execute: boolean) => appendAll(endDay(board, { execute }))
-  // With the skull on a player, the day ends in one of two ways and the panel names both.
+  // With the skull on a player the day ends in one of two ways. The heading says once what both
+  // keys do next, so each key names only its own answer, with Execute under the right thumb.
+  const nightTitle = t('day.startNight', { n: next })
   const footer = blocked ? <View style={styles.endDay}>
-    <Button surface="paper" variant="primary" label={t('day.executeNight', { name: name(blocked), n: next })} disabled={replaying}
-      onPress={() => startNight(true)} />
-    <Button surface="paper" label={t('day.noExecutionNight', { n: next })} disabled={replaying} onPress={() => startNight(false)} />
+    <Text accessibilityRole="header" aria-level={2} style={[type.display.title, styles.ink, styles.endDayTitle]}>{nightTitle}</Text>
+    <View role="group" accessibilityLabel={nightTitle} style={styles.endDayKeys}>
+      <Button surface="paper" label={t('day.noExecution')} disabled={replaying} onPress={() => startNight(false)} style={styles.endDayKey} />
+      <Button surface="paper" variant="primary" label={t('day.execute', { name: name(blocked) })} disabled={replaying}
+        onPress={() => startNight(true)} style={styles.endDayKey} />
+    </View>
   </View> : <Button surface="paper" variant="primary" label={t('day.manualNight')} disabled={replaying} onPress={() => startNight(false)} />
   return <Panel title={title} footer={footer}>
     <DayTimerControls />
@@ -242,5 +247,8 @@ const styles = StyleSheet.create({
   muted: { color: palette.inkMuted },
   voters: { paddingHorizontal: space.md, paddingBottom: space.md, flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xs },
   voter: { width: '50%', minWidth: 0, paddingRight: space.sm },
-  endDay: { gap: space.sm },
+  endDay: { gap: space.md },
+  endDayTitle: { textAlign: 'center' },
+  endDayKeys: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  endDayKey: { flex: 1, minWidth: 0 },
 })

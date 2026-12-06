@@ -9,8 +9,9 @@
   "nominationArrow": "지목: {by} → {of}",
   "exileOf": "추방: {of}",
   "manualNight": "다음 밤 시작",
-  "executeNight": "{name} 처형, {n}번째 밤 시작",
-  "noExecutionNight": "처형 없음, {n}번째 밤 시작",
+  "startNight": "{n}번째 밤 시작",
+  "execute": "{name} 처형",
+  "noExecution": "처형 없음",
   "manualNomination": {
     "other": "{by} → {of}: {count}표"
   },

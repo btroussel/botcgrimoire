@@ -12,8 +12,9 @@
   "nominationArrow": "{by} номинирует игрока {of}",
   "exileOf": "Изгнание: {of}",
   "manualNight": "Начать следующую ночь",
-  "executeNight": "Казнить игрока {name}, начать ночь {n}",
-  "noExecutionNight": "Без казни, начать ночь {n}",
+  "startNight": "Начать ночь {n}",
+  "execute": "Казнить игрока {name}",
+  "noExecution": "Без казни",
   "manualNomination": {
     "one": "{by} → {of}: {count} голос",
     "few": "{by} → {of}: {count} голоса",

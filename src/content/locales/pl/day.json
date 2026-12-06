@@ -12,8 +12,9 @@
   "nominationArrow": "{by} nominuje: {of}",
   "exileOf": "Wygnanie: {of}",
   "manualNight": "Rozpocznij kolejną noc",
-  "executeNight": "Egzekucja: {name}, rozpocznij noc {n}",
-  "noExecutionNight": "Bez egzekucji, rozpocznij noc {n}",
+  "startNight": "Rozpocznij noc {n}",
+  "execute": "Egzekucja: {name}",
+  "noExecution": "Bez egzekucji",
   "manualNomination": {
     "one": "{by} → {of}: {count} głos",
     "few": "{by} → {of}: {count} głosy",

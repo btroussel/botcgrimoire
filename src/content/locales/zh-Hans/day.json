@@ -9,8 +9,9 @@
   "nominationArrow": "{by} 提名 {of}",
   "exileOf": "流放：{of}",
   "manualNight": "开始下一个夜晚",
-  "executeNight": "处决 {name}，开始第 {n} 夜",
-  "noExecutionNight": "不处决，开始第 {n} 夜",
+  "startNight": "开始第 {n} 夜",
+  "execute": "处决 {name}",
+  "noExecution": "不处决",
   "manualNomination": {
     "other": "{by} → {of}：{count} 票"
   },

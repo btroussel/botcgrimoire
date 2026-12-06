@@ -76,7 +76,12 @@ export const DayTimerControls = () => {
   const running = timer.deadline !== undefined && remaining > 0
   const time = formatElapsed(Math.ceil(remaining / 1000) * 1000)
   return <View style={styles.timer}>
+    {/* Reset and the start and pause control keep their own edges, so the reading sits in the
+        middle and no control shifts under the thumb. Reset has nothing to do on a full timer:
+        it stays in place, disabled, until the time has moved. */}
     <View style={styles.controls}>
+      <IconButton surface="paper" icon="reset" label={t('day.timerReset')} disabled={!running && remaining === timer.durationMs}
+        onPress={() => updateDayTimer('reset')} />
       <View style={styles.row}>
         <IconButton surface="paper" icon="minus" label={t('day.timerSubtractSeconds', { seconds: dayTimerStep(remaining, 'subtract') / 1000 })} disabled={timer.durationMs <= dayTimerBounds.shortest} onPress={() => updateDayTimer('subtractTime')} />
         <Text accessibilityRole="timer" accessibilityLabel={t('day.timerSummary', { time })}
@@ -85,16 +90,10 @@ export const DayTimerControls = () => {
         </Text>
         <IconButton surface="paper" icon="add" label={t('day.timerAddSeconds', { seconds: dayTimerStep(remaining, 'add') / 1000 })} disabled={timer.durationMs >= dayTimerBounds.longest} onPress={() => updateDayTimer('addTime')} />
       </View>
-      {/* Reset has nothing to do on a full timer, so it shows once the time has moved, and on the
-          inner side, so the start and pause control never shifts under the thumb. */}
-      <View style={styles.row}>
-        {running || remaining !== timer.durationMs
-          ? <IconButton surface="paper" icon="reset" label={t('day.timerReset')} onPress={() => updateDayTimer('reset')} /> : null}
-        <IconButton surface="paper" icon={running ? 'pause' : 'play'} label={t(running ? 'day.timerPause' : remaining === timer.durationMs ? 'day.timerStart' : 'day.timerResume')} disabled={remaining === 0}
-          onPress={() => updateDayTimer(running ? 'pause' : 'start')} />
-      </View>
+      <IconButton surface="paper" icon={running ? 'pause' : 'play'} label={t(running ? 'day.timerPause' : remaining === timer.durationMs ? 'day.timerStart' : 'day.timerResume')} disabled={remaining === 0}
+        onPress={() => updateDayTimer(running ? 'pause' : 'start')} />
     </View>
-    {remaining === 0 ? <Text accessibilityRole="alert" style={[type.text.strong, { color: palette.danger }]}>{t('day.timerFinished')}</Text>
+    {remaining === 0 ? <Text accessibilityRole="alert" style={[type.text.strong, styles.finished]}>{t('day.timerFinished')}</Text>
       : null}
   </View>
 }
@@ -105,7 +104,9 @@ const styles = StyleSheet.create({
   countdown: { color: palette.text, fontSize: 12 },
   summaryStatus: { color: palette.parchment, fontSize: 12 },
   timer: { backgroundColor: palette.paperInset, borderRadius: radius.tile, padding: space.xs },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.xs },
+  // No gap and no wrap: the five controls take 252 of the 256 a 320 wide phone leaves the row.
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   row: { flexDirection: 'row', alignItems: 'center' },
   reading: { minWidth: 76, textAlign: 'center' },
+  finished: { color: palette.danger, textAlign: 'center' },
 })

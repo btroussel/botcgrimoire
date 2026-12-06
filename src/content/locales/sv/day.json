@@ -10,8 +10,9 @@
   "nominationArrow": "{by} nominerar {of}",
   "exileOf": "Förvisning: {of}",
   "manualNight": "Starta nästa natt",
-  "executeNight": "Avrätta {name}, starta natt {n}",
-  "noExecutionNight": "Ingen avrättning, starta natt {n}",
+  "startNight": "Starta natt {n}",
+  "execute": "Avrätta {name}",
+  "noExecution": "Ingen avrättning",
   "manualNomination": {
     "one": "{by} → {of}: {count} röst",
     "other": "{by} → {of}: {count} röster"
