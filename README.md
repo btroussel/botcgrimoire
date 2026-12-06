@@ -97,3 +97,10 @@ Game text quoted in `src/content/locales/*/night.json` is theirs too, and
 community tools under its
 [Community Created Content Policy](https://bloodontheclocktower.com/pages/community-created-content-policy),
 which is why this project stays free, non-commercial and clearly unofficial.
+
+## Support
+
+BotC Grimoire is a fan project built in spare time. The best way to support Blood on the Clocktower is to
+[buy a physical Grimoire](https://bloodontheclocktower.com/pages/buy) from The Pandemonium
+Institute. If you would also like to thank the developer of this app, you can
+[buy them a coffee on Ko-fi](https://ko-fi.com/btroussel). Nothing in the app depends on it.
