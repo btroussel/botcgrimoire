@@ -34,7 +34,7 @@ export const Segment = <T extends string>({ options, value, onChange, accessibil
         display: 'flex', alignItems: 'center', height: touch, margin: `${-(touch - pillHeight) / 2}px 0` }}>
         <input type="radio" name={name} value={option.value} checked={selected} aria-label={option.label}
           onChange={() => onChange(option.value)} style={hiddenInput} />
-        <span style={{ ...labelStyle, background: selected ? palette.ink : 'transparent', color: selected ? palette.parchment : palette.ink }}>{option.label}</span>
+        <span {...(selected ? {} : { 'data-hover': 'paper' })} style={{ ...labelStyle, background: selected ? palette.ink : 'transparent', color: selected ? palette.parchment : palette.ink }}>{option.label}</span>
       </label>
     })}
   </View>

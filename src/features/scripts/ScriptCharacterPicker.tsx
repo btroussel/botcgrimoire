@@ -19,10 +19,11 @@ import { AbilityText } from '../../ui/AbilityText'
 import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { PaperTexture } from '../../ui/PaperTexture'
-import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
+import { border, focusRing, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import { useViewport } from '../../ui/Viewport'
 import { CatalogueDrawer } from './CatalogueDrawer'
 import { searchCharacters, searchPick, shortfall } from './compose'
@@ -207,14 +208,14 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
           </View>
           <ChipStyles />
           <div ref={chips} role="radiogroup" aria-label={t('scripts.filterTeam')} className="picker-teams">
-            <label className="picker-team">
+            <label className="picker-team" data-hover="paper">
               <input type="radio" name={teamGroup} checked={team === 'all'} aria-label={t('scripts.allTeams')} onChange={() => onTeamChange('all')} />
               <span className="picker-team-name" style={{ color: p.ink }}>{t('scripts.allTeams')}</span>
             </label>
             {sheetTeams.map(value => {
               const count = countOf(value)
               return (
-                <label key={value} className="picker-team">
+                <label key={value} className="picker-team" data-hover="paper">
                   <input type="radio" name={teamGroup} checked={team === value} aria-label={count ? `${teams[value]}, ${count.said}` : teams[value]} onChange={() => onTeamChange(value)} />
                   <span className="picker-team-name" style={{ color: p.teamOnPaper[value] }}>{teams[value]}</span>
                   {count ? <span className="picker-team-count">{count.short}</span> : null}
@@ -265,7 +266,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   // bar, so the stops and the sheet's inset follow its height.
   const head = (
     <View style={styles.bar}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
+      <Pressable {...hover('paper')} accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
         onPress={() => onStop(tapStop(stop, heights))}
         style={state => [styles.open, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
         <View style={[styles.titleRow, visible ? { paddingRight: doneWidth } : null]}>
@@ -311,7 +312,6 @@ const ChipStyles = () => <style href="grimoire-picker-teams" precedence="default
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
   .picker-team input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-  .picker-team:hover { background-color: ${hoverWash.paper}; }
   .picker-team:active { opacity: ${motion.pressedOpacity}; }
   .picker-team:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .picker-team:has(input:checked) { border-color: ${palette.accent}; background-color: ${palette.paperPressed}; }
@@ -332,7 +332,7 @@ const PickerRow = memo(function PickerRow({ character, selected, label, onToggle
   const p = palette
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selected} onPress={() => onToggle(character.id)} style={state => [styles.row, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { backgroundColor: selected ? p.paperPressed : 'transparent', opacity: state.pressed ? 0.7 : 1 }]}>
+    <Pressable {...hover('paper')} accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selected} onPress={() => onToggle(character.id)} style={state => [styles.row, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { backgroundColor: selected ? p.paperPressed : 'transparent', opacity: state.pressed ? 0.7 : 1 }]}>
       <CharacterIcon id={character.id} team={character.team} size={56} lazy />
       <View style={styles.grow}>
         <Text style={[type.text.strong, { color: p.teamOnPaper[character.team] }]}>{character.name}</Text>

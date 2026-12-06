@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Locale, Translate } from '../../content'
 import { focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { TextLink } from '../../ui/TextLink'
 import { palette, radius, space, type } from '../../ui/theme'
@@ -42,7 +43,7 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
   }
   return (
     <View style={styles.body}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} onPress={send}
+      <Pressable {...hover('paper')} accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} onPress={send}
         style={(state) => [styles.row, { backgroundColor: state.pressed ? palette.paperPressed : 'transparent' },
           focusStyle(palette, isFocused(state) && focusVisible, 'paper')]}>
         <Icon name="mail" color={palette.ink} size={22} />

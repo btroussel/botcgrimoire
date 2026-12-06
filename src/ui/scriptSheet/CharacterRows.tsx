@@ -5,6 +5,7 @@ import { IconButton, focusStyle, isFocused, isHovered } from '../Button'
 import { CharacterIcon } from '../CharacterIcon'
 import { Icon } from '../icons'
 import { useFocusVisible } from '../focus'
+import { hover } from '../hover'
 import { PaperTexture } from '../PaperTexture'
 import type { Palette } from '../theme'
 import { hoverWash, motion, palette, tabular, type } from '../theme'
@@ -131,6 +132,7 @@ export const Row = memo(function Row({ color, jinxPartners, mode, selected, onTa
   return (
     <View style={[styles.row, compact ? styles.readRow : null]}>
       {onTapIcon ? <Pressable
+        {...hover('paper')}
         accessibilityRole="button"
         accessibilityLabel={row.name}
         onPress={() => onTapIcon?.(row.id)}
@@ -144,6 +146,7 @@ export const Row = memo(function Row({ color, jinxPartners, mode, selected, onTa
       <View style={[styles.rowBody, compact ? styles.readRowBody : null]}>
         <View style={styles.rowText}>
           {onTap ? <Pressable
+            {...hover('paper')}
             accessibilityRole="button"
             accessibilityLabel={`${row.name}. ${row.ability}`}
             aria-pressed={selected}
@@ -153,6 +156,7 @@ export const Row = memo(function Row({ color, jinxPartners, mode, selected, onTa
           >
             {details}
           </Pressable> : edit ? <Pressable
+            {...hover('paper')}
             accessibilityRole="button"
             accessibilityLabel={editLabel ?? row.name}
             onPress={edit}

@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { BoardColour, Locale, Translate } from '../../content'
 import { focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { Picker } from '../../ui/Picker'
@@ -78,7 +79,7 @@ const Languages = ({ t, options, onChange }: {
   const current = options.find((o) => o.selected)
   return (
     <>
-      <Pressable accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={`${t('common.language')}, ${current?.name ?? ''}`}
+      <Pressable {...hover('paper')} accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={`${t('common.language')}, ${current?.name ?? ''}`}
         onPress={() => setOpen(true)}
         style={(state) => [styles.languageRow, { backgroundColor: state.pressed ? palette.paperPressed : 'transparent' },
           focusStyle(palette, isFocused(state) && focusVisible, 'paper')]}>
@@ -108,7 +109,7 @@ const Swatches = ({ label, options, onChange }: {
     <div className="settings-swatch-frame">
       <div className="settings-swatches" role="radiogroup" aria-label={label}>
         {options.map((o) => (
-          <label key={o.key} className="settings-swatch">
+          <label key={o.key} className="settings-swatch" data-hover="paper">
             <input type="radio" name={name} value={o.key} checked={o.selected} aria-label={o.name} onChange={() => onChange(o.key)} />
             <span className="settings-fabric">
               <Image source={velvetArt[o.key]} resizeMode="cover" style={styles.fabric} accessible={false} />
@@ -135,7 +136,6 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease};
   }
   .settings-swatch input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
-  .settings-swatch:hover { border-color: ${palette.ink}; }
   .settings-swatch:active { opacity: ${motion.pressedOpacity}; }
   .settings-swatch:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .settings-swatch:has(input:checked) { border-color: ${palette.accent}; }

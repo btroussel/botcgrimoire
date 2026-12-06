@@ -16,6 +16,7 @@ import { Art } from './Art'
 import { focusStyle, isFocused } from './Button'
 import { CharacterIcon } from './CharacterIcon'
 import { useFocusVisible } from './focus'
+import { hover } from './hover'
 import { Icon } from './icons'
 import { PrintedName } from './Token'
 import { TokenDisc } from './TokenDisc'
@@ -68,6 +69,7 @@ export const ReminderChip = memo(function ReminderChip({
   const inert = !onPress
   return (
     <Pressable
+      {...hover('lift')}
       accessibilityRole={inert ? undefined : 'button'}
       accessibilityLabel={accessibilityLabel ?? label}
       disabled={inert || disabled}
@@ -142,7 +144,7 @@ export interface AddSlotProps {
 export const AddSlot = ({ size, label, onPress }: AddSlotProps) => {
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    <Pressable {...hover('paper')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={(state) => [styles.slot, { width: size + 2 * space.xs, minHeight: Math.max(touch, size + 2 * space.xs), borderRadius: size / 2 + space.xs },
         focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       <View style={[styles.empty, { width: size, height: size, borderRadius: size / 2, borderColor: palette.inkMuted }]}>

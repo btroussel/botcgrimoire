@@ -123,7 +123,7 @@ const Vote = ({ fact, locale, t }: { readonly fact: Nomination; readonly locale:
   if (fact.hands.length === 0) return <div className="history-vote history-vote-line" role="group" aria-label={said}>{line}</div>
   return (
     <details className="history-vote">
-      <summary className="history-vote-line" aria-label={said}>
+      <summary className="history-vote-line" data-hover="paper" aria-label={said}>
         {line}
         <span className="history-vote-chevron" aria-hidden="true"><Icon name="chevronDown" size={16} color={palette.inkMuted} /></span>
       </summary>

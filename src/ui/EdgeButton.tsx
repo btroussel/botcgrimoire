@@ -5,11 +5,12 @@
 // through, so the art stays the brightest thing on the board.
 import { Pressable, StyleSheet, Text } from 'react-native'
 
-import { focusStyle, isFocused, isHovered } from './Button'
+import { focusStyle, isFocused } from './Button'
 import { useFocusVisible } from './focus'
+import { hover } from './hover'
 import { Icon } from './icons'
 import type { IconName } from './icons'
-import { border, hoverWash, motion, palette, radius, space, touch, type } from './theme'
+import { border, motion, palette, radius, space, touch, type } from './theme'
 
 export interface EdgeButtonProps {
   readonly label: string // what a screen reader says, and what is drawn when there is no icon
@@ -27,6 +28,7 @@ export const EdgeButton = ({ label, onPress, icon, armed, disabled, expanded }: 
   return (
     <div title={icon ? label : undefined} style={{ display: 'contents' }}>
       <Pressable
+        {...hover('felt')}
         accessibilityRole="button"
         accessibilityLabel={label}
         aria-pressed={armed || undefined}
@@ -37,7 +39,6 @@ export const EdgeButton = ({ label, onPress, icon, armed, disabled, expanded }: 
           styles.hit,
           icon ? styles.square : styles.word,
           { borderColor: armed ? p.accent : 'transparent' },
-          isHovered(state) && !disabled ? { backgroundColor: hoverWash.felt } : null,
           focusStyle(p, isFocused(state) && focusVisible),
           { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 },
         ]}

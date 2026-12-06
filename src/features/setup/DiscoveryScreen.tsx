@@ -13,6 +13,7 @@ import { Button, focusStyle, isFocused } from '../../ui/Button'
 import { artFor } from '../../ui/CharacterIcon'
 import { Enter } from '../../ui/Enter'
 import { domElement, useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { preloadImage } from '../../ui/preloadArt'
@@ -252,7 +253,7 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
           <View style={{ width: size, height: size }}>
             {bag && (choosing || drawn) ? <Spread size={size} room={room} free={bag.free} t={t} onTake={take}
               {...(drawn ? { taken: drawn.at } : {})} /> : null}
-            {!choosing ? <Pressable ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
+            {!choosing ? <Pressable ref={token} {...hover('lift')} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
               disabled={revealed || !!drawn} onPress={reveal} style={state => [{ borderRadius: size / 2 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
               <TokenFlip size={size} revealed={revealed} onSettled={didSettle}>
                 {face ? <Token size={size} character={face.character} alignment={face.alignment} name={face.roleName} ability={face.ability} printName markers={false} /> : null}

@@ -33,7 +33,7 @@ export const GameHistoryRow = memo(function GameHistoryRow({ game, row, t, busy,
 
   return (
     <li id={rowId(game.id)} className="history-row">
-      <a className="history-row-link" href={gamePath(game.id)} aria-label={row.a11y}
+      <a className="history-row-link" data-hover="paper" href={gamePath(game.id)} aria-label={row.a11y}
         onClick={(event) => {
           // A modified click keeps the browser's own meaning, a new tab for one.
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -51,7 +51,7 @@ export const GameHistoryRow = memo(function GameHistoryRow({ game, row, t, busy,
         </span>
       </a>
       {resume || game.log.length > 0 ? (
-        <button type="button" className="history-launch" data-primary={resume} disabled={busy} aria-label={launch} title={launch}
+        <button type="button" className="history-launch" data-primary={resume} data-hover={resume ? 'felt' : 'paper'} disabled={busy} aria-label={launch} title={launch}
           onClick={() => onLaunch(game, !resume)}>
           <Icon name={resume ? 'play' : 'history'} size={20} color={resume ? palette.parchment : palette.ink} />
         </button>

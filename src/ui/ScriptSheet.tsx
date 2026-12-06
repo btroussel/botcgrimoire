@@ -10,9 +10,10 @@ import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } fro
 import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native'
 
 import type { Team } from '../content'
-import { IconButton, focusStyle, isFocused, isHovered } from './Button'
+import { IconButton, focusStyle, isFocused } from './Button'
 import { CharacterIcon } from './CharacterIcon'
 import { useFocusVisible } from './focus'
+import { hover } from './hover'
 import { Icon } from './icons'
 import { durationFor, useReducedMotion } from './motion'
 import { PaperTexture } from './PaperTexture'
@@ -23,7 +24,7 @@ import { CountTable, NightOrder, ReferenceRow, ReferenceTeam, SheetLogo } from '
 import { RuleList, Rules } from './scriptSheet/Rules'
 import { bandHeight, styles } from './scriptSheet/styles'
 import type { ScriptSheetProps, ScriptSheetRow } from './scriptSheet/types'
-import { hoverWash, motion, palette, type } from './theme'
+import { motion, palette, type } from './theme'
 
 export type * from './scriptSheet/types'
 
@@ -139,7 +140,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
       <View style={styles.identity}>
         {logo !== undefined && logoField ? (
           <div ref={logoButton} style={{ flexShrink: 0 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={logoField.label}
+            <Pressable {...hover('paper')} accessibilityRole="button" accessibilityLabel={logoField.label}
               onPress={logoField.own ? () => togglePopover(logoMenu.current, logoButton.current, { left: true, reduced }) : logoField.onPick}
               style={(state) => [styles.logoButton, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
               <View id="script-sheet-logo"><SheetLogo source={logo} /></View>
@@ -275,8 +276,8 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   if (offered.length > 0) children.push(
     <View key="offered" id="script-sheet-offered" style={[styles.offered, { borderTopColor: p.parchmentShade }]}>
       {offered.map((group) => (
-        <Pressable key={group.team} accessibilityRole="button" accessibilityLabel={group.add!.label} onPress={group.add!.onPress}
-          style={(state) => [styles.offer, isHovered(state) ? { backgroundColor: hoverWash.paper } : null, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+        <Pressable key={group.team} {...hover('paper')} accessibilityRole="button" accessibilityLabel={group.add!.label} onPress={group.add!.onPress}
+          style={(state) => [styles.offer, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
           <Icon name="add" color={p.ink} size={20} />
           <Text style={[type.text.strong, { color: p.teamOnPaper[group.team] }]}>{group.label}</Text>
         </Pressable>

@@ -188,9 +188,12 @@ export const voteDock = { surface: '#171310', edge: '#776343', fitting: '#302c29
 // Quiet surfaces keep the chosen fabric visible behind navigation.
 export const velvetPanel: ViewStyle = { backgroundColor: '#10091799', borderColor: '#ac874e65', borderWidth: 1 }
 
-// A pointer over a quiet control lifts it with a wash, never a colour, so hover cannot be
-// mistaken for a selection.
-export const hoverWash = { felt: '#ffffff12', paper: '#66533f14' } as const
+// A pointer over a control lifts it with a wash, never a colour, so hover cannot be mistaken for
+// a selection; ui/hover.tsx lays it. The paper wash sits just under the press wash, so a press
+// still darkens. A token or a ticket is lifted instead: it brightens and casts a shadow, which
+// shows on paper, and a warm glow, which shows on velvet.
+export const hoverWash = { felt: '#ffffff1c', paper: '#66533f24' } as const
+export const hoverLift = 'brightness(1.08) drop-shadow(0 4px 8px #2a201873) drop-shadow(0 0 12px #ffecbe99)'
 
 // A reference tab is cut from its sheet's paper, like the index tab of a ledger. The tabs that
 // are not open lie under an ink wash, a shade darker, so the open one reads as part of its

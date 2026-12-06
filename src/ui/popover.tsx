@@ -5,12 +5,13 @@
 import type { CSSProperties } from 'react'
 import { Pressable, StyleSheet, Text } from 'react-native'
 
-import { focusStyle, isFocused, isHovered } from './Button'
+import { focusStyle, isFocused } from './Button'
 import { useFocusVisible } from './focus'
+import { hover } from './hover'
 import { Icon } from './icons'
 import type { IconName } from './icons'
 import { durationFor } from './motion'
-import { boardBlock, hoverWash, motion, palette, radius, shadows, space, touch, type } from './theme'
+import { boardBlock, motion, palette, radius, shadows, space, touch, type } from './theme'
 
 export const menuFrame: CSSProperties = { boxSizing: 'border-box', padding: space.xs, border: `1px solid ${String(boardBlock.borderColor)}`,
   borderRadius: radius.control, background: palette.ink, color: palette.text, boxShadow: shadows.lifted }
@@ -43,9 +44,8 @@ export const MenuItem = ({ icon, label, onPress, disabled = false, armed = false
 }) => {
   const focusVisible = useFocusVisible()
   return <><style href="grimoire-menu-row" precedence="default">{rowCss}</style>
-  <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} accessibilityState={{ disabled }} onPress={onPress}
+  <Pressable {...hover('felt')} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} accessibilityState={{ disabled }} onPress={onPress}
     style={state => [menuStyles.row,
-      isHovered(state) && !disabled ? { backgroundColor: hoverWash.felt } : null,
       focusStyle(palette, isFocused(state) && focusVisible),
       { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 }]}>
     <Icon name={icon} size={16} color={armed ? palette.accent : palette.text} />

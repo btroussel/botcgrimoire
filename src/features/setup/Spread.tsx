@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import type { Translate } from '../../content'
 import { focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { useReducedMotion } from '../../ui/motion'
 import { motion, palette, space } from '../../ui/theme'
 import { TokenBack } from './TokenBack'
@@ -45,7 +46,7 @@ const Honeycomb = ({ size, free, taken, t, onTake }: SpreadProps) => {
       const turn = { rotate: `${place.turn}deg` }
       const box = { left: place.x - token / 2, top: place.y - token / 2, width: token, height: token, borderRadius: token / 2 }
       if (!free[at]) return <View key={at} style={[styles.place, styles.socket, box]} />
-      return <Pressable key={at} accessibilityRole="button" accessibilityLabel={t('setup.drawTake', { n: at + 1 })}
+      return <Pressable key={at} {...hover('lift')} accessibilityRole="button" accessibilityLabel={t('setup.drawTake', { n: at + 1 })}
         onPress={() => onTake(at, { x: place.x, y: place.y, token, turn: place.turn })}
         style={state => [styles.place, box, { transform: state.pressed ? [turn, { scale: pressedScale }] : [turn] },
           focusStyle(palette, isFocused(state) && focusVisible)]}>

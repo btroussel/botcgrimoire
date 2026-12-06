@@ -14,12 +14,13 @@ import type { ViewInstance } from 'react-native'
 import type { Homebrew, Team } from '../../content'
 import { editions, gameText } from '../../content'
 import { useStore } from '../../store'
-import { Button, focusStyle, IconButton, isFocused, isHovered } from '../../ui/Button'
+import { Button, focusStyle, IconButton, isFocused } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { domElement, useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { useReducedMotion } from '../../ui/motion'
 import { nightMarkerArt } from '../../ui/scriptSheet/Reference'
-import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
+import { border, focusRing, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import type { NightStep } from './character'
 import { momentOf, momentPlace, moveBy, neighbours, nightMoments, placeOf, scriptSteps, wakeOrdinal, withHomebrew } from './character'
 
@@ -89,7 +90,7 @@ const Moment = ({ group, checked, title, detail, onPick }: {
 }) => {
   const id = useId()
   return (
-    <label className="night-moment">
+    <label className="night-moment" data-hover="paper">
       <input type="radio" name={group} checked={checked} aria-label={title} {...(detail ? { 'aria-describedby': id } : {})} onChange={onPick} />
       <span className="night-moment-dot" />
       <span className="night-moment-text">
@@ -200,8 +201,8 @@ const StepRow = ({ step, label, tabbable, onPress }: {
   const art = step.marker ? <Image source={nightMarkerArt[step.marker]} style={styles.markerArt} resizeMode="contain" accessible={false} />
     : step.id ? <CharacterIcon id={step.id} {...(step.team ? { team: step.team } : {})} size={icon} lazy /> : null
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} tabIndex={tabbable ? 0 : -1}
-      style={(state) => [styles.step, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), isHovered(state) ? { backgroundColor: hoverWash.paper } : null,
+    <Pressable {...hover('paper')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} tabIndex={tabbable ? 0 : -1}
+      style={(state) => [styles.step, focusStyle(palette, isFocused(state) && focusVisible, 'paper'),
         { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       <View style={styles.icon}>{art}</View>
       <Text style={[step.marker ? type.text.small : type.text.body, { color: step.marker ? palette.inkMuted : palette.ink }]} numberOfLines={1}>{step.label}</Text>
@@ -224,7 +225,6 @@ const MomentStyles = () => <style href="grimoire-night-moments" precedence="defa
   .night-moment:first-child { border-radius: ${radius.control - 1}px ${radius.control - 1}px 0 0; }
   .night-moment:last-child { border-radius: 0 0 ${radius.control - 1}px ${radius.control - 1}px; }
   .night-moment input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-  .night-moment:hover { background-color: ${hoverWash.paper}; }
   .night-moment:active { opacity: ${motion.pressedOpacity}; }
   .night-moment:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; z-index: 1; }
   .night-moment:has(input:checked) { background-color: ${palette.paperPressed}; box-shadow: inset 0 0 0 ${border}px ${palette.accent}; }

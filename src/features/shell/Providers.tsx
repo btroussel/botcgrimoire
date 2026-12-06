@@ -1,4 +1,5 @@
-// Everything the routes render inside: the store, the safe area and the two faces. The root
+// Everything the routes render inside: the store, the safe area, the two faces and the hover
+// rules every control shares. The root
 // layout is a route file and may import only features, so the providers are a feature of their
 // own. The fonts are bundled WOFF2 faces, one import per weight so only the five faces the theme
 // names ship; font-display: swap lets the fallback faces render immediately and swap cleanly.
@@ -14,6 +15,7 @@ import Grenze_500Medium from '../../../assets/fonts/Grenze_500Medium.woff2'
 import Grenze_600SemiBold from '../../../assets/fonts/Grenze_600SemiBold.woff2'
 import Grenze_700Bold from '../../../assets/fonts/Grenze_700Bold.woff2'
 import { StoreProvider } from '../../store'
+import { HoverStyle } from '../../ui/hover'
 import { ViewportProvider } from '../../ui/Viewport'
 import { homeOf } from './homePages'
 
@@ -41,6 +43,7 @@ export const Providers = ({ children }: { readonly children: ReactNode }) => {
   return (
     <SafeAreaProvider>
       <FontLoader />
+      <HoverStyle />
       <ViewportProvider><StoreProvider page={page}>{children}</StoreProvider></ViewportProvider>
     </SafeAreaProvider>
   )

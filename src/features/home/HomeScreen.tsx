@@ -4,15 +4,16 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { CharacterId } from '../../content'
 import { communityArt } from '../../content/generated/art'
-import { focusStyle, IconButton, isFocused, isHovered } from '../../ui/Button'
+import { focusStyle, IconButton, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { Screen } from '../../ui/Screen'
 import { Token } from '../../ui/Token'
 import { useLayoutViewport } from '../../ui/Viewport'
-import { focusRing, font, hoverWash, motion, palette, radius, shadows, space, touch, type, velvetPanel } from '../../ui/theme'
+import { focusRing, font, motion, palette, radius, shadows, space, touch, type, velvetPanel } from '../../ui/theme'
 import { About } from './About'
 import { useHome } from './useHome'
 
@@ -159,11 +160,11 @@ interface HeroButtonProps {
 const HeroButton = memo(function HeroButton({ icon, label, onPress, detail, accessibilityLabel, quiet, narrow, dense }: HeroButtonProps) {
   const focusVisible = useFocusVisible()
   const ink = quiet ? palette.text : palette.ink
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={onPress}
+  return <Pressable {...hover(quiet ? 'felt' : 'lift')} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={onPress}
     style={state => [styles.hero, quiet ? styles.heroQuiet : null, dense ? (quiet ? styles.heroQuietDense : styles.heroDense) : null,
       quiet
-        ? { backgroundColor: isHovered(state) ? hoverWash.felt : velvetPanel.backgroundColor }
-        : { backgroundColor: isHovered(state) ? palette.text : palette.parchment,
+        ? { backgroundColor: velvetPanel.backgroundColor }
+        : { backgroundColor: palette.parchment,
           boxShadow: state.pressed ? 'inset 0 2px 4px #2a201825' : 'inset 0 1px 0 #ffffff80, 0 3px 0 #806333, 0 6px 16px #0004' },
       { opacity: state.pressed ? motion.pressedOpacity : 1 },
       focusStyle(palette, isFocused(state) && focusVisible),
@@ -194,6 +195,7 @@ const NavItem = memo(function NavItem({ icon, title, hint, onPress, divided, com
   const focusVisible = useFocusVisible()
   return (
     <Pressable
+      {...hover('felt')}
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
@@ -201,7 +203,7 @@ const NavItem = memo(function NavItem({ icon, title, hint, onPress, divided, com
         styles.navItem,
         compact && styles.navItemCompact,
         dense && styles.navItemDense,
-        { borderBottomWidth: divided ? 1 : 0, borderBottomColor: velvetPanel.borderColor, backgroundColor: isHovered(state) ? hoverWash.felt : 'transparent', opacity: state.pressed ? motion.pressedOpacity : 1 },
+        { borderBottomWidth: divided ? 1 : 0, borderBottomColor: velvetPanel.borderColor, opacity: state.pressed ? motion.pressedOpacity : 1 },
         // Drawn inside the row, since the shared surface clips anything outside it.
         isFocused(state) && focusVisible ? [focusStyle(p, true), { outlineOffset: -(focusRing.width + focusRing.offset) }] : null,
       ]}
@@ -227,8 +229,8 @@ interface BadgeButtonProps {
 const BadgeButton = memo(function BadgeButton({ icon, label, onPress, iconOnly, dialog }: BadgeButtonProps) {
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} aria-haspopup={dialog ? 'dialog' : undefined} onPress={onPress}
-      style={(state) => [styles.about, { backgroundColor: isHovered(state) ? hoverWash.felt : 'transparent', opacity: state.pressed ? motion.pressedOpacity : 1 },
+    <Pressable {...hover('felt')} accessibilityRole="button" accessibilityLabel={label} aria-haspopup={dialog ? 'dialog' : undefined} onPress={onPress}
+      style={(state) => [styles.about, { opacity: state.pressed ? motion.pressedOpacity : 1 },
         focusStyle(palette, isFocused(state) && focusVisible)]}>
       <Icon name={icon} color={palette.accent} size={20} />
       {iconOnly ? null : <Text style={[type.text.small, { color: palette.text }]}>{label}</Text>}
@@ -250,8 +252,8 @@ const Nudge = memo(function Nudge({ label, closeLabel, onFollow, onDismiss, besi
   return (
     <div className={beside ? 'home-nudge home-nudge-beside' : 'home-nudge'}>
       <View style={[styles.nudge, { borderColor: velvetPanel.borderColor }]}>
-        <Pressable accessibilityRole="button" aria-haspopup="dialog" onPress={onFollow}
-          style={(state) => [styles.nudgeFollow, { backgroundColor: isHovered(state) ? hoverWash.felt : 'transparent', opacity: state.pressed ? motion.pressedOpacity : 1 },
+        <Pressable {...hover('felt')} accessibilityRole="button" aria-haspopup="dialog" onPress={onFollow}
+          style={(state) => [styles.nudgeFollow, { opacity: state.pressed ? motion.pressedOpacity : 1 },
             focusStyle(palette, isFocused(state) && focusVisible)]}>
           <Icon name="info" color={palette.accent} size={20} />
           <Text style={[type.text.small, styles.nudgeLabel]}>{label}</Text>

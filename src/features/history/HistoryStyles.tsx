@@ -46,7 +46,6 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
     border-radius: ${radius.tile}px; cursor: pointer; -webkit-tap-highlight-color: transparent;
     transition: background-color ${motion.duration.fade}ms ${motion.css.ease};
   }
-  .history-row-link:hover { background-color: ${palette.paperInset}; }
   .history-row-link:active { background-color: ${palette.paperPressed}; }
   .history-row-link:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: -4px; }
   .history-row-text { display: grid; min-width: 0; }
@@ -62,7 +61,6 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
     margin: 0; padding: 0; background: none; border: 1px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
-  .history-launch:hover { background-color: ${palette.paperInset}; }
   .history-launch:active { background-color: ${palette.paperPressed}; }
   .history-launch[data-primary="true"] { background: ${launch}; border-color: ${launch}; box-shadow: ${shadows.ticket}; }
   .history-launch[data-primary="true"]:active { background: ${palette.ink}; box-shadow: ${shadows.ticketPressed}; }

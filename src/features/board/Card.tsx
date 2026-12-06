@@ -14,6 +14,7 @@ import { IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { usePhone } from '../../ui/breakpoint'
 import { fieldCount } from '../../ui/fieldCount'
 import { useFocusVisible } from '../../ui/focus'
+import { hover } from '../../ui/hover'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { border, card, focusRing, font, gutter, hairline, motion, palette, radius, space, tabular, tokenSize, touch, type } from '../../ui/theme'
@@ -329,7 +330,7 @@ const Keyboards = ({ up, labels, onUp }: { readonly up: Up; readonly labels: Car
       {([['letters', 'letters', labels.letters], ['tokens', 'token', labels.tokens]] as const).map(([on, icon, label]) => {
         const checked = up === on
         return (
-          <label key={icon} title={label} style={{
+          <label key={icon} title={label} data-hover="felt" style={{
             position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: touch, height: touch,
             boxSizing: 'border-box', cursor: 'pointer', borderRadius: radius.control, borderStyle: 'solid', borderWidth: border,
             borderColor: checked ? palette.accent : 'transparent',
@@ -408,7 +409,7 @@ const Presets = ({ answers, presets, onPick }: {
 const Preset = ({ label, short = false, onPress, children }: { readonly label: string; readonly short?: boolean; readonly onPress: () => void; readonly children: ReactNode }) => {
   const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    <Pressable {...hover('felt')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={(state) => [short ? styles.answer : styles.preset, { backgroundColor: palette.feltRaised },
         focusStyle(palette, isFocused(state) && focusVisible), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       {children}
