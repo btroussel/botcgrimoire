@@ -31,6 +31,22 @@ interface DurableObjectStorage {
   delete(key: string): Promise<boolean>
   deleteAll(): Promise<void>
   setAlarm(scheduledTime: number): Promise<void>
+  getAlarm(): Promise<number | null>
+  readonly sql: SqlStorage
+}
+
+interface SqlStorageCursor<T> {
+  toArray(): T[]
+}
+
+interface SqlStorage {
+  exec<T = Record<string, unknown>>(query: string, ...bindings: unknown[]): SqlStorageCursor<T>
+  readonly databaseSize: number
+}
+
+// The rate limiting binding: so many calls a minute for one key, counted by the host.
+interface RateLimit {
+  limit(options: { readonly key: string }): Promise<{ readonly success: boolean }>
 }
 
 interface DurableObjectState {

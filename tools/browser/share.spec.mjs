@@ -1,3 +1,5 @@
+import { deflateRawSync } from 'node:zlib'
+
 import { expect, test } from '@playwright/test'
 
 import { open, reload } from './app.mjs'
@@ -9,10 +11,19 @@ const script = (name) => [
   { id: 'brewerx7k2', name: 'Brewer', team: 'townsfolk', ability: 'Each night, choose a player: you learn whether they are drunk or poisoned.' },
 ]
 
+// The link the app made before the site kept scripts, which carries the file in its address,
+// deflated: it never held an embedded image, and those already sent must keep opening.
+const carriedLink = (items) =>
+  '/scripts#script=' + deflateRawSync(Buffer.from(JSON.stringify(items))).toString('base64url')
+
 const device = async (browser, baseURL, permissions = []) => {
   const context = await browser.newContext({ baseURL, serviceWorkers: 'block', viewport: { width: 390, height: 844 }, permissions })
   return { context, page: await context.newPage() }
 }
+
+// A device with no connection, as far as creating a link goes. The specs block the service worker,
+// which is what serves the app's own files offline, so only the request to the site is cut.
+const unreachable = (context) => context.route('**/api/scripts', (route) => route.abort('internetdisconnected'))
 
 const importFile = async (page, items) => {
   await page.getByRole('button', { name: 'Import a script', exact: true }).click()
@@ -51,23 +62,14 @@ test('a file imported twice is kept once', async ({ browser, baseURL }) => {
   }
 })
 
-test('a file shows its own art before it is saved, even over a copy saved from a link', async ({ browser, baseURL }) => {
+test('a file shows its own art before it is saved, even over a copy saved from a link without it', async ({ browser, baseURL }) => {
   const icon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
   const items = script('Drawn Script').map((item) => (typeof item === 'object' && item.id === 'brewerx7k2' ? { ...item, image: icon } : item))
   const brewer = (page) => page.locator('#script-sheet-row-brewerx7k2 img').first()
-  const sender = await device(browser, baseURL, ['clipboard-read', 'clipboard-write'])
-  const receiver = await device(browser, baseURL)
+  const { context, page } = await device(browser, baseURL)
   try {
-    await open(sender.page, '/scripts')
-    await importAndSave(sender.page, items)
-    await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
-    await sender.page.getByRole('button', { name: 'Copy the link', exact: true }).click()
-    await expect(sender.page.getByRole('button', { name: 'Link copied', exact: true })).toBeVisible()
-    const link = await sender.page.evaluate(() => navigator.clipboard.readText())
-
-    // The link leaves the art out, so the copy saved from it draws the team's icon.
-    const { page } = receiver
-    await open(page, link)
+    // A link from before carries no art, so the copy saved from it draws the team's icon.
+    await open(page, carriedLink(script('Drawn Script')))
     await page.getByRole('button', { name: 'Save to your scripts', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await expect(brewer(page)).not.toHaveAttribute('src', icon)
@@ -81,28 +83,41 @@ test('a file shows its own art before it is saved, even over a copy saved from a
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await expect(brewer(page)).toHaveAttribute('src', icon)
   } finally {
-    await sender.context.close()
-    await receiver.context.close()
+    await context.close()
   }
 })
 
-test('a copied link opens the script on another device, which saves it once', async ({ browser, baseURL }) => {
+// Opening Share makes the link on the site: the script file goes there with its images, and
+// whoever has the link reads it back.
+const shownLink = (page) => page.getByText(/^http:\/\/127\.0\.0\.1:4173\/scripts#s=[A-Z2-9]{8}$/)
+
+test('Share gives a link that opens the script on another device with its art', async ({ browser, baseURL }) => {
+  const icon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
+  const items = script('Shared Script').map((item) => (typeof item === 'object' && item.id === 'brewerx7k2' ? { ...item, image: icon } : item))
+  const brewer = (page) => page.locator('#script-sheet-row-brewerx7k2 img').first()
   const sender = await device(browser, baseURL, ['clipboard-read', 'clipboard-write'])
   const receiver = await device(browser, baseURL)
+  const paster = await device(browser, baseURL)
   try {
     await open(sender.page, '/scripts')
-    await importAndSave(sender.page, script('Shared Script'))
+    await importAndSave(sender.page, items)
     await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
+    // The window opens on the link, with nothing to press first.
     await expect(sender.page.getByRole('img', { name: 'QR code for Shared Script' })).toBeVisible()
+    const link = await shownLink(sender.page).innerText()
     await sender.page.getByRole('button', { name: 'Copy the link', exact: true }).click()
     await expect(sender.page.getByRole('button', { name: 'Link copied', exact: true })).toBeVisible()
-    const link = await sender.page.evaluate(() => navigator.clipboard.readText())
-    expect(link).toMatch(/^http:\/\/127\.0\.0\.1:4173\/scripts#script=[\w-]+$/)
+    expect(await sender.page.evaluate(() => navigator.clipboard.readText())).toBe(link)
+    // The window opens on the same link from then on.
+    await sender.page.keyboard.press('Escape')
+    await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
+    await expect(shownLink(sender.page)).toHaveText(link)
 
     const { page } = receiver
     await open(page, link)
     await expect(page.getByRole('heading', { name: 'Shared Script', exact: true })).toBeVisible()
     await expect(page.getByText('Brewer', { exact: true })).toBeVisible()
+    await expect(brewer(page)).toHaveAttribute('src', icon)
     // The homebrew rules travel with the link and read under the Bootlegger, whose ability promises them.
     await expect(page.locator('#script-sheet-row-bootlegger').getByRole('list', { name: 'Homebrew rules' }).getByRole('listitem'))
       .toContainText(['Dead players may whisper.'])
@@ -116,13 +131,118 @@ test('a copied link opens the script on another device, which saves it once', as
     await open(page, link)
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Save to your scripts', exact: true })).toHaveCount(0)
+
+    // The link pasted in Import, inside a message, opens the same script.
+    await open(paster.page, '/scripts')
+    await paster.page.getByRole('button', { name: 'Import a script', exact: true }).click()
+    await paster.page.getByLabel('Link or script text').fill(`Tonight's script: ${link}`)
+    await paster.page.getByRole('button', { name: 'Open the link', exact: true }).click()
+    await expect(paster.page.getByRole('heading', { name: 'Shared Script', exact: true })).toBeVisible()
+    await expect(brewer(paster.page)).toHaveAttribute('src', icon)
+
+    // Deleting the link ends it for everyone, and a copy already saved stays.
+    await sender.page.getByRole('button', { name: 'Delete this link', exact: true }).click()
+    await sender.page.getByRole('dialog').getByRole('button', { name: 'Delete this link', exact: true }).click()
+    await expect(sender.page.getByRole('button', { name: 'Create the link', exact: true })).toBeVisible()
+    await expect(sender.page.getByRole('img', { name: 'QR code for Shared Script' })).toHaveCount(0)
+    await open(paster.page, link)
+    await expect(paster.page.getByText('This link no longer leads to a script. It may have been deleted or have expired.', { exact: true })).toBeVisible()
+    await open(page, '/scripts')
+    await expect(page.getByRole('button', { name: 'Open Shared Script', exact: true })).toHaveCount(1)
+
+    // Nothing is made again until the Storyteller asks: the button, or Share opened anew.
+    expect(await sender.page.evaluate(() => localStorage.getItem('botcgrimoire-script-links'))).toBeNull()
+    await sender.page.keyboard.press('Escape')
+    await sender.page.getByRole('button', { name: 'Share', exact: true }).click()
+    await expect(shownLink(sender.page)).not.toHaveText(link)
   } finally {
     await sender.context.close()
     await receiver.context.close()
+    await paster.context.close()
   }
 })
 
-// A link cannot carry an embedded image, so a script that has one offers the share sheet its file.
+// A link gives the script as it stood. A changed script gets a link of its own, and deleting it
+// takes the earlier one with it, so nothing of the script stays on the site.
+test('a changed script gets a link of its own, and deleting it deletes the earlier one too', async ({ browser, baseURL }) => {
+  const { context, page } = await device(browser, baseURL)
+  const code = async () => (await shownLink(page).innerText()).slice(-8)
+  const kept = async (each) => (await page.request.get(`/api/scripts/${each}`)).status()
+  try {
+    await open(page, '/scripts')
+    await importAndSave(page, script('Twice Shared'))
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    const first = await code()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+
+    await importAndSave(page, script('Twice Shared').filter((item) => item !== 'mayor'))
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    const second = await code()
+    expect(second).not.toBe(first)
+    expect(await kept(first)).toBe(200)
+
+    await page.getByRole('button', { name: 'Delete this link', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete this link', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Create the link', exact: true })).toBeVisible()
+    expect(await kept(first)).toBe(404)
+    expect(await kept(second)).toBe(404)
+  } finally {
+    await context.close()
+  }
+})
+
+// The link is the one thing that needs a connection. Without one the window says so, and the
+// file is still there.
+test('without a connection no link is made, and the window says why', async ({ browser, baseURL }) => {
+  const { context, page } = await device(browser, baseURL)
+  try {
+    await open(page, '/scripts')
+    await importAndSave(page, script('Unsent Script'))
+    await unreachable(context)
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    await expect(page.getByText('No connection. Creating the link needs the network. Try again once connected, or export the file.', { exact: true })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'QR code for Unsent Script' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Export as a file', exact: true })).toBeVisible()
+    // Once the connection is back, the button under the message makes the link.
+    await context.unroute('**/api/scripts')
+    await page.getByRole('button', { name: 'Create the link', exact: true }).click()
+    await expect(shownLink(page)).toBeVisible()
+    await expect(page.getByRole('img', { name: 'QR code for Unsent Script' })).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})
+
+// The app no longer makes a link that carries its script, but those already sent still open, on
+// a device that has never been online with the site's Worker.
+test('a link from before, which carries its script, still opens and is saved once', async ({ browser, baseURL }) => {
+  const { context, page } = await device(browser, baseURL)
+  try {
+    await unreachable(context)
+    const link = carriedLink(script('Carried Script'))
+    await open(page, link)
+    await expect(page.getByRole('heading', { name: 'Carried Script', exact: true })).toBeVisible()
+    await expect(page.getByText('Brewer', { exact: true })).toBeVisible()
+    // The homebrew rules travel with the link and read under the Bootlegger, whose ability promises them.
+    await expect(page.locator('#script-sheet-row-bootlegger').getByRole('list', { name: 'Homebrew rules' }).getByRole('listitem'))
+      .toContainText(['Dead players may whisper.'])
+    await page.getByRole('button', { name: 'Save to your scripts', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+    expect(new URL(page.url()).hash).toBe('')
+    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+    await expect(page.getByRole('button', { name: 'Open Carried Script', exact: true })).toHaveCount(1)
+
+    // Opened again, the link reads as the saved script rather than offering a second copy.
+    await open(page, link)
+    await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save to your scripts', exact: true })).toHaveCount(0)
+  } finally {
+    await context.close()
+  }
+})
+
+// A script with an image of its own also offers the share sheet its file, which carries it whole.
 test('a script with a logo of its own offers its file to the share sheet', async ({ browser, baseURL }) => {
   const { context, page } = await device(browser, baseURL)
   try {
@@ -136,7 +256,6 @@ test('a script with a logo of its own offers its file to the share sheet', async
     const [meta, ...characters] = script('Lit Script')
     await importAndSave(page, [{ ...meta, logo }, ...characters])
     await page.getByRole('button', { name: 'Share', exact: true }).click()
-    await expect(page.getByText("The link leaves out the script's logo. The file keeps it.", { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Share the file', exact: true }).click()
     await expect.poll(() => page.evaluate(() => window.shared?.name)).toBe('lit-script.json')
     expect(JSON.parse(await page.evaluate(() => window.shared.text))[0].logo).toBe(logo)

@@ -31,7 +31,11 @@ const server = createServer(async (request, response) => {
       response.end(script); return
     }
     if (url.pathname === '/__test__/missing.js') { response.writeHead(503); response.end(); return }
-    const result = await host.fetch(url, { method: request.method, headers: request.headers, redirect: 'manual' })
+    // A deposited script's body goes through whole; nothing else the app sends has one.
+    const chunks = []
+    for await (const chunk of request) chunks.push(chunk)
+    const body = chunks.length > 0 ? Buffer.concat(chunks) : undefined
+    const result = await host.fetch(url, { method: request.method, headers: request.headers, redirect: 'manual', ...(body ? { body } : {}) })
     const headers = Object.fromEntries(result.headers)
     delete headers['content-length']
     delete headers['content-encoding']
@@ -43,7 +47,8 @@ const server = createServer(async (request, response) => {
   }
 })
 // The shared town's sockets go straight through to the harness, which runs the relay's Durable
-// Object as production does.
+// Object as production does. A script's short link goes through the proxy above to the same
+// harness, and its own Durable Object.
 server.on('upgrade', (request, socket, head) => {
   const upstream = connect(Number(harness.port), harness.hostname, () => {
     const lines = [`${request.method} ${request.url} HTTP/1.1`]

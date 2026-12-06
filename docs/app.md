@@ -34,7 +34,7 @@ features.
 | `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
 | `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
-| `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#script=` link opens its script |
+| `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#s=` or `#script=` link opens its script |
 | `/settings` | `settings` | Language, grimoire colour, feedback and About |
 | `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the page asks for it |
 
@@ -390,15 +390,20 @@ homebrew records, rules and kept `_meta`. The copy is unsaved under the original
 copy, and saving it adds a script beside the original. A script received and not yet saved has
 no copy, since saving it is the first step.
 
-Import takes a link, pasted JSON, a QR code or a file. Links from this app and from the official
-Script Tool carry the whole script, so they open offline. An imported script opens unsaved, and
+Import takes a link, pasted JSON, a QR code or a file. A short link needs
+the network to open; a link that carries the whole script, from this app or from the official
+Script Tool, opens offline. An imported script opens unsaved, and
 opening the same one twice keeps one copy. The paste field and the scanner exist because on an
 iPhone a tapped link opens in Safari, whose storage is not the installed app's.
 
-Sharing gives a QR code, a link, the share sheet or a file. The link holds the script in the URL
-fragment, which the browser never sends to the host, so nothing is uploaded
-([Store](store.md#script-links)). The link drops embedded art, which the file keeps, so a script
-with a logo or icons of its own also offers its file to the share sheet where the browser can
+Share opens on the script's link ([Model](model.md#short-script-links)): opening the window
+deposits the script on the site, with nothing to press or read first, and shows a QR code, the
+link, Copy the link and the share sheet. It opens on the same link from then on. Delete this
+link ends the link for everyone, with the links made before the script was edited, and leaves a
+Create the link button in its place. The link keeps the script's images, and an edited script
+gets a link of its own. The link needs a connection, and without one the window says so over the
+same button ([Store](store.md#script-links)). The file is always offered and needs none, and a
+script with a logo or icons of its own also offers it to the share sheet where the browser can
 share one.
 Editions have no Share, since every device already has them.
 

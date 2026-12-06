@@ -1,38 +1,20 @@
-// A custom script carried in a link (docs/store.md, Script links). The script
-// file rides in the address fragment, which a browser never sends to the host, so sharing needs
-// no server and opening the link works offline once the app is installed.
-import type { CustomScript, CustomScriptItem } from '../content'
-import { embeddedLogo, scriptFile } from '../content'
+// A custom script carried in a link (docs/store.md, Script links): the script file rides in the
+// address fragment, which a browser never sends to the host. The app made such links before the
+// site kept scripts, and the official Script Tool still makes its own, so both are read here and
+// open offline. Sharing now creates a short link instead (scriptShare.ts).
+import type { CustomScript } from '../content'
+import { embeddedLogo } from '../content'
 
 export const linkKey = '#script='
-
-export const canLink = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'
 
 const isEmbedded = (image: unknown): boolean =>
   (typeof image === 'string' ? [image] : Array.isArray(image) ? image : []).some((src) => typeof src === 'string' && src.startsWith('data:'))
 
-const withoutArt = (item: CustomScriptItem): CustomScriptItem => {
-  if (typeof item === 'string') return item
-  if ('image' in item && isEmbedded(item.image)) {
-    const { image: _image, ...rest } = item
-    return rest
-  }
-  if ('logo' in item && isEmbedded(item.logo)) {
-    const { logo: _logo, ...rest } = item
-    return rest
-  }
-  return item
-}
-
-// One embedded image is tens of thousands of characters, past a chat message or a QR code, so a
-// homebrew character travels without its icon and the receiving app draws its team's, and a
-// script without the logo chosen for it, for the bundled one. A web address is short and stays.
+// A script that embeds images of its own, a homebrew character's icon or the script's logo, also
+// offers its file to the device's share sheet.
 export const hasEmbeddedArt = (script: CustomScript): boolean => script.items.some((item) => typeof item !== 'string' && 'image' in item && isEmbedded(item.image))
 
 export const hasEmbeddedLogo = (script: CustomScript): boolean => embeddedLogo(script) !== undefined
-
-const deflate = async (bytes: Uint8Array): Promise<Uint8Array> =>
-  new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())
 
 // A shared link inflates to a few kilobytes. One made by hand to inflate without end is refused
 // at this size rather than filling the page's memory.
@@ -61,21 +43,8 @@ const inflate = async (bytes: Uint8Array, format: CompressionFormat = 'deflate-r
   return file
 }
 
-// Base64url, so the fragment needs no escaping in a chat app or a QR code.
-const toBase64url = (bytes: Uint8Array): string => {
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-}
-
 const fromBase64url = (text: string): Uint8Array =>
   Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
-
-// The fragment for a script: its file form without embedded art, compact, deflated.
-export const scriptFragment = async (script: CustomScript): Promise<string> => {
-  const file = JSON.stringify(scriptFile(script).map(withoutArt))
-  return linkKey + toBase64url(await deflate(new TextEncoder().encode(file)))
-}
 
 // The official Script Tool's link, which botcscripts.com makes too: the file gzipped, in base64,
 // in a `script` query parameter that the tool escapes once and the address escapes again. It

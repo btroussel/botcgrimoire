@@ -14,6 +14,7 @@ import type { SavedScript } from '../../store'
 import { sameScriptFile, useStore } from '../../store'
 import { isWeb, pickTextFile } from '../../store/browser'
 import { linkKey } from '../../store/scriptLink'
+import { shortLinkKey } from '../../store/scriptShareProtocol'
 import { artIds } from '../../store/scriptSheet'
 import { backOrHome } from '../../ui/homePath'
 import { Button, IconButton } from '../../ui/Button'
@@ -27,7 +28,7 @@ import { Token } from '../../ui/Token'
 import { palette, radius, space, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
 import { CharacterEditor } from './CharacterEditor'
-import type { Draft } from './compose'
+import type { Draft, Unread } from './compose'
 import { copyOf, draftOf, editionDraft, emptyDraft, importLink, importText } from './compose'
 import type { KeptCharacter } from './drafts'
 import { keepCharacter, readKept } from './drafts'
@@ -46,12 +47,18 @@ type Open =
   | { readonly kind: 'compose'; readonly draft: Draft; readonly from?: Reading; readonly resume?: Draft; readonly character?: KeptCharacter }
   | { readonly kind: 'character'; readonly character?: Homebrew; readonly resume?: CharacterDraft } // a saved one to edit, or a new one
 
+const carriesLink = (hash: string) => hash.startsWith(linkKey) || hash.startsWith(shortLinkKey)
+
 // A share link's fragment goes once its script is kept or left, so a reload or Back does not
 // offer it again. The history entry keeps the router's state.
 const forgetLink = () => {
-  if (isWeb && window.location.hash.startsWith(linkKey)) {
+  if (isWeb && carriesLink(window.location.hash)) {
     window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
   }
+}
+
+const unreadWords: Readonly<Record<Unread, string>> = {
+  none: 'scripts.linkEmpty', broken: 'scripts.linkBroken', gone: 'scripts.linkGone', offline: 'scripts.linkOffline', failed: 'scripts.linkFailed',
 }
 
 // The work an editor left unsaved, reopened as it was, or the list when there is none. Back
@@ -118,8 +125,7 @@ export const ScriptsScreen = () => {
   // The script a share link carries, or what to say instead, the headline first.
   const readLink = async (link: string): Promise<{ readonly script: CustomScript } | { readonly errors: readonly string[] }> => {
     const read = await importLink(link)
-    if (read === 'none') return { errors: [t('scripts.linkEmpty')] }
-    if (read === 'broken') return { errors: [t('scripts.linkBroken')] }
+    if (typeof read === 'string') return { errors: [t(unreadWords[read])] }
     return 'errors' in read ? { errors: invalid(read.errors) } : read
   }
 
@@ -131,7 +137,7 @@ export const ScriptsScreen = () => {
     if (!isWeb || !ready) return
     let live = true
     const arrive = () => {
-      if (!window.location.hash.startsWith(linkKey)) return false
+      if (!carriesLink(window.location.hash)) return false
       void readLink(window.location.hash).then((read) => {
         if (!live) return
         if ('errors' in read) {
