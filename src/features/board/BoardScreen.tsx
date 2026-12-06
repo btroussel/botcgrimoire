@@ -354,7 +354,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
 
   const { columnWidth, statusHeight, utilitiesHeight, utilitiesWidth, clockWidth, topBandHeight } = geometry
   const hasUtilities = stripCount > 0
-  const panelDocked = !!interaction.centerPanel && (free ? panelAt === undefined : geometry.panelDocks)
+  // An upright phone always docks the vote at its foot, so its keys are under the thumbs in every
+  // game whatever the table's size, and its status band is tall enough that no seat is covered.
+  const panelDocked = !!interaction.centerPanel && ((phone && !landscape) || (free ? panelAt === undefined : geometry.panelDocks))
   const dockWidth = Math.min(440, availableWidth - 2 * space.sm)
 
   const grantLabel = (from: string | undefined) => from ?? t('board.storyteller')

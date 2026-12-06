@@ -314,12 +314,15 @@ const seatBoxes = page => page.locator('[data-seat-context-target]').evaluateAll
     .map(part => { const { x, y, width, height } = part.getBoundingClientRect(); return { x, y, width, height } })))
 const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 
-for (const players of [6, 12]) {
-  test(`the docked voting controls cover no seat or name, ${players} seats on a portrait phone`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+// Fifteen seats on a short phone leave the ring's middle wide enough for a card, and the vote
+// still docks at the foot there, as on every upright phone.
+for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375, 667]]) {
+  test(`the docked voting controls cover no seat or name, ${players} seats on a ${width} by ${height} phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
     await openDay(page, players)
-    const controls = await nominate(page, 0, players / 2)
+    const controls = await nominate(page, 0, Math.floor(players / 2))
     const dock = await controls.boundingBox()
+    expect(dock.y + dock.height).toBeGreaterThan(height - 16)
     const covered = (await seatBoxes(page)).flatMap((parts, index) => parts.some(part => overlap(part, dock)) ? [index + 1] : [])
     expect(covered).toEqual([])
   })
