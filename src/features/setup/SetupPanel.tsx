@@ -1,7 +1,7 @@
 import { useContext, useMemo, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { isEmptySeat } from '../../content'
-import { useStore } from '../../store'
+import { countInGame, useStore } from '../../store'
 import { listed } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
 import { Panel, PanelVisibilityContext } from '../../ui/Panel'
@@ -40,19 +40,21 @@ export const SetupPanel = () => {
       onPress={() => deal([...(draw ? dealTaken(board, draw, roles) : []), { kind: 'phase', to: 'night', night: 1 }])} />}>
     {bag ? <>
       <Button surface="paper" icon="players" label={t(started ? 'setup.drawResume' : 'setup.drawBegin')}
-        onPress={() => router.setParams({ draw: 'ready' })} />
+        onPress={() => { countInGame('setup.draw'); router.setParams({ draw: 'ready' }) }} />
       {/* The window steps aside so the Storyteller watches the tokens land. */}
       <Button surface="paper" icon="shuffle" label={t('setup.dealRandom')} onPress={() => {
+        countInGame('setup.dealRandom')
         deal(dealDraw(board, bag, Math.random, roles))
         visibility?.onClose()
       }} />
     </> : null}
     {room > 0 ? <Button surface="paper" icon="character" label={t('setup.fillBag')} onPress={() => setPicking(true)} /> : null}
     {!bag ? <Button surface="paper" icon="show" label={t('setup.discoveryBegin')} disabled={!ready} explanation={t('setup.discoveryUnavailable')}
-      onPress={() => router.setParams({ discovery: 'ready' })} /> : null}
+      onPress={() => { countInGame('setup.discovery'); router.setParams({ discovery: 'ready' }) }} /> : null}
     <BagPicker visible={picking} onClose={() => setPicking(false)} script={board.script} count={room}
       selected={seatedCharacters(inBag)}
       onFill={characters => {
+        countInGame('setup.fillBag')
         if (loose.length > 0) appendAll(loose)
         setDraw(refillBag(board, bag, characters, roles)); setPicking(false)
       }} />

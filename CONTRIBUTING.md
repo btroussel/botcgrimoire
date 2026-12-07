@@ -14,12 +14,18 @@ so a pull request that crosses one won't be merged.
   information, automatic deaths, expiring reminders or detecting a winner. The Storyteller rules on
   all of that. [docs/model.md](docs/model.md#character-support) says what character support can
   include.
-- Free and non-commercial: no ads, payments, donations or sponsorship.
+- Free and non-commercial: no ads, paid features or sponsorship placements. The one exception is
+  the voluntary tip link in About, which names no price and shows nowhere else in the app, and the
+  repository's Sponsor button.
 - Web only: the app installs from the browser, with no app store builds.
 - Clearly unofficial: nothing that could pass for a TPI product.
-- Offline and private: a game never needs the network, so no requests to other sites, external
-  scripts or analytics. Sharing the town and sharing a script, which the Storyteller
-  starts, talk only to the app's own origin.
+- Offline and private: a game never needs the network, so no requests to other sites and no
+  external scripts. The app talks only to its own origin: to share the town or a script when the
+  Storyteller starts it, and to send the anonymous usage counts that [PRIVACY.md](PRIVACY.md)
+  lists, which never hold a name, a note or anything typed, and which Settings turns off.
+  Anything newly counted is a count or a range from a fixed list, added to
+  `src/store/usageProtocol.ts` and PRIVACY.md in the same pull request. A third-party analytics
+  tool, an identifier or a cookie won't be merged.
 
 Open an issue first for a bigger change, a new dependency, font or large image, or anything that
 touches the lockfile or `.github/workflows/`. Merging to `main` deploys the site, so those get a

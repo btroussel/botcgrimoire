@@ -5,3 +5,4 @@ expo-env.d.ts
 .DS_Store
 .wrangler/
 test-results/
+.dev.vars

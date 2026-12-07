@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Script } from '../../content'
 import { editionAuthor, gameText, isCustom, scriptAuthor, scriptLogo, scriptRules } from '../../content'
 import { editionArt } from '../../content/generated/art'
-import { useStore } from '../../store'
+import { countUse, useStore } from '../../store'
 import { isWeb } from '../../store/browser'
 import { isTeensyville, countTable, djinnText, jinxesAmong, listed, nightOrders, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
 import { usePhone } from '../../ui/breakpoint'
@@ -58,7 +58,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   // A saved script's copy and the print dialog: what a game at the table rarely needs.
   const more: readonly { readonly icon: IconName; readonly label: string; readonly onPress: () => void }[] = [
     ...(onEdit && onCopy ? [{ icon: 'copy' as const, label: t('scripts.editCopy'), onPress: onCopy }] : []),
-    ...(canPrint ? [{ icon: 'print' as const, label: t('scripts.print'), onPress: () => window.print() }] : []),
+    ...(canPrint ? [{ icon: 'print' as const, label: t('scripts.print'), onPress: () => { countUse('scripts.print'); window.print() } }] : []),
   ]
 
   const list = useMemo(() => listed(script, locale), [script, locale])

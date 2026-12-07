@@ -12,6 +12,7 @@ the reference for those.
 | [App](app.md) | What the Storyteller can do, screen by screen, and offline use | A feature |
 | [UI](ui.md) | Layout, controls, focus and phones | How something looks or responds |
 | [CI](ci.md) | The checks, what they miss, and the deploy | The checks or the workflow |
+| [Admin](admin.md) | Usage counts in the Worker, their rows and queries, and the private stats page behind Access | `worker/usage.ts`, `worker/admin/`, or what the app counts |
 
 ## Source folders
 

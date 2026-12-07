@@ -181,7 +181,9 @@ phone.
 
 Group headings sit one level below the page title for screen readers, and links in About are
 underlined. Feedback is one row drawn like Language's, with copying the address and the bug form as
-links under it, so it stands no taller than the groups a Storyteller comes here for.
+links under it, so it stands no taller than the groups a Storyteller comes here for. Usage counts
+is a switch row, one sentence in the body ink rather than a grey caption, since it is what the
+person is agreeing to, and its two links on one line like Feedback's.
 [App](app.md#attribution) owns what About says.
 
 ## Setup

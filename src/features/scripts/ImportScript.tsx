@@ -4,7 +4,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import { useStore } from '../../store'
+import { countUse, useStore } from '../../store'
 import { Button } from '../../ui/Button'
 import { Field } from '../../ui/Field'
 import { Sheet } from '../../ui/Sheet'
@@ -39,13 +39,16 @@ export const ImportScript = ({ visible, onClose, onFile, onLink }: ImportScriptP
     reset()
     onClose()
   }
-  const open = async (text: string) => {
+  const open = async (text: string, from: 'scripts.importLink' | 'scripts.importQr') => {
     setOpening(true)
     setErrors([])
     const problems = await onLink(text)
     setOpening(false)
     if (problems) setErrors(problems)
-    else reset()
+    else {
+      countUse(from)
+      reset()
+    }
   }
 
   if (scanning) return (
@@ -58,7 +61,7 @@ export const ImportScript = ({ visible, onClose, onFile, onLink }: ImportScriptP
           failed={t('scripts.cameraFailed')}
           onRead={(text) => {
             setScanning(false)
-            void open(text)
+            void open(text, 'scripts.importQr')
           }}
         />
       </Suspense>
@@ -69,7 +72,7 @@ export const ImportScript = ({ visible, onClose, onFile, onLink }: ImportScriptP
     <Sheet visible={visible} title={t('scripts.import')} onClose={close} closeLabel={t('common.close')}>
       <Field label={t('scripts.linkLabel')} value={link} onChange={(text) => { setLink(text); setErrors([]) }} />
       <Button label={t('scripts.openLink')} icon="link" variant="primary" surface="paper"
-        disabled={link.trim() === '' || opening} onPress={() => void open(link)} />
+        disabled={link.trim() === '' || opening} onPress={() => void open(link, 'scripts.importLink')} />
       {errors.length > 0 ? (
         <View accessibilityRole="alert" style={[styles.errors, { backgroundColor: p.paperInset }]}>
           {errors.map((error, index) => <Text key={index} style={[index === 0 ? type.text.strong : type.text.small, { color: index === 0 ? p.danger : p.ink }]}>{error}</Text>)}

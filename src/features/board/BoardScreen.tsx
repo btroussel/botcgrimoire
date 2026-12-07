@@ -54,6 +54,7 @@ import { EndGame } from './EndGame'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { watchSpectators } from '../../store/spectators'
 import type { GameId } from '../../store'
+import { countInGame } from '../../store'
 import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
@@ -92,6 +93,9 @@ const tallBoard = 600
 // Docked actions take the foot from the bluffs and the plaque, which stay measured where they
 // were, so the ring does not move as the game ends.
 const aside = { 'aria-hidden': true, pointerEvents: 'none' } as const
+// The script's characters or a night's order, opened beside the board by the Storyteller; the
+// night's own opening at dusk is not counted.
+const countReference = (tab: ReferenceTab) => countInGame(tab === 'characters' ? 'board.scriptSheet' : 'board.nightOrder')
 // A control measured again at the same size keeps the board's layout as it was.
 const sameSize = (next: Size) => (previous: Size) => previous.width === next.width && previous.height === next.height ? previous : next
 
@@ -111,9 +115,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // Asking for the window is asking to share: the code is there as it opens.
   const startShare = share.start
   const openShare = useCallback(() => {
+    if (!shared) countInGame('town.share')
     startShare()
     setShareOpen(true)
-  }, [startShare])
+  }, [startShare, shared])
   const e = useEdits()
   const interaction = useBoardInteraction()
   const insets = useSafeAreaInsets()
@@ -124,7 +129,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const [bluffsOpen, setBluffsOpen] = useState(false)
   // Opened from the not-in-play phrase, the drawer is on the way to a card, so its Show leads.
   const [bluffsToShow, setBluffsToShow] = useState(false)
-  const openBluffs = useCallback((toShow: boolean) => { setBluffsToShow(toShow); setBluffsOpen(true) }, [])
+  const openBluffs = useCallback((toShow: boolean) => { countInGame('board.bluffsWindow'); setBluffsToShow(toShow); setBluffsOpen(true) }, [])
   const openBluffsFromTray = useCallback(() => openBluffs(false), [openBluffs])
   const closeBluffs = useCallback(() => setBluffsOpen(false), [])
   const [looseOpen, setLooseOpen] = useState(false)
@@ -141,9 +146,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const lastReferenceTab = useRef<ReferenceTab>('characters')
   const tableView = useRef<ViewInstance>(null)
   useEffect(() => { if (referenceTab) lastReferenceTab.current = referenceTab }, [referenceTab])
-  const openReference = useCallback(() => { setReferenceTab(lastReferenceTab.current); setPhaseOpen(false) }, [])
+  const openReference = useCallback(() => { countReference(lastReferenceTab.current); setReferenceTab(lastReferenceTab.current); setPhaseOpen(false) }, [])
   const closeReference = useCallback(() => setReferenceTab(null), [])
-  const changeReference = useCallback((tab: ReferenceTab | null) => { setReferenceTab(tab); setPhaseOpen(false) }, [])
+  const changeReference = useCallback((tab: ReferenceTab | null) => { if (tab) countReference(tab); setReferenceTab(tab); setPhaseOpen(false) }, [])
   // The drawer keeps its sliding width to itself and reports only what it takes from the board,
   // which changes on screens wide enough to yield space; on a narrower one the board never redraws.
   const [reservedWidth, setReservedWidth] = useState(referenceTabWidth)
@@ -315,15 +320,15 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // The eye opens the blank card: its phrases are the cards about no seat, and anything else is
   // written or typed in tokens on it.
   const { showCard } = interaction
-  const openShow = useCallback(() => showCard({ words: '', characters: [] }), [showCard])
+  const openShow = useCallback(() => { countInGame('board.showCard'); showCard({ words: '', characters: [] }) }, [showCard])
   const openLoose = useCallback(() => setLooseOpen(true), [])
-  const openHistory = useCallback(() => setHistoryOpen(true), [])
+  const openHistory = useCallback(() => { countInGame('board.history'); setHistoryOpen(true) }, [])
   const openEnd = useCallback(() => setEndOpen(true), [])
   const askHome = useCallback(() => setConfirmHome(true), [])
   // The spectator view opens in a window of its own, which the Storyteller drags to the screen
   // the table watches. The window keeps one name, so asking again, in this game or the next,
   // loads the game into the window already on that screen.
-  const openSpectators = useCallback(() => { globalThis.open?.(`/game/${encodeURIComponent(id)}?view=spectator`, 'botc-spectator') }, [id])
+  const openSpectators = useCallback(() => { countInGame('town.spectator'); globalThis.open?.(`/game/${encodeURIComponent(id)}?view=spectator`, 'botc-spectator') }, [id])
   // A second window needs a desktop to drag it on. A device with only a touch screen shows one
   // page at a time, and mirroring it would put the grimoire on the table's screen.
   const [secondWindow] = useState(() => globalThis.matchMedia?.('(any-pointer: fine)').matches === true)
@@ -527,6 +532,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
               ...(b.elapsedStartedAt !== undefined ? { startedAt: b.elapsedStartedAt } : { elapsedMs: b.elapsedMs ?? 0 }) }}
             onPhase={phaseAction && board.clock.phase !== 'night' ? () => {
               if (pick) cancelRequest()
+              if (!phaseOpen && board.clock.phase === 'day') countInGame('day.sheet')
               setPhaseOpen(!phaseOpen)
               setReferenceTab(null)
             } : undefined}

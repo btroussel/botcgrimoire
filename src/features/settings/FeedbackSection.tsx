@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { Locale, Translate } from '../../content'
+import { countUse } from '../../store'
 import { focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
@@ -30,10 +31,14 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
     const timer = setTimeout(() => setCopied('no'), 2000)
     return () => clearTimeout(timer)
   }, [copied])
-  const send = () => { window.location.href = feedbackMail(t, thisDevice(locale, version)) }
+  const send = () => {
+    countUse('settings.feedbackMail')
+    window.location.href = feedbackMail(t, thisDevice(locale, version))
+  }
   // A phone or computer with no mail app set up does nothing with the mail link, so the address
   // can be copied into whatever the person writes with.
   const copy = () => {
+    countUse('settings.feedbackCopy')
     try {
       navigator.clipboard.writeText(contactAddress).then(() => setCopied('yes'), () => setCopied('failed'))
     } catch {
@@ -55,7 +60,8 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
       <Text style={[type.text.small, styles.muted]}>
         <TextLink onPress={copy} surface="paper">{t(copied === 'yes' ? 'common.addressCopied' : 'common.copyAddress')}</TextLink>
         {' · '}
-        <TextLink href={device ? bugReport(device, languageName) : bugReport()} external surface="paper">{t('common.feedbackGithub')}</TextLink>
+        <TextLink href={device ? bugReport(device, languageName) : bugReport()} external surface="paper"
+          onFollow={() => countUse('settings.feedbackGithub')}>{t('common.feedbackGithub')}</TextLink>
       </Text>
       {copied === 'failed' ? (
         <View accessibilityRole="alert" style={styles.failed}>

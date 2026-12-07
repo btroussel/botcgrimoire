@@ -3,6 +3,7 @@
 import { asCharacterId, scriptCards } from '../../content'
 import type { CharacterId } from '../../content'
 import type { SeatId } from '../../engine'
+import { countInGame } from '../../store'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import type { CardPreset } from './Card'
 import type { Phrase, SeatCard } from './show'
@@ -33,7 +34,10 @@ export const useOpenSeatCard = () => {
   const words = useCardWords()
   return (kind: SeatCard, seat: SeatId) => {
     const card = e.board ? seatCard(e.board, kind, seat, words(kind), e.name) : undefined
-    if (card) interaction.showCard(card)
+    if (card) {
+      countInGame('board.card')
+      interaction.showCard(card)
+    }
   }
 }
 

@@ -21,7 +21,9 @@ import { contentMismatch, newGame } from './saved'
 import * as cursor from './session'
 import type { Session } from './session'
 import type { Settings } from './settings'
-import { defaultSettings, withDefaults } from './settings'
+import { defaultSettings, usageOn, withDefaults } from './settings'
+import { configureUsage, countUse, startUsage, usageGame } from './usage'
+import { countEdits } from './usageEdits'
 
 export type { SavedScript, SavedScriptId } from './customScripts'
 export { mintScriptId, sameScriptFile, serializeScript } from './customScripts'
@@ -31,6 +33,10 @@ export type { SavedCharacter } from './homebrew'
 export { mintCharacterId } from './homebrew'
 export type { GameId, SavedGame } from './saved'
 export { boardOf, canUndo, inLocale } from './session'
+export { browserName, isInstalled, shortVersion, watchBuildVersion } from './device'
+export { usageOn } from './settings'
+export { countInGame, countUse, pendingUsage } from './usage'
+export type { UsageBundle } from './usageProtocol'
 
 export interface Store {
   readonly ready: boolean
@@ -106,6 +112,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const replace = useCallback((next: Session | undefined) => {
     const script = live.current?.game.script
     live.current = next
+    usageGame(next?.game.id)
     if (next?.game.script !== script) register()
     setSession(next)
   }, [register])
@@ -165,7 +172,17 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     }
   }, [register, recover])
 
+  // The usage counts listen from the first moment, and count once the loaded settings say they
+  // may: until then what they hear waits in memory.
+  useEffect(startUsage, [])
+  const counting = usageOn(settings)
+  useEffect(() => {
+    if (ready) configureUsage(counting, settings.locale, settings.boardColour)
+  }, [ready, counting, settings.locale, settings.boardColour])
+
   const setSettings = useCallback((patch: Partial<Settings>) => {
+    if (patch.locale) countUse('settings.language')
+    if (patch.boardColour) countUse('settings.colour')
     const commit = (loadedChunk: boolean) => {
       setSettingsState((current) => {
         const next = { ...current, ...patch }
@@ -416,6 +433,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       if (initial?.draw) opened = cursor.setDraw(opened, initial.draw)
       const game = opened.game
       await db.putGame(game)
+      countUse('setup.create', game.id)
+      if (initial?.draw) countUse('setup.bag', game.id)
       base.current.set(game.id, game)
       justLoaded.current = game.id
       const nextGames = [game, ...held.current.games.filter((g) => g.id !== game.id)].sort((a, b) => b.updatedAt - a.updatedAt)
@@ -431,6 +450,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const remove = useCallback(
     async (id: GameId) => {
       await db.deleteGame(id)
+      countUse('history.delete')
       announce(id)
       await leave(id)
     },
@@ -439,7 +459,9 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
 
   const saveScript = useCallback(
     async (script: SavedScript) => {
+      const known = held.current.scripts.some((s) => s.id === script.id)
       const nextScripts = await db.putScript(script)
+      countUse(known ? 'scripts.edit' : 'scripts.create')
       held.current = { ...held.current, scripts: nextScripts }
       register()
       setScripts(nextScripts)
@@ -449,6 +471,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const removeScript = useCallback(
     async (id: SavedScriptId) => {
       const nextScripts = await db.deleteScript(id)
+      countUse('scripts.delete')
       held.current = { ...held.current, scripts: nextScripts }
       register()
       setScripts(nextScripts)
@@ -461,6 +484,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const saveCharacter = useCallback(
     async (character: Homebrew) => {
       const { characters: nextCharacters, scripts: nextScripts } = await db.putCharacter({ character, updatedAt: Date.now() })
+      countUse('scripts.characterSave')
       held.current = {
         ...held.current,
         characters: nextCharacters,
@@ -475,6 +499,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const removeCharacter = useCallback(
     async (id: string) => {
       const nextCharacters = await db.deleteCharacter(id)
+      countUse('scripts.characterDelete')
       held.current = { ...held.current, characters: nextCharacters }
       register()
       setCharacters(nextCharacters)
@@ -485,6 +510,7 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const importGame = useCallback(
     async (text: string) => {
       const game = await db.importGameRecord(text)
+      countUse('history.import')
       announce(game.id)
       const nextGames = [game, ...held.current.games.filter((g) => g.id !== game.id)].sort((a, b) => b.updatedAt - a.updatedAt)
       held.current = { ...held.current, games: nextGames }
@@ -495,34 +521,45 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     [register, announce],
   )
 
+  // Each counts what it recorded once the session holds it, its play time included.
   const append = useCallback(
     (payload: Payload) => {
       const now = Date.now()
+      const before = live.current
       change((s) => cursor.append(s, payload, now))
+      countEdits(before, live.current, [payload])
     },
     [change],
   )
   const appendAll = useCallback(
     (payloads: readonly Payload[]) => {
       const now = Date.now()
+      const before = live.current
       change((s) => cursor.appendAll(s, payloads, now))
+      countEdits(before, live.current, payloads)
     },
     [change],
   )
   const deal = useCallback(
     (payloads: readonly Payload[]) => {
       const now = Date.now()
+      const before = live.current
       change((s) => cursor.deal(s, payloads, now))
+      countEdits(before, live.current, payloads, true)
     },
     [change],
   )
   const undo = useCallback(() => {
     const now = Date.now()
+    const before = live.current
     change((s) => cursor.undo(s, now))
+    if (before && live.current?.game.log !== before.game.log) countUse('game.undo', before.game.id)
   }, [change])
   const redo = useCallback(() => {
     const now = Date.now()
+    const before = live.current
     change((s) => cursor.redo(s, now))
+    if (before && live.current?.game.log !== before.game.log) countUse('game.redo', before.game.id)
   }, [change])
   const lookAt = useCallback(
     (n: number) => {
@@ -536,12 +573,17 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   const updateDayTimer = useCallback((action: DayTimerAction) => {
     const now = Date.now()
     change((s) => cursor.updateDayTimer(s, action, now))
+    if (action === 'start') countUse('day.timer', live.current?.game.id)
+    else if (action === 'addTime' || action === 'subtractTime') countUse('day.timerAdjust', live.current?.game.id)
   }, [change])
   const setDraw = useCallback((draw: Draw | undefined) => {
     change((s) => cursor.setDraw(s, draw))
   }, [change])
   const reveal = useCallback((seats: readonly SeatId[] | 'all' | 'bluffs') => {
+    const before = live.current
     change((s) => cursor.reveal(s, seats))
+    const after = live.current?.game
+    if (before && after && (after.revealed !== before.game.revealed || after.bluffsRevealed !== before.game.bluffsRevealed)) countUse('end.reveal', before.game.id)
   }, [change])
   const returnToPresent = useCallback(() => {
     cursor.releaseSessionCache('looked')

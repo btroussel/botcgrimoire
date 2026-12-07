@@ -2,7 +2,7 @@ import { useIsFocused, useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Image, StyleSheet, Text } from 'react-native'
 
-import { boardOf, inLocale, useStore } from '../../store'
+import { boardOf, countUse, inLocale, useStore } from '../../store'
 import type { SavedGame } from '../../store'
 import { bluffsOf } from '../../store/bluffs'
 import { chronicleOf } from '../../store/chronicle'
@@ -47,6 +47,7 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
   const page = useRef<HTMLElement>(null)
   const found = game !== undefined
   useEffect(() => { if (found) page.current?.focus({ preventScroll: true }) }, [found])
+  useEffect(() => { if (found) countUse('history.open', id) }, [found, id])
 
   // A game opened from its address has no list behind it.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/history'))
