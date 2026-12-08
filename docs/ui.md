@@ -253,7 +253,9 @@ and shrinks where its full size would cover a token, never below a size a finger
 tap opens the seat's arrangement menu instead, beside its token as the seat menu opens. Its Move
 picks the seat up with the same marks, so a keyboard or screen reader arranges the ring too: a tap
 on another seat swaps the two, on a slot moves it, and on itself, the velvet or Escape puts it down.
-Its Swap characters picks the seat up with no slots, and the next seat tapped trades tokens with it.
+Its Swap characters picks the seat up with no slots, and the next seat tapped trades tokens with it. The
+two tokens then cross the board to each other's seat, rising a little halfway and passing over its
+controls, while the names stay put; under reduced motion they are simply there.
 A click on the velvet or Escape closes an open menu before it ends the arrangement. A line under
 Done says how, at the capsule's width so it never reaches a name, and names the seat in hand.
 
