@@ -67,7 +67,7 @@
   "version": "Version {version}",
   "usageCounts": "Usage counts",
   "usageSwitch": "Send usage counts",
-  "usageBody": "Anonymous counts of how the app is used, to help improve it. Nothing you write is sent.",
+  "usageBody": "These anonymous usage counts help improve the app. No personal data is collected: no names, no notes.",
   "settingsHint": "Language, grimoire style, feedback and about",
   "historyHint": "Past games, replays and imports",
   "notFoundTitle": "Page not found",

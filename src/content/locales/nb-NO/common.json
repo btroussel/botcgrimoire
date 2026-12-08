@@ -67,7 +67,7 @@
   "version": "Versjon {version}",
   "usageCounts": "Bruksstatistikk",
   "usageSwitch": "Send bruksstatistikk",
-  "usageBody": "Anonyme tall om hvordan appen brukes, for å gjøre den bedre. Ingenting du skriver, blir sendt.",
+  "usageBody": "Denne anonyme bruksstatistikken hjelper med å gjøre appen bedre. Ingen personopplysninger samles inn: verken navn eller notater.",
   "settingsHint": "Språk, Grimoire-stil, tilbakemelding og om appen",
   "historyHint": "Tidligere spill, avspillinger og importer",
   "notFoundTitle": "Fant ikke siden",

@@ -67,7 +67,7 @@
   "version": "Versio {version}",
   "usageCounts": "Käyttötilastot",
   "usageSwitch": "Lähetä käyttötilastoja",
-  "usageBody": "Nimettömiä lukuja sovelluksen käytöstä, jotta sitä voidaan parantaa. Mitään kirjoittamaasi ei lähetetä.",
+  "usageBody": "Nämä nimettömät käyttötilastot auttavat parantamaan sovellusta. Henkilötietoja ei kerätä: ei nimiä eikä merkintöjä.",
   "settingsHint": "Kieli, Loitsukirjan tyyli, palaute ja tietoja",
   "historyHint": "Menneet pelit, toistot ja tuonnit",
   "notFoundTitle": "Sivua ei löytynyt",

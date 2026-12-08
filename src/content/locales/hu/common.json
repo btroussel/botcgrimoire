@@ -67,7 +67,7 @@
   "version": "Verzió: {version}",
   "usageCounts": "Használati statisztika",
   "usageSwitch": "Statisztika küldése",
-  "usageBody": "Névtelen számok az app használatáról, hogy jobb lehessen. Semmit sem küld el abból, amit beírsz.",
+  "usageBody": "Ez a névtelen használati statisztika segít jobbá tenni az appot. Személyes adatot nem gyűjt: sem neveket, sem jegyzeteket.",
   "settingsHint": "Nyelv, grimoár stílusa, visszajelzés és névjegy",
   "historyHint": "Korábbi játékok, visszajátszás és importálás",
   "notFoundTitle": "Az oldal nem található",

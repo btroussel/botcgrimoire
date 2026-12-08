@@ -67,7 +67,7 @@
   "version": "Version {version}",
   "usageCounts": "Statistiques d'usage",
   "usageSwitch": "Envoyer des statistiques",
-  "usageBody": "Des chiffres anonymes sur l'usage de l'appli, pour l'améliorer. Rien de ce que vous écrivez n'est envoyé.",
+  "usageBody": "Ces statistiques d'usage anonymes aident à améliorer l'appli. Aucune donnée personnelle n'est collectée : ni noms, ni notes.",
   "settingsHint": "Langue, style du grimoire, retours et à propos",
   "historyHint": "Parties passées, replays et imports",
   "notFoundTitle": "Page introuvable",

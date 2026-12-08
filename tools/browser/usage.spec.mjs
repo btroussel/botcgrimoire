@@ -96,7 +96,7 @@ test('counts go out on their own, hold nothing typed, and stop when the switch i
   await open(page, '/settings')
   const toggle = page.getByRole('switch', { name: 'Send usage counts', exact: true })
   await expect(toggle).toBeChecked()
-  await expect(page.getByText('Anonymous counts of how the app is used, to help improve it. Nothing you write is sent.')).toBeVisible()
+  await expect(page.getByText('These anonymous usage counts help improve the app. No personal data is collected: no names, no notes.')).toBeVisible()
   expect(await stored(page)).toBeDefined()
 
   // Off: what waited goes, and nothing leaves any more.

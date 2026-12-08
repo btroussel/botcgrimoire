@@ -67,7 +67,7 @@
   "version": "Version {version}",
   "usageCounts": "Användningsstatistik",
   "usageSwitch": "Skicka användningsstatistik",
-  "usageBody": "Anonyma siffror om hur appen används, för att göra den bättre. Inget du skriver skickas.",
+  "usageBody": "Den här anonyma användningsstatistiken hjälper till att göra appen bättre. Inga personuppgifter samlas in: varken namn eller anteckningar.",
   "settingsHint": "Språk, grimoarstil, feedback och om appen",
   "historyHint": "Tidigare spel, repriser och importer",
   "notFoundTitle": "Sidan hittades inte",

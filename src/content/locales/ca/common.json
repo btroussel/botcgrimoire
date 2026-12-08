@@ -67,7 +67,7 @@
   "version": "Versió {version}",
   "usageCounts": "Estadístiques d’ús",
   "usageSwitch": "Envia estadístiques",
-  "usageBody": "Xifres anònimes sobre l’ús de l’aplicació, per millorar-la. No s’envia res del que escriguis.",
+  "usageBody": "Aquestes estadístiques d’ús anònimes ajuden a millorar l’aplicació. No es recull cap dada personal: ni noms ni notes.",
   "settingsHint": "Llengua, estil del grimori, comentaris i informació sobre l’aplicació",
   "historyHint": "Partides anteriors, repeticions i importacions",
   "notFoundTitle": "No s'ha trobat la pàgina",
