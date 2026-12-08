@@ -1,8 +1,8 @@
 // Manual board edits and localized picker rows.
 import type { Alignment, CharacterId, Locale, Script, Team } from '../../content'
 import { character, characters, gameText, isCustom, scriptCharacters, teams } from '../../content'
-import type { Event, EventId, Grimoire, Payload, Place, SeatId } from '../../engine'
-import { inPlay, isNote, mintSeatId, noteToken } from '../../engine'
+import type { Event, EventId, Grimoire, Payload, Place, Seat, SeatId } from '../../engine'
+import { inPlay, isIdentityMarker, isNote, mintSeatId, noteToken } from '../../engine'
 import { unknownIds } from '../../store/scriptSheet'
 
 // Whether putting the seat at `from` into the gap before `gap` changes anyone's neighbours. The
@@ -161,6 +161,21 @@ export const edits = {
     if (i < 0 || j < 0 || i === j) return []
     const [first, second] = i < j ? [a, b] : [b, a]
     return [{ kind: 'moveSeat', seat: first, to: Math.max(i, j) }, { kind: 'moveSeat', seat: second, to: Math.min(i, j) }]
+  },
+  // Two players trade tokens and stay in their seats, as when a deal is fixed or a Barber or a
+  // Snake Charmer has acted: the character, what the player believes, its side and its Is The
+  // Drunk go across, while names, deaths, ghost votes and every other reminder stay with the
+  // player. One action, so one undo puts both back.
+  swapCharacters: (g: Grimoire, a: SeatId, b: SeatId): readonly Payload[] => {
+    const one = g.seats.find(s => s.id === a)
+    const other = g.seats.find(s => s.id === b)
+    if (!one || !other || a === b) return []
+    const take = (to: Seat, from: Seat): Payload[] => [
+      { kind: 'setCharacter', seat: to.id, to: from.character, alignment: from.alignment },
+      ...(to.shown === from.shown ? [] : [{ kind: 'setShown', seat: to.id, ...(from.shown ? { to: from.shown } : {}) } as Payload]),
+    ]
+    const markers = (from: Seat, to: Seat) => from.tokens.filter(t => isIdentityMarker(t.def)).flatMap(t => edits.moveToken(g, t.placedBy, to.id))
+    return [...take(one, other), ...take(other, one), ...markers(one, other), ...markers(other, one)]
   },
   // A seat lifted into the gap before `gap` (0 to the seat count, the last gap being the one
   // between the last seat and the first). The seats between shift one place to close the hole.

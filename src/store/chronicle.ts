@@ -24,6 +24,7 @@ export interface Hand {
 export type Fact =
   | { readonly kind: 'dies' | 'revives' | 'becomes' | 'turns' | 'joins' | 'leaves' | 'executed' | 'exiled' | 'onBlock'; readonly player: Player }
   | { readonly kind: 'nomination'; readonly by: Side; readonly of: Side; readonly hands: readonly Hand[]; readonly count: number; readonly exile?: true }
+  | { readonly kind: 'swap'; readonly player: Player; readonly other: Player } // two players traded characters in one action
 
 // A reminder or note put on a player during a phase and still there when the phase ended. One
 // taken off again in the same phase was a slip or a move, so it leaves no trace, and taking an
@@ -86,6 +87,8 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
   }
   const died = new Map<SeatId, Moment>()
   const setup = new Set<EventId>()
+  // The last change of character told, so the second half of a swap joins it on one line.
+  let changed: { readonly batch: EventId; readonly draft: number; readonly from: CharacterId; readonly player: Player } | undefined
 
   const settleDay = (g: Grimoire) => {
     if (chapter?.phase !== 'day') return
@@ -160,7 +163,17 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
           }
           if (was.character !== seat.character) {
             // Dealing an empty seat or clearing one changes nobody's character.
-            if (!isEmptySeat(was.character) && !isEmptySeat(seat.character)) record({ kind: 'becomes', player: playerOf(seat) })
+            if (!isEmptySeat(was.character) && !isEmptySeat(seat.character) && chapter) {
+              const player = playerOf(seat)
+              const pair = changed && event.batch === changed.batch && changed.player.character === was.character && changed.from === seat.character
+              if (changed && pair) {
+                chapter.drafts[changed.draft] = { kind: 'swap', player: changed.player, other: player }
+                changed = undefined
+              } else {
+                changed = event.batch === undefined ? undefined : { batch: event.batch, draft: chapter.drafts.length, from: was.character, player }
+                record({ kind: 'becomes', player })
+              }
+            }
           } else if (was.alignment !== seat.alignment) record({ kind: 'turns', player: playerOf(seat) })
         }
       }

@@ -37,6 +37,7 @@
   "believes": "Creu que és {character}",
   "revive": "{name} torna a la vida",
   "setCharacter": "{name} passa a ser {character}",
+  "swapCharacters": "{name} i {other} intercanvien els personatges: ara {character} i {otherCharacter}",
   "characterCleared": "{name} ja no té personatge",
   "setAlignmentGood": "{name} passa al bàndol bo",
   "setAlignmentEvil": "{name} passa al bàndol malvat",

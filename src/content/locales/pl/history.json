@@ -39,6 +39,7 @@
   "believes": "Myśli, że jest: {character}",
   "revive": "{name} wraca do życia",
   "setCharacter": "{name} to teraz {character}",
+  "swapCharacters": "{name} i {other} zamieniają się postaciami: teraz {character} i {otherCharacter}",
   "characterCleared": "{name} nie ma już postaci",
   "setAlignmentGood": "{name} przechodzi na stronę dobra",
   "setAlignmentEvil": "{name} przechodzi na stronę zła",

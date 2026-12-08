@@ -37,6 +37,7 @@
   "believes": "Luulee olevansa: {character}",
   "revive": "{name} herää henkiin",
   "setCharacter": "{name} on nyt {character}",
+  "swapCharacters": "{name} ja {other} vaihtavat hahmoja: nyt {character} ja {otherCharacter}",
   "characterCleared": "Hahmo poistettu pelaajalta {name}",
   "setAlignmentGood": "{name} muuttuu hyväksi",
   "setAlignmentEvil": "{name} muuttuu pahaksi",

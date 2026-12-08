@@ -36,6 +36,7 @@
   "believes": "以为自己是 {character}",
   "revive": "{name} 复活",
   "setCharacter": "{name} 变成 {character}",
+  "swapCharacters": "{name} 和 {other} 交换角色：现在是 {character} 和 {otherCharacter}",
   "characterCleared": "清除 {name} 的角色",
   "setAlignmentGood": "{name} 转为善良阵营",
   "setAlignmentEvil": "{name} 转为邪恶阵营",

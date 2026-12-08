@@ -14,7 +14,7 @@ import { MenuItem, menuClass, menuFrame, menuStyles } from '../../ui/popover'
 import type { Point, SeatMenuPlace, SeatMenuRoom } from './seatMenu'
 import type { SeatCard } from './show'
 
-export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anchor, place, width, t, onClose, onShowCard, onReminder, onCharacter, onAlignment, onNominate, onCallExile, onRemove, onRename, onLife, onGhostVote }: {
+export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anchor, place, width, t, onClose, onShowCard, onReminder, onCharacter, onAlignment, onSwapCharacters, onMove, onNominate, onCallExile, onRemove, onRename, onLife, onGhostVote }: {
   readonly seatId: string // the seat whose token takes focus back when the menu closes
   readonly name: string
   readonly alignment: Alignment
@@ -27,8 +27,12 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   readonly onClose: () => void
   readonly onShowCard?: (kind: SeatCard) => void // set on a seat with a token, which a card about its player starts from
   readonly onReminder?: () => void
-  readonly onCharacter: () => void
-  readonly onAlignment: () => void
+  // In play the menu edits the seat; while the seats are arranged it offers what lays out the
+  // table instead: the swap of two characters, a move by taps, and removal.
+  readonly onCharacter?: () => void
+  readonly onAlignment?: () => void
+  readonly onSwapCharacters?: () => void
+  readonly onMove?: () => void // a keyboard or screen reader's way to move a seat, which a drag does by hand
   readonly onNominate?: () => void
   readonly onCallExile?: () => void
   readonly onRemove?: () => void // none on a player's own grimoire, whose seats are the Storyteller's
@@ -131,8 +135,10 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     ...(onReminder ? [{ label: t('board.addReminder'), icon: 'add' as const, run: onReminder }] : []),
     // By day the next most repeated, and the only way to a nomination.
     ...(onNominate ? [{ label: t('board.nominate'), icon: 'nominate' as const, run: onNominate }] : []),
-    { label: t('board.changeCharacter'), icon: 'character', run: onCharacter },
-    { label: t(alignment === 'good' ? 'board.makeEvil' : 'board.makeGood'), icon: 'shuffle', run: onAlignment },
+    ...(onCharacter ? [{ label: t('board.changeCharacter'), icon: 'character' as const, run: onCharacter }] : []),
+    ...(onAlignment ? [{ label: t(alignment === 'good' ? 'board.makeEvil' : 'board.makeGood'), icon: 'shuffle' as const, run: onAlignment }] : []),
+    ...(onSwapCharacters ? [{ label: t('board.swapCharacters'), icon: 'swap' as const, run: onSwapCharacters }] : []),
+    ...(onMove ? [{ label: t('board.moveSeat'), icon: 'players' as const, run: onMove }] : []),
     ...(onLife ? [{ label: t(dead ? 'board.markAlive' : 'board.markDead'), icon: dead ? 'sun' as const : 'skull' as const, run: onLife }] : []),
     ...(dead && onGhostVote ? [{ label: t(ghostVote ? 'board.spendGhostVote' : 'board.restoreGhostVote'), icon: 'vote' as const, run: onGhostVote }] : []),
     ...(onCallExile ? [{ label: t('board.callExile'), icon: 'nominate' as const, run: onCallExile }] : []),
@@ -140,7 +146,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   const row = (item: { label: string; icon: IconName; run: () => void }) =>
     <MenuItem key={item.label} icon={item.icon} label={item.label} onPress={item.run} />
 
-  return <div ref={menu} role="group" aria-label={name} data-layer className={menuClass} style={{ ...menuFrame, position: 'absolute', width,
+  return <div ref={menu} role="group" aria-label={name} data-layer data-seat-menu className={menuClass} style={{ ...menuFrame, position: 'absolute', width,
     maxHeight: Math.max(0, viewport.height - space.sm * 2), overflowY: 'auto', zIndex: 30 }}>
     {cards && onShowCard ? <>
       {row({ label: t('common.back'), icon: 'back', run: () => setCards(false) })}
