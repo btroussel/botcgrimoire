@@ -36,6 +36,7 @@
   "believes": "自分は{character}だと思い込んでいる",
   "revive": "{name}が生き返る",
   "setCharacter": "{name}が{character}になる",
+  "swapCharacters": "{name}と{other}がキャラクターを入れ替える：{character}と{otherCharacter}に",
   "characterCleared": "{name}のキャラクターを外す",
   "setAlignmentGood": "{name}が善になる",
   "setAlignmentEvil": "{name}が悪になる",

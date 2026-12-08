@@ -147,12 +147,15 @@ test('a seat let go over another token or a corner control moves clear of it', a
   expect(moved.y >= toolbar.y + toolbar.height || moved.x + moved.width <= toolbar.x).toBe(true)
 })
 
-test('a tap picks a seat up, and the next tap swaps it, moves it or puts it down', async ({ page }) => {
+test('a tap opens the seat\'s menu, whose Move picks it up for the next tap to swap it, move it or put it down', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const { seats, names, token } = await openBoard(page, 6)
   const start = await names()
+  const move = page.getByRole('button', { name: 'Move the seat', exact: true })
 
+  await expect(page.getByText('Drag a seat anywhere to move it, or tap it for its menu.', { exact: true })).toBeVisible()
   await token(1).click()
+  await move.click()
   await expect(token(1)).toHaveAttribute('aria-pressed', 'true')
   await expect(token(4)).toHaveAttribute('aria-label', new RegExp(`Swap with ${start[1]}$`))
   await expect(page.getByText(`Tap where ${start[1]} goes.`, { exact: true })).toBeVisible()
@@ -163,16 +166,22 @@ test('a tap picks a seat up, and the next tap swaps it, moves it or puts it down
 
   // A picked-up seat turns the add markers into the places it can go.
   await token(0).click()
+  await move.click()
   await expect(page.getByRole('button', { name: /^Add a seat/ })).toHaveCount(0)
   await page.getByRole('button', { name: `Move ${swapped[0]} to position 4`, exact: true }).click()
   const moved = order(swapped, 1, 2, 3, 0, 4, 5)
   await expect.poll(names).toEqual(moved)
 
-  // Escape and a second tap put a seat down and keep the arrangement open; Escape then ends it.
+  // Escape closes a menu, then puts a seat down, and keeps the arrangement open; Escape then ends it.
   await token(2).click()
+  await page.keyboard.press('Escape')
+  await expect(move).toHaveCount(0)
+  await token(2).click()
+  await move.click()
   await page.keyboard.press('Escape')
   await expect(token(2)).toHaveAttribute('aria-pressed', 'false')
   await token(2).click()
+  await move.click()
   await token(2).click()
   await expect(token(2)).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByRole('button', { name: 'Add a seat at position 3', exact: true })).toBeVisible()
@@ -183,10 +192,50 @@ test('a tap picks a seat up, and the next tap swaps it, moves it or puts it down
   await expect.poll(names).toEqual(moved)
 })
 
+test('Swap characters trades two tokens and leaves the players seated, and one undo puts them back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { names, token } = await openBoard(page, 6)
+  const start = await names()
+  const character = async i => (await token(i).getAttribute('aria-label')).split(',')[1].trim()
+  const [one, four] = [await character(1), await character(4)]
+
+  await token(1).click()
+  await page.getByRole('button', { name: 'Swap characters', exact: true }).click()
+  await expect(page.getByText(`Tap the seat that swaps characters with ${start[1]}.`, { exact: true })).toBeVisible()
+  await expect(token(4)).toHaveAttribute('aria-label', new RegExp(`Swap characters with ${start[1]}$`))
+  // Only seats take the swap: no slot offers a move.
+  await expect(page.locator('[id^="seat-insertion-"]')).toHaveCount(0)
+  await token(4).click()
+  await expect.poll(names).toEqual(start)
+  await expect.poll(() => character(1)).toBe(four)
+  expect(await character(4)).toBe(one)
+  await expect(page.getByRole('button', { name: 'Rotate clockwise', exact: true })).toBeVisible()
+
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => character(1)).toBe(one)
+  expect(await character(4)).toBe(four)
+})
+
+test('Remove the seat is in the arrangement\'s menu and no longer in the seat menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { seats, names, token } = await openBoard(page, 6)
+  const start = await names()
+  await token(3).click()
+  await page.getByRole('button', { name: 'Remove the seat', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^Remove/ }).click()
+  await expect(seats).toHaveCount(5)
+  await expect.poll(names).toEqual(order(start, 0, 1, 2, 4, 5))
+
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await token(0).click()
+  await expect(page.getByRole('button', { name: 'Rename player', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Remove the seat', exact: true })).toHaveCount(0)
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
 
-  test('a long press lifts a seat onto another, while a tap still picks it up', async ({ page, context }) => {
+  test('a long press lifts a seat onto another, while a tap opens its menu', async ({ page, context }) => {
     const session = await context.newCDPSession(page)
     const touch = (type, at) => session.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at.x, y: at.y }] : [] })
     const swipe = async (from, to, steps = 8) => {
@@ -208,7 +257,7 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('button', { name: 'Rotate clockwise', exact: true })).toBeVisible()
 
     await token(5).tap()
-    await expect(token(5)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Move the seat', exact: true })).toBeVisible()
   })
 
   test('a long press let go in place puts the seat back, though it rides above the finger', async ({ page, context }) => {

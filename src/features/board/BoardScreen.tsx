@@ -162,6 +162,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // A seat picked up by a tap while arranging, waiting for the tap that says where it goes.
   const [chosenSeat, setChosenSeat] = useState<SeatId | undefined>(undefined)
   if (!arranging && chosenSeat !== undefined) setChosenSeat(undefined)
+  // Picked up from its menu to swap characters, so the next tap trades tokens and moves no one.
+  const [trading, setTrading] = useState(false)
+  if (chosenSeat === undefined && trading) setTrading(false)
+  const trade = useCallback((seat: SeatId) => { setTrading(true); setChosenSeat(seat) }, [])
   const choosingSeats = !!interaction.pick || !!interaction.seatAction
   const { pick, cancelRequest } = interaction
   const hasCenterPanel = !!interaction.centerPanel
@@ -224,19 +228,21 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     return () => document.removeEventListener('click', cancelOutside, true)
   }, [pick, cancelRequest])
   // Arranging the seats ends on a click anywhere but its own controls and the seats, or Escape.
-  // Either first puts down a seat that a tap picked up.
+  // Either first puts down a seat that a tap picked up, or closes a seat's menu.
   const picked = chosenSeat !== undefined
   useEffect(() => {
     if (!arranging) return
     const stop = () => picked ? setChosenSeat(undefined) : setArranging(false)
+    const menuOpen = () => document.querySelector('[data-seat-menu], [role="alertdialog"]') !== null
     const cancelOutside = (event: MouseEvent) => {
-      // Keep the controls mounted until their press has recorded its edit.
-      if (event.target instanceof Element && event.target.closest('[id^="seat-insertion-"], #ring-turn, [data-seat-context-target]')) return
-      stop()
+      // Keep the controls mounted until their press has recorded its edit, and the arrangement
+      // open behind a seat's menu or the question its Remove asks.
+      if (event.target instanceof Element && event.target.closest('[id^="seat-insertion-"], #ring-turn, [data-seat-context-target], [data-seat-menu], [aria-modal="true"], [role="dialog"], [role="alertdialog"]')) return
+      if (!menuOpen()) stop()
     }
     // A dragged seat hears Escape first and goes back where it was.
     const cancelOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) stop()
+      if (event.key === 'Escape' && !event.defaultPrevented && !menuOpen()) stop()
     }
     document.addEventListener('click', cancelOutside, true)
     document.addEventListener('keydown', cancelOnEscape)
@@ -485,7 +491,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
               {...(live && !arranging ? { onMoveReminder: moveReminder } : {})} {...(arranging && live && seatCount < maxSeats ? { onGap: addSeat } : {})}
               {...(arranging && live && !hasCenterPanel ? { onArrangeDone: stopArranging, ...(free ? { onBackToCircle: backToCircle } : {}),
                 ...(seatCount > 1 ? { onTurn: turnSeats, onMoveSeat: moveSeat, onPlaceSeat: placeSeat,
-                onChooseSeat: setChosenSeat, ...(chosenSeat !== undefined ? { chosenSeat } : {}) } : {}) } : {})} />
+                onChooseSeat: setChosenSeat, onTrade: trade, trading, ...(chosenSeat !== undefined ? { chosenSeat } : {}) } : {}) } : {})} />
           </View>
           {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
             boxes={resultBoxes} band={ring.band} left={(columnWidth - geometry.band.width) / 2}
@@ -551,7 +557,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         </View> : null}
         {arranging && live && !hasCenterPanel && turnDocked ? <ArrangeControls t={t} docked={{ height: statusHeight - space.xs }}
           onTurn={seatCount > 1 ? turnSeats : undefined} onDone={stopArranging} onBackToCircle={backToCircle}
-          hint={seatCount > 1 ? chosenSeat !== undefined ? t('board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
+          hint={seatCount > 1 ? chosenSeat !== undefined ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
             : t('board.arrangeHint') : undefined}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}

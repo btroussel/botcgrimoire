@@ -37,6 +37,7 @@
   "believes": "Tror sig vara {character}",
   "revive": "{name} lever igen",
   "setCharacter": "{name} blir {character}",
+  "swapCharacters": "{name} och {other} byter roller: nu {character} och {otherCharacter}",
   "characterCleared": "{name} har inte längre någon roll",
   "setAlignmentGood": "{name} blir god",
   "setAlignmentEvil": "{name} blir ond",

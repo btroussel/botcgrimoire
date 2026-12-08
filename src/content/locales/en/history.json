@@ -37,6 +37,7 @@
   "believes": "Believes they are the {character}",
   "revive": "{name} returns to life",
   "setCharacter": "{name} becomes the {character}",
+  "swapCharacters": "{name} and {other} swap characters: now the {character} and the {otherCharacter}",
   "characterCleared": "{name} no longer has a character",
   "setAlignmentGood": "{name} turns good",
   "setAlignmentEvil": "{name} turns evil",

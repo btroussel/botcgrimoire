@@ -107,7 +107,8 @@ The Storyteller adds, renames and removes seats, gives or clears characters, set
 life, spends and restores ghost votes, places reminders and notes, chooses bluffs and adds Fabled
 and Loric. A seat's character comes from the script and its Travellers, an edition's own included.
 Changing a character keeps its alignment. Alignment, life and ghost vote edits keep the seat menu
-open for the next one, and removing a seat asks first. No board control edits a shown character
+open for the next one. Removing a seat lives in the arrangement's seat menu, since it changes
+the table rather than the game, and asks first. No board control edits a shown character
 or an ability annotation: only the deal records the first, nothing records the second, and those
 already saved stay readable.
 
@@ -118,6 +119,15 @@ up, and anywhere else on the board the token stays where it was let go. A seat m
 player, character, states and reminders. The order changes by `moveSeat` edits, a swap two of them
 recorded as one action, so one undo puts the ring back as it was. Outside the arrangement nothing
 moves a seat, so a layout cannot shift during play.
+
+While the seats are arranged a tap on a seat opens its own menu: rename it, swap characters, move
+it, or remove it. Swap characters trades two players' tokens and leaves both players seated, as
+when a deal is put right or a Barber or Snake Charmer has acted. The character, the character the
+player believes they are, its side and an Is The marker such as Is The Drunk go across; the name,
+life, ghost vote and every other reminder stay with the player. It is `setCharacter`, `setShown`
+and reminder moves recorded as one action, so one undo puts both back, and History tells it as one
+line. Move picks the seat up for the next tap, which is how a keyboard or a screen reader arranges
+the ring.
 
 Letting a token go on the board lays the board out like the room, sofas and armchairs included: a
 `placeSeat` edit records where it lies, as a share of the board, so the layout survives a turned
@@ -342,7 +352,7 @@ with a ring round it.
 
 The ring on that page is the player's own grimoire of the town, worked as the Storyteller works
 the board: the same seat menu, character picker, reminder picker, notes, long press and drag. The
-menu has every row but Remove seat, the death and the ghost vote, since the seats and their deaths
+menu has every row but the death and the ghost vote, and the page has no arrangement, since the seats and their deaths
 are the Storyteller's. It starts with every token face
 down but the player's own. When the Storyteller adds, moves, renames, kills or revives a seat,
 spends a ghost vote, turns a token up for everyone or moves the clock, the player's grimoire

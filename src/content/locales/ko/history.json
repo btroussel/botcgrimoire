@@ -36,6 +36,7 @@
   "believes": "자신이 아는 캐릭터: {character}",
   "revive": "{name} 부활",
   "setCharacter": "{name} 캐릭터 변경: {character}",
+  "swapCharacters": "{name}, {other} 캐릭터 맞바꿈: 이제 {character}, {otherCharacter}",
   "characterCleared": "{name}, 캐릭터 지움",
   "setAlignmentGood": "{name}, 선한 팀이 됨",
   "setAlignmentEvil": "{name}, 악한 팀이 됨",

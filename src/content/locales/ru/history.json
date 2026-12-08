@@ -39,6 +39,7 @@
   "believes": "Считает своей ролью: {character}",
   "revive": "{name} возвращается к жизни",
   "setCharacter": "{name} получает роль: {character}",
+  "swapCharacters": "{name} и {other} меняются ролями: теперь {character} и {otherCharacter}",
   "characterCleared": "У игрока {name} больше нет роли",
   "setAlignmentGood": "{name} переходит на сторону Добра",
   "setAlignmentEvil": "{name} переходит на сторону Зла",

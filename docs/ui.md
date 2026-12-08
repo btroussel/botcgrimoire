@@ -252,10 +252,14 @@ would change the order shows an empty dashed brass slot. The seat under it takes
 and a swap badge; over a slot, the slot gives way and the seats either side step apart, so the
 place it will take opens up. A gap marker, a slot or an add-seat plus, sits halfway between its two seats
 and shrinks where its full size would cover a token, never below a size a finger can find. Let go, it glides in from where it was dropped while the others glide to their new places. A
-tap picks a seat up instead, with the same marks, so a keyboard or screen reader arranges the ring
-too: a tap on another seat swaps the two, on a slot moves it, and on itself, the velvet or Escape
-puts it down. A line under Done says how, at the capsule's width so it never reaches a name, and
-names the seat in hand.
+tap opens the seat's arrangement menu instead, beside its token as the seat menu opens. Its Move
+picks the seat up with the same marks, so a keyboard or screen reader arranges the ring too: a tap
+on another seat swaps the two, on a slot moves it, and on itself, the velvet or Escape puts it down.
+Its Swap characters picks the seat up with no slots, and the next seat tapped trades tokens with it. The
+two tokens then cross the board to each other's seat, rising a little halfway and passing over its
+controls, while the names stay put; under reduced motion they are simply there.
+A click on the velvet or Escape closes an open menu before it ends the arrangement. A line under
+Done says how, at the capsule's width so it never reaches a name, and names the seat in hand.
 
 Let go over the velvet, a seat stays there. Until the finger has come a third of a token from
 where it pressed, letting go puts the seat back whatever it is over, since on touch it rides above

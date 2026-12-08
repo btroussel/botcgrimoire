@@ -46,6 +46,7 @@ import { SeatContextMenu } from './SeatContextMenu'
 import { believed } from './show'
 import { useOpenSeatCard } from './useCards'
 import { placeSeatMenu } from './seatMenu'
+import type { SeatMenuRoom } from './seatMenu'
 import { SeatActionDialog } from './SeatActionDialog'
 import type { SeatDialogAction } from './SeatActionDialog'
 import { CountStart } from './CountStart'
@@ -89,6 +90,8 @@ export interface SeatRingProps {
   readonly onMoveSeat?: (seat: SeatId, to: SeatId | number, spot?: Point) => void
   readonly onPlaceSeat?: (seat: SeatId, at: Point) => void // let go over the velvet, at a spot clear of the rest
   readonly chosenSeat?: SeatId // arranging: the seat a tap picked up, which the next tap moves
+  readonly trading?: boolean // the seat picked up swaps its character with the next seat tapped, and stays put
+  readonly onTrade?: (seat: SeatId) => void // pick a seat up to swap its character
   readonly ringed?: SeatId // the seat a drawer is changing, which keeps the brass ring meanwhile
   readonly onChooseSeat?: (seat: SeatId | undefined) => void
   readonly panelDocked?: boolean // the board draws the centre panel at its foot instead
@@ -133,7 +136,7 @@ interface Landing {
 }
 
 export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry, free = false, obstacles = noObstacles, t, onAddReminder, onRemoveReminder, onMoveReminder,
-  onEditNote, onGap, onTurn, onArrangeDone, onBackToCircle, turnAt, turnDocked = false, onTurnSize, onMoveSeat, onPlaceSeat, chosenSeat, onChooseSeat, ringed,
+  onEditNote, onGap, onTurn, onArrangeDone, onBackToCircle, turnAt, turnDocked = false, onTurnSize, onMoveSeat, onPlaceSeat, chosenSeat, onChooseSeat, trading = false, onTrade, ringed,
   readOnly = false, lit = noSeats, panelDocked = false, panelAt, deal = false, showCards = false, hands, unrevealed = noSeats, onReveal, seatsFixed = false }: SeatRingProps) {
   const interaction = useBoardInteraction()
   const e = useEdits()
@@ -177,6 +180,9 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   }
   // Where a dropped seat was let go, so it lands from there rather than from its old place.
   const landing = useRef<Landing | undefined>(undefined)
+  // Two characters just swapped by a tap, waiting for the board that shows them: the first seat
+  // and the character it held.
+  const swapped = useRef<{ readonly seats: readonly [SeatId, SeatId]; readonly was: string } | undefined>(undefined)
   // Cached once per drag lift so pointermove never forces synchronous layout reflow.
   const bandRect = useRef<DOMRect | undefined>(undefined)
   const { lifted, root, ghost, handlers: dragHandlers } = useBoardDrag<DropTarget>(pressed => {
@@ -282,7 +288,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   }
 
   const centre = { x: band.width / 2, y: band.height / 2 }
-  const contextIndex = !pick && !action && !onGap && !onArrangeDone ? seats.findIndex(seat => seat.id === contextSeat) : -1
+  // While the seats are arranged a tap opens the seat's arrangement menu, until a seat is picked up.
+  const contextIndex = !pick && !action && (onArrangeDone ? !mover : !onGap) ? seats.findIndex(seat => seat.id === contextSeat) : -1
   const contextPlayer = seats[contextIndex]
   // The seat whose character or reminder a drawer is choosing.
   const drawerSeat = dialogOpen && dialog?.kind === 'character' ? dialog.seatId : ringed
@@ -294,17 +301,59 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     setDialog({ seatId: contextPlayer.id, kind: section })
     setDialogOpen(true)
   }
+  // What both seat menus share: where the menu stands, and the seat's name to rename.
+  const menuFrameOf = (seat: SeatView, at: Point) => ({
+    seatId: seat.id, name: seat.name, width: contextWidth, t, alignment: seat.alignment, dead: seat.dead, ghostVote: seat.ghostVote, anchor: at,
+    place: (menu: Size, room: SeatMenuRoom) => placeSeatMenu({ at, size, centre, room, menu, controls: obstacles, others: positions.filter((_, i) => i !== contextIndex && i < seats.length) }),
+    onClose: closeContext,
+    onRename: (name: string) => e.append(edits.renameSeat(seat.id, name)),
+  })
   const tapSeat = (seatId: SeatId, allowed: boolean) => {
-    if (arranging) {
-      // The first tap picks a seat up, a second on it puts it down, and one on another seat swaps the two.
-      if (!mover) onChooseSeat?.(seatId)
-      else if (mover.id === seatId) onChooseSeat?.(undefined)
-      else { onMoveSeat?.(mover.id, seatId); onChooseSeat?.(undefined) }
+    if (onArrangeDone && !mover) setContextSeat(contextSeat === seatId ? undefined : seatId)
+    else if (arranging && mover) {
+      // A seat picked up from its menu: a tap on it puts it down, one on another seat swaps the two
+      // seats, or only their characters.
+      if (mover.id !== seatId) {
+        if (!trading) onMoveSeat?.(mover.id, seatId)
+        else if (e.board) {
+          swapped.current = { seats: [mover.id, seatId], was: mover.character }
+          e.appendAll(edits.swapCharacters(e.board, mover.id, seatId))
+        }
+      }
+      onChooseSeat?.(undefined)
     } else if (pick) { closeContext(); interaction.pickSeat(seatId) }
     else if (action) { closeContext(); if (allowed) action.onTap(seatId) }
     else if (onReveal && unrevealed.includes(seatId)) { closeContext(); onReveal(seatId) }
     else setContextSeat(contextSeat === seatId ? undefined : seatId)
   }
+  // The swapped tokens fly across to each other's seat while the players stay where they sit: each
+  // disc starts over the other seat, rises a little halfway and settles on its own. They pass over
+  // the board's controls, and under reduced motion they are simply there.
+  useLayoutEffect(() => {
+    const pending = swapped.current
+    if (!pending) return
+    const [a, b] = pending.seats
+    if (seats.find(seat => seat.id === a)?.character === pending.was) return
+    swapped.current = undefined
+    const at = (id: SeatId) => positions[seats.findIndex(seat => seat.id === id)]
+    const pa = at(a)
+    const pb = at(b)
+    if (reduced || !pa || !pb) return
+    for (const [id, from, to] of [[a, pb, pa], [b, pa, pb]] as const) {
+      const seat = document.querySelector<HTMLElement>(`[data-seat-context-target="${id}"]`)
+      const disc = seat?.querySelector<HTMLElement>('[data-seat-disc]')
+      const place = seat?.parentElement
+      if (!disc || !place || typeof disc.animate !== 'function') continue
+      const dx = from.x - to.x
+      const dy = from.y - to.y
+      place.style.zIndex = '20'
+      disc.animate([
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: `translate(${dx / 2}px, ${dy / 2}px) scale(1.12)`, offset: 0.5 },
+        { transform: 'none' },
+      ], { duration: motion.duration.swap, easing: motion.css.ease }).finished.then(() => { place.style.zIndex = '' }, () => { place.style.zIndex = '' })
+    }
+  }, [seats, positions, reduced])
   // Each seat is handed the same functions on every render, reading the ring's latest state
   // when called, so a seat whose own values are unchanged is left alone.
   const nominate = interaction.nominate
@@ -378,14 +427,14 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
             angle={reminderAngle} raised={expandedSeat === seat.id} rank={tracked.ranks.get(seat.id)}
             stagger={tracked.ranks.has(seat.id) ? stagger : 0} arrived={tracked.arrived.has(seat.id)} seatCount={seats.length} index={i} turnRank={turns.ranks.get(seat.id) ?? 0}
             placed={seat.place ? `${seat.place.x},${seat.place.y}` : ''}
-            selected={inPick ? chosen : arranging ? liftedSeat === undefined && mover?.id === seat.id : contextPlayer?.id === seat.id || drawerSeat === seat.id || place > 0 || undefined}
+            selected={inPick ? chosen : arranging ? (liftedSeat === undefined && mover?.id === seat.id) || contextPlayer?.id === seat.id : contextPlayer?.id === seat.id || drawerSeat === seat.id || place > 0 || undefined}
             pickable={inPick ? allowed : swapTarget || toReveal || undefined} allowed={allowed}
             quietPick={!!vote && !pick} readOnly={readOnly} editChips={editable}
             canRemove={!!onRemoveReminder && editable} canAdd={!!onAddReminder && editable}
             canDrag={canDrag} lifted={lifted?.grab.seat === seat.id ? lifted.grab.chip : undefined}
             seatLifted={liftedSeat === seat.id} parted={partingOf(i)}
             dropTarget={lifted?.target === seat.id || lit.includes(seat.id)} swapping={liftedSeat !== undefined && lifted?.target === seat.id}
-            swapLabel={swapTarget ? t('board.swapWith', { name: mover.name }) : undefined}
+            swapLabel={swapTarget ? t(trading ? 'board.swapCharactersWith' : 'board.swapWith', { name: mover.name }) : undefined}
             pickLabel={pick?.label && allowed ? pick.label(seat.id, seat.name) : toReveal ? t('board.revealSeat', { name: seat.name }) : undefined}
             marked={place > 0 ? place : undefined} markedLabel={place > 0 ? action ? action.markedLabel(place) : t('day.voteNumber', { n: place }) : undefined}
             askedLabel={action?.current === seat.id ? action.currentLabel : undefined}
@@ -407,7 +456,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
         {/* With a seat picked up the gaps are the places it can go; otherwise, below a full ring, they add a seat. */}
         {gapPoints.map(({ at, position, size: marker }) => {
           if (mover) {
-            if (!opensGap(mover.id, position)) return null
+            if (trading || !opensGap(mover.id, position)) return null
             const aimed = aimedGap?.position === position
             // The aimed slot gives way to the dragged disc over it; the seats stepping apart mark the place.
             return <View key={`gap-${position}`} id={`seat-insertion-${position}`} style={[styles.place, { left: at.x - marker / 2, top: at.y - marker / 2, opacity: aimed ? 0 : 1 }]}>
@@ -423,22 +472,24 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           </View>
         })}
         {onArrangeDone && !readOnly && !turnDocked ? <ArrangeControls t={t} onTurn={onTurn} onDone={onArrangeDone} onBackToCircle={onBackToCircle}
-          hint={onMoveSeat && liftedSeat === undefined ? mover ? t('board.arrangeChosen', { name: mover.name }) : t('board.arrangeHint') : undefined}
+          hint={onMoveSeat && liftedSeat === undefined ? mover ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: mover.name }) : t('board.arrangeHint') : undefined}
           {...(onTurnSize ? { onSize: onTurnSize } : {})}
           style={[styles.centerPanel, styles.turnPanel, { left: (turnAt ?? centre).x, top: (turnAt ?? centre).y }]} /> : null}
         {interaction.centerPanel && !readOnly && !panelDocked ? <View pointerEvents="box-none" style={[styles.centerPanel, {
           left: panel.x, top: panel.y, width: centrePanelWidth(band.width, size),
         }]}>{interaction.centerPanel}</View> : null}
-        {contextPlayer && contextAt && !readOnly ? <SeatContextMenu key={contextPlayer.id} seatId={contextPlayer.id} name={contextPlayer.name} width={contextWidth} t={t}
-          alignment={contextPlayer.alignment} dead={contextPlayer.dead} ghostVote={contextPlayer.ghostVote} anchor={contextAt}
-          place={(menu, room) => placeSeatMenu({ at: contextAt, size, centre, room, menu, controls: obstacles, others: positions.filter((_, i) => i !== contextIndex && i < seats.length) })}
-          onClose={closeContext} onCharacter={() => openSeatAction('character')}
+        {contextPlayer && contextAt && !readOnly && onArrangeDone ? <SeatContextMenu key={contextPlayer.id} {...menuFrameOf(contextPlayer, contextAt)}
+          {...(arranging ? {
+            onSwapCharacters: () => { closeContext(); onTrade?.(contextPlayer.id) },
+            onMove: () => { closeContext(); onChooseSeat?.(contextPlayer.id) },
+          } : {})}
+          {...(seatsFixed ? {} : { onRemove: () => openSeatAction('remove') })} /> : null}
+        {contextPlayer && contextAt && !readOnly && !onArrangeDone ? <SeatContextMenu key={contextPlayer.id} {...menuFrameOf(contextPlayer, contextAt)}
+          onCharacter={() => openSeatAction('character')}
           {...(showCards && e.board && believed(e.board, contextPlayer.id) !== undefined
             ? { onShowCard: kind => { closeContext(); openSeat(kind, contextPlayer.id) } } : {})}
           {...(onAddReminder ? { onReminder: () => { closeContext(); onAddReminder(contextPlayer.id) } } : {})}
-          onRename={name => e.append(edits.renameSeat(contextPlayer.id, name))}
           {...(seatsFixed ? {} : {
-            onRemove: () => openSeatAction('remove'),
             onLife: () => e.append(contextPlayer.dead ? edits.revive(contextPlayer.id) : edits.kill(contextPlayer.id)),
             onGhostVote: () => { if (contextPlayer.dead) e.append(edits.setGhostVote(contextPlayer.id, !contextPlayer.ghostVote)) },
           })}
