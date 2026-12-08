@@ -1,14 +1,14 @@
 // The tour that points at what the board does but does not show: a long press, a drag, the
-// paper tabs, the plaque, the eye. Each step is shown once on a device. A step added later is shown
+// paper tabs, the plaque, the bluffs, the eye. Each step is shown once on a device. A step added later is shown
 // alone to someone who has already played, under a seal saying it is new; someone new sees the
 // whole tour once, at a quiet moment of their first game. The person can skip a tour, or ask
 // for the board's tour again from More.
 import type { Hints } from '../../store'
 
-export type TourStep = 'holdToken' | 'dragReminder' | 'tabs' | 'plaque' | 'show' | 'arrangeTap' | 'townGuess' | 'townShow' | 'drawerWider'
+export type TourStep = 'holdToken' | 'dragReminder' | 'tabs' | 'plaque' | 'bluffs' | 'show' | 'arrangeTap' | 'arrangeDrag' | 'townGuess' | 'townShow' | 'drawerWider'
 
 // What a step points at on the board, and whether its light is round, like a token, or a box.
-export type TourTarget = 'disc' | 'chip' | 'tabs' | 'openTab' | 'plaque' | 'show'
+export type TourTarget = 'disc' | 'chip' | 'tabs' | 'openTab' | 'plaque' | 'bluffs' | 'show'
 
 interface StepSpec {
   readonly target: TourTarget
@@ -21,16 +21,19 @@ export const tourSteps: Readonly<Record<TourStep, StepSpec>> = {
   dragReminder: { target: 'chip', since: '2026-11-20', pointer: true },
   tabs: { target: 'tabs', since: '2026-11-20', pointer: false },
   plaque: { target: 'plaque', since: '2026-11-20', pointer: false },
+  bluffs: { target: 'bluffs', since: '2026-11-27', pointer: false },
   show: { target: 'show', since: '2026-11-28', pointer: false },
   arrangeTap: { target: 'disc', since: '2026-12-08', pointer: false },
+  arrangeDrag: { target: 'disc', since: '2026-11-20', pointer: true },
   townGuess: { target: 'disc', since: '2026-12-06', pointer: false },
   townShow: { target: 'show', since: '2026-12-06', pointer: false },
   drawerWider: { target: 'openTab', since: '2026-11-20', pointer: true },
 }
 
-// The board's own tour, in the order it walks, and the one that waits for Arrange the seats.
-export const boardTour: readonly TourStep[] = ['holdToken', 'dragReminder', 'tabs', 'plaque', 'show']
-export const arrangeTour: readonly TourStep[] = ['arrangeTap']
+// The board's own tour, in the order it walks, and the one that waits for Arrange the seats, which
+// is all the help that screen gives: it carries no line saying how.
+export const boardTour: readonly TourStep[] = ['holdToken', 'dragReminder', 'tabs', 'plaque', 'bluffs', 'show']
+export const arrangeTour: readonly TourStep[] = ['arrangeTap', 'arrangeDrag']
 // A player's screen following a shared town: their own grimoire, where nothing is the Storyteller's
 // but the plaque. Steps it shares with the board are shown once on a device, whichever came first.
 export const townTour: readonly TourStep[] = ['townGuess', 'holdToken', 'dragReminder', 'tabs', 'townShow']

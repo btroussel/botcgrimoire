@@ -27,8 +27,8 @@ const tour = page => page.getByRole('dialog')
 test('the board\'s tour plays once, one step at a time, and More plays it again', async ({ page }) => {
   await openDealt(page)
   await expect(page.getByRole('dialog', { name: 'Hold a token' })).toBeVisible()
-  await expect(tour(page).getByText(/^1 \/ [45]$/)).toBeVisible()
-  for (let step = 0; step < 5 && await button(tour(page), 'Next').count(); step++) await button(tour(page), 'Next').click()
+  await expect(tour(page).getByText(/^1 \/ [56]$/)).toBeVisible()
+  for (let step = 0; step < 6 && await button(tour(page), 'Next').count(); step++) await button(tour(page), 'Next').click()
   await expect(page.getByRole('dialog', { name: 'The eye' })).toBeVisible()
   await button(tour(page), 'Got it').click()
   await expect(tour(page)).toHaveCount(0)
@@ -44,18 +44,19 @@ test('the board\'s tour plays once, one step at a time, and More plays it again'
   await expect(tour(page)).toHaveCount(0)
 })
 
-test('the arrangement\'s step shows once, on a card of its own', async ({ page }) => {
+test('the arrangement\'s two cards show once, the tap then the drag', async ({ page }) => {
   await openDealt(page)
   await button(tour(page), 'Skip').click()
   await expect(tour(page)).toHaveCount(0)
 
   await button(page, 'More').click()
   await button(page, 'Arrange the seats').click()
-  const arrange = page.getByRole('dialog', { name: 'Tap a seat' })
-  await expect(arrange).toBeVisible()
-  // One step: no count and no Skip, only Got it.
-  await expect(button(arrange, 'Skip')).toHaveCount(0)
-  await button(arrange, 'Got it').click()
+  await expect(page.getByRole('dialog', { name: 'Tap a seat' })).toBeVisible()
+  await expect(tour(page).getByText('1 / 2', { exact: true })).toBeVisible()
+  await button(tour(page), 'Next').click()
+  await expect(page.getByRole('dialog', { name: 'Hold a seat' })).toBeVisible()
+  await expect(tour(page).getByText(/velvet/)).toBeVisible()
+  await button(tour(page), 'Got it').click()
   await expect(tour(page)).toHaveCount(0)
   await button(page, 'Done').click()
 
@@ -84,7 +85,7 @@ test('a player\'s screen has its own tour of their grimoire, and a sheet of the 
   await button(player.getByRole('dialog', { name: 'Seat 2, is that you?' }), 'See my token').click()
 
   await expect(player.getByRole('dialog', { name: 'Tap a token' })).toBeVisible()
-  for (let step = 0; step < 5 && await button(tour(player), 'Next').count(); step++) await button(tour(player), 'Next').click()
+  for (let step = 0; step < 6 && await button(tour(player), 'Next').count(); step++) await button(tour(player), 'Next').click()
   await expect(player.getByRole('dialog', { name: 'The eye' })).toBeVisible()
   await button(tour(player), 'Got it').click()
   await expect(tour(player)).toHaveCount(0)

@@ -258,8 +258,9 @@ on another seat swaps the two, on a slot moves it, and on itself, the velvet or 
 Its Swap characters picks the seat up with no slots, and the next seat tapped trades tokens with it. The
 two tokens then cross the board to each other's seat, rising a little halfway and passing over its
 controls, while the names stay put; under reduced motion they are simply there.
-A click on the velvet or Escape closes an open menu before it ends the arrangement. A line under
-Done says how, at the capsule's width so it never reaches a name, and names the seat in hand.
+A click on the velvet or Escape closes an open menu before it ends the arrangement. While a seat is in
+hand, a line under Done names it and says what the next tap does, at the capsule's width so it
+never reaches a name. With nothing in hand there is no line: the tour's cards say how, once.
 
 Let go over the velvet, a seat stays there. Until the finger has come a third of a token from
 where it pressed, letting go puts the seat back whatever it is over, since on touch it rides above
@@ -403,7 +404,8 @@ reads the same whether or not anyone is watching.
 ## The tour
 
 Some of the board's controls have no visible sign: a long press on a token, a reminder that drags,
-paper tabs that pull, the plaque that is also the phase control, the eye. A short tour points at
+paper tabs that pull, the plaque that is also the phase control, the bluffs that a tap chooses and
+a long press shows, the eye. A short tour points at
 them on a live board at a quiet moment, by day or before the first night, with every window, vote
 and drawer closed and tokens on the seats, so it never lands on a tap in progress or over the
 night's reading. The board darkens by half around one lit control and a sheet of paper beside it
@@ -413,9 +415,10 @@ long press.
 Each step is shown once on a device, so a card has nothing to turn off: Got it is the end of it. A
 tour of several steps counts them and offers Skip. More holds Show the tour again, which plays the
 board's steps again; a window too short for all of More's
-rows, a small phone on its side, leaves it out rather than scroll the menu. Arranging the seats has its own
-step, as the arrangement opens, and so does the reference the first time a sheet is out, since it
-opens narrow and pulls wider. A player's screen following a town has its own tour of their
+rows, a small phone on its side, leaves it out rather than scroll the menu. Arranging the seats has two steps of its own
+as the arrangement opens, the tap for a seat's menu and the drag onto the velvet, and they are all
+the help that screen gives. The reference has one the first time a sheet is out, since it opens
+narrow and pulls wider. A player's screen following a town has its own tour of their
 grimoire: a tap on a token notes a guess, the long press, the drag, the tabs and the eye. A step
 the board and a player's screen share is shown once on a device, whichever came first. A step added later is shown alone, with a New seal for someone
 whose first game on the device is older than the gesture, so an update shows only what changed.

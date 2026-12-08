@@ -575,8 +575,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         </View> : null}
         {arranging && live && !hasCenterPanel && turnDocked ? <ArrangeControls t={t} docked={{ height: statusHeight - space.xs }}
           onTurn={seatCount > 1 ? turnSeats : undefined} onDone={stopArranging} onBackToCircle={backToCircle}
-          hint={seatCount > 1 ? chosenSeat !== undefined ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
-            : t('board.arrangeHint') : undefined}
+          hint={seatCount > 1 && chosenSeat !== undefined ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
+            : undefined}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}

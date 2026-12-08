@@ -472,7 +472,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           </View>
         })}
         {onArrangeDone && !readOnly && !turnDocked ? <ArrangeControls t={t} onTurn={onTurn} onDone={onArrangeDone} onBackToCircle={onBackToCircle}
-          hint={onMoveSeat && liftedSeat === undefined ? mover ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: mover.name }) : t('board.arrangeHint') : undefined}
+          hint={onMoveSeat && liftedSeat === undefined && mover ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: mover.name }) : undefined}
           {...(onTurnSize ? { onSize: onTurnSize } : {})}
           style={[styles.centerPanel, styles.turnPanel, { left: (turnAt ?? centre).x, top: (turnAt ?? centre).y }]} /> : null}
         {interaction.centerPanel && !readOnly && !panelDocked ? <View pointerEvents="box-none" style={[styles.centerPanel, {

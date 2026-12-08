@@ -41,7 +41,8 @@ const tabsBox = (): Box | undefined => {
   return { x, y, width: Math.max(...tabs.map(box => box.x + box.width)) - x, height: Math.max(...tabs.map(box => box.y + box.height)) - y }
 }
 
-const selectors: Readonly<Record<'chip' | 'openTab' | 'plaque' | 'show', string>> = {
+const selectors: Readonly<Record<'bluffs' | 'chip' | 'openTab' | 'plaque' | 'show', string>> = {
+  bluffs: '#tour-bluffs',
   chip: '[data-chip]',
   openTab: '[data-tour="tabs"] [aria-expanded="true"]',
   plaque: '#tour-plaque',

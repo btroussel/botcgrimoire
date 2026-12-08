@@ -18,12 +18,16 @@ describe('the tour', () => {
     expect(stepsToShow(boardTour, markSeen(undefined, first), everywhere)).toEqual(['dragReminder'])
   })
 
-  it('shows the arrangement its own step, apart from the board\'s', () => {
-    expect(stepsToShow(arrangeTour, markSeen(undefined, boardTour), everywhere)).toEqual(['arrangeTap'])
+  it('shows the arrangement its own steps, apart from the board\'s', () => {
+    expect(stepsToShow(arrangeTour, markSeen(undefined, boardTour), everywhere)).toEqual(['arrangeTap', 'arrangeDrag'])
+  })
+
+  it('points at the bluffs, between the plaque and the eye', () => {
+    expect(boardTour.slice(-3)).toEqual(['plaque', 'bluffs', 'show'])
   })
 
   it('plays the board\'s steps again when asked, and only those', () => {
-    const again = replayBoardTour(markSeen(undefined, [...boardTour, 'arrangeTap']))
+    const again = replayBoardTour(markSeen(undefined, [...boardTour, ...arrangeTour]))
     expect(stepsToShow(boardTour, again, everywhere)).toEqual(boardTour)
     expect(stepsToShow(arrangeTour, again, everywhere)).toEqual([])
   })
