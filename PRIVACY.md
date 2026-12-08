@@ -67,6 +67,10 @@ cookie and sends the counts to no other site.
 
 Three months. Analytics Engine keeps the counts that long, then Cloudflare deletes them.
 
+Analytics Engine marks each stored row with the time it arrived. That is when a bundle was
+received, after the app was opened or put away, not when anything in it was done. The private page
+uses it only to pick the rows of the last weeks, and shows no time.
+
 No bundle carries an identifier, so the counts your device sent cannot be picked out from the
 others to look up or delete.
 

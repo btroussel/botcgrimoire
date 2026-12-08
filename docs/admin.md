@@ -111,6 +111,12 @@ character id come from devices, and anyone can send one. `public/robots.txt` dis
 `workers_dev` and `preview_urls` are off in `wrangler.jsonc`, so the Worker answers on the custom
 domain alone, where Access stands.
 
+The way in is public by design, and the `Origin` check only turns away pages on other sites:
+anyone can write a well-formed bundle by hand and post it. Such a sender reads nothing and reaches
+nothing but the totals, which it can inflate up to the rate limit, using up the free plan's rows
+for a day on the way. The totals are a guide to how the app is used, not an audit, and a sudden
+jump from one country or build is the sign to look for.
+
 ## Trying it locally
 
 On `localhost` or `127.0.0.1`, with `ADMIN_LOCAL` set to `1`, the Worker skips the Access check,

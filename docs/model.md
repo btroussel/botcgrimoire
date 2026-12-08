@@ -177,7 +177,9 @@ people who use the app, and [Admin](admin.md) has the Worker and the page that r
   what one Storyteller did. A count that only means something joined to another bundle is not one
   to add.
 - A day is the device's own calendar day and carries no time. A Storyteller's evening is one day
-  wherever the server's clock stands, and nothing says when in it a game was played.
+  wherever the server's clock stands, and nothing says when in it a game was played. The host
+  marks a stored row with the time its bundle arrived, which is when the app was next opened or
+  put away.
 - A game's id never leaves the device, and neither does a screen's address, which holds one: an
   error names only the kind of screen. A custom script is only `custom`, a homebrew character is
   never counted, and an official character counts the games it was in, never its seat.
