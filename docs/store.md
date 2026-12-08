@@ -137,7 +137,8 @@ counts the hours the app was closed. Play time counts from creation, setup inclu
 
 ## Custom scripts and settings
 
-Settings hold the language, the board colour and the usage counts' switch, apart from any game.
+Settings hold the language, the board colour, the usage counts' switch and which steps of the
+board's tour were shown ([UI](ui.md#the-tour)), apart from any game.
 The switch is saved only once the person flips it; until then it follows the browser
 ([App](app.md#usage-counts)). The first render uses
 English, or the language of a language's own Home ([App](app.md#search-and-sharing)), so it matches

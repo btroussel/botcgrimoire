@@ -395,7 +395,7 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
   const playersOf = (id: CharacterId): readonly Player[] => playersByChar.get(id) ?? noPlayers
 
   return <View style={styles.root}>
-    <div ref={tabElements} {...dragHandlers} style={{ display: 'flex', touchAction: 'none', userSelect: 'none', cursor: dragging ? 'grabbing' : 'ew-resize' }}>
+    <div ref={tabElements} data-tour="tabs" {...dragHandlers} style={{ display: 'flex', touchAction: 'none', userSelect: 'none', cursor: dragging ? 'grabbing' : 'ew-resize' }}>
     <View style={[styles.tabs, compactTabs ? styles.compactTabs : { paddingBottom: bottomClearance }]}>
       <TabLabelRuler labels={tabs.map(value => t(tabKeys[value]))} onMeasure={setLabelLengths} />
       {tabs.map((value, index) => {

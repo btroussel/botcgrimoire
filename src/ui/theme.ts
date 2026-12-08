@@ -89,7 +89,9 @@ export const palette: Palette = {
 // The scrims behind a sheet and behind the one dialog. `table` puts the board almost out behind
 // the two tokens that end a game: they stand wider than the ring's middle, over the seats.
 // `drawer` is light, since the seats a drawer fills stay readable behind it.
-export const scrim = { sheet: 'rgba(0,0,0,0.35)', drawer: 'rgba(0,0,0,0.18)', dialog: 'rgba(0,0,0,0.5)', table: 'rgba(10,5,7,0.86)' } as const
+export const scrim = { sheet: 'rgba(0,0,0,0.35)', drawer: 'rgba(0,0,0,0.18)', dialog: 'rgba(0,0,0,0.5)',
+  // The tour's shade: half dark, so the board stays readable around the control it lights.
+  tour: 'rgba(10,7,6,0.5)', table: 'rgba(10,5,7,0.86)' } as const
 
 // ---------------------------------------------------------------------------------------------
 // Type. Two bundled faces. Grenze for display only: a serif with blackletter bones, the game's

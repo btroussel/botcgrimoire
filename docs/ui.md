@@ -400,6 +400,23 @@ brass ring, the one that marks a seat to tap during a pick, and so does each sav
 hidden; neither is greyed: the grimoire
 reads the same whether or not anyone is watching.
 
+## The tour
+
+Some of the board's controls have no visible sign: a long press on a token, a reminder that drags,
+paper tabs that pull, the plaque that is also the phase control, the eye. A short tour points at
+them on a live board at a quiet moment, by day or before the first night, with every window, vote
+and drawer closed and tokens on the seats, so it never lands on a tap in progress or over the
+night's reading. The board darkens by half around one lit control and a sheet of paper beside it
+names the gesture in a title and one line. The words follow the pointer: a mouse has hover and no
+long press.
+
+Each step is shown once on a device. A tour of several steps counts them and offers Skip; a tour
+of one step offers Don't show again, which ends every hint for good. More holds Show the tour
+again, which plays the board's steps and turns hints back on. Arranging the seats has its own
+step, as the arrangement opens. A step added later is shown alone, with a New seal for someone
+whose first game on the device is older than the gesture, so an update shows only what changed.
+A browser driven by a script never sees the tour.
+
 ## History
 
 The list is for finding a game and a game's page for reading one, so a row never unfolds: a list
