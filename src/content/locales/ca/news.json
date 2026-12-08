@@ -1,5 +1,6 @@
 {
   "2026-12-08.new.arrangeMenu": "Reorganitza els seients: tocar un seient n’obre el menú, per a intercanviar el personatge amb un altre jugador, canviar-ne el nom o eliminar-lo.",
+  "2026-12-08.new.usageCounts": "L'aplicació ara envia estadístiques d'ús anònimes per millorar-la, mai noms, notes ni res que escriguis. Un interruptor a Configuració les desactiva.",
   "2026-12-06.new.shareTown": "Comparteix el poble: els jugadors segueixen la partida al seu mòbil amb un codi o un codi QR. Cadascú ocupa un seient i només veu la seva fitxa.",
   "2026-12-06.new.joinTown": "Uneix-te a un poble des d'Inici: escriu el codi que mostra la pantalla del Narrador.",
   "2026-12-06.new.playerEye": "Al mòbil d'un jugador, l'ull obre una targeta en blanc per mostrar un personatge o unes paraules al Narrador.",

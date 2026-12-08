@@ -20,6 +20,7 @@ import type { ViewInstance } from 'react-native'
 import type { Translate } from '../../content'
 import { asCharacterId, character } from '../../content'
 import type { EventId, SeatId } from '../../engine'
+import { countInGame } from '../../store'
 import { Appear } from '../../ui/Appear'
 import { Token } from '../../ui/Token'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
@@ -225,6 +226,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     bandRect.current = domElement(bandView.current)?.getBoundingClientRect()
   }, grab => {
     setContextSeat(undefined)
+    countInGame('board.longPress')
     onAddReminder?.(grab.seat)
   })
   useEffect(() => { if (!lifted) bandRect.current = undefined }, [lifted])

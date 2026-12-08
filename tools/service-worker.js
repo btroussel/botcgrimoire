@@ -142,6 +142,10 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return
+  // The Worker answers these, never the app: the admin page sits behind Cloudflare Access, which
+  // may redirect to its sign-in, and a cached shell or the offline not-found page must never stand
+  // in for it or for the site's API.
+  if (/^\/(admin|api)(\/|$)/.test(url.pathname)) return
   event.respondWith((async () => {
     // Storage can be evicted or unavailable. That must not break an online launch.
     const cached = async (cacheName, key) => {

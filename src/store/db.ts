@@ -1,5 +1,5 @@
 // The IndexedDB database: one database, two object stores, `games` keyed by id and `settings`
-// with the preferences, the saved lists and the editors' drafts under their own keys (docs/store.md). Each game is written whole; a log is a few kilobytes
+// with the preferences, the saved lists, the editors' drafts and the usage counts under their own keys (docs/store.md). Each game is written whole; a log is a few kilobytes
 // and partial writes would be machinery for its own sake.
 //
 // The game, settings and list writes each commit their transaction by hand, right after its last
@@ -25,6 +25,9 @@ const SETTINGS_KEY = 'settings'
 // of list; an image is a few tens of kilobytes, so even dozens of them are still one write.
 const SCRIPTS_KEY = 'scripts'
 const CHARACTERS_KEY = 'characters'
+// The usage counts waiting to be sent and what counts a game once (usageDays.ts): one small
+// record, read and rewritten whole a few times a session, so it is a key here too.
+const USAGE_KEY = 'usage'
 
 // How long an older version kept a deleted game before purging it.
 export const PURGE_AFTER_MS = 30 * 24 * 60 * 60 * 1000
@@ -361,6 +364,33 @@ export const putSettings = async (settings: Settings): Promise<void> => {
   tx.objectStore('settings').put(settings, SETTINGS_KEY)
   tx.commit()
   await done(tx)
+}
+
+// Reads the usage record and writes what `change` makes of it in one transaction, so two windows
+// flushing at once both land and a bundle is taken out only once. Returning the same value writes
+// nothing, and returning undefined deletes the record. The write goes out from the read's callback
+// and commits there, so a page being put away needs to last only for the read.
+//
+// The saved switch is read in the same transaction: another window may have turned the counts
+// off since this one loaded its settings, and from then on nothing is kept or handed out here
+// either, whatever this window still believes.
+export const updateUsage = async <T>(change: (stored: unknown) => T | undefined): Promise<T | undefined> => {
+  const db = await openDb()
+  const tx = db.transaction('settings', 'readwrite')
+  const store = tx.objectStore('settings')
+  let next: T | undefined
+  const saved = store.get(SETTINGS_KEY)
+  const req = store.get(USAGE_KEY)
+  req.onsuccess = () => {
+    const stored: unknown = req.result
+    const off = (saved.result as Partial<Settings> | undefined)?.usage === false
+    next = off ? undefined : change(stored)
+    if (next === undefined) store.delete(USAGE_KEY)
+    else if (next !== stored) store.put(next, USAGE_KEY)
+    tx.commit()
+  }
+  await done(tx)
+  return next
 }
 
 const newestFirst = <T extends { readonly updatedAt: number }>(list: readonly T[]): readonly T[] =>

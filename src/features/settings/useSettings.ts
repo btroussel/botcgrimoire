@@ -1,10 +1,10 @@
-// Binds language and grimoire style to the settings screen.
+// Binds language, grimoire style and the usage counts' switch to the settings screen.
 import { useRouter } from 'expo-router'
 import { useCallback, useMemo } from 'react'
 
 import type { BoardColour, Locale, Translate } from '../../content'
 import { boardColours, localeNames, locales } from '../../content'
-import { useStore } from '../../store'
+import { usageOn, useStore } from '../../store'
 import { backOrHome } from '../../ui/homePath'
 
 export interface LocaleOption {
@@ -20,6 +20,8 @@ export interface SettingsView {
   readonly setLocale: (locale: Locale) => void
   readonly colourOptions: readonly { readonly key: BoardColour; readonly name: string; readonly selected: boolean }[]
   readonly setBoardColour: (boardColour: BoardColour) => void
+  readonly usage: boolean // the switch as it stands; off until the settings have loaded, as the export draws it
+  readonly setUsage: (usage: boolean) => void
   readonly back: () => void
 }
 
@@ -43,6 +45,7 @@ export const useSettings = (): SettingsView => {
 
   const setLocale = useCallback((locale: Locale) => store.setSettings({ locale }), [store])
   const setBoardColour = useCallback((boardColour: BoardColour) => store.setSettings({ boardColour }), [store])
+  const setUsage = useCallback((usage: boolean) => store.setSettings({ usage }), [store])
 
   const back = useCallback(() => backOrHome(router, settings.locale), [router, settings.locale])
 
@@ -53,6 +56,8 @@ export const useSettings = (): SettingsView => {
     setLocale,
     colourOptions,
     setBoardColour,
+    usage: store.ready && usageOn(settings),
+    setUsage,
     back,
   }
 }

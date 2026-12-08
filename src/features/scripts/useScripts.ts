@@ -7,7 +7,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { CustomScript, Homebrew, Locale, NightMarker, ScriptId } from '../../content'
 import { editions, gameText } from '../../content'
 import type { SavedCharacter, SavedScript, SavedScriptId } from '../../store'
-import { mintScriptId, serializeScript, useStore } from '../../store'
+import { countUse, mintScriptId, serializeScript, useStore } from '../../store'
 import { minuteClock, nextRelativeTick, relativeTime } from './relativeTime'
 import type { ArtSource } from '../../ui/Art'
 import { listedLogo } from '../../ui/ScriptListRow'
@@ -127,7 +127,10 @@ export const useScripts = (active = true): Scripts => {
       .map((saved): CharacterRow => ({ saved, name: saved.character.name, team: teamWord[saved.character.team], scripts: carriedBy(saved.character.id) }))
   }, [characters, store.scripts, t, locale])
 
-  const exportFile = useCallback((saved: SavedScript) => downloadText(fileName(saved.script.name), serializeScript(saved.script)), [])
+  const exportFile = useCallback((saved: SavedScript) => {
+    countUse('scripts.export')
+    downloadText(fileName(saved.script.name), serializeScript(saved.script))
+  }, [])
 
   return useMemo(
     () => ({ locale, t, editions: editionRows, custom, save, keep, remove: removeScript, exportFile, characters: characterRows, saveCharacter, removeCharacter }),

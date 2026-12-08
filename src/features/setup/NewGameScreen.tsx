@@ -5,7 +5,7 @@ import type { CharacterId, Script, ScriptId } from '../../content'
 import { editionAuthor, editions, gameText, scriptAuthor } from '../../content'
 import { editionArt } from '../../content/generated/art'
 import type { SavedGame } from '../../store'
-import { boardOf, useStore } from '../../store'
+import { boardOf, countUse, useStore } from '../../store'
 import { artIds, listed, scriptCharacterCount } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
 import { Enter } from '../../ui/Enter'
@@ -75,6 +75,7 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
       // The tokens wait in the bag, so the board opens empty on the setup window that deals them.
       const draw = fillBag(bag, listed(script, locale), Math.random, [], chosenTokens(shows))
       const id = await store.create(script, { payloads: [...seats, ...looseEvents(bag)], ...(draw ? { draw } : {}) })
+      if (players) countUse('setup.playAgain', id)
       router.replace({ pathname: '/game/[id]', params: { id, ...(draw ? { setup: '1' } : {}) } })
     } catch { setError(true) } finally { opening.current = false; setBusy(false) }
   }

@@ -4,6 +4,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { CharacterId } from '../../content'
 import { communityArt } from '../../content/generated/art'
+import { countUse } from '../../store'
 import { focusStyle, IconButton, isFocused, isHovered } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
@@ -70,13 +71,13 @@ export const HomeScreen = () => {
     return () => { live = false }
   }, [visit, ready])
   const about = useRef<HTMLDialogElement>(null)
-  const openAbout = useCallback(() => about.current?.showModal(), [])
+  const openAbout = useCallback(() => { countUse('home.about'); about.current?.showModal() }, [])
   // The prompt waits for the saved games, so a device that has played never sees it, and for
   // the deal, so it never lands on the tokens mid-flight. Followed or dismissed, it is gone for
   // the visit; the button beside the badge still opens the card.
   const [nudge, setNudge] = useState(true)
   const nudging = nudge && home.newcomer && ready && dealt !== undefined
-  const followNudge = useCallback(() => { setNudge(false); about.current?.showModal() }, [])
+  const followNudge = useCallback(() => { setNudge(false); countUse('home.about'); about.current?.showModal() }, [])
   const dismissNudge = useCallback(() => setNudge(false), [])
   const newGame = <HeroButton icon="add" label={t('common.newGame')} onPress={home.newGame} quiet={home.current !== undefined}
     narrow={narrow || cramped} dense={cramped} />

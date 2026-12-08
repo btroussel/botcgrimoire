@@ -49,6 +49,20 @@ interface RateLimit {
   limit(options: { readonly key: string }): Promise<{ readonly success: boolean }>
 }
 
+// The Analytics Engine binding: one call writes one row, up to 20 blobs, 20 doubles and 1 index.
+interface AnalyticsEngineDataset {
+  writeDataPoint(point?: {
+    readonly indexes?: readonly (string | null)[]
+    readonly blobs?: readonly (string | null)[]
+    readonly doubles?: readonly number[]
+  }): void
+}
+
+// What the host adds to an incoming request: the usage counts keep its country, nothing else.
+interface Request {
+  readonly cf?: { readonly country?: string }
+}
+
 interface DurableObjectState {
   readonly storage: DurableObjectStorage
   acceptWebSocket(ws: WebSocket, tags?: string[]): void

@@ -11,7 +11,7 @@ import { scriptName } from '../../content'
 import type { SeatId } from '../../engine'
 import { reduce } from '../../engine'
 import type { GameId } from '../../store'
-import { useStore } from '../../store'
+import { countUse, useStore } from '../../store'
 import { isWeb } from '../../store/browser'
 import { elapsedClockStart, elapsedPlayTime, gameClock } from '../../store/gameTiming'
 import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
@@ -169,6 +169,7 @@ export const useTownShare = (id: GameId): TownShare => {
 
   const start = useCallback(() => setTown(readHostedTown(id) ?? startHostedTown(id)), [id])
   const stop = useCallback(() => {
+    countUse('town.stop', id)
     connection.current?.send({ t: 'close' })
     forgetHostedTown(id)
     setTown(undefined)

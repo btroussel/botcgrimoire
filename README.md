@@ -36,7 +36,8 @@ it: use your browser's install button, or on iPhone and iPad, Safari's Share men
 Screen. From then on you need no connection and no account.
 
 Updates arrive on their own when you're online, and your saved games stay. They live in your
-browser, so clearing the site's data clears them too.
+browser, so clearing the site's data clears them too. The app sends anonymous usage counts, never
+names or notes, and Settings turns them off: [PRIVACY.md](PRIVACY.md) lists what they hold.
 
 ## Contributing
 
