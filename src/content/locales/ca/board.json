@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Arrossegueu un recordatori",
   "tourDragReminderMouseBody": "A un altre seient. Un clic el treu.",
   "tourTabsTitle": "Les pestanyes",
-  "tourTabsBody": "El guió i l’ordre de cada nit. Arrossegueu-ne una per a obrir més la pàgina.",
+  "tourTabsBody": "El guió i l’ordre de cada nit, al costat del tauler.",
   "tourPlaqueTitle": "La placa",
   "tourPlaqueBody": "Fa avançar la partida, de la preparació a cada nit i cada dia.",
   "tourShowTitle": "L’ull",
   "tourShowBody": "Mostra una targeta a un jugador: qui és, o les vostres paraules.",
   "tourArrangeTapTitle": "Toqueu un seient",
-  "tourArrangeTapBody": "Per a canviar-ne el nom, intercanviar els personatges, moure’l o eliminar-lo."
+  "tourArrangeTapBody": "Per a canviar-ne el nom, intercanviar els personatges, moure’l o eliminar-lo.",
+  "tourTownGuessTitle": "Toqueu una fitxa",
+  "tourTownGuessBody": "Anoteu la vostra sospita: un personatge, un bàndol, un recordatori. Només vosaltres la veieu.",
+  "tourTownShowTitle": "L’ull",
+  "tourTownShowBody": "Mostra una targeta al Narrador o a un altre jugador.",
+  "tourDrawerWiderTitle": "Estireu la pestanya",
+  "tourDrawerWiderBody": "La pàgina s’eixampla i mostra cada text. Un toc en una fila la llegeix aquí.",
+  "tourDrawerWiderMouseTitle": "Arrossegueu la pestanya",
+  "tourDrawerWiderMouseBody": "La pàgina s’eixampla i mostra cada text. Un clic en una fila la llegeix aquí."
 }

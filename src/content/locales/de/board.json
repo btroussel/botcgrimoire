@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Ziehe eine Erinnerung",
   "tourDragReminderMouseBody": "Auf einen anderen Sitz. Ein Klick entfernt sie.",
   "tourTabsTitle": "Die Reiter",
-  "tourTabsBody": "Das Skript und die Reihenfolge jeder Nacht. Ziehe an einem, um die Seite breiter zu öffnen.",
+  "tourTabsBody": "Das Skript und die Reihenfolge jeder Nacht, neben dem Spielbrett.",
   "tourPlaqueTitle": "Die Tafel",
   "tourPlaqueBody": "Sie bringt das Spiel voran, vom Aufbau zu jeder Nacht und jedem Tag.",
   "tourShowTitle": "Das Auge",
   "tourShowBody": "Zeigt einem Spieler eine Karte: wer er ist, oder deine eigenen Worte.",
   "tourArrangeTapTitle": "Tippe auf einen Sitz",
-  "tourArrangeTapBody": "Um ihn umzubenennen, Charaktere zu tauschen, ihn zu bewegen oder zu entfernen."
+  "tourArrangeTapBody": "Um ihn umzubenennen, Charaktere zu tauschen, ihn zu bewegen oder zu entfernen.",
+  "tourTownGuessTitle": "Tippe auf ein Plättchen",
+  "tourTownGuessBody": "Notiere deine Vermutung: ein Charakter, eine Seite, eine Erinnerung. Nur du siehst sie.",
+  "tourTownShowTitle": "Das Auge",
+  "tourTownShowBody": "Zeigt dem Erzähler oder einem anderen Spieler eine Karte.",
+  "tourDrawerWiderTitle": "Zieh am Reiter",
+  "tourDrawerWiderBody": "Die Seite wird breiter und zeigt jeden Text. Ein Tippen auf eine Zeile liest sie hier.",
+  "tourDrawerWiderMouseTitle": "Zieh den Reiter",
+  "tourDrawerWiderMouseBody": "Die Seite wird breiter und zeigt jeden Text. Ein Klick auf eine Zeile liest sie hier."
 }

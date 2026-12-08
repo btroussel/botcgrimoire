@@ -60,6 +60,7 @@ import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 import { Tour } from './Tour'
 import { useTour } from './useTour'
+import { arrangeTour, boardTour, drawerTour } from './tour'
 
 export interface BoardHistoryProps {
   readonly visible: boolean
@@ -364,7 +365,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     && referenceTab === null && !interaction.card && !hasCenterPanel && !choosingSeats && reminderTarget === undefined
     && noteTarget === undefined && !bluffsOpen && !looseOpen && !historyOpen && !shareOpen && !endOpen && !confirmHome
   const arrangeQuiet = arranging && live && !hasCenterPanel && chosenSeat === undefined && seatCount > 1
-  const tour = useTour({ quiet: arranging ? arrangeQuiet : boardQuiet, arranging })
+  // A sheet of the reference out for the first time, at any phase, says it pulls wider.
+  const drawerQuiet = live && !over && b.focused && referenceTab !== null && !arranging && !interaction.card && !hasCenterPanel && !choosingSeats
+  const tour = useTour(arranging ? { quiet: arrangeQuiet, tour: arrangeTour }
+    : referenceTab !== null ? { quiet: drawerQuiet, tour: drawerTour } : { quiet: boardQuiet, tour: boardTour })
 
   // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
   // on screen and active, and release it once the game ends, enters replay or loses focus.

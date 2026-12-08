@@ -413,7 +413,10 @@ long press.
 Each step is shown once on a device. A tour of several steps counts them and offers Skip; a tour
 of one step offers Don't show again, which ends every hint for good. More holds Show the tour
 again, which plays the board's steps and turns hints back on. Arranging the seats has its own
-step, as the arrangement opens. A step added later is shown alone, with a New seal for someone
+step, as the arrangement opens, and so does the reference the first time a sheet is out, since it
+opens narrow and pulls wider. A player's screen following a town has its own tour of their
+grimoire: a tap on a token notes a guess, the long press, the drag, the tabs and the eye. A step
+the board and a player's screen share is shown once on a device, whichever came first. A step added later is shown alone, with a New seal for someone
 whose first game on the device is older than the gesture, so an update shows only what changed.
 A browser driven by a script never sees the tour.
 

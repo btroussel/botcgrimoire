@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Drag a reminder",
   "tourDragReminderMouseBody": "Onto another seat. A click takes it off.",
   "tourTabsTitle": "The tabs",
-  "tourTabsBody": "The script and each night's order. Drag one to open the page wider.",
+  "tourTabsBody": "The script and each night's order, beside the board.",
   "tourPlaqueTitle": "The plaque",
   "tourPlaqueBody": "It moves the game on, from setup to each night and day.",
   "tourShowTitle": "The eye",
   "tourShowBody": "Shows a player a card: who they are, or your own words.",
   "tourArrangeTapTitle": "Tap a seat",
-  "tourArrangeTapBody": "To rename it, swap characters, move it or remove it."
+  "tourArrangeTapBody": "To rename it, swap characters, move it or remove it.",
+  "tourTownGuessTitle": "Tap a token",
+  "tourTownGuessBody": "Note your guess: a character, a side, a reminder. Only you see it.",
+  "tourTownShowTitle": "The eye",
+  "tourTownShowBody": "Shows a card to the Storyteller or another player.",
+  "tourDrawerWiderTitle": "Pull the tab",
+  "tourDrawerWiderBody": "The page opens wider and shows every text. A tap on a row reads it here.",
+  "tourDrawerWiderMouseTitle": "Drag the tab",
+  "tourDrawerWiderMouseBody": "The page opens wider and shows every text. A click on a row reads it here."
 }

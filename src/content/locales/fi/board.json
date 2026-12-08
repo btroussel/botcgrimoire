@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Vedä muistutus",
   "tourDragReminderMouseBody": "Toiselle paikalle. Napsautus poistaa sen.",
   "tourTabsTitle": "Välilehdet",
-  "tourTabsBody": "Käsikirjoitus ja jokaisen yön järjestys. Vedä yhtä avataksesi sivun leveämmäksi.",
+  "tourTabsBody": "Käsikirjoitus ja jokaisen yön järjestys, pelilaudan vieressä.",
   "tourPlaqueTitle": "Kyltti",
   "tourPlaqueBody": "Se vie peliä eteenpäin, valmistelusta jokaiseen yöhön ja päivään.",
   "tourShowTitle": "Silmä",
   "tourShowBody": "Näyttää pelaajalle kortin: kuka hän on, tai omat sanasi.",
   "tourArrangeTapTitle": "Napauta paikkaa",
-  "tourArrangeTapBody": "Nimeä se uudelleen, vaihda hahmot, siirrä tai poista se."
+  "tourArrangeTapBody": "Nimeä se uudelleen, vaihda hahmot, siirrä tai poista se.",
+  "tourTownGuessTitle": "Napauta merkkiä",
+  "tourTownGuessBody": "Merkitse arvauksesi: hahmo, puoli, muistutus. Vain sinä näet sen.",
+  "tourTownShowTitle": "Silmä",
+  "tourTownShowBody": "Näyttää kortin tarinankertojalle tai toiselle pelaajalle.",
+  "tourDrawerWiderTitle": "Vedä välilehteä",
+  "tourDrawerWiderBody": "Sivu levenee ja näyttää jokaisen tekstin. Rivin napautus lukee sen tässä.",
+  "tourDrawerWiderMouseTitle": "Vedä välilehteä",
+  "tourDrawerWiderMouseBody": "Sivu levenee ja näyttää jokaisen tekstin. Rivin napsautus lukee sen tässä."
 }

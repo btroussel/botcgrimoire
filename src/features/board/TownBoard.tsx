@@ -36,6 +36,9 @@ import { SeatRing } from './SeatRing'
 import type { PublicVote } from './spectator'
 import type { TownView } from './town'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
+import { Tour } from './Tour'
+import { drawerTour, townTour } from './tour'
+import { useTour } from './useTour'
 
 // The Storyteller's corners hold controls; the spectator window has none but the plaque.
 const noControl = { width: 0, height: 0 }
@@ -69,6 +72,9 @@ export interface TownBoardProps {
   // A player's screen: the script for the Storyteller's reference sheet, and the seats whose
   // characters it may name beside their rows, the ones turned up to this screen.
   readonly reference?: { readonly script: Script; readonly seats: readonly SeatView[] } | undefined
+  // A player's screen with a seat and nothing of its own open: the tour of the player's grimoire
+  // may show once the board here is quiet too.
+  readonly tourReady?: boolean
 }
 
 export const TownBoard = (props: TownBoardProps) => (
@@ -77,7 +83,7 @@ export const TownBoard = (props: TownBoardProps) => (
   </BoardInteractionProvider>
 )
 
-const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, reference }: TownBoardProps) => {
+const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, reference, tourReady = false }: TownBoardProps) => {
   const insets = useSafeAreaInsets()
   const window = useLayoutViewport()
   const { card } = useBoardInteraction()
@@ -99,6 +105,8 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const closeReference = useCallback(() => setTab(null), [])
   const [reservedWidth, setReservedWidth] = useState(referenceTabWidth)
   const tableView = useRef<ViewInstance>(null)
+  const tour = useTour(tab === null ? { quiet: tourReady && !!grimoire && !card && !view.vote, tour: townTour }
+    : { quiet: tourReady && !!grimoire && !card, tour: drawerTour })
 
   const { seats, vote, winner, status, bluffs } = view
   const hasBluffs = bluffs !== undefined
@@ -173,6 +181,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
         </View>
         {/* Only a player's screen has the eye that brings one up. */}
         {card ? <PlayerCard spec={card} /> : null}
+        {grimoire ? <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} onOff={tour.onOff} /> : null}
       </View>
     </PageEnter>
   )

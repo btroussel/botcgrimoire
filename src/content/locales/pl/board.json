@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Przeciągnij przypominajkę",
   "tourDragReminderMouseBody": "Na inne miejsce. Kliknięcie ją usuwa.",
   "tourTabsTitle": "Zakładki",
-  "tourTabsBody": "Skrypt i kolejność każdej nocy. Pociągnij jedną, by poszerzyć stronę.",
+  "tourTabsBody": "Skrypt i kolejność każdej nocy, obok planszy.",
   "tourPlaqueTitle": "Tabliczka",
   "tourPlaqueBody": "Prowadzi grę dalej, od przygotowania przez każdą noc i każdy dzień.",
   "tourShowTitle": "Oko",
   "tourShowBody": "Pokazuje graczowi kartę: kim jest albo twoje własne słowa.",
   "tourArrangeTapTitle": "Dotknij miejsca",
-  "tourArrangeTapBody": "By zmienić imię, zamienić postacie, przesunąć je lub usunąć."
+  "tourArrangeTapBody": "By zmienić imię, zamienić postacie, przesunąć je lub usunąć.",
+  "tourTownGuessTitle": "Dotknij żetonu",
+  "tourTownGuessBody": "Zapisz swoje przypuszczenie: postać, stronę, przypominajkę. Widzisz je tylko ty.",
+  "tourTownShowTitle": "Oko",
+  "tourTownShowBody": "Pokazuje kartę Bajarzowi lub innemu graczowi.",
+  "tourDrawerWiderTitle": "Pociągnij zakładkę",
+  "tourDrawerWiderBody": "Strona się poszerza i pokazuje każdy tekst. Dotknięcie wiersza czyta go tutaj.",
+  "tourDrawerWiderMouseTitle": "Przeciągnij zakładkę",
+  "tourDrawerWiderMouseBody": "Strona się poszerza i pokazuje każdy tekst. Kliknięcie wiersza czyta go tutaj."
 }

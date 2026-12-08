@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { arrangeTour, boardTour, hintsOff, isNewTo, markSeen, replayBoardTour, stepsToShow } from './tour'
+import { arrangeTour, boardTour, drawerTour, hintsOff, isNewTo, markSeen, replayBoardTour, stepsToShow, townTour } from './tour'
 
 const everywhere = () => true
 
@@ -35,5 +35,16 @@ describe('the tour', () => {
     expect(isNewTo('arrangeTap', undefined)).toBe(false)
     expect(isNewTo('arrangeTap', Date.parse('2026-11-30T20:00:00Z'))).toBe(true)
     expect(isNewTo('arrangeTap', Date.parse('2026-12-09T20:00:00Z'))).toBe(false)
+  })
+
+  it('shows a player only the steps of their grimoire the board did not already show', () => {
+    const afterBoard = markSeen(undefined, boardTour)
+    expect(stepsToShow(townTour, afterBoard, everywhere)).toEqual(['townGuess', 'townShow'])
+    expect(stepsToShow(townTour, undefined, everywhere)).not.toContain('plaque')
+  })
+
+  it('gives the reference its own step, once', () => {
+    expect(stepsToShow(drawerTour, undefined, everywhere)).toEqual(['drawerWider'])
+    expect(stepsToShow(drawerTour, markSeen(undefined, drawerTour), everywhere)).toEqual([])
   })
 })

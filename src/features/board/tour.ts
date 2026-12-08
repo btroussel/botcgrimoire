@@ -5,10 +5,10 @@
 // hints off for good, or ask for the board's tour again from More.
 import type { Hints } from '../../store'
 
-export type TourStep = 'holdToken' | 'dragReminder' | 'tabs' | 'plaque' | 'show' | 'arrangeTap'
+export type TourStep = 'holdToken' | 'dragReminder' | 'tabs' | 'plaque' | 'show' | 'arrangeTap' | 'townGuess' | 'townShow' | 'drawerWider'
 
 // What a step points at on the board, and whether its light is round, like a token, or a box.
-export type TourTarget = 'disc' | 'chip' | 'tabs' | 'plaque' | 'show'
+export type TourTarget = 'disc' | 'chip' | 'tabs' | 'openTab' | 'plaque' | 'show'
 
 interface StepSpec {
   readonly target: TourTarget
@@ -23,11 +23,19 @@ export const tourSteps: Readonly<Record<TourStep, StepSpec>> = {
   plaque: { target: 'plaque', since: '2026-11-20', pointer: false },
   show: { target: 'show', since: '2026-11-28', pointer: false },
   arrangeTap: { target: 'disc', since: '2026-12-08', pointer: false },
+  townGuess: { target: 'disc', since: '2026-12-06', pointer: false },
+  townShow: { target: 'show', since: '2026-12-06', pointer: false },
+  drawerWider: { target: 'openTab', since: '2026-11-20', pointer: true },
 }
 
 // The board's own tour, in the order it walks, and the one that waits for Arrange the seats.
 export const boardTour: readonly TourStep[] = ['holdToken', 'dragReminder', 'tabs', 'plaque', 'show']
 export const arrangeTour: readonly TourStep[] = ['arrangeTap']
+// A player's screen following a shared town: their own grimoire, where nothing is the Storyteller's
+// but the plaque. Steps it shares with the board are shown once on a device, whichever came first.
+export const townTour: readonly TourStep[] = ['townGuess', 'holdToken', 'dragReminder', 'tabs', 'townShow']
+// The reference, the first time a sheet is out: it opens narrow, and pulls wider.
+export const drawerTour: readonly TourStep[] = ['drawerWider']
 
 // The steps still to show of a tour. A step whose target is missing, such as a reminder on a
 // board that has none, waits for a board that has it.

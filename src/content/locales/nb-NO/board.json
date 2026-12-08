@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Dra en påminnelse",
   "tourDragReminderMouseBody": "Til et annet sete. Et klikk fjerner den.",
   "tourTabsTitle": "Fanene",
-  "tourTabsBody": "Manuset og hver natts rekkefølge. Dra i en for å åpne siden bredere.",
+  "tourTabsBody": "Manuset og hver natts rekkefølge, ved siden av brettet.",
   "tourPlaqueTitle": "Skiltet",
   "tourPlaqueBody": "Det fører spillet videre, fra oppsettet til hver natt og dag.",
   "tourShowTitle": "Øyet",
   "tourShowBody": "Viser en spiller et kort: hvem de er, eller dine egne ord.",
   "tourArrangeTapTitle": "Trykk på et sete",
-  "tourArrangeTapBody": "For å gi det nytt navn, bytte roller, flytte det eller fjerne det."
+  "tourArrangeTapBody": "For å gi det nytt navn, bytte roller, flytte det eller fjerne det.",
+  "tourTownGuessTitle": "Trykk på en brikke",
+  "tourTownGuessBody": "Noter gjetningen din: en rolle, en side, en påminnelse. Bare du ser den.",
+  "tourTownShowTitle": "Øyet",
+  "tourTownShowBody": "Viser et kort til forteller eller en annen spiller.",
+  "tourDrawerWiderTitle": "Dra i fanen",
+  "tourDrawerWiderBody": "Siden åpnes bredere og viser hver tekst. Et trykk på en rad leser den her.",
+  "tourDrawerWiderMouseTitle": "Dra fanen",
+  "tourDrawerWiderMouseBody": "Siden åpnes bredere og viser hver tekst. Et klikk på en rad leser den her."
 }

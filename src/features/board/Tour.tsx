@@ -41,8 +41,9 @@ const tabsBox = (): Box | undefined => {
   return { x, y, width: Math.max(...tabs.map(box => box.x + box.width)) - x, height: Math.max(...tabs.map(box => box.y + box.height)) - y }
 }
 
-const selectors: Readonly<Record<'chip' | 'plaque' | 'show', string>> = {
+const selectors: Readonly<Record<'chip' | 'openTab' | 'plaque' | 'show', string>> = {
   chip: '[data-chip]',
+  openTab: '[data-tour="tabs"] [aria-expanded="true"]',
   plaque: '#tour-plaque',
   show: '[data-tour="show"]',
 }
@@ -82,7 +83,8 @@ export const Tour = ({ steps, t, firstGameAt, onSeen, onOff }: TourProps) => {
   const target = step ? tourSteps[step].target : undefined
   if (steps.length === 0 && at !== 0) setAt(0)
 
-  // The control is measured once the board has drawn, and again whenever the window changes.
+  // The control is measured once the board has drawn, again for each step, since two steps can
+  // light the same kind of control, and whenever the window changes.
   useEffect(() => {
     if (!target) return
     let frame = 0
@@ -96,7 +98,7 @@ export const Tour = ({ steps, t, firstGameAt, onSeen, onOff }: TourProps) => {
     measure()
     globalThis.addEventListener('resize', measure)
     return () => { cancelAnimationFrame(frame); globalThis.removeEventListener('resize', measure) }
-  }, [target])
+  }, [step, target])
 
   const end = useCallback(() => { setAt(0); setBox(undefined); onSeen(steps) }, [onSeen, steps])
   const next = useCallback(() => { if (at + 1 < steps.length) { setBox(undefined); setAt(at + 1) } else end() }, [at, steps.length, end])

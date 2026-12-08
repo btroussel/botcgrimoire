@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../store'
 import { layerAbove } from '../../ui/focus'
 import type { TourStep } from './tour'
-import { arrangeTour, boardTour, hintsOff, markSeen, replayBoardTour, stepsToShow } from './tour'
+import { hintsOff, markSeen, replayBoardTour, stepsToShow } from './tour'
 import { tourTargetBox } from './Tour'
 
 // Long enough for the deal's tokens to land and a phase window's fade to end.
@@ -22,16 +22,15 @@ export interface TourBinding {
   readonly again: () => void // Show the tour again, from More
 }
 
-export const useTour = ({ quiet, arranging }: { readonly quiet: boolean; readonly arranging: boolean }): TourBinding => {
+export const useTour = ({ quiet, tour }: { readonly quiet: boolean; readonly tour: readonly TourStep[] }): TourBinding => {
   const { settings, setSettings, games, ready } = useStore()
   const hints = settings.hints
   const [steps, setSteps] = useState<readonly TourStep[]>([])
   const showing = steps.length > 0
-  const tour = arranging ? arrangeTour : boardTour
   useEffect(() => {
     if (automated || !ready || !quiet || showing || hints?.off) return
     const timer = setTimeout(() => {
-      // A menu or window opened meanwhile, such as More, keeps the board busy.
+      // A menu or window opened meanwhile, such as More or a seat's menu, keeps the board busy.
       if (layerAbove()) return
       const due = stepsToShow(tour, hints, target => tourTargetBox(target) !== undefined)
       if (due.length > 0) setSteps(due)

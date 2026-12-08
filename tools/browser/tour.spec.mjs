@@ -66,3 +66,36 @@ test('Don\'t show again ends every hint, the arrangement\'s too', async ({ page 
   await page.waitForTimeout(2000)
   await expect(tour(page)).toHaveCount(0)
 })
+
+test('a player\'s screen has its own tour of their grimoire, and a sheet of the reference says it pulls wider', async ({ page, browser }) => {
+  await openDealt(page)
+  await button(tour(page), 'Skip').click()
+  await button(page, 'More').click()
+  await button(page, 'Share the town').click()
+  const shown = page.getByLabel(/^Town code /)
+  await expect(shown).toHaveText(/^[A-Z2-9]{6}$/)
+  const code = await shown.innerText()
+  await page.keyboard.press('Escape')
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce', hasTouch: true, isMobile: true })
+  await phone.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))
+  const player = await phone.newPage()
+  await open(player, `/town?code=${code}`)
+  const chooser = player.getByRole('dialog', { name: 'Choose your seat' })
+  await button(chooser, 'Seat 2').click()
+  await button(player.getByRole('dialog', { name: 'Seat 2, is that you?' }), 'See my token').click()
+
+  await expect(player.getByRole('dialog', { name: 'Tap a token' })).toBeVisible()
+  for (let step = 0; step < 5 && await button(tour(player), 'Next').count(); step++) await button(tour(player), 'Next').click()
+  await expect(player.getByRole('dialog', { name: 'The eye' })).toBeVisible()
+  await button(tour(player), 'Got it').click()
+  await expect(tour(player)).toHaveCount(0)
+
+  // The reference's own step, the first time a sheet is out, alone and on its own card.
+  await button(player, 'Characters').click()
+  const wider = player.getByRole('dialog', { name: 'Pull the tab' })
+  await expect(wider).toBeVisible()
+  await button(wider, 'Got it').click()
+  await expect(tour(player)).toHaveCount(0)
+  await phone.close()
+})

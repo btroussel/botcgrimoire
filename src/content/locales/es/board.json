@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Arrastra un recordatorio",
   "tourDragReminderMouseBody": "A otro asiento. Un clic lo quita.",
   "tourTabsTitle": "Las pestañas",
-  "tourTabsBody": "El guion y el orden de cada noche. Arrastra una para abrir más la página.",
+  "tourTabsBody": "El guion y el orden de cada noche, junto al tablero.",
   "tourPlaqueTitle": "La placa",
   "tourPlaqueBody": "Hace avanzar la partida, de la preparación a cada noche y cada día.",
   "tourShowTitle": "El ojo",
   "tourShowBody": "Muestra una tarjeta a un jugador: quién es, o tus propias palabras.",
   "tourArrangeTapTitle": "Toca un asiento",
-  "tourArrangeTapBody": "Para renombrarlo, intercambiar personajes, moverlo o quitarlo."
+  "tourArrangeTapBody": "Para renombrarlo, intercambiar personajes, moverlo o quitarlo.",
+  "tourTownGuessTitle": "Toca una ficha",
+  "tourTownGuessBody": "Anota tu sospecha: un personaje, un bando, un recordatorio. Solo tú la ves.",
+  "tourTownShowTitle": "El ojo",
+  "tourTownShowBody": "Muestra una tarjeta al Narrador o a otro jugador.",
+  "tourDrawerWiderTitle": "Tira de la pestaña",
+  "tourDrawerWiderBody": "La página se abre más y muestra cada texto. Un toque en una fila la lee aquí.",
+  "tourDrawerWiderMouseTitle": "Arrastra la pestaña",
+  "tourDrawerWiderMouseBody": "La página se abre más y muestra cada texto. Un clic en una fila la lee aquí."
 }

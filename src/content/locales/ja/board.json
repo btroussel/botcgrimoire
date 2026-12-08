@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "リマインダーをドラッグ",
   "tourDragReminderMouseBody": "別の席へ移せます。クリックで外れます。",
   "tourTabsTitle": "タブ",
-  "tourTabsBody": "スクリプトと各夜の順番。タブを引くとページが広がります。",
+  "tourTabsBody": "スクリプトと各夜の順番を、盤面の横に。",
   "tourPlaqueTitle": "フェーズ表示",
   "tourPlaqueBody": "準備から各夜・各昼へ、ゲームを進めます。",
   "tourShowTitle": "目のボタン",
   "tourShowBody": "プレイヤーにカードを見せます。役職や、あなた自身の言葉を。",
   "tourArrangeTapTitle": "席をタップ",
-  "tourArrangeTapBody": "名前の変更、キャラクターの入れ替え、移動、削除ができます。"
+  "tourArrangeTapBody": "名前の変更、キャラクターの入れ替え、移動、削除ができます。",
+  "tourTownGuessTitle": "トークンをタップ",
+  "tourTownGuessBody": "推理をメモできます：キャラクター、陣営、リマインダー。見えるのはあなただけです。",
+  "tourTownShowTitle": "目のボタン",
+  "tourTownShowBody": "ストーリーテラーや他のプレイヤーにカードを見せます。",
+  "tourDrawerWiderTitle": "タブを引く",
+  "tourDrawerWiderBody": "ページが広がり、すべての説明が表示されます。行をタップするとここで読めます。",
+  "tourDrawerWiderMouseTitle": "タブをドラッグ",
+  "tourDrawerWiderMouseBody": "ページが広がり、すべての説明が表示されます。行をクリックするとここで読めます。"
 }

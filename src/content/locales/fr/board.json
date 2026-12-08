@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "Glissez un rappel",
   "tourDragReminderMouseBody": "Vers une autre place. Un clic le retire.",
   "tourTabsTitle": "Les onglets",
-  "tourTabsBody": "Le script et l’ordre de chaque nuit. Tirez-en un pour élargir la page.",
+  "tourTabsBody": "Le script et l’ordre de chaque nuit, à côté du plateau.",
   "tourPlaqueTitle": "La plaque",
   "tourPlaqueBody": "Elle fait avancer la partie, de la préparation à chaque nuit et chaque jour.",
   "tourShowTitle": "L’œil",
   "tourShowBody": "Montre une carte à un joueur : son rôle, ou vos propres mots.",
   "tourArrangeTapTitle": "Touchez une place",
-  "tourArrangeTapBody": "Pour la renommer, échanger les rôles, la déplacer ou la retirer."
+  "tourArrangeTapBody": "Pour la renommer, échanger les rôles, la déplacer ou la retirer.",
+  "tourTownGuessTitle": "Touchez un jeton",
+  "tourTownGuessBody": "Notez votre idée : un rôle, un camp, un rappel. Vous seul la voyez.",
+  "tourTownShowTitle": "L’œil",
+  "tourTownShowBody": "Montre une carte au Conteur ou à un autre joueur.",
+  "tourDrawerWiderTitle": "Tirez l’onglet",
+  "tourDrawerWiderBody": "La page s’élargit et montre tous les textes. Un toucher sur une ligne la lit ici.",
+  "tourDrawerWiderMouseTitle": "Glissez l’onglet",
+  "tourDrawerWiderMouseBody": "La page s’élargit et montre tous les textes. Un clic sur une ligne la lit ici."
 }

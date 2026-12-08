@@ -128,11 +128,19 @@
   "tourDragReminderMouseTitle": "ลากตัวช่วยจำ",
   "tourDragReminderMouseBody": "ไปยังที่นั่งอื่น คลิกเพื่อเอาออก",
   "tourTabsTitle": "แท็บ",
-  "tourTabsBody": "สคริปต์และลำดับของแต่ละคืน ลากแท็บเพื่อเปิดหน้าให้กว้างขึ้น",
+  "tourTabsBody": "สคริปต์และลำดับของแต่ละคืน อยู่ข้างกระดาน",
   "tourPlaqueTitle": "ป้ายช่วงเวลา",
   "tourPlaqueBody": "พาเกมไปข้างหน้า ตั้งแต่เซตอัปไปจนถึงทุกคืนและทุกวัน",
   "tourShowTitle": "ปุ่มรูปตา",
   "tourShowBody": "แสดงการ์ดให้ผู้เล่น: บทบาทของเขา หรือข้อความของคุณเอง",
   "tourArrangeTapTitle": "แตะที่นั่ง",
-  "tourArrangeTapBody": "เพื่อเปลี่ยนชื่อ สลับตัวละคร ย้าย หรือนำออก"
+  "tourArrangeTapBody": "เพื่อเปลี่ยนชื่อ สลับตัวละคร ย้าย หรือนำออก",
+  "tourTownGuessTitle": "แตะโทเคน",
+  "tourTownGuessBody": "จดสิ่งที่คุณเดา: ตัวละคร ฝ่าย ตัวช่วยจำ มีแค่คุณที่เห็น",
+  "tourTownShowTitle": "ปุ่มรูปตา",
+  "tourTownShowBody": "แสดงการ์ดให้ผู้เล่าเรื่องหรือผู้เล่นคนอื่น",
+  "tourDrawerWiderTitle": "ดึงแท็บ",
+  "tourDrawerWiderBody": "หน้าจะกว้างขึ้นและแสดงข้อความทั้งหมด แตะที่แถวเพื่ออ่านตรงนี้",
+  "tourDrawerWiderMouseTitle": "ลากแท็บ",
+  "tourDrawerWiderMouseBody": "หน้าจะกว้างขึ้นและแสดงข้อความทั้งหมด คลิกที่แถวเพื่ออ่านตรงนี้"
 }
