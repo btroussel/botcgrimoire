@@ -1,6 +1,7 @@
 import { memo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import type { Translate } from '../../content'
+import { Button } from '../../ui/Button'
 import { EdgeButton } from '../../ui/EdgeButton'
 import type { IconName } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
@@ -8,9 +9,10 @@ import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 
 export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
-  onLoose, looseDisabled, onHistory, historyDisabled, onTour, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome }: {
+  onLoose, looseDisabled, onHistory, historyDisabled, onTour, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome, onDone }: {
   readonly t: Translate
   readonly arranging: boolean
+  readonly onDone?: () => void // while arranging, Done takes the corner: the one way out, in brass and in words
   readonly arrangeDisabled: boolean
   readonly onShow: () => void
   readonly onArrange: () => void
@@ -40,12 +42,12 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
     icon: IconName; label: string; action: () => void; disabled?: boolean; armed?: boolean }) =>
     <MenuItem icon={icon} label={label} onPress={() => choose(action)} disabled={disabled} armed={armed} />
   return <>
-    <View style={styles.edge}>
+    {arranging && onDone ? <Button label={t('common.done')} icon="check" variant="brass" onPress={onDone} /> : <View style={styles.edge}>
       {over ? null : <div data-tour="show"><EdgeButton icon="show" label={t('board.show')} onPress={onShow} /></div>}
       <div ref={trigger}>
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>
-    </View>
+    </View>}
     <div ref={menu} popover="auto" aria-label={t('common.more')}
       onToggle={(event) => setMenuOpen(event.newState === 'open')} className={menuClass} style={menuSurface(176)}>
       {over ? <>

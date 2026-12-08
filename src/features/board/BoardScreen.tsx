@@ -449,7 +449,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const revealHint = revealing ? unrevealed.length > 0 || bluffsHidden ? t('board.revealHint') : '' : undefined
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
-    arranging={arranging} onArrange={toggleArrange}
+    arranging={arranging} onArrange={toggleArrange} onDone={stopArranging}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
@@ -574,7 +574,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           {interaction.centerPanel}
         </View> : null}
         {arranging && live && !hasCenterPanel && turnDocked ? <ArrangeControls t={t} docked={{ height: statusHeight - space.xs }}
-          onTurn={seatCount > 1 ? turnSeats : undefined} onDone={stopArranging} onBackToCircle={backToCircle}
+          onTurn={seatCount > 1 ? turnSeats : undefined} onBackToCircle={backToCircle}
           hint={seatCount > 1 && chosenSeat !== undefined ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
             : undefined}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}

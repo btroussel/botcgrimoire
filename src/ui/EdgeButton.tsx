@@ -1,7 +1,7 @@
-// The small control on the board's toolbars: show and more at the edge, the turns and Done while
-// the seats are arranged, and a sheet header's word action such as Clear character. A glyph or a
+// The small control on the board's toolbars: show and more at the edge, the turns while the seats
+// are arranged, and a sheet header's word action such as Clear character. A glyph or a
 // short word on a 44 square with nothing drawn around it until it matters:
-// armed takes the brass ring and glyph (More while the seats are being arranged). The rule: the felt shows
+// armed takes the brass ring and glyph. The rule: the felt shows
 // through, so the art stays the brightest thing on the board.
 import { Pressable, StyleSheet, Text } from 'react-native'
 

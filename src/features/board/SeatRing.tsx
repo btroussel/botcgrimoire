@@ -471,7 +471,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
             <Token size={marker} add onPress={() => tapGap(position)} accessibilityLabel={t('board.addSeatAt', { n: position + 1 })} />
           </View>
         })}
-        {onArrangeDone && !readOnly && !turnDocked ? <ArrangeControls t={t} onTurn={onTurn} onDone={onArrangeDone} onBackToCircle={onBackToCircle}
+        {onArrangeDone && !readOnly && !turnDocked && (onTurn || onBackToCircle) ? <ArrangeControls t={t} onTurn={onTurn} onBackToCircle={onBackToCircle}
           hint={onMoveSeat && liftedSeat === undefined && mover ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: mover.name }) : undefined}
           {...(onTurnSize ? { onSize: onTurnSize } : {})}
           style={[styles.centerPanel, styles.turnPanel, { left: (turnAt ?? centre).x, top: (turnAt ?? centre).y }]} /> : null}

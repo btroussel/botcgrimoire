@@ -258,8 +258,11 @@ on another seat swaps the two, on a slot moves it, and on itself, the velvet or 
 Its Swap characters picks the seat up with no slots, and the next seat tapped trades tokens with it. The
 two tokens then cross the board to each other's seat, rising a little halfway and passing over its
 controls, while the names stay put; under reduced motion they are simply there.
-A click on the velvet or Escape closes an open menu before it ends the arrangement. While a seat is in
-hand, a line under Done names it and says what the next tap does, at the capsule's width so it
+A click on the velvet or Escape closes an open menu before it ends the arrangement. Done is the way out,
+a brass key with its word in the toolbar's corner, where Show a card and More stand otherwise: the
+check it was, between the turns in the ring's middle, read as one more tool and sat on names. The
+turns stay in a small capsule in the middle. While a seat is in
+hand, a line under the turns names it and says what the next tap does, at the capsule's width so it
 never reaches a name. With nothing in hand there is no line: the tour's cards say how, once.
 
 Let go over the velvet, a seat stays there. Until the finger has come a third of a token from
@@ -272,13 +275,13 @@ the middle of the room, a gap marker sits halfway between its two seats wherever
 count starts in the gap after the nominee as on the circle. The capsule, the vote controls and the result
 make way for the seats rather than the seats for them: each goes to clear velvet across the room's
 middle, and the capsule and the vote dock at the foot when there is none, over the bluffs and the
-plaque, which neither needs. Back to the circle sits in the capsule apart from Done and the turns,
+plaque, which neither needs. Back to the circle sits in the capsule apart from the turns,
 behind a rule, since it moves every laid-out token at once, and the tokens glide home.
 
 The status plaque is also the phase control, in thumb reach at the lower right. A phone has no
 hover to show it is a button, so a brass border and a chevron mark it. The floating controls, Show
 a card then More, keep that order in every phase and width until the game ends, when the result's
-own actions replace them, and their first tap always acts. A finished game keeps More alone in
+own actions replace them, and while the seats are arranged, when Done takes their place, and their first tap always acts. A finished game keeps More alone in
 that corner where a second window can be opened or the town is shared.
 Undo is a small arrow alone in the top left corner, the one corner with no other control, so a
 tap aimed at Show a card or More never lands on it. The ring keeps clear of it as it does of the

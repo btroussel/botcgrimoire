@@ -131,7 +131,7 @@ test('a seat let go over another token or a corner control moves clear of it', a
   const box = await token(3).boundingBox()
   // Half a token off seat 0's centre: too far to swap with it, too near to sit on it.
   const target = centre(await token(0).boundingBox())
-  const toolbar = await page.getByRole('button', { name: 'More', exact: true }).boundingBox()
+  const toolbar = await page.getByRole('button', { name: 'Done', exact: true }).boundingBox()
   for (const [i, at] of [[3, { x: target.x + box.width * 0.75, y: target.y }], [4, centre(toolbar)]]) {
     const start = centre(await token(i).boundingBox())
     await page.mouse.move(start.x, start.y)

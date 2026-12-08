@@ -135,7 +135,7 @@ phone or another screen. Placing a seat never changes the order. Who sits next t
 votes after whom, changes only by a swap or a gap, since a token dropped across a half-arranged
 room would otherwise take its neighbours from wherever the others happen to be. Once the board is
 laid out, a swap or a turn moves players between its spots, as on the circle, and a seat moved or
-added into a gap sits between its new neighbours. Back to the circle, beside Done, puts every
+added into a gap sits between its new neighbours. Back to the circle, beside the turns, puts every
 token back on the circle as one action.
 
 A placed reminder or note moves to another seat by dragging it. The move is one action that takes
