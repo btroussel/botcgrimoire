@@ -1,4 +1,4 @@
-import type { Alignment, CharacterId, NightMarker, Script } from '../content'
+import type { Alignment, CharacterId, NightMarker, Script, TokenRef } from '../content'
 import { character, characters, homebrewCharacter, isCustom, isEmptySeat, nightMarkers, scriptCharacters, scriptHomebrew, teamSide } from '../content'
 import type { Grimoire, Seat } from './grimoire'
 import type { SeatId } from './ids'
@@ -25,8 +25,10 @@ export const playerIdentity = (g: Grimoire, id: SeatId): PlayerIdentity | undefi
 // A global reminder such as Is The Drunk names who a seat really is while its token shows what
 // the player believes, as in a paper grimoire. Only one that says so counts: Lil' Monsta's Is The
 // Demon names its babysitter, but its Dead marks a victim.
-export const markedCharacters = (seat: Seat): readonly CharacterId[] => seat.tokens.flatMap(({ def: [id, name] }) =>
-  /^is the /i.test(name) && character(id as CharacterId).reminders.some(r => r.global && r.name === name) ? [id as CharacterId] : [])
+export const isIdentityMarker = ([id, name]: TokenRef): boolean =>
+  /^is the /i.test(name) && character(id as CharacterId).reminders.some(r => r.global && r.name === name)
+export const markedCharacters = (seat: Seat): readonly CharacterId[] =>
+  seat.tokens.flatMap(({ def }) => isIdentityMarker(def) ? [def[0] as CharacterId] : [])
 
 export const inPlay = (g: Grimoire): readonly CharacterId[] => [...new Set([
   ...g.seats.flatMap(s => [s.character, ...markedCharacters(s), ...s.abilities.map(a => a.of)]),

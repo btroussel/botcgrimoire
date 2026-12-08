@@ -70,6 +70,9 @@ const lineOf = (fact: Exclude<Told, Nomination>, locale: Locale, t: Translate): 
       return about('history.revive', fact.player)
     case 'becomes':
       return about('history.setCharacter', fact.player, { character: role(fact.player) })
+    case 'swap':
+      return { ...about('history.swapCharacters', fact.player, { other: name(fact.other), character: role(fact.player), otherCharacter: role(fact.other) }),
+        names: [name(fact.player), name(fact.other)] }
     case 'turns':
       return about(fact.player.alignment === 'good' ? 'history.setAlignmentGood' : 'history.setAlignmentEvil', fact.player)
     case 'joins':

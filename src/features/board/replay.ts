@@ -92,6 +92,30 @@ const seatChanges = (was: DrawnSeat | undefined, now: DrawnSeat | undefined): Re
   return changes
 }
 
+// Two seats that traded characters in one step, as a swap from the arrangement does: each now
+// holds what the other had.
+const swapIn = (moved: readonly (readonly [DrawnSeat, DrawnSeat])[]): readonly [DrawnSeat, DrawnSeat] | undefined => {
+  if (moved.length !== 2) return undefined
+  const [[wasA, nowA], [wasB, nowB]] = moved as [readonly [DrawnSeat, DrawnSeat], readonly [DrawnSeat, DrawnSeat]]
+  return wasA.character === nowB.character && wasB.character === nowA.character ? [nowA, nowB] : undefined
+}
+
+// Whether a line about one half of a swap is what the swap carried: the character, a side that
+// went with it, or a reminder that left one seat for the other.
+const swappedAcross = (change: ReplayChange, was: DrawnSeat, now: DrawnSeat, otherWas: DrawnSeat, otherNow: DrawnSeat): boolean => {
+  switch (change.key) {
+    case 'history.setCharacter':
+      return true
+    case 'history.setAlignmentGood':
+    case 'history.setAlignmentEvil':
+      return now.alignment === otherWas.alignment && otherNow.alignment === was.alignment
+    case 'history.reminderOff':
+      return otherNow.chips.some(chip => chip.label === change.values.reminder) && !otherWas.chips.some(chip => chip.label === change.values.reminder)
+    default: // a reminder or a belief that arrived from the other seat
+      return otherWas.chips.some(chip => chip.label === (change.values.reminder ?? change.values.character))
+  }
+}
+
 // The changes between two drawn boards, seat by seat round the ring, then off the ring.
 const changesBetween = (was: DrawnView, now: DrawnView, locale: Locale): { seats: SeatId[]; changes: ReplayChange[] } => {
   const text = gameText(locale)
@@ -100,12 +124,25 @@ const changesBetween = (was: DrawnView, now: DrawnView, locale: Locale): { seats
   const after = new Map(now.seats.map(seat => [seat.id, seat]))
   const seats: SeatId[] = []
   const changes: ReplayChange[] = []
-  for (const id of new Set([...now.seats.map(seat => seat.id), ...was.seats.map(seat => seat.id)])) {
+  const ids = [...new Set([...now.seats.map(seat => seat.id), ...was.seats.map(seat => seat.id)])]
+  const swap = swapIn(ids.flatMap(id => {
+    const a = before.get(id)
+    const b = after.get(id)
+    return a && b && a.character !== b.character ? [[a, b] as const] : []
+  }))
+  for (const id of ids) {
     const a = before.get(id)
     const b = after.get(id)
     // A seat is lit only for a change worth a line: the day's marks going at nightfall are not.
-    const own = sameDrawnSeat(a, b) ? [] : seatChanges(a, b)
-    if (b && own.length > 0) seats.push(id)
+    let own = sameDrawnSeat(a, b) ? [] : seatChanges(a, b)
+    if (swap && a && b && swap.includes(b)) {
+      const other = swap.find(seat => seat !== b)!
+      // What went across with the tokens is the swap itself, so only the rest keeps its own line.
+      const across = new Set(['history.setCharacter', 'history.setAlignmentGood', 'history.setAlignmentEvil', 'history.reminderOff', 'history.reminderOn', 'history.seatBelieves'])
+      own = own.filter(change => !across.has(change.key) || !swappedAcross(change, a, b, before.get(other.id)!, other))
+      if (b === swap[0]) own.unshift({ key: 'history.swapCharacters', values: { name: b.name, other: other.name, character: b.characterName, otherCharacter: other.characterName } })
+    }
+    if (b && (own.length > 0 || swap?.includes(b))) seats.push(id)
     changes.push(...own)
   }
   // A seat moved round the circle is the one whose removal leaves both orders the same.

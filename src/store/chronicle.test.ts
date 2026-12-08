@@ -1,9 +1,12 @@
 import type { Payload } from '../engine'
 import { asEventId } from '../engine'
+import { asCharacterId } from '../content'
 import type { Step } from '../engine/testing/board'
 import { addTraveller, execute, exile, game, kill, nominate, removeSeat, removeToken, revive, setAlignment, setCharacter, token, vote } from '../engine/testing/board'
 import type { Fact } from './chronicle'
 import { chronicleOf, hasRecordedHistory } from './chronicle'
+import { newGame } from './saved'
+import { appendAll, openSession } from './session'
 
 // The edits the day window records around a vote, as the board's own steps do.
 const mark = (who: string | null): Step => (id) => ({ kind: 'markForExecution', seat: who === null ? null : id(who) })
@@ -15,6 +18,7 @@ const hand = (who: string) => vote(who, undefined, 1, true)
 
 // Each fact as a short line, so a test reads as the story it checks.
 const line = (fact: Fact): string => {
+  if (fact.kind === 'swap') return `${fact.player.name} ${fact.player.character} ⇄ ${fact.other.name} ${fact.other.character}`
   if (fact.kind !== 'nomination') return `${fact.player.name} ${fact.kind}${fact.kind === 'becomes' ? ` ${fact.player.character}` : ''}`
   const side = (s: typeof fact.by) => (s === 'storyteller' ? 'Storyteller' : s.name)
   return `${fact.exile ? 'exile' : side(fact.by)} → ${side(fact.of)}: ${fact.count} (${fact.hands.map(h => h.player.name + (h.ghost ? '†' : '')).join(', ')})`
@@ -43,6 +47,19 @@ describe('the chronicle of a game', () => {
     expect(players.get(b.id('Ann'))).toEqual({ died: { phase: 'night', night: 2 } })
     expect(players.get(b.id('Bob'))).toEqual({ startedAs: 'spy' })
     expect(players.has(b.id('Cat'))).toBe(false)
+  })
+
+  test('two characters swapped in one action are one line; the same changes made one by one stay two', () => {
+    const b = table().night(1).build()
+    const session = openSession({ ...newGame('tb', 1000), log: b.log })
+    // As the arrangement's Swap characters records it: both changes in one action.
+    const swapped = appendAll(session, [
+      { kind: 'setCharacter', seat: b.id('Ann'), to: asCharacterId('chef'), alignment: 'good' },
+      { kind: 'setCharacter', seat: b.id('Cat'), to: asCharacterId('imp'), alignment: 'evil' },
+    ], 1001)
+    expect(story({ ...b, log: swapped.game.log })).toEqual([['night 1', 'Ann chef ⇄ Cat imp']])
+    const apart = table().night(1, [setCharacter('Ann', 'chef'), setCharacter('Cat', 'imp')]).build()
+    expect(story(apart)).toEqual([['night 1', 'Ann becomes chef', 'Cat becomes imp']])
   })
 
   test('a cancelled nomination and a withdrawn hand drop out, and a cleared marker leaves nobody on the block', () => {

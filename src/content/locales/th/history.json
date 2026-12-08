@@ -36,6 +36,7 @@
   "believes": "เข้าใจว่าตัวเองเป็น {character}",
   "revive": "{name} กลับมามีชีวิต",
   "setCharacter": "{name} กลายเป็น {character}",
+  "swapCharacters": "{name} และ {other} สลับตัวละครกัน ตอนนี้เป็น {character} และ {otherCharacter}",
   "characterCleared": "{name} ไม่มีตัวละครแล้ว",
   "setAlignmentGood": "{name} เปลี่ยนเป็นฝ่ายดี",
   "setAlignmentEvil": "{name} เปลี่ยนเป็นฝ่ายร้าย",

@@ -94,6 +94,17 @@ describe('what a replay step says it changed', () => {
     expect(captions(replaySteps(moved.game.log, 'tb', 'en')).slice(-3)).toEqual([['Poisoned on Bob'], ['Bob dies'], ['Poisoned on Ann', 'Poisoned removed from Bob']])
   })
 
+  test('a swap of characters is one line, with Is The Drunk and the sides it carried, and the rest of each seat after it', () => {
+    const table = game().seat('Ann', 'imp').seat('Bob', 'monk').seat('Cat', 'chef')
+      .add(id => ({ kind: 'placeToken', token: ['drunk', 'Is The Drunk'], seat: id('Bob') }))
+      .night(1, [token('Ann', 'imp/Dead', 'Ann')]).build()
+    const session = openSession({ ...newGame('tb', 1000), log: table.log })
+    const swapped = appendAll(session, edits.swapCharacters(table.g, table.id('Ann'), table.id('Bob')), 1001)
+    const step = replaySteps(swapped.game.log, 'tb', 'en').at(-1)!
+    expect(captions([step])).toEqual([['Ann and Bob swap characters: now the Monk and the Imp']])
+    expect(step.seats).toEqual([table.id('Ann'), table.id('Bob')])
+  })
+
   test('a seat cleared of its character and bluffs cleared each say so, and the cleared seat is lit', () => {
     const bluffs = (...ids: readonly string[]) => () => ({ kind: 'setBluffs' as const, characters: ids.map(asCharacterId) })
     const { log, id } = game().seat('Ann', 'imp').seat('Bob', 'monk')

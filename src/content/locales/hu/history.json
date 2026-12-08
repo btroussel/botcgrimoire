@@ -37,6 +37,7 @@
   "believes": "Azt hiszi, ő: {character}",
   "revive": "{name} feltámad",
   "setCharacter": "{name} új karaktere: {character}",
+  "swapCharacters": "{name} és {other} karaktert cserél: most {character} és {otherCharacter}",
   "characterCleared": "{name} karaktere törölve",
   "setAlignmentGood": "{name} jóvá válik",
   "setAlignmentEvil": "{name} gonosszá válik",

@@ -213,6 +213,31 @@ describe('the edits', () => {
     expect(edits.swapSeats(ids, built.id('Ann'), 'nobody' as SeatId)).toEqual([])
   })
 
+  test('two players swap characters and stay seated: side, belief and Is The Drunk go with the token, one undo', () => {
+    const built = game().seat('Ann', 'imp').seat('Bob', 'monk').seat('Cat', 'lunatic', { shown: 'imp' }).seat('Dan', 'chef')
+      .add(id => ({ kind: 'placeToken', token: ['drunk', 'Is The Drunk'], seat: id('Bob') }))
+      .night(1, [token('Ann', 'imp/Dead', 'Ann'), token('Dan', 'chef/Poisoned', 'Bob')]).build()
+    const before = openSession({ ...newGame('tb', 1000), log: built.log })
+    const board = boardOf(before)
+    const seat = (s: typeof before, name: string) => boardOf(s).seats.find((x) => x.name === name)!
+    const labels = (s: typeof before, name: string) => seat(s, name).tokens.map((t) => t.def[1])
+
+    const swapped = appendAll(before, edits.swapCharacters(board, built.id('Ann'), built.id('Bob')), 1001)
+    expect(boardOf(swapped).seats.map((x) => x.name)).toEqual(['Ann', 'Bob', 'Cat', 'Dan'])
+    expect([seat(swapped, 'Ann').character, seat(swapped, 'Ann').alignment]).toEqual(['monk', 'good'])
+    expect([seat(swapped, 'Bob').character, seat(swapped, 'Bob').alignment]).toEqual(['imp', 'evil'])
+    // Who the token really is goes with it; what happened to the player stays.
+    expect(labels(swapped, 'Ann')).toEqual(['Dead', 'Is The Drunk'])
+    expect(labels(swapped, 'Bob')).toEqual(['Poisoned'])
+    expect(boardOf(undo(swapped, 1002))).toEqual(board)
+
+    const believed = appendAll(before, edits.swapCharacters(board, built.id('Cat'), built.id('Dan')), 1001)
+    expect([seat(believed, 'Dan').character, seat(believed, 'Dan').shown]).toEqual(['lunatic', 'imp'])
+    expect([seat(believed, 'Cat').character, seat(believed, 'Cat').shown]).toEqual(['chef', undefined])
+    expect(edits.swapCharacters(board, built.id('Ann'), built.id('Ann'))).toEqual([])
+    expect(edits.swapCharacters(board, built.id('Ann'), 'nobody' as SeatId)).toEqual([])
+  })
+
   test('on a board laid out as the room, a swap or a turn moves players between its spots', () => {
     const built = table().build()
     const start = openSession({ ...newGame('tb', 1000), log: built.log })
