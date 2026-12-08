@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../store'
 import { layerAbove } from '../../ui/focus'
 import type { TourStep } from './tour'
-import { hintsOff, markSeen, replayBoardTour, stepsToShow } from './tour'
+import { markSeen, replayBoardTour, stepsToShow } from './tour'
 import { tourTargetBox } from './Tour'
 
 // Long enough for the deal's tokens to land and a phase window's fade to end.
@@ -18,7 +18,6 @@ export interface TourBinding {
   readonly steps: readonly TourStep[]
   readonly firstGameAt: number | undefined
   readonly onSeen: (steps: readonly TourStep[]) => void
-  readonly onOff: () => void
   readonly again: () => void // Show the tour again, from More
 }
 
@@ -28,7 +27,7 @@ export const useTour = ({ quiet, tour }: { readonly quiet: boolean; readonly tou
   const [steps, setSteps] = useState<readonly TourStep[]>([])
   const showing = steps.length > 0
   useEffect(() => {
-    if (automated || !ready || !quiet || showing || hints?.off) return
+    if (automated || !ready || !quiet || showing) return
     const timer = setTimeout(() => {
       // A menu or window opened meanwhile, such as More or a seat's menu, keeps the board busy.
       if (layerAbove()) return
@@ -41,11 +40,7 @@ export const useTour = ({ quiet, tour }: { readonly quiet: boolean; readonly tou
     setSteps([])
     setSettings({ hints: markSeen(hints, seen) })
   }, [hints, setSettings])
-  const onOff = useCallback(() => {
-    setSteps([])
-    setSettings({ hints: hintsOff(hints) })
-  }, [hints, setSettings])
   const again = useCallback(() => setSettings({ hints: replayBoardTour(hints) }), [hints, setSettings])
   const firstGameAt = useMemo(() => games.length > 0 ? Math.min(...games.map(game => game.createdAt)) : undefined, [games])
-  return { steps, firstGameAt, onSeen, onOff, again }
+  return { steps, firstGameAt, onSeen, again }
 }

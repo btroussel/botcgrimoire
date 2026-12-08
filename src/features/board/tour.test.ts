@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { arrangeTour, boardTour, drawerTour, hintsOff, isNewTo, markSeen, replayBoardTour, stepsToShow, townTour } from './tour'
+import { arrangeTour, boardTour, drawerTour, isNewTo, markSeen, replayBoardTour, stepsToShow, townTour } from './tour'
 
 const everywhere = () => true
 
@@ -22,11 +22,8 @@ describe('the tour', () => {
     expect(stepsToShow(arrangeTour, markSeen(undefined, boardTour), everywhere)).toEqual(['arrangeTap'])
   })
 
-  it('shows nothing once hints are off, until the tour is asked for again', () => {
-    const off = hintsOff(markSeen(undefined, ['holdToken']))
-    expect(stepsToShow(boardTour, off, everywhere)).toEqual([])
-    expect(stepsToShow(arrangeTour, off, everywhere)).toEqual([])
-    const again = replayBoardTour(markSeen(off, ['arrangeTap']))
+  it('plays the board\'s steps again when asked, and only those', () => {
+    const again = replayBoardTour(markSeen(undefined, [...boardTour, 'arrangeTap']))
     expect(stepsToShow(boardTour, again, everywhere)).toEqual(boardTour)
     expect(stepsToShow(arrangeTour, again, everywhere)).toEqual([])
   })

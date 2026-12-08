@@ -410,9 +410,9 @@ night's reading. The board darkens by half around one lit control and a sheet of
 names the gesture in a title and one line. The words follow the pointer: a mouse has hover and no
 long press.
 
-Each step is shown once on a device. A tour of several steps counts them and offers Skip; a tour
-of one step offers Don't show again, which ends every hint for good. More holds Show the tour
-again, which plays the board's steps and turns hints back on; a window too short for all of More's
+Each step is shown once on a device, so a card has nothing to turn off: Got it is the end of it. A
+tour of several steps counts them and offers Skip. More holds Show the tour again, which plays the
+board's steps again; a window too short for all of More's
 rows, a small phone on its side, leaves it out rather than scroll the menu. Arranging the seats has its own
 step, as the arrangement opens, and so does the reference the first time a sheet is out, since it
 opens narrow and pulls wider. A player's screen following a town has its own tour of their

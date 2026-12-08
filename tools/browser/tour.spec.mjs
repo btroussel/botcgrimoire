@@ -28,8 +28,6 @@ test('the board\'s tour plays once, one step at a time, and More plays it again'
   await openDealt(page)
   await expect(page.getByRole('dialog', { name: 'Hold a token' })).toBeVisible()
   await expect(tour(page).getByText(/^1 \/ [45]$/)).toBeVisible()
-  // A tour of several steps offers Skip, never Don't show again.
-  await expect(button(tour(page), "Don't show again")).toHaveCount(0)
   for (let step = 0; step < 5 && await button(tour(page), 'Next').count(); step++) await button(tour(page), 'Next').click()
   await expect(page.getByRole('dialog', { name: 'The eye' })).toBeVisible()
   await button(tour(page), 'Got it').click()
@@ -46,7 +44,7 @@ test('the board\'s tour plays once, one step at a time, and More plays it again'
   await expect(tour(page)).toHaveCount(0)
 })
 
-test('Don\'t show again ends every hint, the arrangement\'s too', async ({ page }) => {
+test('the arrangement\'s step shows once, on a card of its own', async ({ page }) => {
   await openDealt(page)
   await button(tour(page), 'Skip').click()
   await expect(tour(page)).toHaveCount(0)
@@ -55,14 +53,14 @@ test('Don\'t show again ends every hint, the arrangement\'s too', async ({ page 
   await button(page, 'Arrange the seats').click()
   const arrange = page.getByRole('dialog', { name: 'Tap a seat' })
   await expect(arrange).toBeVisible()
-  await button(arrange, "Don't show again").click()
+  // One step: no count and no Skip, only Got it.
+  await expect(button(arrange, 'Skip')).toHaveCount(0)
+  await button(arrange, 'Got it').click()
   await expect(tour(page)).toHaveCount(0)
   await button(page, 'Done').click()
 
   await button(page, 'More').click()
-  await button(page, 'Show the tour again').waitFor()
-  await page.keyboard.press('Escape')
-  await reload(page)
+  await button(page, 'Arrange the seats').click()
   await page.waitForTimeout(2000)
   await expect(tour(page)).toHaveCount(0)
 })

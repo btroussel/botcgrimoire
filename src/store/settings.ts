@@ -12,14 +12,13 @@ export interface Settings {
 // The tour's steps the person has been shown, by name, and whether they asked for no more.
 export interface Hints {
   readonly seen: readonly string[]
-  readonly off?: true
 }
 
 const hintsOf = (raw: unknown): Hints | undefined => {
   if (typeof raw !== 'object' || raw === null) return undefined
-  const { seen, off } = raw as { readonly seen?: unknown; readonly off?: unknown }
+  const { seen } = raw as { readonly seen?: unknown }
   if (!Array.isArray(seen)) return undefined
-  return { seen: seen.filter((step): step is string => typeof step === 'string'), ...(off === true ? { off } : {}) }
+  return { seen: seen.filter((step): step is string => typeof step === 'string') }
 }
 const withHints = (hints: Hints | undefined): { readonly hints?: Hints } => hints ? { hints } : {}
 

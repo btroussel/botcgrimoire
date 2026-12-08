@@ -181,7 +181,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
         </View>
         {/* Only a player's screen has the eye that brings one up. */}
         {card ? <PlayerCard spec={card} /> : null}
-        {grimoire ? <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} onOff={tour.onOff} /> : null}
+        {grimoire ? <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} /> : null}
       </View>
     </PageEnter>
   )

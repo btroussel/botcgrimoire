@@ -1,6 +1,6 @@
 // The tour's card: the board darkens a little, a light rests on one control, and a sheet of
-// paper beside it names the gesture in a few words. One step at a time; a tour of one step offers
-// Don't show again where a longer one offers Skip. Rules in docs/ui.md#the-tour.
+// paper beside it names the gesture in a few words. One step at a time; a tour of several steps
+// counts them and offers Skip. Rules in docs/ui.md#the-tour.
 import { useCallback, useEffect, useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 
@@ -70,10 +70,9 @@ export interface TourProps {
   readonly t: Translate
   readonly firstGameAt: number | undefined // the device's oldest game, which says what is new
   readonly onSeen: (steps: readonly TourStep[]) => void // the tour ended, finished or skipped
-  readonly onOff: () => void // Don't show again
 }
 
-export const Tour = ({ steps, t, firstGameAt, onSeen, onOff }: TourProps) => {
+export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
   const [at, setAt] = useState(0)
   const [box, setBox] = useState<Box>()
   const [cardHeight, setCardHeight] = useState(0)
@@ -102,7 +101,6 @@ export const Tour = ({ steps, t, firstGameAt, onSeen, onOff }: TourProps) => {
 
   const end = useCallback(() => { setAt(0); setBox(undefined); onSeen(steps) }, [onSeen, steps])
   const next = useCallback(() => { if (at + 1 < steps.length) { setBox(undefined); setAt(at + 1) } else end() }, [at, steps.length, end])
-  const off = useCallback(() => { setAt(0); setBox(undefined); onOff() }, [onOff])
 
   if (!step || !target) return null
   const keys = textKeys(step, mouse)
@@ -142,7 +140,6 @@ export const Tour = ({ steps, t, firstGameAt, onSeen, onOff }: TourProps) => {
         <Text style={[type.display.title, { color: palette.ink }]}>{title}</Text>
         <Text style={[type.text.body, { color: palette.ink }]}>{t(keys.body)}</Text>
         <View style={styles.actions}>
-          {single ? <Button label={t('board.tourOff')} onPress={off} variant="text" surface="paper" /> : null}
           <Button label={t(last ? 'board.tourDone' : 'board.tourNext')} onPress={next} variant="brass" surface="paper" />
         </View>
       </View>
