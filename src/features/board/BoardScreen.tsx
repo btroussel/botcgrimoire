@@ -21,7 +21,7 @@ import type { BoardPanels } from '../../ui/Panel'
 import { PanelVisibilityContext } from '../../ui/Panel'
 import { PageEnter, Screen } from '../../ui/Screen'
 import { usePhone } from '../../ui/breakpoint'
-import { hairline, palette, radius, seatMetrics, shadows, space, tokenSize, type } from '../../ui/theme'
+import { hairline, palette, radius, seatMetrics, shadows, space, tokenSize, touch, type } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
 import { Token } from '../../ui/Token'
 import { Velvet } from '../../ui/Velvet'
@@ -86,6 +86,9 @@ const resultWidth = 560
 // middle before they go there rather than dock at the foot.
 const votePanelHeight = 200
 const noSeats: readonly SeatId[] = []
+// More's rows all fit a window this tall. A shorter one, a small phone on its side, drops Show the
+// tour again rather than make the rows the game needs scroll.
+const tourRowRoom = 8 * touch
 
 // Undo, the toolbar, the plaque and the bluffs hold the four corners of a live board. Replay has
 // no undo, so its corner keeps the ornament, and Exit replay stands where the toolbar was.
@@ -451,7 +454,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
-    onShareTown={live ? openShare : undefined} sharing={shared} onTour={tour.again}
+    onShareTown={live ? openShare : undefined} sharing={shared} {...(window.height >= tourRowRoom ? { onTour: tour.again } : {})}
     over={over} onReveal={revealRest} revealed={unrevealed.length === 0 && !bluffsHidden}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
