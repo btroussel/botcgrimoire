@@ -133,7 +133,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
 
   // The deal supplies its own introduction instead of a logo and title; an
   // empty head would still take its padding.
-  const headEmpty = !nameField && logo === undefined && !title && !(teensyville && labels.teensyville)
+  const headEmpty = !nameField && logo === undefined && !title
   if (!headEmpty) children.push(
     <View key="head" id="script-sheet-head" style={styles.head}>
       <View style={styles.identity}>
@@ -200,9 +200,6 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
       </View>
       {logoField?.error ? (
         <Text accessibilityRole="alert" style={[type.text.small, { color: p.danger, alignSelf: 'stretch' }]}>{logoField.error}</Text>
-      ) : null}
-      {teensyville && labels.teensyville ? (
-        <Text style={[type.text.small, styles.centred, { color: p.inkMuted }]}>{labels.teensyville}</Text>
       ) : null}
     </View>,
   )

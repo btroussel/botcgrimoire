@@ -186,8 +186,8 @@ export const teamLabels = (t: Translate): TeamLabels => ({
   loric: t('scripts.loric'),
 })
 
-// The sheet's own headings in the UI locale. The Teensyville line shows only under a sheet the
-// feature recognises as one.
+// The sheet's own headings in the UI locale. A small script is not labelled: the sheet shows
+// only its own name.
 export const sheetLabels = (t: Translate) => ({
   counts: t('scripts.counts'),
   firstNight: t('scripts.firstNight'),
@@ -195,7 +195,6 @@ export const sheetLabels = (t: Translate) => ({
   footnote: t('scripts.footnote'),
   jinxes: t('scripts.jinxes'),
   rules: t('scripts.rules'),
-  teensyville: t('scripts.teensyville'),
   credit: t('common.ownership'),
 })
 
