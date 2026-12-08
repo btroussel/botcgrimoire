@@ -378,6 +378,7 @@ export const motion = {
     revealWords: 200,
     revealWordsDelay: 240,
     deal: 380, // each token leaves the centre and lands on its seat
+    swap: 520, // two swapped characters cross the board to each other's seat
     dealStagger: 45,
     dealSpread: 400, // a large table shortens the stagger so its last token leaves this soon after the first
     win: 900, // the dark glow behind the result opens; the words rise from 300 ms in over 500 ms

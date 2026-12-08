@@ -179,6 +179,9 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   }
   // Where a dropped seat was let go, so it lands from there rather than from its old place.
   const landing = useRef<Landing | undefined>(undefined)
+  // Two characters just swapped by a tap, waiting for the board that shows them: the first seat
+  // and the character it held.
+  const swapped = useRef<{ readonly seats: readonly [SeatId, SeatId]; readonly was: string } | undefined>(undefined)
   // Cached once per drag lift so pointermove never forces synchronous layout reflow.
   const bandRect = useRef<DOMRect | undefined>(undefined)
   const { lifted, root, ghost, handlers: dragHandlers } = useBoardDrag<DropTarget>(pressed => {
@@ -310,7 +313,10 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
       // seats, or only their characters.
       if (mover.id !== seatId) {
         if (!trading) onMoveSeat?.(mover.id, seatId)
-        else if (e.board) e.appendAll(edits.swapCharacters(e.board, mover.id, seatId))
+        else if (e.board) {
+          swapped.current = { seats: [mover.id, seatId], was: mover.character }
+          e.appendAll(edits.swapCharacters(e.board, mover.id, seatId))
+        }
       }
       onChooseSeat?.(undefined)
     } else if (pick) { closeContext(); interaction.pickSeat(seatId) }
@@ -318,6 +324,34 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     else if (onReveal && unrevealed.includes(seatId)) { closeContext(); onReveal(seatId) }
     else setContextSeat(contextSeat === seatId ? undefined : seatId)
   }
+  // The swapped tokens fly across to each other's seat while the players stay where they sit: each
+  // disc starts over the other seat, rises a little halfway and settles on its own. They pass over
+  // the board's controls, and under reduced motion they are simply there.
+  useLayoutEffect(() => {
+    const pending = swapped.current
+    if (!pending) return
+    const [a, b] = pending.seats
+    if (seats.find(seat => seat.id === a)?.character === pending.was) return
+    swapped.current = undefined
+    const at = (id: SeatId) => positions[seats.findIndex(seat => seat.id === id)]
+    const pa = at(a)
+    const pb = at(b)
+    if (reduced || !pa || !pb) return
+    for (const [id, from, to] of [[a, pb, pa], [b, pa, pb]] as const) {
+      const seat = document.querySelector<HTMLElement>(`[data-seat-context-target="${id}"]`)
+      const disc = seat?.querySelector<HTMLElement>('[data-seat-disc]')
+      const place = seat?.parentElement
+      if (!disc || !place || typeof disc.animate !== 'function') continue
+      const dx = from.x - to.x
+      const dy = from.y - to.y
+      place.style.zIndex = '20'
+      disc.animate([
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: `translate(${dx / 2}px, ${dy / 2}px) scale(1.12)`, offset: 0.5 },
+        { transform: 'none' },
+      ], { duration: motion.duration.swap, easing: motion.css.ease }).finished.then(() => { place.style.zIndex = '' }, () => { place.style.zIndex = '' })
+    }
+  }, [seats, positions, reduced])
   // Each seat is handed the same functions on every render, reading the ring's latest state
   // when called, so a seat whose own values are unchanged is left alone.
   const nominate = interaction.nominate
