@@ -139,7 +139,7 @@ const counterLabels = {
   'scripts.print': 'Script printed', 'history.import': 'Game file imported', 'history.delete': 'Saved game deleted',
   'home.news': "What's new", 'home.about': 'About', 'settings.language': 'Language changed', 'settings.colour': 'Grimoire style changed',
   'settings.feedbackMail': 'Feedback mail', 'settings.feedbackCopy': 'Contact address copied', 'settings.feedbackGithub': 'GitHub bug form',
-  'settings.shop': 'Physical Grimoire link', 'settings.tip': 'Tip link', 'settings.whatIsSent': 'What is sent, shown',
+  'settings.shop': 'Physical Grimoire link', 'settings.tip': 'Tip link',
 }
 const scriptLabels = { tb: 'Trouble Brewing', bmr: 'Bad Moon Rising', snv: 'Sects and Violets', custom: 'Custom scripts' }
 const winnerLabels = { good: 'Good', evil: 'Evil', none: 'No winner recorded' }

@@ -290,7 +290,6 @@ export const usageCounting = (): boolean => usage?.isOn() ?? false
 let openGame: string | undefined
 export const usageGame = (id: string | undefined): void => { openGame = id }
 export const countInGame = (name: UsageCounter): void => countUse(name, openGame)
-export const pendingUsage = (): Promise<UsageBundle | undefined> => usage ? usage.pending().catch(() => undefined) : Promise.resolve(undefined)
 
 // Installed once, when the store mounts, so an error made while the settings load is caught too.
 // Returns the way to take it all down again.

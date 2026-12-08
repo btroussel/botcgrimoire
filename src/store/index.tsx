@@ -35,8 +35,7 @@ export type { GameId, SavedGame } from './saved'
 export { boardOf, canUndo, inLocale } from './session'
 export { browserName, isInstalled, shortVersion, watchBuildVersion } from './device'
 export { usageOn } from './settings'
-export { countInGame, countUse, pendingUsage } from './usage'
-export type { UsageBundle } from './usageProtocol'
+export { countInGame, countUse } from './usage'
 
 export interface Store {
   readonly ready: boolean

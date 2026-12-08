@@ -503,12 +503,11 @@ The app counts how it is used and sends the counts to its own site, the one thin
 own. [Model](model.md#usage-counts) says what may be counted and why no banner asks first, and
 [Store](store.md#usage-counts) how the device keeps and sends them.
 
-Settings has a group of its own, after Feedback: a switch, Send anonymous usage counts, one
-sentence on what is counted and where it goes, and two links. See what is sent opens a window with
-the bundle waiting on the device, exactly as it would leave, or says nothing waits; the other link
-opens the full list in `PRIVACY.md`. The switch is on unless the person turned it off, or their
-browser sends Global Privacy Control or Do Not Track and they never turned it on. Turning it off
-deletes what waited and counts nothing more, at once.
+Settings has a group of its own, after Feedback: a switch, Send usage counts, and one sentence
+under it saying the counts are anonymous, what they are for, and that nothing written is sent. It
+lists nothing: the full list is `PRIVACY.md`. The switch is on unless the person turned it off, or
+their browser sends Global Privacy Control or Do Not Track and they never turned it on. Turning it
+off deletes what waited and counts nothing more, at once.
 
 Counting changes nothing the Storyteller sees or does: no control waits on it, no prompt asks for
 it, and a game plays the same with the switch either way, offline included. A count names what was

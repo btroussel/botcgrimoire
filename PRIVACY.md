@@ -72,14 +72,10 @@ others to look up or delete.
 
 ## Turning it off
 
-Usage counts are on by default. In Settings, the Usage counts group has the switch Send anonymous
-usage counts. When it is off, nothing is counted or sent, and what was waiting on the device is
-deleted.
+Usage counts are on by default. In Settings, the Usage counts group has the switch Send usage
+counts. When it is off, nothing is counted or sent, and what was waiting on the device is deleted.
 
 If your browser sends Global Privacy Control or Do Not Track, the switch starts off.
-
-See what is sent, in the same group, shows everything waiting on the device exactly as it will be
-sent.
 
 ## Why there is no consent banner
 
@@ -191,7 +187,6 @@ Outside a game:
 | `settings.feedbackGithub` | The GitHub bug form link followed. |
 | `settings.shop` | The link to buy a physical Grimoire followed. |
 | `settings.tip` | The link to tip the developer followed. |
-| `settings.whatIsSent` | The usage counts waiting to be sent shown. |
 ## The code
 
 The code is public. [src/store/usageProtocol.ts](src/store/usageProtocol.ts) holds the list of

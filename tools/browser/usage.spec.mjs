@@ -92,27 +92,17 @@ test('counts go out on their own, hold nothing typed, and stop when the switch i
   expect(body).not.toContain(game)
   expect(body).not.toContain('Mozilla')
 
-  // Settings has the switch on, and shows what waits as it would be sent.
+  // Settings has the switch on, with one sentence under it and nothing else.
   await open(page, '/settings')
-  const toggle = page.getByRole('switch', { name: 'Send anonymous usage counts', exact: true })
+  const toggle = page.getByRole('switch', { name: 'Send usage counts', exact: true })
   await expect(toggle).toBeChecked()
-  await page.getByRole('button', { name: 'See what is sent', exact: true }).click()
-  const sheet = page.getByRole('dialog', { name: 'What is sent' })
-  await expect(sheet.getByText('This is everything waiting on this device, as it will be sent.')).toBeVisible()
-  const shown = JSON.parse(await sheet.locator('pre').textContent())
-  expectProtocol(shown)
-  expect(shown.days.at(-1).counts).toMatchObject({ 'settings.whatIsSent': 1 })
-  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
-  await expect(sheet).toBeHidden()
+  await expect(page.getByText('Anonymous counts of how the app is used, to help improve it. Nothing you write is sent.')).toBeVisible()
+  expect(await stored(page)).toBeDefined()
 
-  // Off: what waited goes, the window says nothing waits, and nothing leaves any more.
+  // Off: what waited goes, and nothing leaves any more.
   await toggle.click()
   await expect(toggle).not.toBeChecked()
   await expect.poll(() => stored(page)).toBeUndefined()
-  await page.getByRole('button', { name: 'See what is sent', exact: true }).click()
-  await expect(sheet.getByText('Nothing is waiting to be sent.')).toBeVisible()
-  await expect(sheet.locator('pre')).toHaveCount(0)
-  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
   await open(page, '/')
   await anHourLater(page)
   await putAway(page)
@@ -122,6 +112,6 @@ test('counts go out on their own, hold nothing typed, and stop when the switch i
 
   // And it stays off after a reload.
   await open(page, '/settings')
-  await expect(page.getByRole('switch', { name: 'Send anonymous usage counts', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('switch', { name: 'Send usage counts', exact: true })).not.toBeChecked()
   expect(bundles).toHaveLength(2)
 })

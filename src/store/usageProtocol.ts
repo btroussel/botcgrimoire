@@ -162,7 +162,6 @@ export const usageCounters = [
   'settings.feedbackGithub', // the GitHub bug form link followed
   'settings.shop', // the link to buy a physical Grimoire followed
   'settings.tip', // the link to tip the developer followed
-  'settings.whatIsSent', // the usage counts waiting to be sent shown
 ] as const
 export type UsageCounter = (typeof usageCounters)[number]
 
