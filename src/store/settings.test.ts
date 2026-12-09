@@ -102,4 +102,11 @@ describe('usage counts', () => {
     expect('usage' in withDefaults({ usage: 'yes' as unknown as boolean })).toBe(false)
     expect('usage' in withDefaults(undefined)).toBe(false)
   })
+
+  it('keeps the tour\'s record only in its own shape', () => {
+    vi.stubGlobal('navigator', { language: 'en-US' })
+    expect(withDefaults({ hints: { seen: ['holdToken', 3 as unknown as string] } }).hints).toEqual({ seen: ['holdToken'] })
+    expect(withDefaults({ hints: { seen: [] } }).hints).toEqual({ seen: [] })
+    expect(withDefaults({ hints: 'all' as unknown as { seen: string[] } })).not.toHaveProperty('hints')
+  })
 })

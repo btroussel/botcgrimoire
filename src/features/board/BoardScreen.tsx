@@ -21,7 +21,7 @@ import type { BoardPanels } from '../../ui/Panel'
 import { PanelVisibilityContext } from '../../ui/Panel'
 import { PageEnter, Screen } from '../../ui/Screen'
 import { usePhone } from '../../ui/breakpoint'
-import { hairline, palette, radius, seatMetrics, shadows, space, tokenSize, type } from '../../ui/theme'
+import { hairline, palette, radius, seatMetrics, shadows, space, tokenSize, touch, type } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
 import { Token } from '../../ui/Token'
 import { Velvet } from '../../ui/Velvet'
@@ -54,10 +54,13 @@ import { EndGame } from './EndGame'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { watchSpectators } from '../../store/spectators'
 import type { GameId } from '../../store'
-import { countInGame } from '../../store'
+import { countInGame, useStore } from '../../store'
 import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
+import { Tour } from '../../ui/Tour'
+import { useTour } from '../../ui/useTour'
+import { arrangeTour, boardTour, drawerTour } from '../../ui/tour'
 
 export interface BoardHistoryProps {
   readonly visible: boolean
@@ -83,6 +86,9 @@ const resultWidth = 560
 // middle before they go there rather than dock at the foot.
 const votePanelHeight = 200
 const noSeats: readonly SeatId[] = []
+// More's rows all fit a window this tall. A shorter one, a small phone on its side, drops Show the
+// tour again rather than make the rows the game needs scroll.
+const tourRowRoom = 8 * touch
 
 // Undo, the toolbar, the plaque and the bluffs hold the four corners of a live board. Replay has
 // no undo, so its corner keeps the ornament, and Exit replay stands where the toolbar was.
@@ -108,6 +114,7 @@ export const BoardScreen = (props: BoardScreenProps) => (
 const Board = ({ id, replay = false, openSetup = false, deal = false, panels, timer, History }: BoardScreenProps) => {
   const [historyOpen, setHistoryOpen] = useState(false)
   const b = useBoard(id, replay, historyOpen)
+  const store = useStore()
   // The town shared with other screens follows the game for as long as the board is open.
   const share = useTownShare(id as GameId)
   const shared = share.town !== undefined
@@ -356,6 +363,18 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const updateTurnSize = useCallback((size: Size) =>
     setTurnSize(previous => previous && previous.width === size.width && previous.height === size.height ? previous : size), [])
 
+  // The tour waits for a quiet board: a live game by day or before the first night, with every
+  // window, vote and drawer closed, and tokens on the seats. Arranging has its own step.
+  const dealt = b.view?.seats.some(seat => seat.character !== '') ?? false
+  const boardQuiet = live && !over && b.focused && dealt && (phase === 'setup' || phase === 'day') && !arranging && !phaseOpen
+    && referenceTab === null && !interaction.card && !hasCenterPanel && !choosingSeats && reminderTarget === undefined
+    && noteTarget === undefined && !bluffsOpen && !looseOpen && !historyOpen && !shareOpen && !endOpen && !confirmHome
+  const arrangeQuiet = arranging && live && !hasCenterPanel && chosenSeat === undefined && seatCount > 1
+  // A sheet of the reference out for the first time, at any phase, says it pulls wider.
+  const drawerQuiet = live && !over && b.focused && referenceTab !== null && !arranging && !interaction.card && !hasCenterPanel && !choosingSeats
+  const tour = useTour({ store, ...(arranging ? { quiet: arrangeQuiet, tour: arrangeTour }
+    : referenceTab !== null ? { quiet: drawerQuiet, tour: drawerTour } : { quiet: boardQuiet, tour: boardTour }) })
+
   // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
   // on screen and active, and release it once the game ends, enters replay or loses focus.
   useWakeLock(b.focused && !b.missing && !!b.board && !b.lookingBack && b.board.clock.phase !== 'over')
@@ -438,7 +457,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
     onHistory={openHistory} historyDisabled={!b.hasHistory} onEnd={openEnd} onHome={askHome}
-    onShareTown={live ? openShare : undefined} sharing={shared}
+    onShareTown={live ? openShare : undefined} sharing={shared} {...(window.height >= tourRowRoom ? { onTour: tour.again } : {})}
     over={over} onReveal={revealRest} revealed={unrevealed.length === 0 && !bluffsHidden}
     />
   // A finished game leaves nothing to resume, so its Home leaves without asking.
@@ -526,7 +545,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}
         </View>
-        <View onLayout={event => setClockHeight(event.nativeEvent.layout.height)} {...(actionsDocked ? aside : {})}
+        <View nativeID="tour-plaque" onLayout={event => setClockHeight(event.nativeEvent.layout.height)} {...(actionsDocked ? aside : {})}
           style={[styles.clockCorner, { right: insets.right + space.md, bottom: insets.bottom + space.md + (b.lookingBack ? replayBarHeight : 0) },
             actionsDocked ? styles.aside : null]}>
           <PhasePlaque t={t} windowOpen={phaseAction && (phaseOpen || choosingSeats)}
@@ -557,9 +576,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]}>
           {interaction.centerPanel}
         </View> : null}
-        {arranging && live && !hasCenterPanel && turnDocked && seatCount > 1 ? <ArrangeControls docked={{ height: statusHeight - space.xs }}
-          hint={chosenSeat !== undefined ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
-            : t('board.arrangeHint')}
+        {arranging && live && !hasCenterPanel && turnDocked && seatCount > 1 && chosenSeat !== undefined ? <ArrangeControls docked={{ height: statusHeight - space.xs }}
+          hint={t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}
@@ -623,6 +641,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           }}
           onCancel={() => setConfirmHome(false)}
         />
+        {live ? <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} /> : null}
         {interaction.card ? <BoardCard spec={interaction.card} bluffs={view.bluffs} onBluffs={() => openBluffs(true)} /> : null}
       </View>
     </PageEnter>

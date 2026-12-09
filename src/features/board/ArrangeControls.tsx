@@ -1,5 +1,5 @@
-// The arrangement's line: how to move a seat, or, while a seat is in hand after Move or Swap
-// characters, its name and what the next tap does. The turns, Back to the circle and Done are the toolbar's, in its
+// The arrangement's line, while a seat is in hand after Move or Swap characters: it names the seat
+// and says what the next tap does. The turns, Back to the circle and Done are the toolbar's, in its
 // corner. The ring holds the line in its middle; a laid-out room may leave no clear middle, and
 // then the board docks it at its foot.
 import type { StyleProp, ViewStyle } from 'react-native'

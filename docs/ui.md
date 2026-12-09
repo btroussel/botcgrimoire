@@ -263,9 +263,9 @@ all stand in the toolbar's corner, where Show a card and More stand otherwise, s
 and nothing of theirs sits on the ring: the two turns, Back to the circle while a seat is laid out,
 and after a rule Done, a check filled in brass, the one way out. Done once sat between the turns
 in the ring's middle, drawn like them, and read as one more tool; a capsule there also went to the
-foot whenever a laid-out room had no clear middle. A short line in the ring's middle says how to
-move a seat, or names the seat in hand and says what the next tap does, narrow enough that it
-never reaches a name.
+foot whenever a laid-out room had no clear middle. While a seat is in hand, a short line in the
+ring's middle names it and says what the next tap does, narrow enough that it never reaches a
+name. With nothing in hand there is no line: the tour's cards say how, once.
 
 Let go over the velvet, a seat stays there. Until the finger has come a third of a token from
 where it pressed, letting go puts the seat back whatever it is over, since on touch it rides above
@@ -405,6 +405,30 @@ On the Storyteller's finished board a token still to be shown to the table wears
 brass ring, the one that marks a seat to tap during a pick, and so does each saved bluff still
 hidden; neither is greyed: the grimoire
 reads the same whether or not anyone is watching.
+
+## The tour
+
+Some of the board's controls have no visible sign: a long press on a token, a reminder that drags,
+paper tabs that pull, the plaque that is also the phase control, the bluffs that a tap chooses and
+a long press shows, the eye. A short tour points at
+them on a live board at a quiet moment, by day or before the first night, with every window, vote
+and drawer closed and tokens on the seats, so it never lands on a tap in progress or over the
+night's reading. The board darkens by half around one lit control and a sheet of paper beside it
+names the gesture in a title and one line. The words follow the pointer: a mouse has hover and no
+long press.
+
+Each step is shown once on a device, so a card has nothing to turn off: Got it is the end of it. A
+tour of several steps counts them in the title's corner, and Skip shares the foot with Next. More holds Show the tour again, which plays the
+board's steps again; a window too short for all of More's
+rows, a small phone on its side, leaves it out rather than scroll the menu. Arranging the seats has two steps of its own
+as the arrangement opens, the tap for a seat's menu and the drag onto the velvet, and they are all
+the help that screen gives. The reference has one the first time a sheet is out, since it opens
+narrow and pulls wider. The new game's sheet has one too, the long press that puts one more copy of a
+character in the bag, since a tap there only chooses. A player's screen following a town has its own tour of their
+grimoire: a tap on a token notes a guess, the long press, the drag, the tabs and the eye. A step
+the board and a player's screen share is shown once on a device, whichever came first. A step added later is shown alone, with a New seal for someone
+whose first game on the device is older than the gesture, so an update shows only what changed.
+A browser driven by a script never sees the tour.
 
 ## History
 

@@ -34,6 +34,7 @@ export { mintCharacterId } from './homebrew'
 export type { GameId, SavedGame } from './saved'
 export { boardOf, canUndo, inLocale } from './session'
 export { browserName, isInstalled, shortVersion, watchBuildVersion } from './device'
+export type { Hints } from './settings'
 export { usageOn } from './settings'
 export { countInGame, countUse, townJoined } from './usage'
 

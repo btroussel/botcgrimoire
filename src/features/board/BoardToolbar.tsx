@@ -8,7 +8,7 @@ import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 
 export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
-  onLoose, looseDisabled, onHistory, historyDisabled, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome, arrange }: {
+  onLoose, looseDisabled, onHistory, historyDisabled, onTour, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome, arrange }: {
   readonly t: Translate
   readonly arranging: boolean
   // While the seats are arranged their controls take the corner: the turns, Back to the circle
@@ -25,6 +25,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   readonly looseDisabled: boolean
   readonly onHistory: () => void
   readonly historyDisabled: boolean // nothing is recorded yet
+  readonly onTour?: () => void // shows the board's tour again
   readonly onShareTown?: (() => void) | undefined // opens the window that puts the town on other screens
   readonly sharing?: boolean // the town is shared now
   readonly over?: boolean // a finished game: More alone, holding only what the table is shown
@@ -55,7 +56,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
       {arrange.onTurn || arrange.onBackToCircle ? <View style={styles.rule} /> : null}
       <EdgeButton icon="check" label={t('common.done')} onPress={arrange.onDone} brass />
     </View> : <View style={styles.edge}>
-      {over ? null : <EdgeButton icon="show" label={t('board.show')} onPress={onShow} />}
+      {over ? null : <div data-tour="show"><EdgeButton icon="show" label={t('board.show')} onPress={onShow} /></div>}
       <div ref={trigger}>
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>
@@ -69,6 +70,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         {item({ icon: 'addSeat', label: t('board.arrangeSeats'), action: onArrange, disabled: arrangeDisabled, armed: arranging })}
         {item({ icon: 'add', label: t('board.looseTitle'), action: onLoose, disabled: looseDisabled })}
         {item({ icon: 'history', label: t('common.history'), action: onHistory, disabled: historyDisabled })}
+        {onTour ? item({ icon: 'info', label: t('board.tourAgain'), action: onTour }) : null}
         {/* Opened once a game, so it stays out of the edge. */}
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}
         {/* Leaving the game sits apart from the tools for the board. */}

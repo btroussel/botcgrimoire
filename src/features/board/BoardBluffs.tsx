@@ -65,7 +65,7 @@ export const BluffTray = ({ bluffs, boardWidth, clockWidth, titled, t, name, onP
   const bluffContentWidth = boardWidth - clockWidth - 2 * space.md - space.sm - 2 - 2 * space.xs
   const bluffSize = Math.max(touch, Math.min(60, bluffContentWidth / bluffCount))
   return (
-          <View style={[styles.bluffs, { width: bluffCount * bluffSize + 2 * space.xs + 2 }]} accessibilityLabel={t('board.bluffsTitle')} role="region">
+          <View nativeID="tour-bluffs" style={[styles.bluffs, { width: bluffCount * bluffSize + 2 * space.xs + 2 }]} accessibilityLabel={t('board.bluffsTitle')} role="region">
             {/* Three empty wells say nothing on their own; the region's name already reads it out.
                 The title fits the slack the portrait status band already has over the tray. */}
             {titled ? <Text aria-hidden numberOfLines={1} style={[type.text.label, styles.title]}>{t('board.bluffsTitle')}</Text> : null}

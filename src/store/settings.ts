@@ -6,7 +6,21 @@ export interface Settings {
   readonly locale: Locale
   readonly boardColour: BoardColour
   readonly usage?: boolean // send the anonymous usage counts; unset follows the browser (usageOn)
+  readonly hints?: Hints // the board's tour, once the person has seen a step of it
 }
+
+// The tour's steps the person has been shown, by name, and whether they asked for no more.
+export interface Hints {
+  readonly seen: readonly string[]
+}
+
+const hintsOf = (raw: unknown): Hints | undefined => {
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const { seen } = raw as { readonly seen?: unknown }
+  if (!Array.isArray(seen)) return undefined
+  return { seen: seen.filter((step): step is string => typeof step === 'string') }
+}
+const withHints = (hints: Hints | undefined): { readonly hints?: Hints } => hints ? { hints } : {}
 
 // The usage counts are on unless the person said otherwise, here or in their browser: Global
 // Privacy Control or Do Not Track turns the default off, and a choice made in Settings wins.
@@ -52,4 +66,6 @@ export const withDefaults = (partial: Partial<Settings> | undefined, page?: Loca
   boardColour: boardColours.find((colour) => colour === partial?.boardColour) ?? 'burgundy',
   // Only a choice the person made is kept, so the browser's signal still decides until then.
   ...(typeof partial?.usage === 'boolean' ? { usage: partial.usage } : {}),
+  // A record of an unexpected shape reads as none, so the tour plays again rather than breaks.
+  ...withHints(hintsOf(partial?.hints)),
 })

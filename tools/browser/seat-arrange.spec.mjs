@@ -158,7 +158,8 @@ test('a tap opens the seat\'s menu, whose Move picks it up for the next tap to s
   const start = await names()
   const move = page.getByRole('button', { name: 'Move the seat', exact: true })
 
-  await expect(page.getByText('Drag a seat anywhere to move it, or tap it for its menu.', { exact: true })).toBeVisible()
+  // The arrangement carries no line saying how: the tour's cards say it once.
+  await expect(page.getByText(/ goes\.$/)).toHaveCount(0)
   await token(1).click()
   await move.click()
   await expect(token(1)).toHaveAttribute('aria-pressed', 'true')

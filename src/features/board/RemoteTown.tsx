@@ -261,7 +261,8 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   </View>
   return <LocalGrimoireContext.Provider value={local}>
     <View style={styles.root}>
-      <TownBoard view={view} t={t} lit={lit} grimoire={ring} clock={clock} toolbar={toolbar} reference={reference} {...(timer ? { timer } : {})} />
+      <TownBoard view={view} t={t} lit={lit} grimoire={ring} clock={clock} toolbar={toolbar} reference={reference} {...(timer ? { timer } : {})}
+        tourReady={!!local && town.seated && town.status === 'open' && !choosing && reminderTarget === undefined && noteTarget === undefined} />
       {town.status !== 'open' ? <View pointerEvents="none" style={[styles.banner, { top: insets.top + space.sm }]}>
         <Text role="status" aria-live="polite" style={[type.text.small, { color: palette.text }]}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
       </View> : null}
@@ -280,7 +281,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
 // town's corner, inside the board that holds the card. Showing sends nothing.
 const ShowButton = ({ label }: { readonly label: string }) => {
   const { showCard } = useBoardInteraction()
-  return <EdgeButton icon="show" label={label} onPress={() => { countUse('town.showCard'); showCard({ words: '', characters: [] }) }} />
+  return <div data-tour="show"><EdgeButton icon="show" label={label} onPress={() => { countUse('town.showCard'); showCard({ words: '', characters: [] }) }} /></div>
 }
 
 // A clock in a view is a reading at the moment it was made: one still running starts from then.
