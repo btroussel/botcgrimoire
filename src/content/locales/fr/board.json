@@ -74,6 +74,8 @@
   "arrangeChosen": "Touchez là où va {name}.",
   "arrangeTrading": "Touchez la place qui échange son rôle avec {name}.",
   "backToCircle": "Revenir au cercle",
+  "tokenSize": "Taille des jetons",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Échanger avec {name}",
   "swapCharactersWith": "Échanger les rôles avec {name}",
   "moveSeatTo": "Déplacer {name} en position {n}",

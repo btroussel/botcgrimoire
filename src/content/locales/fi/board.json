@@ -74,6 +74,8 @@
   "arrangeChosen": "Napauta, minne {name} menee.",
   "arrangeTrading": "Napauta paikkaa, jonka kanssa {name} vaihtaa hahmon.",
   "backToCircle": "Takaisin ympyrään",
+  "tokenSize": "Merkkien koko",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Vaihda paikkaa: {name}",
   "swapCharactersWith": "Vaihda hahmot: {name}",
   "moveSeatTo": "Siirrä {name} kohtaan {n}",

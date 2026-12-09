@@ -281,3 +281,51 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('button', { name: 'Back to the circle', exact: true })).toHaveCount(0)
   })
 })
+
+test('the token size slider shrinks every seat, and the board keeps that size after Done and a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { seats, token } = await openBoard(page, 6)
+  const width = async () => (await token(0).boundingBox()).width
+  await settled(page)
+  const fitted = await width()
+  expect(fitted).toBeGreaterThan(100)
+  const slider = page.getByRole('slider', { name: 'Token size' })
+  expect(Math.abs(Number(await slider.getAttribute('max')) - fitted)).toBeLessThanOrEqual(1)
+  await slider.fill('80')
+  await slider.blur()
+  await expect.poll(width).toBeCloseTo(80, 0)
+  for (let i = 1; i < 6; i++) expect((await token(i).boundingBox()).width).toBeCloseTo(80, 0)
+
+  // A click on the panel is the arrangement's own, so it stays open.
+  await page.getByRole('heading', { name: 'Token size' }).or(page.getByText('Token size', { exact: true })).first().click()
+  await expect(slider).toBeVisible()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(slider).toHaveCount(0)
+  expect(await width()).toBeCloseTo(80, 0)
+  await reload(page)
+  await expect(seats).toHaveCount(6)
+  await expect.poll(width).toBeCloseTo(80, 0)
+
+  // The far right forgets the choice: the board picks its own size again.
+  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page.getByRole('button', { name: 'Arrange the seats', exact: true }).click()
+  const reset = page.getByRole('button', { name: 'Auto', exact: true })
+  await expect(reset).toBeEnabled()
+  await slider.fill(await slider.getAttribute('max'))
+  await slider.blur()
+  await expect.poll(width).toBeGreaterThan(100)
+  await expect(reset).toBeDisabled()
+
+  // Auto does the same in one tap.
+  await slider.fill('80')
+  await slider.blur()
+  await expect.poll(width).toBeCloseTo(80, 0)
+  await reset.click()
+  await expect.poll(width).toBeGreaterThan(100)
+  await expect(reset).toBeDisabled()
+
+  // On its side the board has seats along its foot, so the slider joins the turns in the corner.
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.locator('#arrange-tools').getByRole('slider', { name: 'Token size' })).toBeVisible()
+  await expect(page.locator('#token-size')).toHaveCount(0)
+})

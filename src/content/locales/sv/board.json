@@ -74,6 +74,8 @@
   "arrangeChosen": "Tryck där {name} ska sitta.",
   "arrangeTrading": "Tryck på platsen som byter roll med {name}.",
   "backToCircle": "Tillbaka till cirkeln",
+  "tokenSize": "Brickornas storlek",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Byt med {name}",
   "swapCharactersWith": "Byt roller med {name}",
   "moveSeatTo": "Flytta {name} till position {n}",

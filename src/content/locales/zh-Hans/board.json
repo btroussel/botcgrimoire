@@ -74,6 +74,8 @@
   "arrangeChosen": "点按 {name} 要去的位置。",
   "arrangeTrading": "点按要与 {name} 交换角色的座位。",
   "backToCircle": "返回座位圈",
+  "tokenSize": "标记大小",
+  "tokenSizeAuto": "自动",
   "swapWith": "与 {name} 交换",
   "swapCharactersWith": "与 {name} 交换角色",
   "moveSeatTo": "将 {name} 移到第 {n} 个位置",

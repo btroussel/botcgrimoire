@@ -74,6 +74,8 @@
   "arrangeChosen": "Toqueu on va {name}.",
   "arrangeTrading": "Toqueu el seient que intercanvia el personatge amb {name}.",
   "backToCircle": "Torna al cercle",
+  "tokenSize": "Mida de les fitxes",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Intercanvia amb {name}",
   "swapCharactersWith": "Intercanvia els personatges amb {name}",
   "moveSeatTo": "Mou {name} a la posició {n}",

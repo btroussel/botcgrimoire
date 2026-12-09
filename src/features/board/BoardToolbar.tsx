@@ -1,4 +1,5 @@
 import { memo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import type { Translate } from '../../content'
 import { EdgeButton } from '../../ui/EdgeButton'
@@ -17,6 +18,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
     readonly onTurn: ((direction: 'clockwise' | 'counterclockwise') => void) | undefined
     readonly onBackToCircle: (() => void) | undefined
     readonly onDone: () => void
+    readonly size?: ReactNode // the token size, on a board on its side, whose foot holds seats
   }
   readonly arrangeDisabled: boolean
   readonly onShow: () => void
@@ -52,7 +54,11 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         <EdgeButton icon="turnRight" label={t('board.turnClockwise')} onPress={() => arrange.onTurn?.('clockwise')} />
       </> : null}
       {arrange.onBackToCircle ? <EdgeButton icon="circle" label={t('board.backToCircle')} onPress={arrange.onBackToCircle} /> : null}
-      {arrange.onTurn || arrange.onBackToCircle ? <View style={styles.rule} /> : null}
+      {arrange.size ? <>
+        {arrange.onTurn || arrange.onBackToCircle ? <View style={styles.rule} /> : null}
+        {arrange.size}
+      </> : null}
+      {arrange.onTurn || arrange.onBackToCircle || arrange.size ? <View style={styles.rule} /> : null}
       <EdgeButton icon="check" label={t('common.done')} onPress={arrange.onDone} brass />
     </View> : <View style={styles.edge}>
       {over ? null : <EdgeButton icon="show" label={t('board.show')} onPress={onShow} />}

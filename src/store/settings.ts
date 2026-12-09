@@ -6,7 +6,15 @@ export interface Settings {
   readonly locale: Locale
   readonly boardColour: BoardColour
   readonly usage?: boolean // send the anonymous usage counts; unset follows the browser (usageOn)
+  // The largest seat token the person wants on the board, in points; unset, as large as fits.
+  // Undefined in a patch puts it back to that.
+  readonly tokenSize?: number | undefined
 }
+
+// A size the board can draw: a whole number of points, never zero. The board keeps it within its
+// own smallest and largest token.
+const tokenSizeOf = (raw: unknown): { readonly tokenSize?: number } =>
+  typeof raw === 'number' && Number.isFinite(raw) && raw >= 1 ? { tokenSize: Math.round(raw) } : {}
 
 // The usage counts are on unless the person said otherwise, here or in their browser: Global
 // Privacy Control or Do Not Track turns the default off, and a choice made in Settings wins.
@@ -52,4 +60,5 @@ export const withDefaults = (partial: Partial<Settings> | undefined, page?: Loca
   boardColour: boardColours.find((colour) => colour === partial?.boardColour) ?? 'burgundy',
   // Only a choice the person made is kept, so the browser's signal still decides until then.
   ...(typeof partial?.usage === 'boolean' ? { usage: partial.usage } : {}),
+  ...tokenSizeOf(partial?.tokenSize),
 })

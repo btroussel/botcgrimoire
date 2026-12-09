@@ -69,3 +69,17 @@ test('replay rings its seats around Exit replay, the bluffs and the plaque', () 
   // A full table on a small phone still needs more height than replay leaves, so its ring scrolls.
   expect(boardGeometry(board({ live: false, reserved: 0, toolbar: exit, bluffs, seats: 20, height: 844 - 76 })).fitted).toBe(false)
 })
+
+test('a token size the person chose caps the seats, and a larger one changes nothing', () => {
+  const fitted = boardGeometry(board({ seats: 6 }))
+  const capped = boardGeometry(board({ seats: 6, tokenCap: 88 }))
+  expect(fitted.ring.size).toBeGreaterThan(88)
+  expect(capped.ring.size).toBe(88)
+  // Smaller tokens spread to the band's edges rather than gather in the middle.
+  const spread = (g: typeof fitted) => Math.max(...g.ring.positions.map(at => at.y)) - Math.min(...g.ring.positions.map(at => at.y))
+  expect(spread(capped)).toBeGreaterThan(spread(fitted))
+  expect(boardGeometry(board({ seats: 6, tokenCap: 400 })).ring.size).toBe(fitted.ring.size)
+  // A crowded board already below the cap keeps its own size.
+  const crowded = boardGeometry(board({ seats: 20 }))
+  expect(boardGeometry(board({ seats: 20, tokenCap: crowded.ring.size + 10 })).ring.size).toBe(crowded.ring.size)
+})

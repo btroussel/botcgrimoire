@@ -34,10 +34,11 @@ export interface BoardMeasures {
   readonly clockHeight: number
   readonly seats: number
   readonly strip: number // loose characters and Storyteller grants
+  readonly tokenCap?: number // the largest token the person allows; unset, the largest that fits
   readonly foot?: boolean // a board on its side keeps its status band whole, for actions docked over it
 }
 
-export const boardGeometry = ({ width, height, landscape, live, reserved, toolbar, bluffs, clockHeight, seats, strip, foot = false }: BoardMeasures) => {
+export const boardGeometry = ({ width, height, landscape, live, reserved, toolbar, bluffs, clockHeight, seats, strip, foot = false, tokenCap = seatMetrics.maximum }: BoardMeasures) => {
   // The foot is two corners, the bluffs and the plaque, with seats between them, on a board on its
   // side and in replay, where no vote docks over it.
   const sideways = (landscape || !live) && !foot
@@ -66,10 +67,10 @@ export const boardGeometry = ({ width, height, landscape, live, reserved, toolba
     ] : [],
   }
   // Replay lays its ring out as live play does, so a seat seen live is seen in replay too.
-  const aroundControls = fitRingAroundControls({ width: columnWidth, height: height - (sideways ? 0 : statusHeight) }, seats, seatMetrics, controls)
+  const aroundControls = fitRingAroundControls({ width: columnWidth, height: height - (sideways ? 0 : statusHeight) }, seats, seatMetrics, controls, tokenCap)
   const band = aroundControls?.band ?? { width: columnWidth,
     height: Math.max(0, height - toolbarHeight - statusHeight - utilitiesHeight) }
-  const ring = aroundControls?.geometry ?? fitRing(band, seats, seatMetrics)
+  const ring = aroundControls?.geometry ?? fitRing(band, seats, seatMetrics, tokenCap)
   return {
     columnWidth,
     statusHeight,

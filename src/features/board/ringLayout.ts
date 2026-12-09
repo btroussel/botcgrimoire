@@ -121,12 +121,13 @@ export interface BoardControlBounds extends Size {
 }
 
 // Corner controls need clearance only where a seat actually reaches them. Grow the
-// affected margin until the whole ring fits, instead of reserving full-width strips.
+// affected margin until the whole ring fits, instead of reserving full-width strips. `cap` is the
+// largest token the person allows, which the ring never passes even where a larger one fits.
 export const fitRingAroundControls = (viewport: Size, count: number, metrics: SeatMetrics,
-  controls: { readonly top: readonly BoardControlBounds[]; readonly bottom: readonly BoardControlBounds[] }) => {
+  controls: { readonly top: readonly BoardControlBounds[]; readonly bottom: readonly BoardControlBounds[] }, cap = metrics.maximum) => {
   const topLimit = Math.max(0, ...controls.top.map(control => control.top + control.height + metrics.gap))
   const bottomLimit = Math.max(0, ...controls.bottom.map(control => viewport.height - control.top + metrics.gap))
-  let maxSize = metrics.maximum
+  let maxSize = Math.min(metrics.maximum, cap)
   for (let top = 0, bottom = 0; top <= topLimit + 4 && bottom <= bottomLimit + 4;) {
     const band = { width: viewport.width, height: Math.max(0, viewport.height - top - bottom) }
     const geometry = fitRing(band, count, metrics, maxSize)

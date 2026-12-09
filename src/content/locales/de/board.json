@@ -74,6 +74,8 @@
   "arrangeChosen": "Tippe, wohin {name} soll.",
   "arrangeTrading": "Tippe auf den Sitz, der mit {name} die Charaktere tauscht.",
   "backToCircle": "Zurück in den Kreis",
+  "tokenSize": "Größe der Plättchen",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Mit {name} tauschen",
   "swapCharactersWith": "Charaktere mit {name} tauschen",
   "moveSeatTo": "{name} an Position {n} setzen",

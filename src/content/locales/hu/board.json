@@ -74,6 +74,8 @@
   "arrangeChosen": "Koppints oda, ahová {name} kerül.",
   "arrangeTrading": "Koppints arra a helyre, amelyik karaktert cserél vele: {name}.",
   "backToCircle": "Vissza a körbe",
+  "tokenSize": "Jelölők mérete",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Csere vele: {name}",
   "swapCharactersWith": "Karakterek cseréje vele: {name}",
   "moveSeatTo": "{name} áthelyezése: {n}. pozíció",

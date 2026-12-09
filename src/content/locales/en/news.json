@@ -1,4 +1,5 @@
 {
+  "2026-12-09.new.tokenSize": "Arrange the seats now has a Token size slider at the bottom: make the tokens smaller to leave more room on the board.",
   "2026-12-08.new.arrangeMenu": "Arrange the seats: a tap on a seat opens its menu, to swap characters with another player, rename the seat or remove it.",
   "2026-12-08.new.usageCounts": "The app now sends anonymous usage counts to help improve it, never names, notes or anything typed. A switch in Settings turns it off.",
   "2026-12-06.new.shareTown": "Share the town: players follow the game on their own phone from a code or a QR code. Each player takes one seat and sees only their own token.",

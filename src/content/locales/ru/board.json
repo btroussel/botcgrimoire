@@ -74,6 +74,8 @@
   "arrangeChosen": "Нажмите, где будет сидеть {name}.",
   "arrangeTrading": "Нажмите место, которое поменяется ролью с игроком {name}.",
   "backToCircle": "Назад к кругу",
+  "tokenSize": "Размер жетонов",
+  "tokenSizeAuto": "Авто",
   "swapWith": "Поменять местами с игроком {name}",
   "swapCharactersWith": "Поменяться ролями с игроком {name}",
   "moveSeatTo": "Переместить игрока {name} на позицию {n}",

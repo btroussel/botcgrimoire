@@ -74,6 +74,8 @@
   "arrangeChosen": "Tap where {name} goes.",
   "arrangeTrading": "Tap the seat that swaps characters with {name}.",
   "backToCircle": "Back to the circle",
+  "tokenSize": "Token size",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Swap with {name}",
   "swapCharactersWith": "Swap characters with {name}",
   "moveSeatTo": "Move {name} to position {n}",

@@ -74,6 +74,8 @@
   "arrangeChosen": "แตะตำแหน่งที่จะวาง {name}",
   "arrangeTrading": "แตะที่นั่งที่จะสลับตัวละครกับ {name}",
   "backToCircle": "กลับไปที่วง",
+  "tokenSize": "ขนาดโทเคน",
+  "tokenSizeAuto": "อัตโนมัติ",
   "swapWith": "สลับกับ {name}",
   "swapCharactersWith": "สลับตัวละครกับ {name}",
   "moveSeatTo": "ย้าย {name} ไปตำแหน่ง {n}",

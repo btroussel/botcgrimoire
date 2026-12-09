@@ -102,4 +102,13 @@ describe('usage counts', () => {
     expect('usage' in withDefaults({ usage: 'yes' as unknown as boolean })).toBe(false)
     expect('usage' in withDefaults(undefined)).toBe(false)
   })
+
+  it('keeps a token size only as a whole number of points', () => {
+    vi.stubGlobal('navigator', { language: 'en-US' })
+    expect(withDefaults({ tokenSize: 88.4 }).tokenSize).toBe(88)
+    expect(withDefaults({ tokenSize: undefined })).not.toHaveProperty('tokenSize')
+    expect(withDefaults({ tokenSize: 0 })).not.toHaveProperty('tokenSize')
+    expect(withDefaults({ tokenSize: Number.NaN })).not.toHaveProperty('tokenSize')
+    expect(withDefaults({ tokenSize: '88' as unknown as number })).not.toHaveProperty('tokenSize')
+  })
 })

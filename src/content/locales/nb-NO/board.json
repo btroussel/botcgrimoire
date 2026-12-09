@@ -74,6 +74,8 @@
   "arrangeChosen": "Trykk der {name} skal sitte.",
   "arrangeTrading": "Trykk på setet som bytter rolle med {name}.",
   "backToCircle": "Tilbake til sirkelen",
+  "tokenSize": "Størrelse på brikkene",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Bytt med {name}",
   "swapCharactersWith": "Bytt roller med {name}",
   "moveSeatTo": "Flytt {name} til plass {n}",

@@ -41,6 +41,7 @@ import { ReferenceDrawer } from './ReferenceRail'
 import type { ReferenceTab } from './ReferenceRail'
 import { boardGeometry, centrePanelWidth, tokenStripHeight, toolbarHeight } from './boardGeometry'
 import { ArrangeControls, hintRoom } from './ArrangeControls'
+import { TokenSize, TokenSizeSlider, tokenSizeFloor } from './TokenSize'
 import { centreSpot, isFree, layoutPositions, toPlace } from './freeLayout'
 import type { Point } from './freeLayout'
 import { centreBoxes } from './ringLayout'
@@ -54,7 +55,7 @@ import { EndGame } from './EndGame'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { watchSpectators } from '../../store/spectators'
 import type { GameId } from '../../store'
-import { countInGame } from '../../store'
+import { countInGame, useStore } from '../../store'
 import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
@@ -238,7 +239,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     const cancelOutside = (event: MouseEvent) => {
       // Keep the controls mounted until their press has recorded its edit, and the arrangement
       // open behind a seat's menu or the question its Remove asks.
-      if (event.target instanceof Element && event.target.closest('[id^="seat-insertion-"], #ring-turn, #arrange-tools, [data-seat-context-target], [data-seat-menu], [aria-modal="true"], [role="dialog"], [role="alertdialog"]')) return
+      if (event.target instanceof Element && event.target.closest('[id^="seat-insertion-"], #ring-turn, #arrange-tools, #token-size, [data-seat-context-target], [data-seat-menu], [aria-modal="true"], [role="dialog"], [role="alertdialog"]')) return
       if (!menuOpen()) stop()
     }
     // A dragged seat hears Escape first and goes back where it was.
@@ -259,10 +260,17 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const live = !b.lookingBack
   const seatCount = b.view?.seats.length ?? 0
   const stripCount = b.view ? b.view.loose.length + b.view.grants.length : 0
-  const measures = useMemo(() => ({ width: availableWidth, height: availableHeight, landscape, live,
+  // The tokens' size the person chose, or the one the slider holds while it moves.
+  const { settings, setSettings } = useStore()
+  const [sizeDraft, setSizeDraft] = useState<number>()
+  const tokenCap = Math.max(tokenSizeFloor, sizeDraft ?? settings.tokenSize ?? seatMetrics.maximum)
+  const fitted = useMemo(() => ({ width: availableWidth, height: availableHeight, landscape, live,
     reserved: live ? reservedWidth : 0, toolbar: live ? toolbarSize : exitSize, bluffs: bluffsSize, clockHeight, seats: seatCount, strip: stripCount }),
   [availableWidth, availableHeight, landscape, live, reservedWidth, toolbarSize, exitSize, bluffsSize, clockHeight, seatCount, stripCount])
+  const measures = useMemo(() => ({ ...fitted, tokenCap }), [fitted, tokenCap])
   const opened = useMemo(() => boardGeometry(measures), [measures])
+  // The token size's slider ends at the largest token that fits.
+  const largestToken = useMemo(() => arranging ? boardGeometry(fitted).ring.size : seatMetrics.maximum, [arranging, fitted])
   // Where the seats are drawn: laid out as the room, or on the circle. Keep the same array
   // reference across edits that do not move any seat so ring layout memos stay warm.
   const placesKey = b.view?.seats.map(seat => (seat.place ? `${seat.place.x},${seat.place.y}` : '')).join(';') ?? ''
@@ -383,6 +391,22 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // game whatever the table's size, and its status band is tall enough that no seat is covered.
   const panelDocked = !!interaction.centerPanel && ((phone && !landscape) || (free ? panelAt === undefined : geometry.panelDocks))
   const dockWidth = Math.min(440, availableWidth - 2 * space.sm)
+  // While arranging, the token size takes the foot of an upright board, in thumb reach. The bluffs
+  // and the plaque step aside, as arranging needs neither, so the compact panel has the foot to
+  // itself. A board on its side has seats along its foot, so its slider joins the turns in the
+  // toolbar's corner instead.
+  const sizeDocked = arranging && live && !hasCenterPanel && !landscape
+  const footAside = actionsDocked || sizeDocked
+  // The tokens follow the thumb, and letting go keeps the size for the device.
+  const sizeSlider = (width?: number) => <TokenSizeSlider label={t('board.tokenSize')} resetLabel={t('board.tokenSizeAuto')}
+    chosen={(sizeDraft ?? settings.tokenSize ?? Infinity) < Math.floor(largestToken)} value={ring.size} largest={largestToken}
+    onChange={setSizeDraft} onCommit={size => {
+      setSizeDraft(undefined)
+      if (size !== settings.tokenSize) setSettings({ tokenSize: size })
+    }} {...(width !== undefined ? { width, titled: true } : {})} />
+  const arrangeLine = chosenSeat !== undefined
+    ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
+    : t('board.arrangeHint')
 
   const grantLabel = (from: string | undefined) => from ?? t('board.storyteller')
   const grantA11y = (characterId: string, from: string | undefined) =>
@@ -433,7 +457,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
-    {...(arranging ? { arrange: { onTurn: seatCount > 1 ? turnSeats : undefined, onBackToCircle: free ? backToCircle : undefined, onDone: stopArranging } } : {})}
+    {...(arranging ? { arrange: { onTurn: seatCount > 1 ? turnSeats : undefined, onBackToCircle: free ? backToCircle : undefined, onDone: stopArranging,
+      ...(landscape && live && !hasCenterPanel ? { size: sizeSlider(200) } : {}) } } : {})}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
@@ -505,7 +530,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           <View onLayout={event => {
             const { width, height } = event.nativeEvent.layout
             setBluffsSize(sameSize({ width, height }))
-          }} {...(actionsDocked ? aside : {})} style={actionsDocked ? styles.aside : null}>
+          }} {...(footAside ? aside : {})} style={footAside ? styles.aside : null}>
             {/* A small game deals no bluffs, but ones already saved stay where they can be seen. */}
             {evilLearnsTeam(board) || view.bluffs.length > 0
               ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={openBluffsFromTray}
@@ -526,9 +551,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}
         </View>
-        <View onLayout={event => setClockHeight(event.nativeEvent.layout.height)} {...(actionsDocked ? aside : {})}
+        <View onLayout={event => setClockHeight(event.nativeEvent.layout.height)} {...(footAside ? aside : {})}
           style={[styles.clockCorner, { right: insets.right + space.md, bottom: insets.bottom + space.md + (b.lookingBack ? replayBarHeight : 0) },
-            actionsDocked ? styles.aside : null]}>
+            footAside ? styles.aside : null]}>
           <PhasePlaque t={t} windowOpen={phaseAction && (phaseOpen || choosingSeats)}
             clock={{ width: clockWidth,
               // A result on the velvet says the game is over; an older ending without one needs saying here.
@@ -557,9 +582,12 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]}>
           {interaction.centerPanel}
         </View> : null}
-        {arranging && live && !hasCenterPanel && turnDocked && seatCount > 1 ? <ArrangeControls docked={{ height: statusHeight - space.xs }}
-          hint={chosenSeat !== undefined ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
-            : t('board.arrangeHint')}
+        {/* The arrangement's line docks with it when the middle has no room for that line. */}
+        {sizeDocked ? <TokenSize label={t('board.tokenSize')} slider={sizeSlider()}
+          {...(turnDocked && seatCount > 1 ? { hint: arrangeLine } : {})}
+          style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
+        {arranging && live && !hasCenterPanel && landscape && turnDocked && seatCount > 1
+          ? <ArrangeControls docked={{ height: statusHeight - space.xs }} hint={arrangeLine}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}

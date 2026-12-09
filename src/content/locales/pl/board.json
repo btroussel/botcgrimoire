@@ -74,6 +74,8 @@
   "arrangeChosen": "Dotknij miejsca docelowego: {name}.",
   "arrangeTrading": "Dotknij miejsca, które zamieni się postacią z: {name}.",
   "backToCircle": "Wróć do koła",
+  "tokenSize": "Rozmiar żetonów",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Zamień z: {name}",
   "swapCharactersWith": "Zamień postacie z: {name}",
   "moveSeatTo": "Przesuń na pozycję {n}: {name}",

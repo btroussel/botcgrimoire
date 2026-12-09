@@ -74,6 +74,8 @@
   "arrangeChosen": "Toca dónde va {name}.",
   "arrangeTrading": "Toca el asiento que intercambia el rol con {name}.",
   "backToCircle": "Volver al círculo",
+  "tokenSize": "Tamaño de las fichas",
+  "tokenSizeAuto": "Auto",
   "swapWith": "Intercambiar con {name}",
   "swapCharactersWith": "Intercambiar roles con {name}",
   "moveSeatTo": "Mover a {name} a la posición {n}",

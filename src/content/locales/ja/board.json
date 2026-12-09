@@ -74,6 +74,8 @@
   "arrangeChosen": "{name}の移動先をタップしてください。",
   "arrangeTrading": "{name}とキャラクターを入れ替える席をタップしてください。",
   "backToCircle": "輪に戻る",
+  "tokenSize": "トークンの大きさ",
+  "tokenSizeAuto": "自動",
   "swapWith": "{name}と入れ替える",
   "swapCharactersWith": "{name}とキャラクターを入れ替える",
   "moveSeatTo": "{name}を{n}番目に移動",
