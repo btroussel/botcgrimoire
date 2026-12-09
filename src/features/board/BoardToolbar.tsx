@@ -8,9 +8,16 @@ import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 
 export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
-  onLoose, looseDisabled, onHistory, historyDisabled, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome }: {
+  onLoose, looseDisabled, onHistory, historyDisabled, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome, arrange }: {
   readonly t: Translate
   readonly arranging: boolean
+  // While the seats are arranged their controls take the corner: the turns, Back to the circle
+  // once a seat is laid out, and Done in brass, the one way out. Nothing sits on the ring.
+  readonly arrange?: {
+    readonly onTurn: ((direction: 'clockwise' | 'counterclockwise') => void) | undefined
+    readonly onBackToCircle: (() => void) | undefined
+    readonly onDone: () => void
+  }
   readonly arrangeDisabled: boolean
   readonly onShow: () => void
   readonly onArrange: () => void
@@ -39,12 +46,20 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
     icon: IconName; label: string; action: () => void; disabled?: boolean; armed?: boolean }) =>
     <MenuItem icon={icon} label={label} onPress={() => choose(action)} disabled={disabled} armed={armed} />
   return <>
-    <View style={styles.edge}>
+    {arranging && arrange ? <View nativeID="arrange-tools" style={styles.edge}>
+      {arrange.onTurn ? <>
+        <EdgeButton icon="turnLeft" label={t('board.turnCounterclockwise')} onPress={() => arrange.onTurn?.('counterclockwise')} />
+        <EdgeButton icon="turnRight" label={t('board.turnClockwise')} onPress={() => arrange.onTurn?.('clockwise')} />
+      </> : null}
+      {arrange.onBackToCircle ? <EdgeButton icon="circle" label={t('board.backToCircle')} onPress={arrange.onBackToCircle} /> : null}
+      {arrange.onTurn || arrange.onBackToCircle ? <View style={styles.rule} /> : null}
+      <EdgeButton icon="check" label={t('common.done')} onPress={arrange.onDone} brass />
+    </View> : <View style={styles.edge}>
       {over ? null : <EdgeButton icon="show" label={t('board.show')} onPress={onShow} />}
       <div ref={trigger}>
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>
-    </View>
+    </View>}
     <div ref={menu} popover="auto" aria-label={t('common.more')}
       onToggle={(event) => setMenuOpen(event.newState === 'open')} className={menuClass} style={menuSurface(176)}>
       {over ? <>
@@ -66,6 +81,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   </>
 })
 const styles = StyleSheet.create({
+  rule: { width: hairline, alignSelf: 'stretch', marginVertical: space.xs, marginHorizontal: space.xxs, backgroundColor: palette.inkMuted },
   edge: { flexDirection: 'row', alignItems: 'center', padding: space.xxs, borderRadius: radius.control,
     backgroundColor: palette.ink, borderWidth: hairline, borderColor: palette.inkMuted, boxShadow: shadows.lifted },
 })
