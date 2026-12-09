@@ -191,6 +191,21 @@ test('a tap opens the seat\'s menu, whose Move picks it up for the next tap to s
   await token(2).click()
   await expect(token(2)).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByRole('button', { name: 'Add a seat at position 3', exact: true })).toBeVisible()
+
+  // A tap on the velvet puts a picked-up seat down but never ends the arrangement: only Done or
+  // Escape does.
+  // Below the line that names the seat in hand, in the ring's middle.
+  const middle = await ringMiddle(page)
+  const velvet = { x: middle.x, y: middle.y + 90 }
+  await token(2).click()
+  await move.click()
+  await page.mouse.click(velvet.x, velvet.y)
+  await expect(token(2)).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: 'Rotate clockwise', exact: true })).toBeVisible()
+  await page.mouse.click(velvet.x, velvet.y)
+  await page.mouse.click(5, 420)
+  await expect(page.getByRole('button', { name: 'Rotate clockwise', exact: true })).toBeVisible()
+  await expect.poll(names).toEqual(moved)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Rotate clockwise', exact: true })).toHaveCount(0)
   await reload(page)

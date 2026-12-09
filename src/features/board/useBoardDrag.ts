@@ -64,7 +64,7 @@ export const useBoardDrag = <T extends string | number>(
   const frame = useRef<number | undefined>(undefined)
   const pendingMove = useRef<{ x: number; y: number } | undefined>(undefined)
   // The click that follows a drag belongs to nothing it landed on: it would take a reminder off,
-  // pick a seat or end the arrangement.
+  // pick a seat or put a picked-up one down.
   const swallowClick = useRef(false)
   const latest = useRef({ grab, locate, onDrop, onLift, onHold })
   useLayoutEffect(() => { latest.current = { grab, locate, onDrop, onLift, onHold } })

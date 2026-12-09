@@ -258,7 +258,7 @@ on another seat swaps the two, on a slot moves it, and on itself, the velvet or 
 Its Swap characters picks the seat up with no slots, and the next seat tapped trades tokens with it. The
 two tokens then cross the board to each other's seat, rising a little halfway and passing over its
 controls, while the names stay put; under reduced motion they are simply there.
-A click on the velvet or Escape closes an open menu before it ends the arrangement. The arrangement's controls
+A click on the velvet closes an open menu or puts a seat down, and never ends the arrangement: only Done or Escape does, so a stray touch on the board cannot end it mid-way. Escape first closes an open menu, then puts a seat down. The arrangement's controls
 all stand in the toolbar's corner, where Show a card and More stand otherwise, so they never move
 and nothing of theirs sits on the ring: the two turns, Back to the circle while a seat is laid out,
 and after a rule Done, a check filled in brass, the one way out. Done once sat between the turns
