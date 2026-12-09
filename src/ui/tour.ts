@@ -1,8 +1,7 @@
 // The tour that points at what the board does but does not show: a long press, a drag, the
 // paper tabs, the plaque, the bluffs, the eye. Each step is shown once on a device. A step added later is shown
 // alone to someone who has already played, under a seal saying it is new; someone new sees the
-// whole tour once, at a quiet moment of their first game. The person can skip a tour, or ask
-// for the board's tour again from More.
+// whole tour once, at a quiet moment of their first game. The person can skip a tour.
 // The steps a device has been shown, by name, as the settings keep them.
 export interface Hints { readonly seen: readonly string[] }
 
@@ -56,9 +55,4 @@ export const isNewTo = (step: TourStep, firstGameAt: number | undefined): boolea
 export const markSeen = (hints: Hints | undefined, steps: readonly TourStep[]): Hints => ({
   ...hints,
   seen: [...new Set([...(hints?.seen ?? []), ...steps])],
-})
-
-// Asked for again from More: the board's steps are forgotten.
-export const replayBoardTour = (hints: Hints | undefined): Hints => ({
-  seen: (hints?.seen ?? []).filter(step => !boardTour.includes(step as TourStep)),
 })

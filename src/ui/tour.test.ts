@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { arrangeTour, bagTour, boardTour, drawerTour, isNewTo, markSeen, replayBoardTour, stepsToShow, townTour } from './tour'
+import { arrangeTour, bagTour, boardTour, drawerTour, isNewTo, markSeen, stepsToShow, townTour } from './tour'
 
 const everywhere = () => true
 
@@ -26,12 +26,6 @@ describe('the tour', () => {
     expect(boardTour.slice(-3)).toEqual(['plaque', 'bluffs', 'show'])
   })
 
-  it('plays the board\'s steps again when asked, and only those', () => {
-    const again = replayBoardTour(markSeen(undefined, [...boardTour, ...arrangeTour]))
-    expect(stepsToShow(boardTour, again, everywhere)).toEqual(boardTour)
-    expect(stepsToShow(arrangeTour, again, everywhere)).toEqual([])
-  })
-
   it('calls a step new only to someone who played before it went live', () => {
     expect(isNewTo('arrangeTap', undefined)).toBe(false)
     expect(isNewTo('arrangeTap', Date.parse('2026-11-30T20:00:00Z'))).toBe(true)
@@ -49,9 +43,8 @@ describe('the tour', () => {
     expect(stepsToShow(drawerTour, markSeen(undefined, drawerTour), everywhere)).toEqual([])
   })
 
-  it('shows the new game\'s sheet its long press once, and the board\'s replay leaves it alone', () => {
+  it('shows the new game\'s sheet its long press once', () => {
     expect(stepsToShow(bagTour, undefined, everywhere)).toEqual(['bagCopy'])
-    const again = replayBoardTour(markSeen(undefined, [...boardTour, ...bagTour]))
-    expect(stepsToShow(bagTour, again, everywhere)).toEqual([])
+    expect(stepsToShow(bagTour, markSeen(undefined, bagTour), everywhere)).toEqual([])
   })
 })

@@ -418,9 +418,8 @@ names the gesture in a title and one line. The words follow the pointer: a mouse
 long press.
 
 Each step is shown once on a device, so a card has nothing to turn off: Got it is the end of it. A
-tour of several steps counts them in the title's corner, and Skip shares the foot with Next. More holds Show the tour again, which plays the
-board's steps again; a window too short for all of More's
-rows, a small phone on its side, leaves it out rather than scroll the menu. Arranging the seats has two steps of its own
+tour of several steps counts them in the title's corner, and Skip shares the foot with Next. Nothing
+plays the tour again: each card says its gesture once. Arranging the seats has two steps of its own
 as the arrangement opens, the tap for a seat's menu and the drag onto the velvet, and they are all
 the help that screen gives. The reference has one the first time a sheet is out, since it opens
 narrow and pulls wider. The new game's sheet has one too, the long press that puts one more copy of a

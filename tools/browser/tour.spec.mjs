@@ -27,7 +27,7 @@ const openDealt = async page => {
 
 const tour = page => page.getByRole('dialog')
 
-test('the board\'s tour plays once, one step at a time, and More plays it again', async ({ page }) => {
+test('the board\'s tour plays once, one step at a time', async ({ page }) => {
   await openDealt(page)
   await expect(page.getByRole('dialog', { name: 'Hold a token' })).toBeVisible()
   await expect(tour(page).getByText(/^1 \/ [56]$/)).toBeVisible()
@@ -39,12 +39,8 @@ test('the board\'s tour plays once, one step at a time, and More plays it again'
   await reload(page)
   await page.waitForTimeout(2000)
   await expect(tour(page)).toHaveCount(0)
-
   await button(page, 'More').click()
-  await button(page, 'Show the tour again').click()
-  await expect(page.getByRole('dialog', { name: 'Hold a token' })).toBeVisible()
-  await button(tour(page), 'Skip').click()
-  await expect(tour(page)).toHaveCount(0)
+  await expect(button(page, 'Show the tour again')).toHaveCount(0)
 })
 
 test('the arrangement\'s two cards show once, the tap then the drag', async ({ page }) => {
