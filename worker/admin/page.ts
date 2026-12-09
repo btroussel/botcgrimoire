@@ -46,7 +46,7 @@ header h1 { font: 600 20px Georgia, "Times New Roman", serif; margin: 0; flex: 1
 .pill[aria-pressed="true"] { background: var(--head-text); color: var(--head); border-color: var(--head-text); }
 select option { color: #191919; background: #ffffff; }
 .pill:focus-visible, select:focus-visible { outline: 2px solid var(--head-text); outline-offset: 2px; }
-.note, .banner { margin: 0; padding: 7px 28px; font-size: 12.5px; background: var(--note); border-bottom: 1px solid var(--note-line); color: var(--note-text); }
+.banner { margin: 0; padding: 7px 28px; font-size: 12.5px; background: var(--note); border-bottom: 1px solid var(--note-line); color: var(--note-text); }
 .banner { font-weight: 600; font-size: 13.5px; }
 .banner.failed { background: var(--error-soft); color: var(--error); border-color: transparent; }
 main { padding: 20px 28px 8px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
@@ -93,7 +93,7 @@ footer { padding: 4px 28px 24px; font-size: 12px; color: var(--muted); }
 @media (max-width: 1199px) { .tile { grid-column: span 4; } }
 @media (max-width: 999px) { .card { grid-column: span 6; } .w8, .w12 { grid-column: span 12; } .tile { grid-column: span 4; } }
 @media (max-width: 699px) {
-  header, .note, .banner { padding-left: 16px; padding-right: 16px; }
+  header, .banner { padding-left: 16px; padding-right: 16px; }
   main { padding: 16px; gap: 12px; }
   summary { cursor: pointer; color: var(--muted); margin-bottom: 6px; }
 summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -490,7 +490,6 @@ export const adminPage = (nonce: string): string => `<!DOCTYPE html>
 <select id="locale" aria-label="Language"><option value="">All languages</option></select>
 </div>
 </header>
-<p class="note">Only anonymous counts: no names, notes, IP addresses or device ids.</p>
 <p class="banner" id="sample" hidden>Sample data: made-up numbers, because this local server has no analytics secrets.</p>
 <p class="banner failed" id="failed" role="alert" hidden></p>
 <main>
