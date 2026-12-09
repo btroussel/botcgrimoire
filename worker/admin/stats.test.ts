@@ -185,6 +185,22 @@ describe('the overview', () => {
     expect(stats.errors).toMatchObject({ newest: 'bbbbbbb', fresh: 1 })
   })
 
+  it('folds an error\'s devices into one row, the most first', () => {
+    const on = (blob6: string, blob7: string, blob10: string, n: number) =>
+      ({ blob12: 'RangeError', blob13: 'deep', blob14: 'scripts:1:2', blob15: 'scripts', blob16: 'error', blob17: 'aaaaaaa', blob4: 'phone', blob5: 'tab', blob6, blob7, blob10, n })
+    const stats = shapeStats(query({ days: 7 }), today, {
+      ...none(),
+      errors: { rows: [on('safari', 'ios', 'FR', 2), on('other', 'ios', 'US', 6)] },
+    }, shelf, 'now')
+    if ('error' in stats.errors) throw new Error(stats.errors.error)
+    expect(stats.errors.rows).toHaveLength(1)
+    expect(stats.errors.rows[0]).toMatchObject({ name: 'RangeError', message: 'deep', n: 8 })
+    expect(stats.errors.rows[0]!.seen).toEqual([
+      { device: 'phone', mode: 'tab', browser: 'other', system: 'ios', country: 'US', n: 6 },
+      { device: 'phone', mode: 'tab', browser: 'safari', system: 'ios', country: 'FR', n: 2 },
+    ])
+  })
+
   it('shows a failed query as its section\'s error and draws the rest', () => {
     const stats = shapeStats(query(), today, { ...none(), starts: { error: 'The SQL API answered 422: no such column' } }, { error: 'The shelf could not be read.' }, 'now')
     expect(stats.starts).toEqual({ error: 'The SQL API answered 422: no such column' })

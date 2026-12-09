@@ -94,8 +94,10 @@ export const statsQueries = (query: StatsQuery, today: string): Partial<Record<Q
     starts: select(`blob13, blob14, ${n}`, "index1 = 'start'", 'GROUP BY blob13, blob14 LIMIT 1000'),
     ends: select(`blob15, blob16, blob17, ${n}`, "index1 = 'end'", 'GROUP BY blob15, blob16, blob17 LIMIT 1000'),
     characters: select(`blob12, ${n}`, "index1 = 'character'", 'GROUP BY blob12 ORDER BY n DESC LIMIT 30'),
-    errors: select(`blob12, blob13, blob14, blob15, blob16, blob17, ${n}`, "index1 = 'error'",
-      'GROUP BY blob12, blob13, blob14, blob15, blob16, blob17 ORDER BY n DESC LIMIT 100'),
+    // Split by the device too, so an error caused by one browser, an in-app one included, shows as
+    // such. shapeStats folds the splits back into one row per error.
+    errors: select(`blob12, blob13, blob14, blob15, blob16, blob17, blob4, blob5, blob6, blob7, blob10, ${n}`, "index1 = 'error'",
+      'GROUP BY blob12, blob13, blob14, blob15, blob16, blob17, blob4, blob5, blob6, blob7, blob10 ORDER BY n DESC LIMIT 2000'),
   }
 }
 
@@ -149,6 +151,16 @@ export interface ErrorRow {
   readonly area: string
   readonly kind: string
   readonly build: string
+  readonly n: number
+  // The devices it happened on, most first.
+  readonly seen: readonly ErrorSeen[]
+}
+export interface ErrorSeen {
+  readonly device: string
+  readonly mode: string
+  readonly browser: string
+  readonly system: string
+  readonly country: string
   readonly n: number
 }
 export interface ShelfStats {
@@ -313,14 +325,21 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
   const recency = new Map(buildRows.map((row, place) => [row.build, place]))
   const newest = buildRows.find(row => row.build !== 'none')?.build ?? null
   const errors = section(results.errors, rows => {
-    const list: ErrorRow[] = rows.map(row => ({
-      name: text(row.blob12), message: text(row.blob13), at: text(row.blob14), area: text(row.blob15), kind: text(row.blob16), build: text(row.blob17), n: number(row.n),
-    }))
+    const folded = new Map<string, Omit<ErrorRow, 'seen'> & { seen: ErrorSeen[] }>()
+    for (const row of rows) {
+      const error = { name: text(row.blob12), message: text(row.blob13), at: text(row.blob14), area: text(row.blob15), kind: text(row.blob16), build: text(row.blob17) }
+      const key = JSON.stringify(Object.values(error))
+      const seen = { device: text(row.blob4), mode: text(row.blob5), browser: text(row.blob6), system: text(row.blob7), country: text(row.blob10), n: number(row.n) }
+      const before = folded.get(key)
+      if (before) folded.set(key, { ...before, n: before.n + seen.n, seen: [...before.seen, seen] })
+      else folded.set(key, { ...error, n: seen.n, seen: [seen] })
+    }
+    const list: ErrorRow[] = [...folded.values()].map(row => ({ ...row, seen: [...row.seen].sort((a, b) => b.n - a.n) }))
     list.sort((a, b) => (recency.get(a.build) ?? recency.size) - (recency.get(b.build) ?? recency.size) || b.n - a.n)
     const signature = (row: ErrorRow) => `${row.name}\n${row.message}`
     const older = new Set(list.filter(row => row.build !== newest).map(signature))
     const fresh = newest === null ? 0 : new Set(list.filter(row => row.build === newest && !older.has(signature(row))).map(signature)).size
-    return { rows: list, newest, fresh }
+    return { rows: list.slice(0, 100), newest, fresh }
   })
 
   return {

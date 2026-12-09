@@ -76,6 +76,9 @@ assumptions:
   An error in it whose class and message no older build has is counted as new.
 - The previous period is the same length just before, for 7 and 28 days. The store keeps three
   months, so 90 days has none.
+- An error is counted per device context, its browser, system, device, mode and country, so the
+  page can say who hits it: an in-app browser on iOS sends no Safari version and counts as Other.
+  The Worker folds those splits back into one row per error and shows 100 at most, the newest build's first.
 - Only the range and a locale that matches `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$` reach the SQL;
   everything else in it is fixed or computed from the server's clock. The language menu filters
   every card but Languages, which always shows the split.

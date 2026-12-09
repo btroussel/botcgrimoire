@@ -99,13 +99,22 @@ export const sampleResults = (query: StatsQuery, today: string): Record<QueryNam
     'undertaker', 'ravenkeeper', 'virgin', 'soldier', 'mayor', 'butler', 'drunk', 'recluse', 'saint', 'spy', 'scarletwoman', 'baron',
     'fanggu', 'vigormortis', 'nodashii', 'vortox', 'zombuul', 'pukka', 'shabaloth', 'po']
     .map((id, place) => ({ blob12: id, n: Math.round(startsInRange * (0.9 - place * 0.025)) }))
-  const errors: Row[] = [
-    ['TypeError', "Cannot read properties of undefined (reading 'seat')", 'entry-3f9c.js:1:2345', 'game', 'error', 'bef17b8', 19],
-    ['QuotaExceededError', "Failed to execute 'setItem' on 'Storage': Setting the value exceeded the quota.", 'entry-3f9c.js:1:88123', 'game', 'rejection', 'bef17b8', 11],
-    ['TypeError', 'Load failed', '', 'town', 'rejection', '136736a', 8],
-    ['TypeError', "Cannot read properties of undefined (reading 'seat')", 'entry-91aa.js:1:2290', 'game', 'error', '136736a', 6],
-    ['RangeError', 'Maximum call stack size exceeded', 'entry-77b0.js:1:40210', 'history', 'error', 'e2769b1', 3],
-  ].map(([blob12, blob13, blob14, blob15, blob16, blob17, n]) => ({ blob12, blob13, blob14, blob15, blob16, blob17, n }))
+  // Each error as the SQL API splits it, by the device it happened on: device, mode, browser,
+  // system and country.
+  const errors: Row[] = ([
+    ['TypeError', "Cannot read properties of undefined (reading 'seat')", 'entry-3f9c.js:1:2345', 'game', 'error', 'bef17b8', 'phone|tab|chrome|android|FR', 12],
+    ['TypeError', "Cannot read properties of undefined (reading 'seat')", 'entry-3f9c.js:1:2345', 'game', 'error', 'bef17b8', 'phone|installed|safari|ios|US', 7],
+    ['QuotaExceededError', "Failed to execute 'setItem' on 'Storage': Setting the value exceeded the quota.", 'entry-3f9c.js:1:88123', 'game', 'rejection', 'bef17b8', 'tablet|installed|safari|ios|GB', 11],
+    ['TypeError', 'Load failed', '', 'town', 'rejection', '136736a', 'phone|tab|safari|ios|FR', 5],
+    ['TypeError', 'Load failed', '', 'town', 'rejection', '136736a', 'phone|tab|safari|ios|DE', 2],
+    ['TypeError', 'Load failed', '', 'town', 'rejection', '136736a', 'phone|tab|chrome|ios|CA', 1],
+    ['TypeError', 'Load failed', '', 'town', 'rejection', '136736a', 'computer|tab|safari|macos|FR', 1],
+    ['TypeError', "Cannot read properties of undefined (reading 'seat')", 'entry-91aa.js:1:2290', 'game', 'error', '136736a', 'computer|tab|chrome|windows|DE', 6],
+    ['RangeError', 'Maximum call stack size exceeded.', 'scripts:195:249', 'scripts', 'error', 'e2769b1', 'phone|tab|other|ios|US', 3],
+  ] as const).map(([blob12, blob13, blob14, blob15, blob16, blob17, device, n]) => {
+    const [blob4, blob5, blob6, blob7, blob10] = device.split('|')
+    return { blob12, blob13, blob14, blob15, blob16, blob17, blob4, blob5, blob6, blob7, blob10, n }
+  })
   const all: Record<QueryName, readonly Row[]> = {
     daily, counters: counterRows(counted.range), countersBefore: counterRows(counted.before), languages, devices, windows, places, builds, starts, ends, characters, errors,
   }
