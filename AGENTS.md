@@ -56,8 +56,8 @@ Anything counted is a count or a range from the closed lists in `src/store/usage
 in PRIVACY.md in the same change, and never a name, a note, typed text or an id.
 
 A push to `main` deploys botcgrimoire.com once the checks pass. `main` takes changes only through
-pull requests: merge one only when the developer asks or approves. On your own working branch, commit the files you
-changed and push freely.
+pull requests: merge one only when the developer asks or approves. On your own working branch,
+commit the files you changed and push freely.
 
 Other agents may be working in the same checkout. Re-read a file before editing it, preserve
 unrelated changes, and never reset the working tree to make a task easier. Expo guidance about
