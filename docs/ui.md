@@ -160,6 +160,10 @@ rule, as [Model](model.md) explains. The script sheet names two ids, the Djinn a
 only to put the jinxes and the homebrew rules under them. A piece only one feature uses starts in
 that feature and moves to `ui/` when a second one needs it.
 
+A view of the game on another screen, a player's town or the spectator view, is the Storyteller's
+board built from the same pieces, with what that screen may not see left out. It never redraws a
+look-alike, so the views cannot drift apart from the board they show.
+
 ## Home
 
 The tagline shows only when there is no game to resume, for a first visit from a search. The tokens

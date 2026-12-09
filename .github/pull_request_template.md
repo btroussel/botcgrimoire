@@ -15,7 +15,8 @@ unless the change is worth telling players about. CONTRIBUTING.md has the rules.
 
 ## Checks
 
-- [ ] `npm run verify` passes, or `node tools/check-links.mjs` for a docs-only change
+- [ ] `npm run verify` passes, here or on the pull request's CI, or `node tools/check-links.mjs`
+  for a docs-only change
 - [ ] I read the whole diff and tried the change in the app
 - [ ] A change worth telling players about adds its What's new line in every language
 - [ ] No character automation, and game content only changes through

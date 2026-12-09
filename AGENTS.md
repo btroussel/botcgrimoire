@@ -31,6 +31,11 @@ free, non-commercial.
   says where each piece comes from.
 - **`public/`** Copied to the site root as is: icons, the manifest, robots, sitemap, the sharing
   and search images, and the host's rules in `_headers` and `_redirects`.
+- **`worker/`** The Cloudflare Worker beside the site, answering `/api/*` and `/admin` alone: the
+  shared town's relay (`room.ts`) and short script links (`library.ts`), each a Durable Object, the
+  usage counts (`usage.ts`) and the private stats page (`admin/`).
+  [docs/model.md](docs/model.md#the-shared-town) owns what the relay and the links may hold,
+  [docs/admin.md](docs/admin.md) the counts and the page.
 - **`src/`** The app, six folders with imports flowing downward, which lint enforces: `app/`
   routes, `features/` screens, `ui/` shared pieces, `store/` the saved game, `engine/` the manual
   reducer, `content/` the characters and text. `ui/` never imports `store/` or `engine/`, and no
@@ -48,10 +53,13 @@ free, non-commercial.
 ## Working in the repository
 
 Use the Node version in `.nvmrc`. `npm ci` installs the locked dependencies; `npm start` opens the
-web development server. [docs/ci.md](docs/ci.md) owns the verification commands and what each
-proves. While working, `npm run check` is the quick loop; before a pull request, `npm run verify`
-runs it, then builds and tests the site offline and in a browser. A change to Markdown alone needs
-only `node tools/check-links.mjs` and a read for consistency with the code.
+web development server, which has no relay: to try sharing the town or a script link, build with
+`npm run build` and run `npx wrangler dev`. [docs/ci.md](docs/ci.md) owns the verification
+commands and what each proves. While working, `npm run check` is the quick loop; before a pull
+request, `npm run verify` runs it, then builds and tests the site offline and in a browser. CI runs
+`npm run verify` on every pull request, so where the browser tests can't run, open the pull request
+and say under Checks what ran locally. A change to Markdown alone needs only
+`node tools/check-links.mjs` and a read for consistency with the code.
 [CONTRIBUTING.md](CONTRIBUTING.md) sets the scope a change must keep to and the rules for interface
 text and dependencies; the [pull request template](.github/pull_request_template.md) says what a
 pull request states. Most browser specs find controls by their English labels and only
@@ -68,7 +76,9 @@ matters: small polish, renames, refactors, tests, docs and CI add none.
 
 The app sends anonymous usage counts to its own origin, as [PRIVACY.md](PRIVACY.md) describes.
 Anything counted is a count or a range from the closed lists in `src/store/usageProtocol.ts`, listed
-in PRIVACY.md in the same change, and never a name, a note, typed text or an id.
+in PRIVACY.md in the same change, and never a name, a note, typed text or an id. The app sends
+facts, never a verdict: what counts as a real game is decided on the stats page, as
+[docs/admin.md](docs/admin.md#real-games) explains.
 
 A push to `main` deploys botcgrimoire.com once the checks pass. Commit and push only when the
 developer asks or approves; they say when to use a branch.
