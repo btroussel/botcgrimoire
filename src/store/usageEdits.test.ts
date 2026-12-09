@@ -6,10 +6,10 @@ import { recordPlayTime } from './gameTiming'
 import { newGame } from './saved'
 import type { Session } from './session'
 import { appendAll, openSession } from './session'
-import { countUse, gameEnded, gameStarted } from './usage'
-import { countEdits, usageScript } from './usageEdits'
+import { countUse, gameEnded, gameLeft, gameStarted } from './usage'
+import { countEdits, countLeft, gameFacts, leftAfter, usageScript } from './usageEdits'
 
-vi.mock('./usage', () => ({ countUse: vi.fn(), gameStarted: vi.fn(), gameEnded: vi.fn(), usageCounting: () => true }))
+vi.mock('./usage', () => ({ countUse: vi.fn(), gameStarted: vi.fn(), gameEnded: vi.fn(), gameLeft: vi.fn(), usageCounting: () => true }))
 
 beforeEach(() => vi.clearAllMocks())
 
@@ -78,7 +78,50 @@ describe('a game', () => {
     s = record(s, [{ kind: 'phase', to: 'day' }, { kind: 'phase', to: 'night', night: 2 }], 3000)
     s = { ...s, game: recordPlayTime(s.game, 1000, 1000 + 75 * 60_000) }
     record(s, [{ kind: 'endGame', winner: 'evil' }], 1000 + 75 * 60_000)
-    expect(gameEnded).toHaveBeenCalledWith(s.game.id, { script: 'tb', seats: '5-7', nights: '2', minutes: '60-90', winner: 'evil' })
+    expect(gameEnded).toHaveBeenCalledWith(s.game.id,
+      { script: 'tb', seats: '5-7', nights: '2', minutes: '60-90', winner: 'evil', named: 'all', actions: '0-9', deaths: '0' })
+  })
+
+  test('is described by how many seats have a typed name, what was done after setup and who died, never by a name', () => {
+    const unnamed = (id: string, name: string, at: number): Payload =>
+      ({ kind: 'addSeat', seat: asSeatId(id), name, at, character: asCharacterId('washerwoman'), alignment: 'good' })
+    let s = appendAll(openSession(newGame('tb', 1000)), [
+      seat('Alice', 0, 'imp'), unnamed('s2', 'Seat 2', 1), unnamed('s3', 'Place 3', 2), unnamed('s4', 'Seat 4', 3), unnamed('s5', 'Seat 5', 4),
+    ], 1001)
+    // Dealing and renaming before the first night are setup, not play.
+    expect(gameFacts(s)).toMatchObject({ named: 'some', actions: '0-9', deaths: '0', nights: '0' })
+    s = appendAll(s, [{ kind: 'phase', to: 'night', night: 1 }, { kind: 'renameSeat', seat: asSeatId('s2'), name: 'Bob' },
+      { kind: 'renameSeat', seat: asSeatId('s3'), name: 'Carol' }, { kind: 'kill', seat: asSeatId('s4'), cause: 'storyteller' },
+      ...Array.from({ length: 8 }, (): Payload => ({ kind: 'setAlignment', seat: asSeatId('s5'), to: 'evil' }))], 2000)
+    const facts = gameFacts(s)
+    expect(facts).toMatchObject({ named: 'most', actions: '10-24', deaths: '1', nights: '1', seats: '5-7' })
+    expect(JSON.stringify(facts)).not.toMatch(/Alice|Bob|Carol/)
+  })
+})
+
+describe('a game left without an ending', () => {
+  const day = 24 * 60 * 60 * 1000
+  const started = () => appendAll(table(), [{ kind: 'phase', to: 'night', night: 1 }], 2000).game
+
+  test('is described once it has not been played for a day, on the last day it was', () => {
+    const game = recordPlayTime(started(), 2000, 5000)
+    countLeft([game], 5000 + leftAfter - 1)
+    expect(gameLeft).not.toHaveBeenCalled()
+    countLeft([game], 5000 + leftAfter)
+    expect(gameLeft).toHaveBeenCalledWith(game.id, '1970-01-01', expect.objectContaining({ winner: 'none', nights: '1', seats: '5-7', named: 'all' }))
+  })
+
+  test('not while it is still being set up, once it has ended, or when its day is too old to send', () => {
+    const over = appendAll(openSession(started()), [{ kind: 'endGame', winner: 'good' }], 3000).game
+    countLeft([table().game, over], 3000 + 2 * day)
+    countLeft([started()], 2000 + 40 * day)
+    expect(gameLeft).not.toHaveBeenCalled()
+  })
+
+  test('is described at once when it is deleted', () => {
+    const game = started()
+    countLeft([game], 2500, true)
+    expect(gameLeft).toHaveBeenCalledTimes(1)
   })
 
   test('with no winner recorded ends with none', () => {

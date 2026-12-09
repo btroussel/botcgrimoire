@@ -5,7 +5,7 @@
 //
 // Pure but for the store and rate limit it is handed, so a test runs it with arrays and
 // worker/index.ts with the bindings.
-import type { UsageBundle, UsageDay } from '../src/store/usageProtocol'
+import type { UsageBundle, UsageDay, UsageGameEnd } from '../src/store/usageProtocol'
 import { readUsage, usageLimits } from '../src/store/usageProtocol'
 import { sameSite } from './origin'
 
@@ -31,27 +31,31 @@ export interface Usage {
 // Every row of the dataset has this one layout, which the admin's queries read by position. A
 // change that moves a column bumps `usageLayout`, so rows written before can be told apart.
 //
-//   index1  the row's kind: day, count, start, end, character or error
+//   index1  the row's kind: day, count, start, end, left, character or error
 //   blob1   day, the device's own YYYY-MM-DD      blob7   system
 //   blob2   build the day ran                     blob8   window width range
 //   blob3   locale                                blob9   window height range
 //   blob4   device                                blob10  country
 //   blob5   mode, installed or tab                blob11  grimoire colour
-//   blob6   browser                               blob12  name: counter, character id or error class
-//   blob13 to blob17, by kind:
-//     start  script, seats
-//     end    script, seats, nights, minutes, winner
-//     error  message, at, area, error kind, the error's own build
+//   blob6   browser                               blob12  name: counter, character id or error class;
+//                                                         the deaths range of an end or a left
+//   blob13 to blob19, by kind:
+//     start        script, seats
+//     end, left    script, seats, nights, minutes, winner, named, actions
+//     error        message, at, area, error kind, the error's own build
 //   blob20  usageLayout
-//   double1 n: times for a count, games for a start, end or character, 1 for a day, times for an error
-//   double2 games, for a count; 0 otherwise
+//   double1 n: times for a count, games for a start, end, left or character, 1 for a day, times for an error
+//   double2 games, for a count; for an end or a left, how many of its games shared a town another
+//           screen followed; 0 otherwise
+//
+// An end written before the app described a game further has empty named, actions and deaths.
 //
 // A day row comes with each day of each bundle, and a device sends a bundle up to every hour, so
 // day rows count bundles. Devices are counted by the app.open count row, which the app counts once
 // on each day a device opens it, and which carries the same context as every row.
 export const usageLayout = '1'
 export const usageDataset = 'botc_grimoire_usage'
-export const usageKinds = ['day', 'count', 'start', 'end', 'character', 'error'] as const
+export const usageKinds = ['day', 'count', 'start', 'end', 'left', 'character', 'error'] as const
 export type UsageKind = (typeof usageKinds)[number]
 // What the host's store takes from one request.
 export const hostPoints = 250
@@ -72,11 +76,14 @@ export const usageRows = (bundle: UsageBundle, country: string | undefined): Usa
   const where = countryOf(country)
   return bundle.days.flatMap((day: UsageDay) => {
     const context = [day.day, day.build, day.locale, bundle.device, bundle.mode, bundle.browser, bundle.system, bundle.width, bundle.height, where, day.colour]
+    const game = (kind: 'end' | 'left', one: UsageGameEnd) => point(kind, context, one.deaths ?? '',
+      [one.script, one.seats, one.nights, one.minutes, one.winner, one.named ?? '', one.actions ?? ''], one.n, one.joined ?? 0)
     return [
       point('day', context, '', [], 1),
       ...Object.entries(day.counts).map(([name, times]) => point('count', context, name, [], times, day.games[name] ?? 0)),
       ...day.starts.map(start => point('start', context, '', [start.script, start.seats], start.n)),
-      ...day.ends.map(end => point('end', context, '', [end.script, end.seats, end.nights, end.minutes, end.winner], end.n)),
+      ...day.ends.map(end => game('end', end)),
+      ...(day.lefts ?? []).map(left => game('left', left)),
       ...Object.entries(day.characters).map(([id, games]) => point('character', context, id, [], games)),
       ...day.errors.map(error => point('error', context, error.name, [error.message, error.at ?? '', error.area, error.kind, error.build], error.n)),
     ]

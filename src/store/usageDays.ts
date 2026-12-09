@@ -13,7 +13,8 @@ export interface UsageKept {
   readonly today?: { readonly day: string; readonly seen: readonly string[] } // `counter game` pairs already in that day's `games`
   readonly opened?: string // the last day `app.open` was counted
   readonly started: Readonly<Record<string, number>> // games counted as started, by id, with the day number they were
-  readonly ended: Readonly<Record<string, number>>
+  readonly ended: Readonly<Record<string, number>> // games already described, as ended or as left
+  readonly joined?: Readonly<Record<string, number>> // games whose shared town another screen followed
   readonly sentAt?: number // when the last bundle was taken out to be sent
   readonly build?: string // the last build seen running, so a new one counts as an update
 }
@@ -33,20 +34,27 @@ export type UsageOp =
   | { readonly kind: 'use'; readonly day: string; readonly name: string; readonly game?: string }
   | { readonly kind: 'daily'; readonly day: string; readonly name: string } // once a day at most
   | { readonly kind: 'start'; readonly day: string; readonly game: string; readonly start: Omit<UsageGameStart, 'n'>; readonly characters: readonly string[] }
-  | { readonly kind: 'end'; readonly day: string; readonly game: string; readonly end: Omit<UsageGameEnd, 'n'> }
+  | { readonly kind: 'end'; readonly day: string; readonly game: string; readonly end: GameFacts }
+  // A game left without an ending, on the last day it was played; `seen` is the day it is described.
+  | { readonly kind: 'left'; readonly day: string; readonly seen: string; readonly game: string; readonly end: GameFacts }
+  | { readonly kind: 'joined'; readonly day: string; readonly game: string } // counts `town.joined` once for the game
   | { readonly kind: 'error'; readonly day: string; readonly error: Omit<UsageError, 'n'> }
   | { readonly kind: 'build'; readonly day: string; readonly build: string; readonly counter: string } // counts `counter` when the build changed
+
+// A game as described, before it is tallied with the others like it.
+export type GameFacts = Omit<UsageGameEnd, 'n' | 'joined'>
 
 // A game id is kept for this long after it was counted, which outlasts any game left open.
 export const keepGamesDays = 60
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] }
-type Day = Mutable<Omit<UsageDay, 'counts' | 'games' | 'characters' | 'starts' | 'ends' | 'errors'>> & {
+type Day = Mutable<Omit<UsageDay, 'counts' | 'games' | 'characters' | 'starts' | 'ends' | 'lefts' | 'errors'>> & {
   counts: Record<string, number>
   games: Record<string, number>
   characters: Record<string, number>
   starts: Mutable<UsageGameStart>[]
   ends: Mutable<UsageGameEnd>[]
+  lefts: Mutable<UsageGameEnd>[]
   errors: Mutable<UsageError>[]
 }
 
@@ -57,16 +65,18 @@ const copy = (day: UsageDay): Day => ({
   characters: { ...day.characters },
   starts: day.starts.map((one) => ({ ...one })),
   ends: day.ends.map((one) => ({ ...one })),
+  lefts: (day.lefts ?? []).map((one) => ({ ...one })),
   errors: day.errors.map((one) => ({ ...one })),
 })
 
 const blank = (day: string, meta: UsageMeta): Day =>
-  ({ day, build: meta.build, locale: meta.locale, colour: meta.colour, counts: {}, games: {}, characters: {}, starts: [], ends: [], errors: [] })
+  ({ day, build: meta.build, locale: meta.locale, colour: meta.colour, counts: {}, games: {}, characters: {}, starts: [], ends: [], lefts: [], errors: [] })
 
 const more = (n: number | undefined, by = 1): number => Math.min((n ?? 0) + by, usageLimits.count)
 const sameStart = (a: Omit<UsageGameStart, 'n'>, b: Omit<UsageGameStart, 'n'>) => a.script === b.script && a.seats === b.seats
-const sameEnd = (a: Omit<UsageGameEnd, 'n'>, b: Omit<UsageGameEnd, 'n'>) =>
+const sameEnd = (a: GameFacts, b: GameFacts) =>
   sameStart(a, b) && a.nights === b.nights && a.minutes === b.minutes && a.winner === b.winner
+  && a.named === b.named && a.actions === b.actions && a.deaths === b.deaths
 const sameError = (a: Omit<UsageError, 'n'>, b: Omit<UsageError, 'n'>) =>
   a.kind === b.kind && a.name === b.name && a.message === b.message && a.at === b.at && a.area === b.area && a.build === b.build
 
@@ -75,6 +85,22 @@ const tally = <T extends { n: number }>(list: T[], entry: Omit<T, 'n'>, same: (a
   const found = list.find((one) => same(one, entry))
   if (found) found.n = more(found.n, n)
   else if (list.length < most) list.push({ ...entry, n: Math.min(n, usageLimits.count) } as T)
+}
+
+// Adds games to the ones described alike, or a new entry while the list has room. `joined` of them
+// shared a town another screen followed.
+const addGames = (list: Mutable<UsageGameEnd>[], game: GameFacts, n: number, joined: number) => {
+  let found = list.find((one) => sameEnd(one, game))
+  if (!found) {
+    if (list.length >= usageLimits.tuples) return
+    found = { ...game, n: 0 }
+    list.push(found)
+  }
+  found.n = more(found.n, n)
+  if (joined > 0) found.joined = Math.min(more(found.joined, joined), found.n)
+}
+const addAll = (list: Mutable<UsageGameEnd>[], games: readonly UsageGameEnd[]) => {
+  for (const { n, joined = 0, ...game } of games) addGames(list, game, n, joined)
 }
 
 const addCharacter = (characters: Record<string, number>, id: string, n = 1) => {
@@ -88,6 +114,7 @@ export const applyOps = (kept: UsageKept, ops: readonly UsageOp[], meta: UsageMe
   const days = kept.days.map(copy)
   const started = { ...kept.started }
   const ended = { ...kept.ended }
+  const joined = { ...kept.joined }
   let today = kept.today
   let seen = new Set(today?.seen)
   let opened = kept.opened
@@ -134,7 +161,19 @@ export const applyOps = (kept: UsageKept, ops: readonly UsageOp[], meta: UsageMe
       case 'end':
         if (ended[op.game] !== undefined) break
         ended[op.game] = dayNumber(op.day) ?? 0
-        tally(dayFor(op.day).ends, op.end, sameEnd, usageLimits.tuples)
+        addGames(dayFor(op.day).ends, op.end, 1, joined[op.game] !== undefined ? 1 : 0)
+        break
+      case 'left':
+        // Only a game this device counted as started, and described once: one that ends later is
+        // not counted again.
+        if (started[op.game] === undefined || ended[op.game] !== undefined) break
+        ended[op.game] = dayNumber(op.seen) ?? 0
+        addGames(dayFor(op.day).lefts, op.end, 1, joined[op.game] !== undefined ? 1 : 0)
+        break
+      case 'joined':
+        if (joined[op.game] !== undefined) break
+        joined[op.game] = dayNumber(op.day) ?? 0
+        tick(op.day, 'town.joined', op.game)
         break
       case 'error':
         tally(dayFor(op.day).errors, op.error, sameError, usageLimits.errors)
@@ -152,6 +191,7 @@ export const applyOps = (kept: UsageKept, ops: readonly UsageOp[], meta: UsageMe
     days,
     started,
     ended,
+    ...(Object.keys(joined).length > 0 ? { joined } : {}),
     ...(today ? { today: { day: today.day, seen: [...seen] } } : {}),
     ...(opened !== undefined ? { opened } : {}),
     ...(build !== undefined ? { build } : {}),
@@ -171,9 +211,10 @@ export const prune = (kept: UsageKept, today: string): UsageKept => {
   const days = kept.days.filter((day) => recent(day.day))
   const started = fresh(kept.started)
   const ended = fresh(kept.ended)
+  const joined = fresh(kept.joined ?? {})
   const same = days.length === kept.days.length && Object.keys(started).length === Object.keys(kept.started).length
-    && Object.keys(ended).length === Object.keys(kept.ended).length
-  return same ? kept : { ...kept, days, started, ended }
+    && Object.keys(ended).length === Object.keys(kept.ended).length && Object.keys(joined).length === Object.keys(kept.joined ?? {}).length
+  return same ? kept : { ...kept, days, started, ended, ...(kept.joined ? { joined } : {}) }
 }
 
 const sum = (a: Readonly<Record<string, number>>, b: Readonly<Record<string, number>>): Record<string, number> => {
@@ -196,7 +237,8 @@ export const mergeDays = (back: readonly UsageDay[], into: readonly UsageDay[]):
     day.games = sum(day.games, later.games)
     for (const [id, n] of Object.entries(later.characters)) addCharacter(day.characters, id, n)
     for (const one of later.starts) tally(day.starts, one, sameStart, usageLimits.tuples, one.n)
-    for (const one of later.ends) tally(day.ends, one, sameEnd, usageLimits.tuples, one.n)
+    addAll(day.ends, later.ends)
+    addAll(day.lefts, later.lefts ?? [])
     for (const one of later.errors) tally(day.errors, one, sameError, usageLimits.errors, one.n)
   }
   return days.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))

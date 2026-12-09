@@ -12,7 +12,8 @@ const aDay = (over: Record<string, unknown> = {}) => ({
   counts: { 'app.open': 1, 'game.play': 3, 'made.up': 9 },
   games: { 'game.play': 2 },
   starts: [{ script: 'tb', seats: '8-10', n: 1 }],
-  ends: [{ script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good', n: 1 }],
+  ends: [{ script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good', named: 'most', actions: '50-99', deaths: '4-6', n: 2, joined: 1 }],
+  lefts: [{ script: 'bmr', seats: '5-7', nights: '1', minutes: '0-15', winner: 'none', n: 1 }],
   characters: { imp: 1, washerwoman: 1 },
   errors: [{ kind: 'error', name: 'TypeError', message: 'x is not a function', at: 'entry-3f9c.js:1:2345', area: 'game', build: 'bef17b8', n: 2 }],
   note: 'Alice is the Imp',
@@ -58,7 +59,7 @@ describe('receiving usage counts', () => {
     expect(response.status).toBe(204)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(await response.text()).toBe('')
-    expect(rows.map(row => row.indexes[0])).toEqual(['day', 'count', 'count', 'start', 'end', 'character', 'character', 'error'])
+    expect(rows.map(row => row.indexes[0])).toEqual(['day', 'count', 'count', 'start', 'end', 'left', 'character', 'character', 'error'])
   })
 
   it('lays every row out the same way', async () => {
@@ -75,7 +76,13 @@ describe('receiving usage counts', () => {
     expect(byKind('day')[0]!.doubles).toEqual([1, 0])
     expect(byKind('count').map(row => [row.blobs[11], ...row.doubles])).toEqual([['app.open', 1, 0], ['game.play', 3, 2]])
     expect(byKind('start')[0]!.blobs.slice(11, 14)).toEqual(['', 'tb', '8-10'])
-    expect(byKind('end')[0]!.blobs.slice(11, 18)).toEqual(['', 'tb', '8-10', '3', '60-90', 'good', ''])
+    // A game's deaths sit in the name column, its other facts after the winner, and the games of it
+    // that shared a joined town in the second number.
+    expect(byKind('end')[0]!.blobs.slice(11, 19)).toEqual(['4-6', 'tb', '8-10', '3', '60-90', 'good', 'most', '50-99'])
+    expect(byKind('end')[0]!.doubles).toEqual([2, 1])
+    // One an older build described has those facts empty.
+    expect(byKind('left')[0]!.blobs.slice(11, 19)).toEqual(['', 'bmr', '5-7', '1', '0-15', 'none', '', ''])
+    expect(byKind('left')[0]!.doubles).toEqual([1, 0])
     expect(byKind('character').map(row => [row.blobs[11], row.doubles[0]])).toEqual([['imp', 1], ['washerwoman', 1]])
     expect(byKind('error')[0]!.blobs.slice(11, 17)).toEqual(['TypeError', 'x is not a function', 'entry-3f9c.js:1:2345', 'game', 'error', 'bef17b8'])
     expect(byKind('error')[0]!.doubles).toEqual([2, 0])
@@ -99,7 +106,7 @@ describe('receiving usage counts', () => {
   it('takes a beacon as plain text', async () => {
     const { response, rows } = await send(post(JSON.stringify(bundle()), { 'Content-Type': 'text/plain;charset=UTF-8' }))
     expect(response.status).toBe(204)
-    expect(rows).toHaveLength(8)
+    expect(rows).toHaveLength(9)
   })
 
   it('answers a local server with no store as if it wrote', async () => {

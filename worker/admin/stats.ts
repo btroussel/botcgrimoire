@@ -7,8 +7,8 @@
 // Only the range and a language that passes the locale pattern reach the SQL; everything else in
 // it is fixed here or computed from the server's clock.
 import {
-  dayNumber, usageCounters, usageDevices, usageHeights, usageMinutes, usageModes, usageNights, usageScripts, usageSeats, usageWidths,
-  usageWinners,
+  dayNumber, usageActions, usageCounters, usageDeaths, usageDevices, usageHeights, usageMinutes, usageModes, usageNamed, usageNights,
+  usageScripts, usageSeats, usageWidths, usageWinners,
 } from '../../src/store/usageProtocol'
 import { usageDataset, usageLayout } from '../usage'
 
@@ -92,7 +92,10 @@ export const statsQueries = (query: StatsQuery, today: string): Partial<Record<Q
     // first and last day are found from these in shapeStats.
     builds: select(`blob2, blob1, ${n}`, opened, 'GROUP BY blob2, blob1 LIMIT 5000'),
     starts: select(`blob13, blob14, ${n}`, "index1 = 'start'", 'GROUP BY blob13, blob14 LIMIT 1000'),
-    ends: select(`blob15, blob16, blob17, ${n}`, "index1 = 'end'", 'GROUP BY blob15, blob16, blob17 LIMIT 1000'),
+    // Every game described, ended or left, whole and by day: the page decides which of them were
+    // real games, so it needs a game's facts together, and the day for its daily chart.
+    ends: select(`index1, blob1, blob12, blob13, blob14, blob15, blob16, blob17, blob18, blob19, ${n}, ${sum('double2')} AS joined`, "index1 IN ('end', 'left')",
+      'GROUP BY index1, blob1, blob12, blob13, blob14, blob15, blob16, blob17, blob18, blob19 ORDER BY blob1 DESC LIMIT 5000'),
     characters: select(`blob12, ${n}`, "index1 = 'character'", 'GROUP BY blob12 ORDER BY n DESC LIMIT 30'),
     // Split by the device too, so an error caused by one browser, an in-app one included, shows as
     // such. shapeStats folds the splits back into one row per error.
@@ -163,6 +166,23 @@ export interface ErrorSeen {
   readonly country: string
   readonly n: number
 }
+// Games described alike on one day, ended or left without an ending. The page filters these
+// itself: what makes a game a real one is its reader's call, changed on the page, and nothing is
+// left out here. A fact is empty for a game described before the app sent it.
+export interface EndedGames {
+  readonly day: string
+  readonly left: boolean
+  readonly script: string
+  readonly seats: string
+  readonly nights: string
+  readonly minutes: string
+  readonly winner: string
+  readonly named: string
+  readonly actions: string
+  readonly deaths: string
+  readonly n: number
+  readonly joined: number // how many of them shared a town another screen followed
+}
 export interface ShelfStats {
   readonly scripts: number
   readonly bytes: number // what the kept deposits weighed
@@ -181,6 +201,17 @@ export interface Stats {
   readonly previous: Period['previous']
   readonly generated: string
   readonly counters: readonly string[]
+  // The closed lists a game is described with, in order, for the page's bars and thresholds.
+  readonly lists: {
+    readonly scripts: readonly string[]
+    readonly seats: readonly string[]
+    readonly nights: readonly string[]
+    readonly minutes: readonly string[]
+    readonly winners: readonly string[]
+    readonly named: readonly string[]
+    readonly actions: readonly string[]
+    readonly deaths: readonly string[]
+  }
   readonly daily: Section<{ readonly days: readonly DayCount[]; readonly current: Totals; readonly before: Totals | null }>
   // Every counter the app knows, with its times and games over the range, and over the one before.
   readonly counts: Section<{ readonly current: Readonly<Record<string, CounterTotal>>; readonly before: Readonly<Record<string, CounterTotal>> | null }>
@@ -190,7 +221,7 @@ export interface Stats {
   readonly places: Section<{ readonly country: readonly Bar[]; readonly colour: readonly Bar[] }>
   readonly builds: Section<{ readonly rows: readonly { readonly build: string; readonly devices: number; readonly first: string; readonly last: string }[] }>
   readonly starts: Section<{ readonly script: readonly Bar[]; readonly seats: readonly Bar[] }>
-  readonly ends: Section<{ readonly nights: readonly Bar[]; readonly minutes: readonly Bar[]; readonly winner: readonly Bar[] }>
+  readonly ends: Section<{ readonly games: readonly EndedGames[] }>
   readonly characters: Section<{ readonly rows: readonly Bar[] }>
   readonly errors: Section<{
     readonly rows: readonly ErrorRow[]
@@ -313,9 +344,11 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
   }))
 
   const ends = section(results.ends, rows => ({
-    nights: ordered(tally(rows, row => text(row.blob15)), usageNights),
-    minutes: ordered(tally(rows, row => text(row.blob16)), usageMinutes),
-    winner: ordered(tally(rows, row => text(row.blob17)), usageWinners),
+    games: rows.map((row): EndedGames => ({
+      day: text(row.blob1), left: text(row.index1) === 'left', script: text(row.blob13), seats: text(row.blob14), nights: text(row.blob15),
+      minutes: text(row.blob16), winner: text(row.blob17), named: text(row.blob18), actions: text(row.blob19), deaths: text(row.blob12),
+      n: number(row.n), joined: number(row.joined),
+    })).filter(game => game.n > 0 && inside(game.day)),
   }))
 
   const characters = section(results.characters, rows => ({ rows: largest(tally(rows, row => text(row.blob12))).slice(0, 30) }))
@@ -344,7 +377,12 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
 
   return {
     sample, days: query.days, locale: query.locale, from: period.from, to: period.to, previous: period.previous, generated,
-    counters: usageCounters, daily, counts, languages, devices, windows, places, builds, starts, ends, characters, errors, shelf,
+    counters: usageCounters,
+    lists: {
+      scripts: usageScripts, seats: usageSeats, nights: usageNights, minutes: usageMinutes, winners: usageWinners,
+      named: usageNamed, actions: usageActions, deaths: usageDeaths,
+    },
+    daily, counts, languages, devices, windows, places, builds, starts, ends, characters, errors, shelf,
   }
 }
 

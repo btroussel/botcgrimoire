@@ -170,7 +170,8 @@ wire format is `src/store/usageProtocol.ts`, which the Worker reads with.
 
 The device keeps one record, `usage` in the `settings` store: the days waiting to be sent, each
 already a `UsageDay` of the protocol, and beside them what it takes to count a thing once. That is
-the ids of the games already counted as started and as ended, kept 60 days, which outlasts any game
+the ids of the games already counted as started and as described, ended or left, and of those
+whose shared town another screen followed, kept 60 days, which outlasts any game
 left open, and the `counter game` pairs already in today's `games`, which reset at the next local
 day. Those hold game ids, so they never go into a bundle. It also keeps the day `app.open` was last
 counted, the last build seen running, to count an update, and when the last bundle was taken out.
@@ -185,7 +186,18 @@ switch off; turning it off drops the array and deletes the record.
 
 A game starts the first time an append takes its board out of setup, and ends when an append
 records its ending, each once, by the ids above: undoing and redoing, reopening or importing the
-game counts neither again. Every append is counted by the kinds of edit in its batch, once each,
+game counts neither again.
+
+A game is described once, by `gameFacts`, as it stands at that moment: script, seats, last night
+and play time, how many seats carry a typed name, how many edits were recorded since it left
+setup and how many players are dead, each a range, and whether another screen followed its shared
+town. These are facts, not a verdict: which games were real ones is for the admin page to say
+([Admin](admin.md#real-games)), so nothing here decides it and nothing is dropped. An ending
+describes its game. A started game with no ending is described as left once it has not been played
+for a day, looked for a few seconds after each opening of the app, or when it is deleted, on the
+last day it was played. A game described as left is not described again if it is ended later.
+
+Every append is counted by the kinds of edit in its batch, once each,
 leaving out what a gesture does on its way to another, such as the ghost votes a confirmed count
 spends. What only a screen knows, a window opened or a link followed, is counted where it happens,
 in the open game when there is one.

@@ -23,7 +23,7 @@ import type { Session } from './session'
 import type { Settings } from './settings'
 import { defaultSettings, usageOn, withDefaults } from './settings'
 import { configureUsage, countUse, startUsage, usageGame } from './usage'
-import { countEdits } from './usageEdits'
+import { countEdits, countLeft } from './usageEdits'
 
 export type { SavedScript, SavedScriptId } from './customScripts'
 export { mintScriptId, sameScriptFile, serializeScript } from './customScripts'
@@ -35,7 +35,7 @@ export type { GameId, SavedGame } from './saved'
 export { boardOf, canUndo, inLocale } from './session'
 export { browserName, isInstalled, shortVersion, watchBuildVersion } from './device'
 export { usageOn } from './settings'
-export { countInGame, countUse } from './usage'
+export { countInGame, countUse, townJoined } from './usage'
 
 export interface Store {
   readonly ready: boolean
@@ -178,6 +178,13 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
   useEffect(() => {
     if (ready) configureUsage(counting, settings.locale, settings.boardColour)
   }, [ready, counting, settings.locale, settings.boardColour])
+  // Games left without an ending are described once the app has settled, off the first screen's way.
+  useEffect(() => {
+    if (!ready || !counting) return
+    // Not the game on screen: it is being played again.
+    const timer = setTimeout(() => countLeft(held.current.games.filter((game) => game.id !== live.current?.game.id), Date.now()), 3_000)
+    return () => clearTimeout(timer)
+  }, [ready, counting])
 
   const setSettings = useCallback((patch: Partial<Settings>) => {
     if (patch.locale) countUse('settings.language')
@@ -448,6 +455,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
 
   const remove = useCallback(
     async (id: GameId) => {
+      // A started game deleted without an ending is described on its way out.
+      countLeft(held.current.games.filter((game) => game.id === id), Date.now(), true)
       await db.deleteGame(id)
       countUse('history.delete')
       announce(id)
