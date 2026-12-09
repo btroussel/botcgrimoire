@@ -54,6 +54,7 @@ export type IconName =
   | 'letters'
   | 'token'
   | 'news'
+  | 'tokenSize'
 
 // An open palm: three fingers, then the little finger running on round the palm to the thumb.
 const hand = 'M8 13V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V12V8.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.7-2.3L4.4 15.2a1.5 1.5 0 0 1 2.3-1.9L8 14.8'
@@ -126,6 +127,8 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
     'M4.25 16.5a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0-6.5 0', 'M13.25 16.5a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0-6.5 0'] },
   // A four-pointed spark and a small one: something new.
   news: { d: ['M10 3c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z', 'M18.5 14.5v6', 'M15.5 17.5h6'] },
+  // A small token beside a large one: the tokens' size, as on the slider's two ends.
+  tokenSize: { d: ['M2.5 14.25a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M11 12a5.25 5.25 0 1 0 10.5 0a5.25 5.25 0 1 0-10.5 0'] },
 }
 
 export interface IconProps {

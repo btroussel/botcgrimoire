@@ -263,6 +263,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // The tokens' size the person chose, or the one the slider holds while it moves.
   const { settings, setSettings } = useStore()
   const [sizeDraft, setSizeDraft] = useState<number>()
+  // The slider stands under the arrangement's corner only while its key is lit.
+  const [sizeOpen, setSizeOpen] = useState(false)
+  if (!arranging && sizeOpen) setSizeOpen(false) // closed with the arrangement, so it opens closed next time
   const tokenCap = Math.max(tokenSizeFloor, sizeDraft ?? settings.tokenSize ?? seatMetrics.maximum)
   const fitted = useMemo(() => ({ width: availableWidth, height: availableHeight, landscape, live,
     reserved: live ? reservedWidth : 0, toolbar: live ? toolbarSize : exitSize, bluffs: bluffsSize, clockHeight, seats: seatCount, strip: stripCount }),
@@ -392,23 +395,20 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // game whatever the table's size, and its status band is tall enough that no seat is covered.
   const panelDocked = !!interaction.centerPanel && ((phone && !landscape) || (free ? panelAt === undefined : geometry.panelDocks))
   const dockWidth = Math.min(440, availableWidth - 2 * space.sm)
-  // While arranging, the token size takes the foot of an upright board, in thumb reach. The bluffs
-  // and the plaque step aside, as arranging needs neither, so the compact panel has the foot to
-  // itself. A board on its side has seats along its foot, so its slider joins the turns in the
-  // toolbar's corner instead.
-  const sizeDocked = arranging && live && !hasCenterPanel && !landscape
-  // On its side, a line with no room in the ring's middle docks as one slim strip under the seats,
-  // the bluffs and the plaque stepping aside too; a laid-out room's strip covers the whole foot.
-  const lineDocked = arranging && live && !hasCenterPanel && landscape && turnDocked && seatCount > 1
+  const sizing = arranging && live && !hasCenterPanel
+  // A line with no room in the ring's middle docks as one slim strip under the seats, the bluffs
+  // and the plaque stepping aside, as the circle's seats reach down between them; a laid-out room's
+  // strip covers the whole foot.
+  const lineDocked = sizing && turnDocked && seatCount > 1
   const slimLine = lineDocked && !free
-  const footAside = actionsDocked || sizeDocked || slimLine
+  const footAside = actionsDocked || slimLine
   // The tokens follow the thumb, and letting go keeps the size for the device.
-  const sizeSlider = (width?: number) => <TokenSizeSlider label={t('board.tokenSize')} resetLabel={t('board.tokenSizeAuto')}
+  const sizeSlider = () => <TokenSizeSlider label={t('board.tokenSize')} resetLabel={t('board.tokenSizeAuto')}
     chosen={(sizeDraft ?? settings.tokenSize ?? Infinity) < Math.floor(largestToken)} value={ring.size} largest={largestToken}
     onChange={setSizeDraft} onCommit={size => {
       setSizeDraft(undefined)
       if (size !== settings.tokenSize) setSettings({ tokenSize: size })
-    }} {...(width !== undefined ? { width, titled: true } : {})} />
+    }} />
   const arrangeLine = chosenSeat !== undefined
     ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
     : t('board.arrangeHint')
@@ -463,7 +463,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
     {...(arranging ? { arrange: { onTurn: seatCount > 1 ? turnSeats : undefined, onBackToCircle: free ? backToCircle : undefined, onDone: stopArranging,
-      ...(landscape && live && !hasCenterPanel ? { size: sizeSlider(200) } : {}) } } : {})}
+      ...(sizing ? { size: <EdgeButton icon="tokenSize" label={t('board.tokenSize')} armed={sizeOpen} expanded={sizeOpen}
+        onPress={() => setSizeOpen(!sizeOpen)} /> } : {}) } } : {})}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
@@ -588,9 +589,6 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           {interaction.centerPanel}
         </View> : null}
         {/* The arrangement's line docks with it when the middle has no room for that line. */}
-        {sizeDocked ? <TokenSize label={t('board.tokenSize')} slider={sizeSlider()}
-          {...(turnDocked && seatCount > 1 ? { hint: arrangeLine } : {})}
-          style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
         {lineDocked
           ? <ArrangeControls docked={{ height: slimLine ? 0 : statusHeight - space.xs }} hint={arrangeLine}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
@@ -603,6 +601,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           setToolbarSize(sameSize({ width, height }))
         }}
           style={[styles.floatingToolbar, { top: insets.top + space.md, right: insets.right + space.md }]}>{toolbar}</View> : null}
+        {sizing && sizeOpen ? <TokenSize slider={sizeSlider()} style={[styles.floatingToolbar, {
+          top: insets.top + space.md + toolbarSize.height + space.xs, right: insets.right + space.md,
+          width: Math.min(280, availableWidth - 2 * space.md) }]} /> : null}
         {/* Alone in its corner, away from Show a card and More: nothing puts an undone action
             back, so a tap aimed at another control must never land here. */}
         {live ? <View style={[styles.floatingToolbar, styles.undo, { top: insets.top + space.md, left: insets.left + space.md }]}>

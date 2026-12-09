@@ -1,5 +1,5 @@
 {
-  "2026-12-09.new.tokenSize": "Reorganitza els seients té ara un control Mida de les fitxes a baix: fes les fitxes més petites per deixar més espai al tauler.",
+  "2026-12-09.new.tokenSize": "Reorganitza els seients té ara un botó Mida de les fitxes a la cantonada: fes les fitxes més petites per deixar més espai al tauler.",
   "2026-12-08.new.arrangeMenu": "Reorganitza els seients: tocar un seient n’obre el menú, per a intercanviar el personatge amb un altre jugador, canviar-ne el nom o eliminar-lo.",
   "2026-12-08.new.usageCounts": "L'aplicació ara envia estadístiques d'ús anònimes per millorar-la, mai noms, notes ni res que escriguis. Un interruptor a Configuració les desactiva.",
   "2026-12-06.new.shareTown": "Comparteix el poble: els jugadors segueixen la partida al seu mòbil amb un codi o un codi QR. Cadascú ocupa un seient i només veu la seva fitxa.",

@@ -18,7 +18,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
     readonly onTurn: ((direction: 'clockwise' | 'counterclockwise') => void) | undefined
     readonly onBackToCircle: (() => void) | undefined
     readonly onDone: () => void
-    readonly size?: ReactNode // the token size, on a board on its side, whose foot holds seats
+    readonly size?: ReactNode // the token size's key, which opens its slider under the corner
   }
   readonly arrangeDisabled: boolean
   readonly onShow: () => void

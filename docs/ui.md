@@ -280,24 +280,22 @@ room's middle (the line does on the circle too), and the line and the vote dock 
 the plaque, which neither needs. Back to the circle moves every laid-out token at once, and the
 tokens glide home.
 
-While the seats are arranged, an upright board's foot holds the tokens' size in thumb reach: a
-compact panel, a heading over a slider from the smallest token to the largest that fits, between a
-small and a large disc. The bluffs and the plaque step aside for it, as arranging needs neither,
-rather than the panel growing to cover them. The tokens follow the thumb as it moves, and the size is
-kept for the device when it lets go. The far right is the size the board picks by itself, so
-sliding back there forgets the choice, and so does Auto, a word key after the large disc, in one
-tap; it rests while the board already picks the size. It is a word rather than the timer's
-circling arrow, which in the corner would read as a third turn. The size is a cap, in points, never a share: a crowded table
+While the seats are arranged, the tokens' size is one key in the arrangement's corner, a small
+token beside a large one, between the turns and Done. Closed, it takes nothing else, so the board
+keeps its foot for the bluffs and the plaque. Lit, it opens a slider under the corner, in the
+toolbar's ink, from the smallest token to the largest that fits, between a small and a large disc;
+it closes with the key or with the arrangement, and opens closed the next time. The tokens follow
+the thumb as it moves, and the size is kept for the device when it lets go. The far right is the
+size the board picks by itself, so sliding back there forgets the choice, and so does Auto, a word
+key after the large disc, in one tap; it rests while the board already picks the size. It is a word
+rather than the timer's circling arrow, which beside the turns would read as a third one. The size is a cap, in points, never a share: a crowded table
 already under it keeps its own size. A smaller token draws the circle tighter by half as much, so
 the table keeps its shape: spread to the edges, small tokens looked scattered, and drawn in step
 with them, names collided. The band stays the fitted size's, so the corner controls stay clear and
 a laid-out room does not move. When the middle has no room for the arrangement's line clear of
-every name, as in a laid-out room or a tight circle, the line sits in the panel over its heading.
-On its side, a circle's line then docks as one slim strip under the seats, the bluffs and the
-plaque stepping aside, since the circle's seats reach down between them. A board on its side has seats along its foot, so there the slider joins
-the turns in the toolbar's corner, between rules, its word a tooltip: a panel at the foot would
-cover seats, and keeping the foot whole only while arranging would stretch a laid-out room once
-Done is pressed, since a seat's place is a share of the band.
+every name, as in a laid-out room or a tight circle, the line docks at the foot: a circle's as one
+slim strip under the seats, the bluffs and the plaque stepping aside, since the circle's seats
+reach down between them.
 
 The status plaque is also the phase control, in thumb reach at the lower right. A phone has no
 hover to show it is a button, so a brass border and a chevron mark it. The floating controls, Show
