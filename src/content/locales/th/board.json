@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "ดึงแท็บ",
   "tourDrawerWiderBody": "หน้าจะกว้างขึ้นและแสดงข้อความทั้งหมด แตะที่แถวเพื่ออ่านตรงนี้",
   "tourDrawerWiderMouseTitle": "ลากแท็บ",
-  "tourDrawerWiderMouseBody": "หน้าจะกว้างขึ้นและแสดงข้อความทั้งหมด คลิกที่แถวเพื่ออ่านตรงนี้"
+  "tourDrawerWiderMouseBody": "หน้าจะกว้างขึ้นและแสดงข้อความทั้งหมด คลิกที่แถวเพื่ออ่านตรงนี้",
+  "tourBagCopyTitle": "กดตัวละครค้างไว้",
+  "tourBagCopyBody": "เพิ่มอีกหนึ่งชิ้นลงในถุง"
 }

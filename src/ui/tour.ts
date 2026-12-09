@@ -3,12 +3,13 @@
 // alone to someone who has already played, under a seal saying it is new; someone new sees the
 // whole tour once, at a quiet moment of their first game. The person can skip a tour, or ask
 // for the board's tour again from More.
-import type { Hints } from '../../store'
+// The steps a device has been shown, by name, as the settings keep them.
+export interface Hints { readonly seen: readonly string[] }
 
-export type TourStep = 'holdToken' | 'dragReminder' | 'tabs' | 'plaque' | 'bluffs' | 'show' | 'arrangeTap' | 'arrangeDrag' | 'townGuess' | 'townShow' | 'drawerWider'
+export type TourStep = 'holdToken' | 'dragReminder' | 'tabs' | 'plaque' | 'bluffs' | 'show' | 'arrangeTap' | 'arrangeDrag' | 'townGuess' | 'townShow' | 'drawerWider' | 'bagCopy'
 
 // What a step points at on the board, and whether its light is round, like a token, or a box.
-export type TourTarget = 'disc' | 'chip' | 'tabs' | 'openTab' | 'plaque' | 'bluffs' | 'show'
+export type TourTarget = 'disc' | 'chip' | 'tabs' | 'openTab' | 'plaque' | 'bluffs' | 'show' | 'sheetRow'
 
 interface StepSpec {
   readonly target: TourTarget
@@ -28,6 +29,7 @@ export const tourSteps: Readonly<Record<TourStep, StepSpec>> = {
   townGuess: { target: 'disc', since: '2026-12-06', pointer: false },
   townShow: { target: 'show', since: '2026-12-06', pointer: false },
   drawerWider: { target: 'openTab', since: '2026-11-20', pointer: true },
+  bagCopy: { target: 'sheetRow', since: '2026-11-20', pointer: false },
 }
 
 // The board's own tour, in the order it walks, and the one that waits for Arrange the seats, which
@@ -39,6 +41,8 @@ export const arrangeTour: readonly TourStep[] = ['arrangeTap', 'arrangeDrag']
 export const townTour: readonly TourStep[] = ['townGuess', 'holdToken', 'dragReminder', 'tabs', 'townShow']
 // The reference, the first time a sheet is out: it opens narrow, and pulls wider.
 export const drawerTour: readonly TourStep[] = ['drawerWider']
+// The new game's sheet, where a tap puts a character in the bag and a long press one more copy.
+export const bagTour: readonly TourStep[] = ['bagCopy']
 
 // The steps still to show of a tour. A step whose target is missing, such as a reminder on a
 // board that has none, waits for a board that has it.

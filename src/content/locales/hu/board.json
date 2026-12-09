@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Húzd meg a fület",
   "tourDrawerWiderBody": "A lap kiszélesedik, és minden szöveget mutat. Egy sorra koppintva itt olvashatod.",
   "tourDrawerWiderMouseTitle": "Húzd el a fület",
-  "tourDrawerWiderMouseBody": "A lap kiszélesedik, és minden szöveget mutat. Egy sorra kattintva itt olvashatod."
+  "tourDrawerWiderMouseBody": "A lap kiszélesedik, és minden szöveget mutat. Egy sorra kattintva itt olvashatod.",
+  "tourBagCopyTitle": "Tarts nyomva egy karaktert",
+  "tourBagCopyBody": "Még egy példány kerül a zsákba."
 }

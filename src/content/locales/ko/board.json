@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "탭을 당기세요",
   "tourDrawerWiderBody": "페이지가 넓어지고 모든 설명이 보여요. 줄을 탭하면 여기서 읽어요.",
   "tourDrawerWiderMouseTitle": "탭을 끌어 보세요",
-  "tourDrawerWiderMouseBody": "페이지가 넓어지고 모든 설명이 보여요. 줄을 클릭하면 여기서 읽어요."
+  "tourDrawerWiderMouseBody": "페이지가 넓어지고 모든 설명이 보여요. 줄을 클릭하면 여기서 읽어요.",
+  "tourBagCopyTitle": "캐릭터를 길게 누르세요",
+  "tourBagCopyBody": "가방에 한 장이 더 들어갑니다."
 }

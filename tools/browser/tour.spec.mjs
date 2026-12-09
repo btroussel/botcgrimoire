@@ -15,6 +15,9 @@ const button = (scope, name) => scope.getByRole('button', { name, exact: true })
 const openDealt = async page => {
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
+  // The new game's sheet shows its one card first: a long press puts in one more copy.
+  await expect(page.getByRole('dialog', { name: 'Hold a character' })).toBeVisible()
+  await button(page.getByRole('dialog'), 'Got it').click()
   await button(page, 'Shuffle characters').click()
   await button(page, 'Open grimoire').click()
   await button(page, 'Deal at random').click()

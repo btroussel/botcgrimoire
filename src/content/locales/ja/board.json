@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "タブを引く",
   "tourDrawerWiderBody": "ページが広がり、すべての説明が表示されます。行をタップするとここで読めます。",
   "tourDrawerWiderMouseTitle": "タブをドラッグ",
-  "tourDrawerWiderMouseBody": "ページが広がり、すべての説明が表示されます。行をクリックするとここで読めます。"
+  "tourDrawerWiderMouseBody": "ページが広がり、すべての説明が表示されます。行をクリックするとここで読めます。",
+  "tourBagCopyTitle": "キャラクターを長押し",
+  "tourBagCopyBody": "袋にもう1枚入ります。"
 }

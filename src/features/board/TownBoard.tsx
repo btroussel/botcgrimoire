@@ -36,9 +36,9 @@ import { SeatRing } from './SeatRing'
 import type { PublicVote } from './spectator'
 import type { TownView } from './town'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
-import { Tour } from './Tour'
-import { drawerTour, townTour } from './tour'
-import { useTour } from './useTour'
+import { Tour } from '../../ui/Tour'
+import { drawerTour, townTour } from '../../ui/tour'
+import { useTour } from '../../ui/useTour'
 
 // The Storyteller's corners hold controls; the spectator window has none but the plaque.
 const noControl = { width: 0, height: 0 }
@@ -91,7 +91,8 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const [toolbarSize, setToolbarSize] = useState({ width: 100, height: 52 })
   const [bluffsSize, setBluffsSize] = useState({ width: 190, height: 76 })
   // The bluffs' names in this screen's language, as its seats have them.
-  const locale = useStore().settings.locale
+  const store = useStore()
+  const locale = store.settings.locale
   const text = useMemo(() => gameText(locale), [locale])
   const roleName = useCallback((id: CharacterId) => text.role(id).name, [text])
   // A screen the table watches should not go dark mid-day.
@@ -105,8 +106,8 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const closeReference = useCallback(() => setTab(null), [])
   const [reservedWidth, setReservedWidth] = useState(referenceTabWidth)
   const tableView = useRef<ViewInstance>(null)
-  const tour = useTour(tab === null ? { quiet: tourReady && !!grimoire && !card && !view.vote, tour: townTour }
-    : { quiet: tourReady && !!grimoire && !card, tour: drawerTour })
+  const tour = useTour({ store, ...(tab === null ? { quiet: tourReady && !!grimoire && !card && !view.vote, tour: townTour }
+    : { quiet: tourReady && !!grimoire && !card, tour: drawerTour }) })
 
   const { seats, vote, winner, status, bluffs } = view
   const hasBluffs = bluffs !== undefined

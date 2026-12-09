@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Estireu la pestanya",
   "tourDrawerWiderBody": "La pàgina s’eixampla i mostra cada text. Un toc en una fila la llegeix aquí.",
   "tourDrawerWiderMouseTitle": "Arrossegueu la pestanya",
-  "tourDrawerWiderMouseBody": "La pàgina s’eixampla i mostra cada text. Un clic en una fila la llegeix aquí."
+  "tourDrawerWiderMouseBody": "La pàgina s’eixampla i mostra cada text. Un clic en una fila la llegeix aquí.",
+  "tourBagCopyTitle": "Manteniu premut un personatge",
+  "tourBagCopyBody": "Una còpia més entra a la bossa."
 }

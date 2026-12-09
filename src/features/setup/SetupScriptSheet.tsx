@@ -9,6 +9,9 @@ import { Button, IconButton } from '../../ui/Button'
 import { listedLogo } from '../../ui/ScriptListRow'
 import { ScriptSheet } from '../../ui/ScriptSheet'
 import { Token } from '../../ui/Token'
+import { Tour } from '../../ui/Tour'
+import { bagTour } from '../../ui/tour'
+import { useTour } from '../../ui/useTour'
 import { palette, radius, shadows, space, tabular, touch, type } from '../../ui/theme'
 import { ShownPicker } from './BagPicker'
 import { bagDisguises } from './draw'
@@ -40,7 +43,10 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   readonly onShow: (character: CharacterId, shown: CharacterId | undefined) => void
   readonly onCreate: () => void
 }) => {
-  const { t, settings } = useStore()
+  const store = useStore()
+  const { t, settings } = store
+  // The sheet's one hidden gesture, the long press that adds a copy, is shown once on a device.
+  const tour = useTour({ store, quiet: !busy, tour: bagTour })
   const locale = settings.locale
   const [shuffleError, setShuffleError] = useState(false)
   const [footerHeight, setFooterHeight] = useState(touch)
@@ -188,6 +194,7 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
     <ShownPicker visible={!!choosing?.open && !!editing} name={editing ? nameOf(editing.character) : ''}
       choices={editing ? editing.choices.flatMap(id => roleById.get(id) ?? []) : []} chosen={editing?.chosen}
       onClose={closeChoice} onChoose={shown => { if (editing) onShow(editing.character, shown); closeChoice() }} />
+    <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} />
   </View>
 }
 

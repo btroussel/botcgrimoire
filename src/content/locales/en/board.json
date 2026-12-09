@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Pull the tab",
   "tourDrawerWiderBody": "The page opens wider and shows every text. A tap on a row reads it here.",
   "tourDrawerWiderMouseTitle": "Drag the tab",
-  "tourDrawerWiderMouseBody": "The page opens wider and shows every text. A click on a row reads it here."
+  "tourDrawerWiderMouseBody": "The page opens wider and shows every text. A click on a row reads it here.",
+  "tourBagCopyTitle": "Hold a character",
+  "tourBagCopyBody": "One more copy goes in the bag."
 }

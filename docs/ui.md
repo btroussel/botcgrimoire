@@ -423,7 +423,8 @@ board's steps again; a window too short for all of More's
 rows, a small phone on its side, leaves it out rather than scroll the menu. Arranging the seats has two steps of its own
 as the arrangement opens, the tap for a seat's menu and the drag onto the velvet, and they are all
 the help that screen gives. The reference has one the first time a sheet is out, since it opens
-narrow and pulls wider. A player's screen following a town has its own tour of their
+narrow and pulls wider. The new game's sheet has one too, the long press that puts one more copy of a
+character in the bag, since a tap there only chooses. A player's screen following a town has its own tour of their
 grimoire: a tap on a token notes a guess, the long press, the drag, the tabs and the eye. A step
 the board and a player's screen share is shown once on a device, whichever came first. A step added later is shown alone, with a New seal for someone
 whose first game on the device is older than the gesture, so an update shows only what changed.

@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Pociągnij zakładkę",
   "tourDrawerWiderBody": "Strona się poszerza i pokazuje każdy tekst. Dotknięcie wiersza czyta go tutaj.",
   "tourDrawerWiderMouseTitle": "Przeciągnij zakładkę",
-  "tourDrawerWiderMouseBody": "Strona się poszerza i pokazuje każdy tekst. Kliknięcie wiersza czyta go tutaj."
+  "tourDrawerWiderMouseBody": "Strona się poszerza i pokazuje każdy tekst. Kliknięcie wiersza czyta go tutaj.",
+  "tourBagCopyTitle": "Przytrzymaj postać",
+  "tourBagCopyBody": "Do worka trafia jeszcze jedna kopia."
 }

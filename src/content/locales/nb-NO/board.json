@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Dra i fanen",
   "tourDrawerWiderBody": "Siden åpnes bredere og viser hver tekst. Et trykk på en rad leser den her.",
   "tourDrawerWiderMouseTitle": "Dra fanen",
-  "tourDrawerWiderMouseBody": "Siden åpnes bredere og viser hver tekst. Et klikk på en rad leser den her."
+  "tourDrawerWiderMouseBody": "Siden åpnes bredere og viser hver tekst. Et klikk på en rad leser den her.",
+  "tourBagCopyTitle": "Hold på en rolle",
+  "tourBagCopyBody": "Ett eksemplar til går i posen."
 }

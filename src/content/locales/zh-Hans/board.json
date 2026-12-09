@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "拉动标签页",
   "tourDrawerWiderBody": "页面会变宽并显示全部文字。点按一行可在此阅读。",
   "tourDrawerWiderMouseTitle": "拖动标签页",
-  "tourDrawerWiderMouseBody": "页面会变宽并显示全部文字。点击一行可在此阅读。"
+  "tourDrawerWiderMouseBody": "页面会变宽并显示全部文字。点击一行可在此阅读。",
+  "tourBagCopyTitle": "长按角色",
+  "tourBagCopyBody": "袋中再放入一枚。"
 }

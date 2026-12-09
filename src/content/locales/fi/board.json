@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Vedä välilehteä",
   "tourDrawerWiderBody": "Sivu levenee ja näyttää jokaisen tekstin. Rivin napautus lukee sen tässä.",
   "tourDrawerWiderMouseTitle": "Vedä välilehteä",
-  "tourDrawerWiderMouseBody": "Sivu levenee ja näyttää jokaisen tekstin. Rivin napsautus lukee sen tässä."
+  "tourDrawerWiderMouseBody": "Sivu levenee ja näyttää jokaisen tekstin. Rivin napsautus lukee sen tässä.",
+  "tourBagCopyTitle": "Paina hahmoa pitkään",
+  "tourBagCopyBody": "Pussiin menee yksi kappale lisää."
 }

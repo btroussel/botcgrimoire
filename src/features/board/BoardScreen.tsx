@@ -54,13 +54,13 @@ import { EndGame } from './EndGame'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { watchSpectators } from '../../store/spectators'
 import type { GameId } from '../../store'
-import { countInGame } from '../../store'
+import { countInGame, useStore } from '../../store'
 import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
-import { Tour } from './Tour'
-import { useTour } from './useTour'
-import { arrangeTour, boardTour, drawerTour } from './tour'
+import { Tour } from '../../ui/Tour'
+import { useTour } from '../../ui/useTour'
+import { arrangeTour, boardTour, drawerTour } from '../../ui/tour'
 
 export interface BoardHistoryProps {
   readonly visible: boolean
@@ -114,6 +114,7 @@ export const BoardScreen = (props: BoardScreenProps) => (
 const Board = ({ id, replay = false, openSetup = false, deal = false, panels, timer, History }: BoardScreenProps) => {
   const [historyOpen, setHistoryOpen] = useState(false)
   const b = useBoard(id, replay, historyOpen)
+  const store = useStore()
   // The town shared with other screens follows the game for as long as the board is open.
   const share = useTownShare(id as GameId)
   const shared = share.town !== undefined
@@ -371,8 +372,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const arrangeQuiet = arranging && live && !hasCenterPanel && chosenSeat === undefined && seatCount > 1
   // A sheet of the reference out for the first time, at any phase, says it pulls wider.
   const drawerQuiet = live && !over && b.focused && referenceTab !== null && !arranging && !interaction.card && !hasCenterPanel && !choosingSeats
-  const tour = useTour(arranging ? { quiet: arrangeQuiet, tour: arrangeTour }
-    : referenceTab !== null ? { quiet: drawerQuiet, tour: drawerTour } : { quiet: boardQuiet, tour: boardTour })
+  const tour = useTour({ store, ...(arranging ? { quiet: arrangeQuiet, tour: arrangeTour }
+    : referenceTab !== null ? { quiet: drawerQuiet, tour: drawerTour } : { quiet: boardQuiet, tour: boardTour }) })
 
   // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
   // on screen and active, and release it once the game ends, enters replay or loses focus.

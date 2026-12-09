@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Dra i fliken",
   "tourDrawerWiderBody": "Sidan öppnas bredare och visar varje text. Ett tryck på en rad läser den här.",
   "tourDrawerWiderMouseTitle": "Dra fliken",
-  "tourDrawerWiderMouseBody": "Sidan öppnas bredare och visar varje text. Ett klick på en rad läser den här."
+  "tourDrawerWiderMouseBody": "Sidan öppnas bredare och visar varje text. Ett klick på en rad läser den här.",
+  "tourBagCopyTitle": "Håll på en roll",
+  "tourBagCopyBody": "Ett exemplar till hamnar i påsen."
 }

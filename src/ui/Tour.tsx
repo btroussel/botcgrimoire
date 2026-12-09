@@ -4,10 +4,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 
-import type { Translate } from '../../content'
-import { Button } from '../../ui/Button'
-import { PaperTexture } from '../../ui/PaperTexture'
-import { hairline, palette, radius, scrim, shadows, space, type } from '../../ui/theme'
+import type { Translate } from '../content'
+import { Button } from './Button'
+import { PaperTexture } from './PaperTexture'
+import { hairline, palette, radius, scrim, shadows, space, type } from './theme'
 import type { TourStep, TourTarget } from './tour'
 import { isNewTo, tourSteps } from './tour'
 
@@ -49,8 +49,11 @@ const selectors: Readonly<Record<'bluffs' | 'chip' | 'openTab' | 'plaque' | 'sho
   show: '[data-tour="show"]',
 }
 
+// The first character on the new game's sheet: the part of its row a tap or a long press answers.
+const sheetRowBox = (): Box | undefined => boxOf(document.querySelector('[id^="script-sheet-name-"]')?.closest('[aria-pressed]'))
+
 export const tourTargetBox = (target: TourTarget): Box | undefined =>
-  target === 'disc' ? discBox() : target === 'tabs' ? tabsBox() : boxOf(document.querySelector(selectors[target]))
+  target === 'disc' ? discBox() : target === 'tabs' ? tabsBox() : target === 'sheetRow' ? sheetRowBox() : boxOf(document.querySelector(selectors[target]))
 
 const round = (target: TourTarget) => target === 'disc' || target === 'chip'
 

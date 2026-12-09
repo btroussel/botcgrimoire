@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Zieh am Reiter",
   "tourDrawerWiderBody": "Die Seite wird breiter und zeigt jeden Text. Ein Tippen auf eine Zeile liest sie hier.",
   "tourDrawerWiderMouseTitle": "Zieh den Reiter",
-  "tourDrawerWiderMouseBody": "Die Seite wird breiter und zeigt jeden Text. Ein Klick auf eine Zeile liest sie hier."
+  "tourDrawerWiderMouseBody": "Die Seite wird breiter und zeigt jeden Text. Ein Klick auf eine Zeile liest sie hier.",
+  "tourBagCopyTitle": "Halte einen Charakter",
+  "tourBagCopyBody": "Ein weiteres Exemplar kommt in den Beutel."
 }

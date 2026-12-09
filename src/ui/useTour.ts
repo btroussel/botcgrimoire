@@ -3,9 +3,8 @@
 // Arranging the seats has its own step, shown as the arrangement opens.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { useStore } from '../../store'
-import { layerAbove } from '../../ui/focus'
-import type { TourStep } from './tour'
+import { layerAbove } from './focus'
+import type { Hints, TourStep } from './tour'
 import { markSeen, replayBoardTour, stepsToShow } from './tour'
 import { tourTargetBox } from './Tour'
 
@@ -21,8 +20,16 @@ export interface TourBinding {
   readonly again: () => void // Show the tour again, from More
 }
 
-export const useTour = ({ quiet, tour }: { readonly quiet: boolean; readonly tour: readonly TourStep[] }): TourBinding => {
-  const { settings, setSettings, games, ready } = useStore()
+// What the tour needs of the store, which the screen showing it passes along.
+export interface TourStore {
+  readonly ready: boolean
+  readonly settings: { readonly hints?: Hints | undefined }
+  readonly setSettings: (change: { readonly hints: Hints }) => void
+  readonly games: readonly { readonly createdAt: number }[]
+}
+
+export const useTour = ({ quiet, tour, store }: { readonly quiet: boolean; readonly tour: readonly TourStep[]; readonly store: TourStore }): TourBinding => {
+  const { settings, setSettings, games, ready } = store
   const hints = settings.hints
   const [steps, setSteps] = useState<readonly TourStep[]>([])
   const showing = steps.length > 0

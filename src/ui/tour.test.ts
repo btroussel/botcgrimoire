@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { arrangeTour, boardTour, drawerTour, isNewTo, markSeen, replayBoardTour, stepsToShow, townTour } from './tour'
+import { arrangeTour, bagTour, boardTour, drawerTour, isNewTo, markSeen, replayBoardTour, stepsToShow, townTour } from './tour'
 
 const everywhere = () => true
 
@@ -47,5 +47,11 @@ describe('the tour', () => {
   it('gives the reference its own step, once', () => {
     expect(stepsToShow(drawerTour, undefined, everywhere)).toEqual(['drawerWider'])
     expect(stepsToShow(drawerTour, markSeen(undefined, drawerTour), everywhere)).toEqual([])
+  })
+
+  it('shows the new game\'s sheet its long press once, and the board\'s replay leaves it alone', () => {
+    expect(stepsToShow(bagTour, undefined, everywhere)).toEqual(['bagCopy'])
+    const again = replayBoardTour(markSeen(undefined, [...boardTour, ...bagTour]))
+    expect(stepsToShow(bagTour, again, everywhere)).toEqual([])
   })
 })

@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Tirez l’onglet",
   "tourDrawerWiderBody": "La page s’élargit et montre tous les textes. Un toucher sur une ligne la lit ici.",
   "tourDrawerWiderMouseTitle": "Glissez l’onglet",
-  "tourDrawerWiderMouseBody": "La page s’élargit et montre tous les textes. Un clic sur une ligne la lit ici."
+  "tourDrawerWiderMouseBody": "La page s’élargit et montre tous les textes. Un clic sur une ligne la lit ici.",
+  "tourBagCopyTitle": "Maintenez un rôle",
+  "tourBagCopyBody": "Un exemplaire de plus va dans le sac."
 }

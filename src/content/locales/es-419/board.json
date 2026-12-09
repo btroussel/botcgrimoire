@@ -146,5 +146,7 @@
   "tourDrawerWiderTitle": "Jala la pestaña",
   "tourDrawerWiderBody": "La página se abre más y muestra cada texto. Un toque en una fila la lee aquí.",
   "tourDrawerWiderMouseTitle": "Arrastra la pestaña",
-  "tourDrawerWiderMouseBody": "La página se abre más y muestra cada texto. Un clic en una fila la lee aquí."
+  "tourDrawerWiderMouseBody": "La página se abre más y muestra cada texto. Un clic en una fila la lee aquí.",
+  "tourBagCopyTitle": "Mantén presionado un rol",
+  "tourBagCopyBody": "Entra una copia más en la bolsa."
 }
