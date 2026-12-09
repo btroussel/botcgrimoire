@@ -231,28 +231,32 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     document.addEventListener('click', cancelOutside, true)
     return () => document.removeEventListener('click', cancelOutside, true)
   }, [pick, cancelRequest])
-  // Arranging the seats ends on a click anywhere but its own controls, in the toolbar's corner, and
-  // the seats, or Escape.
-  // Either first puts down a seat that a tap picked up, or closes a seat's menu.
+  // Arranging the seats ends only on Done, in the toolbar's corner, or Escape: a tap on the velvet
+  // or anything else off the seats leaves it open, so a stray touch never ends it mid-arrangement.
+  // A tap off the seats still puts down a seat that a tap picked up, as Escape does first, since a
+  // touch screen has no Escape. Escape also closes a seat's menu before it ends anything.
   const picked = chosenSeat !== undefined
   useEffect(() => {
     if (!arranging) return
-    const stop = () => picked ? setChosenSeat(undefined) : setArranging(false)
     const menuOpen = () => document.querySelector('[data-seat-menu], [role="alertdialog"]') !== null
-    const cancelOutside = (event: MouseEvent) => {
-      // Keep the controls mounted until their press has recorded its edit, and the arrangement
-      // open behind a seat's menu or the question its Remove asks.
+    const putDownOutside = (event: MouseEvent) => {
+      if (!picked) return
+      // Keep the seat in hand through a press on the arrangement's own controls, a gap or a seat,
+      // which say where it goes, and behind a seat's menu or the question its Remove asks.
       if (event.target instanceof Element && event.target.closest('[id^="seat-insertion-"], #ring-turn, #arrange-tools, [data-seat-context-target], [data-seat-menu], [aria-modal="true"], [role="dialog"], [role="alertdialog"]')) return
-      if (!menuOpen()) stop()
+      if (!menuOpen()) setChosenSeat(undefined)
     }
     // A dragged seat hears Escape first and goes back where it was.
     const cancelOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !menuOpen()) stop()
+      if (event.key === 'Escape' && !event.defaultPrevented && !menuOpen()) {
+        if (picked) setChosenSeat(undefined)
+        else setArranging(false)
+      }
     }
-    document.addEventListener('click', cancelOutside, true)
+    document.addEventListener('click', putDownOutside, true)
     document.addEventListener('keydown', cancelOnEscape)
     return () => {
-      document.removeEventListener('click', cancelOutside, true)
+      document.removeEventListener('click', putDownOutside, true)
       document.removeEventListener('keydown', cancelOnEscape)
     }
   }, [arranging, picked])
