@@ -45,6 +45,8 @@ header h1 { font: 600 20px Georgia, "Times New Roman", serif; margin: 0; flex: 1
 .pill, select { font: inherit; font-size: 13px; color: var(--head-text); background: transparent; border: 1px solid rgba(243, 230, 208, 0.45); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .pill[aria-pressed="true"] { background: var(--head-text); color: var(--head); border-color: var(--head-text); }
 select option { color: #191919; background: #ffffff; }
+.real { flex: 1 1 100%; font-size: 13px; }
+.real .show { margin-left: 12px; }
 .pill:focus-visible, select:focus-visible { outline: 2px solid var(--head-text); outline-offset: 2px; }
 .banner { margin: 0; padding: 7px 28px; font-size: 12.5px; background: var(--note); border-bottom: 1px solid var(--note-line); color: var(--note-text); }
 .banner { font-weight: 600; font-size: 13.5px; }
@@ -261,14 +263,40 @@ const change = (now, before, days) => {
   return (moved >= 0 ? '\\u25B2 ' : '\\u25BC ') + Math.abs(moved) + '% vs previous ' + days + ' days'
 }
 
-const state = { days: 28, locale: '', languages: [] }
+// What makes a finished game a real one, not a try-out: the fewest players, the earliest last
+// night and the shortest play time. Decided here, on the page, over every ending the app sent, so
+// a threshold can change without a count being lost. A range counts by its lower bound.
+const thresholds = [
+  ['seats', 'min-seats', 5, (n) => n + '+ players', 'Any table'],
+  ['nights', 'min-nights', 2, (n) => 'Night ' + n + '+', 'Any night'],
+  ['minutes', 'min-minutes', 15, (n) => n + '+ min', 'Any length'],
+]
+const low = (key) => parseInt(key, 10) || 0
+const state = { days: 28, locale: '', languages: [], real: { seats: 5, nights: 2, minutes: 15 }, games: 'real', stats: null }
 {
   const params = new URLSearchParams(location.search)
   const days = Number(params.get('days'))
   if (ranges.includes(days)) state.days = days
   const locale = params.get('locale') || ''
   if (localePattern.test(locale)) state.locale = locale
+  for (const [field] of thresholds) {
+    const least = params.get(field)
+    if (least !== null && /^\\d{1,3}$/.test(least)) state.real[field] = Number(least)
+  }
+  if (params.get('games') === 'all') state.games = 'all'
 }
+const isReal = (game) => thresholds.every(([field]) => low(game[field]) >= state.real[field])
+const gamesIn = (games) => games.reduce((all, game) => all + game.n, 0)
+// Games summed by one of their fields, in the order of its closed list.
+const gamesBy = (games, field, list) => {
+  const totals = new Map(list.map((key) => [key, 0]))
+  for (const game of games) totals.set(game[field], (totals.get(game[field]) || 0) + game.n)
+  return [...totals].map(([key, n]) => ({ key, n }))
+}
+// The range and language go to the stats; the thresholds stay in the page's own address.
+const asked = () => '?days=' + state.days + (state.locale ? '&locale=' + encodeURIComponent(state.locale) : '')
+const address = () => asked() + thresholds.filter(([field, , usual]) => state.real[field] !== usual).map(([field]) => '&' + field + '=' + state.real[field]).join('') +
+  (state.games === 'all' ? '&games=all' : '')
 
 const drawControls = () => {
   for (const pill of document.querySelectorAll('[data-days]')) pill.setAttribute('aria-pressed', String(Number(pill.dataset.days) === state.days))
@@ -282,10 +310,33 @@ const drawControls = () => {
     menu.append(option)
   }
   menu.value = state.locale
+  for (const pill of document.querySelectorAll('[data-games]')) pill.setAttribute('aria-pressed', String(pill.dataset.games === state.games))
+}
+
+// Each threshold's menu, from the ranges the app describes a game with. A threshold the address
+// gave that is no range's lower bound falls to the nearest one under it.
+const drawThresholds = (lists) => {
+  for (const [field, id, , name, any] of thresholds) {
+    const menu = document.getElementById(id)
+    const lows = lists[field].map(low)
+    state.real[field] = lows.filter((n) => n <= state.real[field]).pop() ?? lows[0]
+    menu.replaceChildren(...lows.map((n, place) => {
+      const option = el('option', '', place === 0 ? any : name(n))
+      option.value = String(n)
+      return option
+    }))
+    menu.value = String(state.real[field])
+  }
 }
 
 const draw = (stats) => {
+  state.stats = stats
   document.getElementById('sample').hidden = !stats.sample
+  drawThresholds(stats.lists)
+  const lists = stats.lists
+  const ends = stats.ends && stats.ends.error === undefined ? stats.ends : undefined
+  const real = ends ? ends.games.filter(isReal) : []
+  const onlyReal = state.games === 'real'
   const known = new Set(stats.counters)
   const daily = stats.daily
   const current = daily && daily.error === undefined ? daily.current : undefined
@@ -297,10 +348,12 @@ const draw = (stats) => {
   if (current) {
     tile('tile-devices', count(current.devices), [change(current.devices, before && before.devices, stats.days)])
     tile('tile-started', count(current.started), [change(current.started, before && before.started, stats.days)])
-    tile('tile-finished', share(current.finished, current.started), [count(current.finished) + ' reached the end'])
   } else {
-    for (const id of ['tile-devices', 'tile-started', 'tile-finished']) tile(id, '', failed(daily))
+    for (const id of ['tile-devices', 'tile-started']) tile(id, '', failed(daily))
   }
+  if (ends) {
+    tile('tile-real', count(gamesIn(real)), ['of ' + count(gamesIn(ends.games)) + ' finished'])
+  } else tile('tile-real', '', failed(stats.ends))
   if (counts) {
     const towns = tileCounters.towns
     const made = tileCounters.linksMade
@@ -323,7 +376,13 @@ const draw = (stats) => {
 
   fill('card-daily', daily, (into, section) => {
     if (section.days.every((day) => day.started === 0 && day.devices === 0)) return empty(into)
-    columns(into, section.days, (day) => day.started, 'first', 'Games started')
+    if (ends) {
+      const perDay = new Map()
+      for (const game of real) perDay.set(game.day, (perDay.get(game.day) || 0) + game.n)
+      columns(into, section.days, (day) => perDay.get(day.day) || 0, 'first', 'Real games, by the day they ended')
+      into.append(el('h3', '', 'Every game started'))
+      columns(into, section.days, (day) => day.started, 'second small', 'Games started')
+    } else columns(into, section.days, (day) => day.started, 'first', 'Games started')
     into.append(el('h3', '', 'Devices that opened the app'))
     columns(into, section.days, (day) => day.devices, 'second small', 'Devices')
     into.append(el('p', 'hint', 'The newest days are still filling in: a device sends its counts the next time it opens the app.'))
@@ -337,15 +396,34 @@ const draw = (stats) => {
   })
   if (stats.languages && stats.languages.error === undefined) drawControls()
 
-  fill('card-scripts', stats.starts, (into, section) => bars(into, section.script.map((bar) => ({ label: label(scriptLabels)(bar.key), n: bar.n }))))
-  fill('card-players', stats.starts, (into, section) => bars(into, section.seats.map((bar) => ({ label: range(bar.key) + ' players', n: bar.n }))))
-  fill('card-length', stats.ends, (into, section) => {
+  // The four cards about games show the real ones or all of them. Real ones are finished games
+  // that pass the thresholds; all of them are every start for the script and the table, and every
+  // ending for the length and the winner.
+  const realHint = (into) => into.append(el('p', 'hint', count(gamesIn(real)) + ' real games.'))
+  const allHint = (into, which) => into.append(el('p', 'hint', 'Every game ' + which + ', try-outs included.'))
+  const finished = onlyReal ? real : ends ? ends.games : []
+  const scriptBars = (into, list) => bars(into, list.map((bar) => ({ label: label(scriptLabels)(bar.key), n: bar.n })))
+  const seatBars = (into, list) => bars(into, list.map((bar) => ({ label: range(bar.key) + ' players', n: bar.n })))
+  if (onlyReal) {
+    fill('card-scripts', stats.ends, (into) => { scriptBars(into, gamesBy(real, 'script', lists.scripts)); realHint(into) })
+    fill('card-players', stats.ends, (into) => { seatBars(into, gamesBy(real, 'seats', lists.seats)); realHint(into) })
+  } else {
+    fill('card-scripts', stats.starts, (into, section) => { scriptBars(into, section.script); allHint(into, 'started') })
+    fill('card-players', stats.starts, (into, section) => { seatBars(into, section.seats); allHint(into, 'started') })
+  }
+  fill('card-length', stats.ends, (into) => {
     into.append(el('h3', '', 'Nights reached'))
-    bars(into, section.nights.map((bar) => ({ label: bar.key === '1' ? '1 night' : bar.key + ' nights', n: bar.n })))
+    bars(into, gamesBy(finished, 'nights', lists.nights).map((bar) => ({ label: bar.key === '1' ? '1 night' : bar.key + ' nights', n: bar.n })))
     into.append(el('h3', '', 'Play time'))
-    bars(into, section.minutes.map((bar) => ({ label: range(bar.key) + ' min', n: bar.n })))
+    bars(into, gamesBy(finished, 'minutes', lists.minutes).map((bar) => ({ label: range(bar.key) + ' min', n: bar.n })))
+    if (onlyReal) realHint(into)
+    else allHint(into, 'finished')
   })
-  fill('card-winners', stats.ends, (into, section) => shareBars(into, section.winner, label(winnerLabels)))
+  fill('card-winners', stats.ends, (into) => {
+    shareBars(into, gamesBy(finished, 'winner', lists.winners), label(winnerLabels))
+    if (onlyReal) realHint(into)
+    else allHint(into, 'finished')
+  })
 
   fill('card-devices', stats.devices, (into, section) => {
     const split = el('div', 'split')
@@ -405,7 +483,10 @@ const draw = (stats) => {
       names.map((name) => [counterLabel(name), name, section.current[name].times, section.current[name].games]))
     into.append(more)
   })
-  fill('card-characters', stats.characters, (into, section) => bars(into, section.rows.map((bar) => ({ label: bar.key, n: bar.n }))))
+  fill('card-characters', stats.characters, (into, section) => {
+    bars(into, section.rows.map((bar) => ({ label: bar.key, n: bar.n })))
+    if (section.rows.length > 0) allHint(into, 'started')
+  })
   fill('card-errors', errors, (into, section) => {
     // Browser, system, device and country of the devices that hit it, the three most first: an
     // in-app browser on iOS counts as Other.
@@ -438,8 +519,8 @@ let asking = 0
 const load = async () => {
   const mine = ++asking
   drawControls()
-  const query = '?days=' + state.days + (state.locale ? '&locale=' + encodeURIComponent(state.locale) : '')
-  history.replaceState(null, '', location.pathname + query)
+  const query = asked()
+  history.replaceState(null, '', location.pathname + address())
   const failed = document.getElementById('failed')
   document.body.setAttribute('aria-busy', 'true')
   try {
@@ -462,6 +543,19 @@ for (const pill of document.querySelectorAll('[data-days]')) {
   pill.addEventListener('click', () => { state.days = Number(pill.dataset.days); load() })
 }
 document.getElementById('locale').addEventListener('change', (event) => { state.locale = event.target.value; load() })
+// A threshold or the choice of games changes what is drawn, not what was read: no new request.
+const redraw = () => {
+  history.replaceState(null, '', location.pathname + address())
+  drawControls()
+  if (state.stats) draw(state.stats)
+}
+for (const [field, id] of thresholds) {
+  const menu = document.getElementById(id)
+  menu.addEventListener('change', () => { state.real[field] = Number(menu.value); redraw() })
+}
+for (const pill of document.querySelectorAll('[data-games]')) {
+  pill.addEventListener('click', () => { state.games = pill.dataset.games; redraw() })
+}
 load()
 `
 
@@ -489,17 +583,26 @@ export const adminPage = (nonce: string): string => `<!DOCTYPE html>
 <button type="button" class="pill" data-days="90" aria-pressed="false">90 days</button>
 <select id="locale" aria-label="Language"><option value="">All languages</option></select>
 </div>
+<div class="controls real">
+<span>Real game:</span>
+<select id="min-seats" aria-label="Fewest players"></select>
+<select id="min-nights" aria-label="Earliest last night"></select>
+<select id="min-minutes" aria-label="Shortest play time"></select>
+<span class="show">Charts show:</span>
+<button type="button" class="pill" data-games="real" aria-pressed="true">Real games</button>
+<button type="button" class="pill" data-games="all" aria-pressed="false">All games</button>
+</div>
 </header>
 <p class="banner" id="sample" hidden>Sample data: made-up numbers, because this local server has no analytics secrets.</p>
 <p class="banner failed" id="failed" role="alert" hidden></p>
 <main>
 ${headline('tile-devices', 'Devices <small>(summed per day)</small>')}
 ${headline('tile-started', 'Games started')}
-${headline('tile-finished', 'Games finished')}
+${headline('tile-real', 'Real games')}
 ${headline('tile-towns', 'Towns shared')}
 ${headline('tile-links', 'Script links')}
 ${headline('tile-errors', 'Errors')}
-${card('card-daily', 'Games started per day', 'w8')}
+${card('card-daily', 'Games per day', 'w8')}
 ${card('card-languages', 'Languages')}
 ${card('card-scripts', 'Scripts played')}
 ${card('card-players', 'Players per game')}

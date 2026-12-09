@@ -54,7 +54,8 @@ build, are sums of `app.open` rows.
 
 `GET /api/admin/stats?days=7|28|90&locale=<tag>` runs twelve queries through the SQL API, eleven
 for 90 days, all at once, and answers one JSON overview: the daily counts of devices, starts, ends
-and errors, the counters over the range and over the range before, and one query for each card.
+and errors, the counters over the range and over the range before, every ending of the range
+([Real games](#real-games)), and one query for each other card.
 Each uses only what the
 [SQL reference](https://developers.cloudflare.com/analytics/analytics-engine/sql-reference/)
 documents: `SELECT` with aliases, `SUM`, `WHERE` with `=`, `>=`, `<=`, `IN`,
@@ -86,6 +87,25 @@ assumptions:
 A query that fails answers with the API's error text in its own section, and the page shows it in
 that card. Nobody can run the queries against the real store before a deploy, so this is how a
 wrong guess about the SQL shows itself. An answer with no failed query is remembered for a minute.
+
+## Real games
+
+A game counts as started the first time it leaves setup, and someone trying the app does that as
+easily as a Storyteller at a table. The store keeps every count as the app sent it. What counts as
+a real game is decided on the page, over those raw rows, so the rule can change without a count
+being lost and without waiting for devices to update.
+
+The overview hands the page every ending of the range whole: its day, script, seats, last night,
+minutes and winner, each a range from the closed lists, with the number of games that ended that
+way. The page keeps the endings that reach three thresholds, read by each range's lower bound: 5
+players, night 2 and 15 minutes unless the menus under the title say otherwise. Those are the Real
+games tile and the first chart of Games per day. The four cards about games, script, players,
+length and winner, show the real games, or with All games every start and every ending as before.
+The thresholds and that choice live in the page's own address, never in a query.
+
+Only a game whose ending was recorded can be judged this way. A start row has the script and the
+seats alone, so a game left without an ending is in Games started and nowhere else, and the
+characters in play and the feature counts are of every game.
 
 The overview also carries the shelf of short links, read from its Durable Object at an address only
 the Worker makes: how many scripts, what their files weigh, the whole database, and the deposits

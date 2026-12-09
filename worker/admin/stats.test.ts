@@ -166,6 +166,21 @@ describe('the overview', () => {
     expect(stats.languages.rows).toEqual([{ key: 'fr', devices: 5, games: 4 }, { key: 'en', devices: 9, games: 0 }])
   })
 
+  it('hands the page every ending of the range whole', () => {
+    const end = (blob1: string, blob14: string, blob15: string, blob16: string, n: number | string) => ({ blob1, blob13: 'tb', blob14, blob15, blob16, blob17: 'good', n })
+    const rows = [end(today, '8-10', '4', '60-90', '3'), end('2026-12-01', '1-4', '1', '0-15', 2), end('2026-11-30', '8-10', '3', '30-60', 1), end(today, '5-7', '2', '15-30', 0)]
+    const stats = shapeStats(query({ days: 7 }), today, { ...none(), ends: { rows } }, shelf, 'now')
+    if ('error' in stats.ends) throw new Error('a section failed')
+    expect(stats.ends.games).toEqual([
+      { day: today, script: 'tb', seats: '8-10', nights: '4', minutes: '60-90', winner: 'good', n: 3 },
+      { day: '2026-12-01', script: 'tb', seats: '1-4', nights: '1', minutes: '0-15', winner: 'good', n: 2 },
+    ])
+    expect(stats.lists.seats[1]).toBe('5-7')
+    const sql = statsQueries(query({ days: 7 }), today)
+    expect(sql.ends).toContain("blob1 >= '2026-12-01' AND blob1 <= '2026-12-07'")
+    expect(sql.ends).toContain('GROUP BY blob1, blob13, blob14, blob15, blob16, blob17')
+  })
+
   it('puts the newest build\'s errors first and counts the ones no older build had', () => {
     const error = (blob12: string, blob13: string, blob17: string, n: number) => ({ blob12, blob13, blob14: '', blob15: 'game', blob16: 'error', blob17, n })
     const stats = shapeStats(query({ days: 7 }), today, {

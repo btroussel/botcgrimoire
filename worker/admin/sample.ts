@@ -20,6 +20,11 @@ const spread = <T extends string>(total: number, shares: readonly (readonly [T, 
 }
 
 const locales = [['fr', 30], ['en', 28], ['de', 9], ['es', 6], ['pl', 4], ['hu', 3], ['ja', 2], ['nb-NO', 1]] as const
+const endings = [
+  ['tb|8-10|3|30-60|good', 9], ['tb|11-13|3|60-90|evil', 7], ['tb|8-10|4|60-90|good', 12], ['custom|11-13|4|90-120|evil', 9],
+  ['bmr|11-13|5|90-120|good', 8], ['snv|8-10|5|90-120|evil', 6], ['tb|5-7|2|15-30|evil', 3], ['custom|14-15|6|120-180|good', 4],
+  ['tb|16-20|7+|120-180|evil', 2], ['tb|8-10|1|0-15|none', 6], ['custom|1-4|2|0-15|good', 3], ['tb|8-10|3|0-15|evil', 4],
+] as const
 // A feature's share of games, between 5 and 95 in a hundred, the same for a name on every load.
 const share = (name: string) => 0.05 + 0.9 * ([...name].reduce((all, c) => (all * 31 + c.charCodeAt(0)) % 997, 7) / 997)
 
@@ -30,6 +35,7 @@ export const sampleResults = (query: StatsQuery, today: string): Record<QueryNam
   const last = dayNumber(today)!
   const scale = query.locale === '' ? 1 : (locales.find(([tag]) => tag === query.locale)?.[1] ?? 2) / 83
   const daily: Row[] = []
+  const ends: Row[] = []
   const counted = { range: new Map<string, [number, number]>(), before: new Map<string, [number, number]>() }
   let devicesInRange = 0
   let startsInRange = 0
@@ -40,7 +46,13 @@ export const sampleResults = (query: StatsQuery, today: string): Record<QueryNam
     const late = at === last ? 0.35 : at === last - 1 ? 0.75 : 1
     const devices = Math.round((70 + (at - first) * 0.4 + (weekday === 5 || weekday === 6 ? 45 : 0) + next() * 25) * late * scale)
     const started = Math.round(devices * (0.45 + next() * 0.15))
-    const finished = Math.round(started * (0.55 + next() * 0.15))
+    // A day's endings, each kind whole: script, seats, last night, minutes and winner. A few are
+    // try-outs, short or at a table too small to play.
+    const ended = spread(Math.round(started * (0.55 + next() * 0.15)), endings)
+      .filter(([, n]) => n > 0)
+      .map(([key, n]) => Object.fromEntries([['blob1', day], ...key.split('|').map((value, i) => [`blob${13 + i}`, value]), ['n', n]]) as Row)
+    ends.push(...ended)
+    const finished = ended.reduce((all, row) => all + Number(row.n), 0)
     // String numbers, as the SQL API may write them.
     daily.push({ blob1: day, index1: 'count', n: String(devices) })
     daily.push({ blob1: day, index1: 'start', n: started })
@@ -91,10 +103,6 @@ export const sampleResults = (query: StatsQuery, today: string): Record<QueryNam
     ['tb|5-7', 8], ['tb|8-10', 22], ['tb|11-13', 18], ['tb|14-15', 5], ['custom|8-10', 9], ['custom|11-13', 8], ['custom|16-20', 2],
     ['bmr|8-10', 5], ['bmr|11-13', 5], ['snv|8-10', 4], ['snv|11-13', 4], ['tb|1-4', 1],
   ]), 'blob13', 'blob14')
-  const ends = total(spread(Math.round(startsInRange * 0.62), [
-    ['3|30-60|good', 9], ['3|60-90|evil', 7], ['4|60-90|good', 12], ['4|90-120|evil', 9], ['5|90-120|good', 8], ['5|90-120|evil', 6],
-    ['2|15-30|evil', 3], ['6|120-180|good', 4], ['7+|120-180|evil', 2], ['1|0-15|none', 2],
-  ]), 'blob15', 'blob16', 'blob17')
   const characters = ['imp', 'washerwoman', 'empath', 'fortuneteller', 'poisoner', 'chef', 'investigator', 'librarian', 'monk', 'slayer',
     'undertaker', 'ravenkeeper', 'virgin', 'soldier', 'mayor', 'butler', 'drunk', 'recluse', 'saint', 'spy', 'scarletwoman', 'baron',
     'fanggu', 'vigormortis', 'nodashii', 'vortox', 'zombuul', 'pukka', 'shabaloth', 'po']

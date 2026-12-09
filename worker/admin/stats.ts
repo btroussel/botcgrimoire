@@ -92,7 +92,10 @@ export const statsQueries = (query: StatsQuery, today: string): Partial<Record<Q
     // first and last day are found from these in shapeStats.
     builds: select(`blob2, blob1, ${n}`, opened, 'GROUP BY blob2, blob1 LIMIT 5000'),
     starts: select(`blob13, blob14, ${n}`, "index1 = 'start'", 'GROUP BY blob13, blob14 LIMIT 1000'),
-    ends: select(`blob15, blob16, blob17, ${n}`, "index1 = 'end'", 'GROUP BY blob15, blob16, blob17 LIMIT 1000'),
+    // Every ending whole, by day: the page decides which of them were real games, so it needs a
+    // game's seats, nights and minutes together, and the day for its daily chart.
+    ends: select(`blob1, blob13, blob14, blob15, blob16, blob17, ${n}`, "index1 = 'end'",
+      'GROUP BY blob1, blob13, blob14, blob15, blob16, blob17 ORDER BY blob1 DESC LIMIT 5000'),
     characters: select(`blob12, ${n}`, "index1 = 'character'", 'GROUP BY blob12 ORDER BY n DESC LIMIT 30'),
     // Split by the device too, so an error caused by one browser, an in-app one included, shows as
     // such. shapeStats folds the splits back into one row per error.
@@ -163,6 +166,17 @@ export interface ErrorSeen {
   readonly country: string
   readonly n: number
 }
+// Finished games that ended alike on one day. The page filters these itself: what makes a game a
+// real one is its reader's call, changed on the page, and nothing is left out here.
+export interface EndedGames {
+  readonly day: string
+  readonly script: string
+  readonly seats: string
+  readonly nights: string
+  readonly minutes: string
+  readonly winner: string
+  readonly n: number
+}
 export interface ShelfStats {
   readonly scripts: number
   readonly bytes: number // what the kept deposits weighed
@@ -181,6 +195,14 @@ export interface Stats {
   readonly previous: Period['previous']
   readonly generated: string
   readonly counters: readonly string[]
+  // The closed lists a game is described with, in order, for the page's bars and thresholds.
+  readonly lists: {
+    readonly scripts: readonly string[]
+    readonly seats: readonly string[]
+    readonly nights: readonly string[]
+    readonly minutes: readonly string[]
+    readonly winners: readonly string[]
+  }
   readonly daily: Section<{ readonly days: readonly DayCount[]; readonly current: Totals; readonly before: Totals | null }>
   // Every counter the app knows, with its times and games over the range, and over the one before.
   readonly counts: Section<{ readonly current: Readonly<Record<string, CounterTotal>>; readonly before: Readonly<Record<string, CounterTotal>> | null }>
@@ -190,7 +212,7 @@ export interface Stats {
   readonly places: Section<{ readonly country: readonly Bar[]; readonly colour: readonly Bar[] }>
   readonly builds: Section<{ readonly rows: readonly { readonly build: string; readonly devices: number; readonly first: string; readonly last: string }[] }>
   readonly starts: Section<{ readonly script: readonly Bar[]; readonly seats: readonly Bar[] }>
-  readonly ends: Section<{ readonly nights: readonly Bar[]; readonly minutes: readonly Bar[]; readonly winner: readonly Bar[] }>
+  readonly ends: Section<{ readonly games: readonly EndedGames[] }>
   readonly characters: Section<{ readonly rows: readonly Bar[] }>
   readonly errors: Section<{
     readonly rows: readonly ErrorRow[]
@@ -313,9 +335,10 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
   }))
 
   const ends = section(results.ends, rows => ({
-    nights: ordered(tally(rows, row => text(row.blob15)), usageNights),
-    minutes: ordered(tally(rows, row => text(row.blob16)), usageMinutes),
-    winner: ordered(tally(rows, row => text(row.blob17)), usageWinners),
+    games: rows.map((row): EndedGames => ({
+      day: text(row.blob1), script: text(row.blob13), seats: text(row.blob14), nights: text(row.blob15), minutes: text(row.blob16),
+      winner: text(row.blob17), n: number(row.n),
+    })).filter(game => game.n > 0 && inside(game.day)),
   }))
 
   const characters = section(results.characters, rows => ({ rows: largest(tally(rows, row => text(row.blob12))).slice(0, 30) }))
@@ -344,7 +367,9 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
 
   return {
     sample, days: query.days, locale: query.locale, from: period.from, to: period.to, previous: period.previous, generated,
-    counters: usageCounters, daily, counts, languages, devices, windows, places, builds, starts, ends, characters, errors, shelf,
+    counters: usageCounters,
+    lists: { scripts: usageScripts, seats: usageSeats, nights: usageNights, minutes: usageMinutes, winners: usageWinners },
+    daily, counts, languages, devices, windows, places, builds, starts, ends, characters, errors, shelf,
   }
 }
 
