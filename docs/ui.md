@@ -276,7 +276,7 @@ would surprise more, but never a control. On a laid-out board each seat's remind
 the middle of the room, a gap marker sits halfway between its two seats wherever they are, and the
 count starts in the gap after the nominee as on the circle. The arrangement's line, the vote controls and the
 result make way for the seats rather than the seats for them: each goes to clear velvet across the
-room's middle, and the line and the vote dock at the foot when there is none, over the bluffs and
+room's middle (the line does on the circle too), and the line and the vote dock at the foot when there is none, over the bluffs and
 the plaque, which neither needs. Back to the circle moves every laid-out token at once, and the
 tokens glide home.
 
@@ -291,8 +291,10 @@ circling arrow, which in the corner would read as a third turn. The size is a ca
 already under it keeps its own size. A smaller token draws the circle tighter by half as much, so
 the table keeps its shape: spread to the edges, small tokens looked scattered, and drawn in step
 with them, names collided. The band stays the fitted size's, so the corner controls stay clear and
-a laid-out room does not move. When a laid-out room has no clear middle, the line of a seat in hand sits in the
-panel over its heading. A board on its side has seats along its foot, so there the slider joins
+a laid-out room does not move. When the middle has no room for the arrangement's line clear of
+every name, as in a laid-out room or a tight circle, the line sits in the panel over its heading.
+On its side, a circle's line then docks as one slim strip under the seats, the bluffs and the
+plaque stepping aside, since the circle's seats reach down between them. A board on its side has seats along its foot, so there the slider joins
 the turns in the toolbar's corner, between rules, its word a tooltip: a panel at the foot would
 cover seats, and keeping the foot whole only while arranging would stretch a laid-out room once
 Done is pressed, since a seat's place is a share of the band.

@@ -309,13 +309,14 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     const width = centrePanelWidth(ring.band.width, ring.size)
     return centreSpot(centreBoxes(ring, seatMetrics, width), width, votePanelHeight)
   }, [free, ring])
-  // The arrangement's controls make way for a laid-out room: in its middle where that is clear,
-  // else docked at the foot over the bluffs and the plaque, which arranging does not need.
+  // The arrangement's line stands in the middle where that is clear of names, else docks at the
+  // foot over the bluffs and the plaque, which arranging does not need: a laid-out room may have a
+  // seat in its middle, and smaller tokens draw the circle tighter.
   const [turnSize, setTurnSize] = useState<Size>()
-  const turnAt = useMemo(() => free && turnSize
+  const turnAt = useMemo(() => turnSize
     ? centreSpot(centreBoxes(ring, seatMetrics, ring.band.width), turnSize.width, turnSize.height + 2 * hintRoom) : undefined,
-  [free, turnSize, ring])
-  const turnDocked = free && turnSize !== undefined && turnAt === undefined
+  [turnSize, ring])
+  const turnDocked = turnSize !== undefined && turnAt === undefined
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
   const boardScript = b.board?.script
   const hasLooseChoices = useMemo(() => (boardScript ? looseChoices(boardScript).length > 0 : false), [boardScript])
@@ -396,7 +397,11 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // itself. A board on its side has seats along its foot, so its slider joins the turns in the
   // toolbar's corner instead.
   const sizeDocked = arranging && live && !hasCenterPanel && !landscape
-  const footAside = actionsDocked || sizeDocked
+  // On its side, a line with no room in the ring's middle docks as one slim strip under the seats,
+  // the bluffs and the plaque stepping aside too; a laid-out room's strip covers the whole foot.
+  const lineDocked = arranging && live && !hasCenterPanel && landscape && turnDocked && seatCount > 1
+  const slimLine = lineDocked && !free
+  const footAside = actionsDocked || sizeDocked || slimLine
   // The tokens follow the thumb, and letting go keeps the size for the device.
   const sizeSlider = (width?: number) => <TokenSizeSlider label={t('board.tokenSize')} resetLabel={t('board.tokenSizeAuto')}
     chosen={(sizeDraft ?? settings.tokenSize ?? Infinity) < Math.floor(largestToken)} value={ring.size} largest={largestToken}
@@ -586,8 +591,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         {sizeDocked ? <TokenSize label={t('board.tokenSize')} slider={sizeSlider()}
           {...(turnDocked && seatCount > 1 ? { hint: arrangeLine } : {})}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
-        {arranging && live && !hasCenterPanel && landscape && turnDocked && seatCount > 1
-          ? <ArrangeControls docked={{ height: statusHeight - space.xs }} hint={arrangeLine}
+        {lineDocked
+          ? <ArrangeControls docked={{ height: slimLine ? 0 : statusHeight - space.xs }} hint={arrangeLine}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}

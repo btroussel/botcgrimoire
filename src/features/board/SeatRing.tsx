@@ -81,8 +81,8 @@ export interface SeatRingProps {
   readonly onEditNote?: (placedBy: EventId) => void
   readonly onGap?: (at: number, spot: Point) => void // the gap's index, and where a seat added there would sit clear
   readonly onArrangeDone?: () => void // set while the seats are arranged; Done itself is the toolbar's
-  readonly turnAt?: Point // where the arrangement's line sits on a laid-out board, the ring's middle otherwise
-  readonly turnDocked?: boolean // the board docks it at its foot, as a laid-out room leaves no clear middle
+  readonly turnAt?: Point // where the arrangement's line sits, clear of every name; the ring's middle otherwise
+  readonly turnDocked?: boolean // the board docks it at its foot, as the middle has no clear room for it
   readonly onTurnSize?: (size: Size) => void
   // Onto another seat, or into the gap before that index, with the spot clear between its new neighbours.
   readonly onMoveSeat?: (seat: SeatId, to: SeatId | number, spot?: Point) => void
