@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { layerAbove } from './focus'
 import type { Hints, TourStep } from './tour'
-import { markSeen, replayBoardTour, stepsToShow } from './tour'
+import { markSeen, stepsToShow } from './tour'
 import { tourTargetBox } from './Tour'
 
 // Long enough for the deal's tokens to land and a phase window's fade to end.
@@ -17,7 +17,6 @@ export interface TourBinding {
   readonly steps: readonly TourStep[]
   readonly firstGameAt: number | undefined
   readonly onSeen: (steps: readonly TourStep[]) => void
-  readonly again: () => void // Show the tour again, from More
 }
 
 // What the tour needs of the store, which the screen showing it passes along.
@@ -47,7 +46,6 @@ export const useTour = ({ quiet, tour, store }: { readonly quiet: boolean; reado
     setSteps([])
     setSettings({ hints: markSeen(hints, seen) })
   }, [hints, setSettings])
-  const again = useCallback(() => setSettings({ hints: replayBoardTour(hints) }), [hints, setSettings])
   const firstGameAt = useMemo(() => games.length > 0 ? Math.min(...games.map(game => game.createdAt)) : undefined, [games])
-  return { steps, firstGameAt, onSeen, again }
+  return { steps, firstGameAt, onSeen }
 }
