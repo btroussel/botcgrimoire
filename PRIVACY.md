@@ -22,7 +22,8 @@ own calendar, never a time. For each day, a bundle can hold:
 | The day | The build that was running, the app's language and the grimoire style. |
 | Counters | How many times something was done that day, and in how many games: opening the app, a nomination, the day timer, sharing the town, making a script link and others. Each counter's name comes from a fixed list, [given whole below](#every-counter). |
 | Game starts | The edition, Trouble Brewing, Bad Moon Rising or Sects & Violets, or just `custom` for a custom script, and the number of seats as a range, such as 8 to 10. |
-| Game endings | The same, plus the last night reached, the play time as a range of minutes, and which team won as the Storyteller recorded it, or none. |
+| Game endings | The same, plus the last night reached, the play time as a range of minutes, and which team won as the Storyteller recorded it, or none. Also, each as a range: how many seats had a typed name (none, some, most or all), how many actions were recorded after setup and how many players were dead. And whether another screen joined the game's shared town. |
+| Games left unfinished | The same as an ending, without a winner, for a started game that was not played for a day or was deleted. |
 | Characters in play | Each official character's id and the number of games it was in. Never who held it. A homebrew character is never counted. |
 | Errors | Whether it was an error or a rejected promise, the error's class, such as TypeError, and the first 120 characters of its message with quoted text, web and mail addresses and long numbers removed. Also the file, line and column in the app's code it came from, the kind of screen, such as Settings or the board, and the build. |
 
@@ -154,6 +155,7 @@ In a game:
 | `day.timerAdjust` | Time added to or taken from the discussion timer. |
 | `end.reveal` | Tokens or bluffs turned up for the spectators after the ending. |
 | `town.share` | The town shared with other screens. |
+| `town.joined` | Another screen joined the shared town, once for a game. |
 | `town.stop` | The shared town stopped. |
 | `town.spectator` | The spectator window opened. |
 | `history.open` | A saved game's page opened. |

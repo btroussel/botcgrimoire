@@ -9,8 +9,10 @@ const day = '2026-12-07'
 const use = (name: string, game?: string, on = day): UsageOp => (game === undefined ? { kind: 'use', day: on, name } : { kind: 'use', day: on, name, game })
 const start = (game: string, characters: readonly string[] = ['imp', 'washerwoman'], on = day): UsageOp =>
   ({ kind: 'start', day: on, game, start: { script: 'tb', seats: '8-10' }, characters })
-const end = (game: string, on = day): UsageOp =>
-  ({ kind: 'end', day: on, game, end: { script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good' } })
+const shape = { script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good', named: 'most', actions: '50-99', deaths: '4-6' } as const
+const end = (game: string, on = day): UsageOp => ({ kind: 'end', day: on, game, end: shape })
+const left = (game: string, on = day, seen = day): UsageOp => ({ kind: 'left', day: on, seen, game, end: { ...shape, winner: 'none' } })
+const joined = (game: string, on = day): UsageOp => ({ kind: 'joined', day: on, game })
 const kept = (...ops: UsageOp[]): UsageKept => applyOps(emptyKept, ops, meta)
 const only = (k: UsageKept): UsageDay => {
   expect(k.days).toHaveLength(1)
@@ -51,9 +53,38 @@ describe('counting', () => {
     const k = kept(start('g1'), start('g1'), start('g2', ['imp']), end('g1'), end('g1'))
     const d = only(k)
     expect(d.starts).toEqual([{ script: 'tb', seats: '8-10', n: 2 }])
-    expect(d.ends).toEqual([{ script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good', n: 1 }])
+    expect(d.ends).toEqual([{ ...shape, n: 1 }])
     expect(d.characters).toEqual({ imp: 2, washerwoman: 1 })
     expect(applyOps({ ...k, days: [] }, [start('g1'), end('g1')], meta).days).toEqual([])
+  })
+
+  test('describes a game left without an ending once, on the last day it was played, and never one it did not see start', () => {
+    const k = kept(start('g1', [], '2026-12-01'), left('g1', '2026-12-03'), left('g1', '2026-12-03'), left('g9', '2026-12-03'), end('g1'))
+    expect(k.days.map((d) => [d.day, d.lefts, d.ends])).toEqual([
+      ['2026-12-01', [], []],
+      ['2026-12-03', [{ ...shape, winner: 'none', n: 1 }], []],
+    ])
+    // Remembered by the day it was described, not the day it was last played.
+    expect(k.ended).toEqual({ g1: dayNumber(day) })
+  })
+
+  test('counts a town another screen followed once for its game, and says so when the game is described', () => {
+    const k = kept(start('g1'), start('g2'), start('g3'), joined('g1'), joined('g1'), joined('g3'), end('g1'), end('g2'), left('g3'))
+    const d = only(k)
+    expect(d.counts['town.joined']).toBe(2)
+    expect(d.games['town.joined']).toBe(2)
+    expect(d.ends).toEqual([{ ...shape, n: 2, joined: 1 }])
+    expect(d.lefts).toEqual([{ ...shape, winner: 'none', n: 1, joined: 1 }])
+    expect(applyOps({ ...k, days: [] }, [joined('g1')], meta).days).toEqual([])
+    expect(prune(k, '2027-03-01').joined).toEqual({})
+  })
+
+  test('reads a day an older build kept, with no games left on it', () => {
+    const { lefts: _, ...older } = only(kept(start('g1')))
+    const k = applyOps({ ...emptyKept, days: [older], started: { g1: dayNumber(day)! } }, [left('g1')], meta)
+    expect(only(k).lefts).toEqual([{ ...shape, winner: 'none', n: 1 }])
+    expect(dayPoints(older)).toBe(1 + 2 + 1)
+    expect(mergeDays([older], [only(k)])[0]!.lefts).toHaveLength(1)
   })
 
   test('adds up the same error, and keeps another apart', () => {

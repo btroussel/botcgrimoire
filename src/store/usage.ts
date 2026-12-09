@@ -11,9 +11,9 @@
 import { locales } from '../content'
 import { updateUsage } from './db'
 import { browserFamily, deviceKind, isInstalled, systemFamily, watchBuildVersion } from './device'
-import type { UsageFacts, UsageKept, UsageMeta, UsageOp } from './usageDays'
+import type { GameFacts, UsageFacts, UsageKept, UsageMeta, UsageOp } from './usageDays'
 import { applyOps, emptyKept, mergeDays, prune, usageBundle } from './usageDays'
-import type { UsageArea, UsageBundle, UsageCounter, UsageErrorKind, UsageGameEnd, UsageGameStart } from './usageProtocol'
+import type { UsageArea, UsageBundle, UsageCounter, UsageErrorKind, UsageGameStart } from './usageProtocol'
 import { heightRange, localDay, noBuild, scrubErrorMessage, usagePath, widthRange } from './usageProtocol'
 
 // The least time between two bundles from one device. One number, so a day is a one-line change.
@@ -189,9 +189,19 @@ export const createUsage = (env: UsageEnv) => {
       if (state === 'off') return
       push({ kind: 'start', day: today(), game, start, characters })
     },
-    ended: (game: string, end: Omit<UsageGameEnd, 'n'>) => {
+    ended: (game: string, end: GameFacts) => {
       if (state === 'off') return
       push({ kind: 'end', day: today(), game, end })
+    },
+    // A game left without an ending, described on the last day it was played.
+    left: (game: string, day: string, end: GameFacts) => {
+      if (state === 'off') return
+      push({ kind: 'left', day, seen: today(), game, end })
+    },
+    // Another screen followed the game's shared town.
+    joined: (game: string) => {
+      if (state === 'off') return
+      push({ kind: 'joined', day: today(), game })
     },
     error: (report: UsageErrorReport, area: UsageArea) => {
       if (state === 'off') return
@@ -281,7 +291,9 @@ const quietly = <A extends unknown[]>(call: (u: Usage, ...args: A) => void) => (
 }
 export const countUse = quietly((u, name: UsageCounter, game?: string) => u.count(name, game))
 export const gameStarted = quietly((u, game: string, start: Omit<UsageGameStart, 'n'>, characters: readonly string[]) => u.started(game, start, characters))
-export const gameEnded = quietly((u, game: string, end: Omit<UsageGameEnd, 'n'>) => u.ended(game, end))
+export const gameEnded = quietly((u, game: string, end: GameFacts) => u.ended(game, end))
+export const gameLeft = quietly((u, game: string, day: string, end: GameFacts) => u.left(game, day, end))
+export const townJoined = quietly((u, game: string) => u.joined(game))
 export const countError = quietly((u, report: UsageErrorReport) => u.error(report, usageArea(window.location.pathname)))
 export const configureUsage = quietly((u, on: boolean, locale: string, colour: string) => u.configure(on, locale, colour))
 export const usageCounting = (): boolean => usage?.isOn() ?? false

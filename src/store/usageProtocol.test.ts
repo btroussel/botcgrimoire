@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { editions } from '../content'
 import type { UsageBundle } from './usageProtocol'
 import {
-  dayNumber, dayPoints, heightRange, localDay, minuteRange, nightRange, noBuild, readUsage, scrubErrorMessage, seatRange,
-  usageCounters, usageLimits, usageScripts, usageVersion, widthRange,
+  actionRange, dayNumber, dayPoints, deathRange, heightRange, localDay, minuteRange, namedShare, nightRange, noBuild, readUsage,
+  scrubErrorMessage, seatRange, usageCounters, usageLimits, usageScripts, usageVersion, widthRange,
 } from './usageProtocol'
 
 const today = '2026-12-07'
@@ -20,7 +20,8 @@ const aDay = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
   counts: { 'app.open': 1, 'game.play': 3 },
   games: { 'game.play': 2 },
   starts: [{ script: 'tb', seats: '8-10', n: 1 }],
-  ends: [{ script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good', n: 1 }],
+  ends: [{ script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good', named: 'most', actions: '50-99', deaths: '4-6', n: 2, joined: 1 }],
+  lefts: [{ script: 'bmr', seats: '5-7', nights: '1', minutes: '0-15', winner: 'none', named: 'none', actions: '0-9', deaths: '0', n: 1 }],
   characters: { imp: 1, washerwoman: 1 },
   errors: [{ kind: 'error', name: 'TypeError', message: 'x is not a function', at: 'entry-3f9c.js:1:2345', area: 'game', build: 'bef17b8', n: 2 }],
   ...over,
@@ -104,8 +105,25 @@ describe('readUsage', () => {
   it('leaves behind every field that is not listed', () => {
     const kept = read(bundle([aDay({ name: 'Alice', notes: ['secret'], id: 'device-1' })], { ip: '203.0.113.7', userAgent: 'Mozilla/5.0', id: 'abc' }))
     expect(Object.keys(kept!).sort()).toEqual(['browser', 'days', 'device', 'height', 'mode', 'system', 'v', 'width'])
-    expect(Object.keys(kept!.days[0]!).sort()).toEqual(['build', 'characters', 'colour', 'counts', 'day', 'ends', 'errors', 'games', 'locale', 'starts'])
+    expect(Object.keys(kept!.days[0]!).sort()).toEqual(['build', 'characters', 'colour', 'counts', 'day', 'ends', 'errors', 'games', 'lefts', 'locale', 'starts'])
     expect(JSON.stringify(kept)).not.toMatch(/Alice|secret|device-1|203\.0|Mozilla/)
+  })
+
+  it('takes a game described the older way, and holds its new facts to their lists', () => {
+    const older = { script: 'tb', seats: '8-10', nights: '3', minutes: '60-90', winner: 'good', n: 2 }
+    const kept = firstDay(bundle([aDay({
+      ends: [older, { ...older, named: 'Alice', actions: '12', deaths: '4-6', joined: 9 }, { ...older, joined: 0.5, name: 'Alice' }],
+      lefts: undefined,
+    })]))
+    expect(kept?.ends).toEqual([older, { ...older, deaths: '4-6', joined: 2 }, older])
+    expect(kept?.lefts).toEqual([])
+  })
+
+  it('says how many seats have a typed name, how much was done and how many died, as ranges', () => {
+    expect([namedShare(0, 8), namedShare(1, 8), namedShare(3, 8), namedShare(4, 8), namedShare(7, 8), namedShare(8, 8), namedShare(0, 0)])
+      .toEqual(['none', 'some', 'some', 'most', 'most', 'all', 'none'])
+    expect([actionRange(0), actionRange(9), actionRange(10), actionRange(99), actionRange(5000)]).toEqual(['0-9', '0-9', '10-24', '50-99', '200+'])
+    expect([deathRange(0), deathRange(1), deathRange(3), deathRange(4), deathRange(12)]).toEqual(['0', '1', '2-3', '4-6', '7+'])
   })
 
   it('drops a counter that is not on the list, and a count that is not one', () => {

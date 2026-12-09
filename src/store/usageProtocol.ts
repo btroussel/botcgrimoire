@@ -13,7 +13,7 @@ export const usageLimits = {
   bytes: 32_000, // a bundle on the wire
   days: 31, // days in one bundle, and how many days old a day may be
   count: 100_000, // the most one counter says for one day
-  tuples: 40, // different game starts, and game endings, in one day
+  tuples: 40, // different game starts, game endings, and games left, in one day
   characters: 80, // different characters in one day
   errors: 10, // different errors in one day
   message: 120, // characters of an error's message
@@ -49,16 +49,30 @@ const seats: Ranges = [[0, '1-4'], [5, '5-7'], [8, '8-10'], [11, '11-13'], [14, 
 const nights: Ranges = [[0, '0'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7+']]
 const minutes: Ranges = [[0, '0-15'], [15, '15-30'], [30, '30-60'], [60, '60-90'], [90, '90-120'], [120, '120-180'], [180, '180+']]
 
+// How much went on in a game: the edits recorded once it left setup, and the dead at the table.
+const actions: Ranges = [[0, '0-9'], [10, '10-24'], [25, '25-49'], [50, '50-99'], [100, '100-199'], [200, '200+']]
+const deaths: Ranges = [[0, '0'], [1, '1'], [2, '2-3'], [4, '4-6'], [7, '7+']]
+
 export const usageWidths = names(widths)
 export const usageHeights = names(heights)
 export const usageSeats = names(seats)
 export const usageNights = names(nights)
 export const usageMinutes = names(minutes)
+export const usageActions = names(actions)
+export const usageDeaths = names(deaths)
 export const widthRange = (px: number): string => rangeOf(widths, px)
 export const heightRange = (px: number): string => rangeOf(heights, px)
 export const seatRange = (count: number): string => rangeOf(seats, count)
 export const nightRange = (night: number): string => rangeOf(nights, night)
 export const minuteRange = (played: number): string => rangeOf(minutes, played)
+export const actionRange = (made: number): string => rangeOf(actions, made)
+export const deathRange = (dead: number): string => rangeOf(deaths, dead)
+
+// How many of the seats carry a name someone typed, not the one the app gives a seat. Only how
+// many: a name never leaves the device.
+export const usageNamed = ['none', 'some', 'most', 'all'] as const
+export const namedShare = (named: number, seated: number): string =>
+  named <= 0 || seated <= 0 ? 'none' : named >= seated ? 'all' : named * 2 >= seated ? 'most' : 'some'
 
 // A script is one of the three editions or `custom`: a custom script's name and contents stay on
 // the device.
@@ -129,6 +143,7 @@ export const usageCounters = [
   'day.timerAdjust', // time added to or taken from the discussion timer
   'end.reveal', // tokens or bluffs turned up for the spectators after the ending
   'town.share', // the town shared with other screens
+  'town.joined', // another screen followed the shared town, once for a game
   'town.stop', // the shared town stopped
   'town.spectator', // the spectator window opened
   'history.open', // a saved game's page opened
@@ -171,13 +186,20 @@ export interface UsageGameStart {
   readonly n: number
 }
 
+// A game as it stood when it ended, or when it was left without an ending. Facts only: whether it
+// was a real game or a try-out is for whoever reads the totals to say, from these.
 export interface UsageGameEnd {
   readonly script: UsageScript
   readonly seats: string
   readonly nights: string
   readonly minutes: string
-  readonly winner: UsageWinner
+  readonly winner: UsageWinner // `none` for a game left without an ending
+  // Absent from a build that did not send them yet.
+  readonly named?: string // how many seats had a typed name: none, some, most or all
+  readonly actions?: string // edits recorded once the game left setup
+  readonly deaths?: string // dead players at the table
   readonly n: number
+  readonly joined?: number // how many of the `n` shared a town another screen followed
 }
 
 export interface UsageError {
@@ -200,6 +222,8 @@ export interface UsageDay {
   readonly games: Readonly<Record<string, number>>
   readonly starts: readonly UsageGameStart[]
   readonly ends: readonly UsageGameEnd[]
+  // Started games not played for a day and never ended. Absent from a day an older build kept.
+  readonly lefts?: readonly UsageGameEnd[]
   readonly characters: Readonly<Record<string, number>> // an official character's id, and the games it was in
   readonly errors: readonly UsageError[]
 }
@@ -311,7 +335,17 @@ const end = (entry: Record<string, unknown>): UsageGameEnd | undefined => {
   const reached = oneOf(usageNights, entry.nights)
   const played = oneOf(usageMinutes, entry.minutes)
   const winner = oneOf(usageWinners, entry.winner)
-  return began && reached && played && winner ? { ...began, nights: reached, minutes: played, winner } : undefined
+  if (!began || !reached || !played || !winner) return undefined
+  const { n, ...table } = began
+  const named = oneOf(usageNamed, entry.named)
+  const made = oneOf(usageActions, entry.actions)
+  const dead = oneOf(usageDeaths, entry.deaths)
+  const joined = count(entry.joined)
+  return {
+    ...table, nights: reached, minutes: played, winner,
+    ...(named ? { named } : {}), ...(made ? { actions: made } : {}), ...(dead ? { deaths: dead } : {}),
+    n, ...(joined ? { joined: Math.min(joined, n) } : {}),
+  }
 }
 
 const error = (entry: Record<string, unknown>): UsageError | undefined => {
@@ -326,7 +360,7 @@ const error = (entry: Record<string, unknown>): UsageError | undefined => {
 
 // How many rows a day becomes in the host's store: one for the day, one for each thing counted.
 export const dayPoints = (day: UsageDay): number =>
-  1 + Object.keys(day.counts).length + day.starts.length + day.ends.length + Object.keys(day.characters).length + day.errors.length
+  1 + Object.keys(day.counts).length + day.starts.length + day.ends.length + (day.lefts?.length ?? 0) + Object.keys(day.characters).length + day.errors.length
 
 const day = (entry: Record<string, unknown>, today: number): UsageDay | undefined => {
   const name = typeof entry.day === 'string' ? entry.day : ''
@@ -347,6 +381,7 @@ const day = (entry: Record<string, unknown>, today: number): UsageDay | undefine
     games: counters(entry.games, (counter) => counts[counter] !== undefined, usageCounters.length),
     starts: list(entry.starts, usageLimits.tuples, start),
     ends: list(entry.ends, usageLimits.tuples, end),
+    lefts: list(entry.lefts, usageLimits.tuples, end),
     characters: counters(entry.characters, (id) => characterPattern.test(id), usageLimits.characters),
     errors: list(entry.errors, usageLimits.errors, error),
   }

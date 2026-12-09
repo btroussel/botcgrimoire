@@ -20,11 +20,18 @@ const spread = <T extends string>(total: number, shares: readonly (readonly [T, 
 }
 
 const locales = [['fr', 30], ['en', 28], ['de', 9], ['es', 6], ['pl', 4], ['hu', 3], ['ja', 2], ['nb-NO', 1]] as const
+// Games as the app describes them: kind, script, seats, last night, minutes, winner, names typed,
+// actions and deaths. Some ended, some were left, and a few of each are try-outs: short, at a
+// table too small to play, or with nothing typed and little done.
 const endings = [
-  ['tb|8-10|3|30-60|good', 9], ['tb|11-13|3|60-90|evil', 7], ['tb|8-10|4|60-90|good', 12], ['custom|11-13|4|90-120|evil', 9],
-  ['bmr|11-13|5|90-120|good', 8], ['snv|8-10|5|90-120|evil', 6], ['tb|5-7|2|15-30|evil', 3], ['custom|14-15|6|120-180|good', 4],
-  ['tb|16-20|7+|120-180|evil', 2], ['tb|8-10|1|0-15|none', 6], ['custom|1-4|2|0-15|good', 3], ['tb|8-10|3|0-15|evil', 4],
+  ['end|tb|8-10|3|30-60|good|all|50-99|4-6', 9], ['end|tb|11-13|3|60-90|evil|most|100-199|4-6', 7], ['end|tb|8-10|4|60-90|good|all|100-199|4-6', 12],
+  ['end|custom|11-13|4|90-120|evil|all|200+|7+', 9], ['end|bmr|11-13|5|90-120|good|most|200+|7+', 8], ['end|snv|8-10|5|90-120|evil|all|100-199|4-6', 6],
+  ['end|tb|5-7|2|15-30|evil|some|25-49|2-3', 3], ['end|custom|14-15|6|120-180|good|all|200+|7+', 4], ['end|tb|16-20|7+|120-180|evil|none|200+|7+', 2],
+  ['end|tb|8-10|1|0-15|none|none|0-9|0', 6], ['end|custom|1-4|2|0-15|good|none|10-24|1', 3], ['end|tb|8-10|3|0-15|evil|none|10-24|2-3', 4],
+  ['left|tb|8-10|4|60-90|none|all|100-199|4-6', 10], ['left|tb|11-13|3|30-60|none|most|50-99|2-3', 6], ['left|custom|8-10|5|90-120|none|none|100-199|4-6', 3],
+  ['left|tb|8-10|1|0-15|none|none|0-9|0', 14], ['left|tb|5-7|1|0-15|none|none|10-24|1', 5], ['left|snv|8-10|2|0-15|none|some|10-24|0', 3],
 ] as const
+const endColumns = ['index1', 'blob13', 'blob14', 'blob15', 'blob16', 'blob17', 'blob18', 'blob19', 'blob12']
 // A feature's share of games, between 5 and 95 in a hundred, the same for a name on every load.
 const share = (name: string) => 0.05 + 0.9 * ([...name].reduce((all, c) => (all * 31 + c.charCodeAt(0)) % 997, 7) / 997)
 
@@ -46,13 +53,13 @@ export const sampleResults = (query: StatsQuery, today: string): Record<QueryNam
     const late = at === last ? 0.35 : at === last - 1 ? 0.75 : 1
     const devices = Math.round((70 + (at - first) * 0.4 + (weekday === 5 || weekday === 6 ? 45 : 0) + next() * 25) * late * scale)
     const started = Math.round(devices * (0.45 + next() * 0.15))
-    // A day's endings, each kind whole: script, seats, last night, minutes and winner. A few are
-    // try-outs, short or at a table too small to play.
-    const ended = spread(Math.round(started * (0.55 + next() * 0.15)), endings)
+    // Most started games are described in the end, and a played one often shared its town.
+    const ended = spread(Math.round(started * (0.8 + next() * 0.15)), endings)
       .filter(([, n]) => n > 0)
-      .map(([key, n]) => Object.fromEntries([['blob1', day], ...key.split('|').map((value, i) => [`blob${13 + i}`, value]), ['n', n]]) as Row)
+      .map(([key, n]) => Object.fromEntries([['blob1', day], ...key.split('|').map((value, i) => [endColumns[i], value]), ['n', n],
+        ['joined', /\|(all|most)\|/.test(key) ? Math.round(n * 0.4) : 0]]) as Row)
     ends.push(...ended)
-    const finished = ended.reduce((all, row) => all + Number(row.n), 0)
+    const finished = ended.filter(row => row.index1 === 'end').reduce((all, row) => all + Number(row.n), 0)
     // String numbers, as the SQL API may write them.
     daily.push({ blob1: day, index1: 'count', n: String(devices) })
     daily.push({ blob1: day, index1: 'start', n: started })
@@ -60,7 +67,8 @@ export const sampleResults = (query: StatsQuery, today: string): Record<QueryNam
     daily.push({ blob1: day, index1: 'error', n: Math.round(next() * 4 * scale) })
     const into = day >= period.from ? counted.range : counted.before
     for (const name of usageCounters) {
-      const times = name === 'app.open' ? devices : name === 'app.visit' ? Math.round(devices * 2.4) : Math.round(started * share(name) * 1.6)
+      const times = name === 'app.open' ? devices : name === 'app.visit' ? Math.round(devices * 2.4)
+        : name === 'town.joined' ? Math.round(started * share('town.share') * 0.6) : Math.round(started * share(name) * 1.6)
       const games = name === 'game.play' ? started : /^(game|setup|board|day|end)\./.test(name) ? Math.round(started * share(name) * 0.9) : 0
       const [t, g] = into.get(name) ?? [0, 0]
       into.set(name, [t + times, g + games])

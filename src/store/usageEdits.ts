@@ -1,14 +1,16 @@
 // What a recorded batch counts (docs/store.md, Usage counts). Every edit the Storyteller makes
 // passes through the store's append, so the features of the board are counted here by the kind
 // of edit, once per batch, and a game's start and end are read off the board on either side.
-import { characters } from '../content'
+import { characters, isDefaultSeat } from '../content'
 import type { Payload } from '../engine'
-import { elapsedPlayTime } from './gameTiming'
+import { elapsedPlayTime, gameClock } from './gameTiming'
+import type { SavedGame } from './saved'
 import type { Session } from './session'
-import { boardOf } from './session'
-import { countUse, gameEnded, gameStarted, usageCounting } from './usage'
+import { boardOf, openSession } from './session'
+import { countUse, gameEnded, gameLeft, gameStarted, usageCounting } from './usage'
+import type { GameFacts } from './usageDays'
 import type { UsageCounter, UsageScript } from './usageProtocol'
-import { minuteRange, nightRange, seatRange, usageScripts } from './usageProtocol'
+import { actionRange, deathRange, localDay, minuteRange, namedShare, nightRange, seatRange, usageLimits, usageScripts } from './usageProtocol'
 
 const byKind: Partial<Record<Payload['kind'], UsageCounter>> = {
   nominate: 'day.nominate',
@@ -61,6 +63,47 @@ export const officialInPlay = (session: Session): readonly string[] => {
   return [...ids]
 }
 
+// A game as it stands, in ranges: the facts a reader of the totals can tell a played game from a
+// try-out by. Seats with a typed name are counted, never named, and the actions are the edits
+// recorded since the game left setup, so dealing a table is none.
+export const gameFacts = (session: Session): GameFacts => {
+  const board = boardOf(session)
+  const log = session.game.log
+  const began = log.findIndex((event) => event.kind === 'phase' && event.to !== 'setup')
+  return {
+    script: usageScript(session.game.script),
+    seats: seatRange(board.seats.length),
+    nights: nightRange(board.clock.night),
+    minutes: minuteRange((elapsedPlayTime(session.game) ?? 0) / 60_000),
+    winner: board.result?.winner ?? 'none',
+    named: namedShare(board.seats.filter((seat) => !isDefaultSeat(seat.name)).length, board.seats.length),
+    actions: actionRange(began < 0 ? 0 : log.length - began - 1),
+    deaths: deathRange(board.seats.filter((seat) => !seat.alive).length),
+  }
+}
+
+// A started game with no ending is described once it has not been played for this long, so the
+// totals also know the games nobody ended. Not sooner: a game goes on after the app is put away.
+export const leftAfter = 24 * 60 * 60 * 1000
+const dayLength = 24 * 60 * 60 * 1000
+
+// Describes the games left without an ending, on the last day each was played. The usage store
+// keeps which games it has described, so asking again on every opening counts none twice.
+// `whenever` describes a game however lately it was played, as when it is deleted. Like every
+// count it never stops the app: a saved game it cannot read is passed over.
+export const countLeft = (games: readonly SavedGame[], now: number, whenever = false): void => {
+  if (!usageCounting()) return
+  for (const game of games) {
+    try {
+      const last = Math.max(game.updatedAt, game.playTime.at(-1)?.end ?? 0)
+      // A day the site no longer takes is not worth describing.
+      if ((!whenever && now - last < leftAfter) || now - last > usageLimits.days * dayLength) continue
+      if (gameClock(game.log).state !== 'running') continue
+      gameLeft(game.id, localDay(new Date(last)), { ...gameFacts(openSession(game)), winner: 'none' })
+    } catch { /* counting never stops the app */ }
+  }
+}
+
 // Edits a gesture makes on the way to another: confirming or taking back a vote also moves the
 // block and the ghost votes, and an execution also kills. Those count only when made on their own.
 const ridesAlong = (kind: Payload['kind'], kinds: ReadonlySet<Payload['kind']>): boolean =>
@@ -88,14 +131,5 @@ export const countEdits = (before: Session | undefined, after: Session | undefin
   if (kinds.has('phase') && boardOf(before).clock.phase === 'setup' && boardOf(after).clock.phase !== 'setup') {
     gameStarted(game, { script, seats: seatRange(boardOf(after).seats.length) }, officialInPlay(after))
   }
-  if (kinds.has('endGame')) {
-    const board = boardOf(after)
-    gameEnded(game, {
-      script,
-      seats: seatRange(board.seats.length),
-      nights: nightRange(board.clock.night),
-      minutes: minuteRange((elapsedPlayTime(after.game) ?? 0) / 60_000),
-      winner: board.result?.winner ?? 'none',
-    })
-  }
+  if (kinds.has('endGame')) gameEnded(game, gameFacts(after))
 }

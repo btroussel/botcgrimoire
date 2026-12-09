@@ -183,6 +183,11 @@ people who use the app, and [Admin](admin.md) has the Worker and the page that r
 - A game's id never leaves the device, and neither does a screen's address, which holds one: an
   error names only the kind of screen. A custom script is only `custom`, a homebrew character is
   never counted, and an official character counts the games it was in, never its seat.
+- A game is described by facts in ranges, when it ends or once it has been left a day: its table,
+  last night and play time, how many seats have a typed name, how much was done after setup and
+  how many players died. How many seats are named is a count, and no name is in it. Whether a
+  game was a real one or someone trying the app is decided where the totals are read, never on
+  the device, so a count is never dropped for it.
 - An error's message can quote what it failed on, and that can be something typed. The shared
   reader removes quoted text, addresses and long numbers and cuts the message to 120 characters,
   so the Worker holds it to that whatever the app sent.

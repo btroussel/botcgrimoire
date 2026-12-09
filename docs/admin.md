@@ -27,22 +27,24 @@ position. A layout change bumps `usageLayout` in `worker/usage.ts`, which every 
 
 | Column | Holds |
 | --- | --- |
-| `index1` | The row's kind: `day`, `count`, `start`, `end`, `character` or `error` |
+| `index1` | The row's kind: `day`, `count`, `start`, `end`, `left`, `character` or `error` |
 | `blob1` | The device's own day, `YYYY-MM-DD` |
 | `blob2` | The build the day ran, or `none` |
 | `blob3` | Locale |
 | `blob4` to `blob9` | Device, mode, browser, system, window width range, window height range |
 | `blob10` | Country, two letters, `XX` when unknown |
 | `blob11` | Grimoire colour |
-| `blob12` | Name: the counter, the character id or the error's class; empty for the other kinds |
-| `blob13` to `blob17` | A start: script, seats. An end: script, seats, nights, minutes, winner. An error: message, place, area, kind, the error's own build |
+| `blob12` | Name: the counter, the character id or the error's class. For an end or a left, the range of dead players. Empty for the other kinds |
+| `blob13` to `blob19` | A start: script, seats. An end or a left: script, seats, nights, minutes, winner, named seats, actions. An error: message, place, area, kind, the error's own build |
 | `blob20` | `usageLayout`, now `1` |
-| `double1` | n: a counter's times, the games of a start, end or character, an error's times, 1 for a day |
-| `double2` | A counter's games, 0 otherwise |
+| `double1` | n: a counter's times, the games of a start, end, left or character, an error's times, 1 for a day |
+| `double2` | A counter's games. For an end or a left, how many of its games shared a town another screen followed. 0 otherwise |
 
 Each day of a bundle becomes one `day` row and one row for each thing counted on it, so a bundle
 is at most `usageLimits.points` rows, 240, under the 250 the host takes from one request. Every row
-carries the device's context in `blob1` to `blob11`.
+carries the device's context in `blob1` to `blob11`. An `end` written before the app described a
+game by its named seats, actions and deaths has those three empty; the layout did not change, so
+those rows are still read.
 
 A device sends a bundle when the app opens or is put away, up to once an hour, so one device's day
 can arrive in several bundles, each with its own `day` row: `day` rows count bundles, not devices.
@@ -95,17 +97,26 @@ easily as a Storyteller at a table. The store keeps every count as the app sent 
 a real game is decided on the page, over those raw rows, so the rule can change without a count
 being lost and without waiting for devices to update.
 
-The overview hands the page every ending of the range whole: its day, script, seats, last night,
-minutes and winner, each a range from the closed lists, with the number of games that ended that
-way. The page keeps the endings that reach three thresholds, read by each range's lower bound: 5
-players, night 2 and 15 minutes unless the menus under the title say otherwise. Those are the Real
-games tile and the first chart of Games per day. The four cards about games, script, players,
-length and winner, show the real games, or with All games every start and every ending as before.
-The thresholds and that choice live in the page's own address, never in a query.
+The app describes a game once, when it ends or once it has been left a day without an ending
+([Store](store.md#usage-counts)), and the overview hands the page every described game of the
+range whole: its day, whether it ended or was left, its script, seats, last night, minutes and
+winner, how many seats had a typed name, how many actions were recorded after setup and how many
+players were dead, each a range from the closed lists, with the number of games described that way
+and how many of them shared a town another screen joined.
 
-Only a game whose ending was recorded can be judged this way. A start row has the script and the
-seats alone, so a game left without an ending is in Games started and nowhere else, and the
-characters in play and the feature counts are of every game.
+The page keeps the games that reach its thresholds, one for each fact, read by a range's lower
+bound and by the place of the named seats among none, some, most and all: 5 players, night 2 and
+15 minutes unless the menus under the title say otherwise, and anything for names, actions and
+deaths. Those are the Real games tile and the first chart of Games per day. The cards about
+games, script, players, length, winner and Signs of a real game, show the real games, or with All
+games every start and every described game. Signs of a real game draws the spread of names,
+actions and deaths, which is where to look before moving a threshold. The thresholds and that
+choice live in the page's own address, never in a query.
+
+What this cannot see: a started game the device never came back to is in Games started and
+nowhere else, and the characters in play and the feature counts are of every game. A game
+described before the app sent names, actions and deaths has them empty, which passes only the
+lowest threshold of each.
 
 The overview also carries the shelf of short links, read from its Durable Object at an address only
 the Worker makes: how many scripts, what their files weigh, the whole database, and the deposits

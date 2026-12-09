@@ -38,7 +38,7 @@ describe('the SQL', () => {
       for (const locale of ['', 'pt-BR']) {
         const sql = statsQueries({ days, locale }, today)
         const period = periodOf(days, today)
-        const allowed = new Set(['app.open', 'count', 'start', 'end', 'character', 'error', '1', locale, String(period.since),
+        const allowed = new Set(['app.open', 'count', 'start', 'end', 'left', 'character', 'error', '1', locale, String(period.since),
           period.from, period.to, ...(period.previous ? [period.previous.from, period.previous.to] : [])])
         expect(Object.keys(sql)).toHaveLength(period.previous ? 12 : 11)
         for (const name of queryNames) {
@@ -166,19 +166,28 @@ describe('the overview', () => {
     expect(stats.languages.rows).toEqual([{ key: 'fr', devices: 5, games: 4 }, { key: 'en', devices: 9, games: 0 }])
   })
 
-  it('hands the page every ending of the range whole', () => {
-    const end = (blob1: string, blob14: string, blob15: string, blob16: string, n: number | string) => ({ blob1, blob13: 'tb', blob14, blob15, blob16, blob17: 'good', n })
-    const rows = [end(today, '8-10', '4', '60-90', '3'), end('2026-12-01', '1-4', '1', '0-15', 2), end('2026-11-30', '8-10', '3', '30-60', 1), end(today, '5-7', '2', '15-30', 0)]
+  it('hands the page every game of the range whole, ended or left', () => {
+    const end = (blob1: string, blob14: string, blob15: string, blob16: string, n: number | string) => ({ index1: 'end', blob1, blob13: 'tb', blob14, blob15, blob16, blob17: 'good', n })
+    const rows = [
+      { ...end(today, '8-10', '4', '60-90', '3'), blob12: '4-6', blob18: 'most', blob19: '50-99', joined: '2' },
+      { ...end('2026-12-01', '1-4', '1', '0-15', 2), index1: 'left', blob17: 'none', blob12: '0', blob18: 'none', blob19: '0-9', joined: 0 },
+      end('2026-12-02', '8-10', '3', '30-60', 1), end('2026-11-30', '8-10', '3', '30-60', 1), end(today, '5-7', '2', '15-30', 0),
+    ]
     const stats = shapeStats(query({ days: 7 }), today, { ...none(), ends: { rows } }, shelf, 'now')
     if ('error' in stats.ends) throw new Error('a section failed')
+    const game = { script: 'tb', winner: 'good', left: false, joined: 0 }
     expect(stats.ends.games).toEqual([
-      { day: today, script: 'tb', seats: '8-10', nights: '4', minutes: '60-90', winner: 'good', n: 3 },
-      { day: '2026-12-01', script: 'tb', seats: '1-4', nights: '1', minutes: '0-15', winner: 'good', n: 2 },
+      { ...game, day: today, seats: '8-10', nights: '4', minutes: '60-90', named: 'most', actions: '50-99', deaths: '4-6', n: 3, joined: 2 },
+      { ...game, day: '2026-12-01', left: true, winner: 'none', seats: '1-4', nights: '1', minutes: '0-15', named: 'none', actions: '0-9', deaths: '0', n: 2 },
+      // Described before the app sent the newer facts.
+      { ...game, day: '2026-12-02', seats: '8-10', nights: '3', minutes: '30-60', named: '', actions: '', deaths: '', n: 1 },
     ])
     expect(stats.lists.seats[1]).toBe('5-7')
+    expect(stats.lists.named).toEqual(['none', 'some', 'most', 'all'])
     const sql = statsQueries(query({ days: 7 }), today)
     expect(sql.ends).toContain("blob1 >= '2026-12-01' AND blob1 <= '2026-12-07'")
-    expect(sql.ends).toContain('GROUP BY blob1, blob13, blob14, blob15, blob16, blob17')
+    expect(sql.ends).toContain("index1 IN ('end', 'left')")
+    expect(sql.ends).toContain('GROUP BY index1, blob1, blob12, blob13, blob14, blob15, blob16, blob17, blob18, blob19')
   })
 
   it('puts the newest build\'s errors first and counts the ones no older build had', () => {

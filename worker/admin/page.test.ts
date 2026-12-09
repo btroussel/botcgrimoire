@@ -167,21 +167,29 @@ describe('the page drawing the overview', () => {
 
 describe('the real games of the page', () => {
   const game = (seats: string, nights: string, minutes: string, n: number, winner = 'good', script = 'tb') =>
-    ({ day: today, script, seats, nights, minutes, winner, n })
+    ({ day: today, left: false, script, seats, nights, minutes, winner, named: 'all', actions: '100-199', deaths: '4-6', n, joined: 0 })
   const games = [
-    game('8-10', '4', '60-90', 5), game('5-7', '2', '15-30', 2, 'evil', 'bmr'),
+    game('8-10', '4', '60-90', 5), { ...game('5-7', '2', '15-30', 2, 'none', 'bmr'), left: true, named: 'some', actions: '25-49', deaths: '2-3', joined: 1 },
     // Try-outs: too short, a table too small, never past the first night.
-    game('8-10', '3', '0-15', 4), game('1-4', '5', '60-90', 1), game('11-13', '1', '30-60', 3, 'none'),
+    { ...game('8-10', '3', '0-15', 4), named: 'none', actions: '10-24', deaths: '1' }, game('1-4', '5', '60-90', 1),
+    // Described before the app sent the newer facts.
+    { ...game('11-13', '1', '30-60', 3, 'none'), named: '', actions: '', deaths: '' },
   ]
   const stats = () => sample({ ends: { games } })
 
   it('counts the finished games that pass the thresholds, beside all of them', async () => {
     const { text, body, asked } = await run(stats())
-    expect(text('tile-real')).toBe('7of 15 finished')
+    expect(text('tile-real')).toBe('7of 15 finished or left')
     expect(text('card-scripts')).toMatch(/Trouble Brewing5Bad Moon Rising2.*7 real games\./)
     expect(text('card-players')).toContain('5 to 7 players2')
-    expect(text('card-winners')).toContain('Good71%')
-    expect(text('card-daily')).toContain('Real games, by the day they ended, highest 7')
+    // The game left without an ending is a real game with no winner to show.
+    expect(text('card-winners')).toContain('Good100%')
+    expect(text('card-winners')).toContain('5 real games with an ending.')
+    expect(text('card-signs')).toMatch(/Seats with a typed nameNone0Some2Most0All5/)
+    expect(text('card-signs')).toContain('1 of these 7 real games shared a town that another screen joined.')
+    expect(text('card-daily')).toContain('Real games, by the last day they were played, highest 7')
+    expect(body.querySelector('#min-named')!.textContent).toBe('Any namesSome namesMost namesAll names')
+    expect(body.querySelector('#min-deaths')!.textContent).toBe('Any deaths1+ dead2+ dead4+ dead7+ dead')
     expect(body.querySelector('#min-seats')!.value).toBe('5')
     expect(body.querySelector('#min-seats')!.textContent).toBe('Any table5+ players8+ players11+ players14+ players16+ players')
     expect(body.querySelector('#min-nights')!.value).toBe('2')
@@ -196,11 +204,18 @@ describe('the real games of the page', () => {
     minutes.listeners.get('change')!()
     expect(text('tile-real')).toMatch(/^11of 15 finished/)
     expect(addresses.at(-1)).toBe('/admin?days=7&minutes=0')
+    // Most seats named: the try-out with no names goes, and so does the game left with only some.
+    const named = body.querySelector('#min-named')!
+    named.value = '2'
+    named.listeners.get('change')!()
+    expect(text('tile-real')).toMatch(/^5of 15 finished/)
+    named.value = '0'
+    named.listeners.get('change')!()
     const all = body.querySelectorAll('[data-games]').find(pill => pill.dataset.games === 'all')!
     all.listeners.get('click')!()
     expect(all.attributes.get('aria-pressed')).toBe('true')
     expect(text('tile-real')).toMatch(/^11of 15 finished/)
-    expect(text('card-length')).toContain('Every game finished, try-outs included.')
+    expect(text('card-length')).toContain('Every game finished or left, try-outs included.')
     expect(text('card-scripts')).toContain('Every game started, try-outs included.')
     expect(addresses.at(-1)).toBe('/admin?days=7&minutes=0&games=all')
     expect(asked).toEqual(['/api/admin/stats?days=7'])
