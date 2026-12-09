@@ -70,16 +70,18 @@ test('replay rings its seats around Exit replay, the bluffs and the plaque', () 
   expect(boardGeometry(board({ live: false, reserved: 0, toolbar: exit, bluffs, seats: 20, height: 844 - 76 })).fitted).toBe(false)
 })
 
-test('a token size the person chose caps the seats, and a larger one changes nothing', () => {
+test('a token size the person chose caps the seats and draws the circle tighter by half as much', () => {
   const fitted = boardGeometry(board({ seats: 6 }))
   const capped = boardGeometry(board({ seats: 6, tokenCap: 88 }))
   expect(fitted.ring.size).toBeGreaterThan(88)
   expect(capped.ring.size).toBe(88)
-  // Smaller tokens spread to the band's edges rather than gather in the middle.
-  const spread = (g: typeof fitted) => Math.max(...g.ring.positions.map(at => at.y)) - Math.min(...g.ring.positions.map(at => at.y))
-  expect(spread(capped)).toBeGreaterThan(spread(fitted))
-  expect(boardGeometry(board({ seats: 6, tokenCap: 400 })).ring.size).toBe(fitted.ring.size)
+  const half = 1 - (1 - 88 / fitted.ring.size) / 2
+  expect(capped.ring.rx).toBeCloseTo(fitted.ring.rx * half)
+  expect(capped.ring.ry).toBeCloseTo(fitted.ring.ry * half)
+  // The band, and with it the corner controls' clearance and a laid-out room, does not change.
+  expect(capped.band).toEqual(fitted.band)
+  expect(boardGeometry(board({ seats: 6, tokenCap: 400 })).ring).toEqual(fitted.ring)
   // A crowded board already below the cap keeps its own size.
   const crowded = boardGeometry(board({ seats: 20 }))
-  expect(boardGeometry(board({ seats: 20, tokenCap: crowded.ring.size + 10 })).ring.size).toBe(crowded.ring.size)
+  expect(boardGeometry(board({ seats: 20, tokenCap: crowded.ring.size + 10 })).ring).toEqual(crowded.ring)
 })

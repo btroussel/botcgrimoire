@@ -4,7 +4,9 @@
 // of these measures changes, never on a tap or an edit that leaves them alone.
 import { hairline, layout, seatMetrics, space, touch } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
+import { seatPositions } from './ring'
 import { fitRing, fitRingAroundControls } from './ringLayout'
+import type { RingGeometry } from './ringLayout'
 
 // The loose and granted tokens' strip, a fixed slot per token.
 export const tokenStripHeight = 64
@@ -22,6 +24,18 @@ const centreGap = (bandWidth: number, tokenSize: number) => bandWidth - 2 * toke
 export const centrePanelWidth = (bandWidth: number, tokenSize: number) =>
   Math.max(centrePanel.minimum, Math.min(centrePanel.maximum, centreGap(bandWidth, tokenSize)))
 const centrePanelFits = (bandWidth: number, tokenSize: number) => centreGap(bandWidth, tokenSize) >= centrePanel.minimum
+
+// A token smaller than the one that fits draws the circle tighter by half as much, so the table
+// keeps its shape: spread to the edges, small tokens look scattered, and drawn in step with them,
+// names collide and the middle closes. The band stays the one the fitted size takes, so the corner
+// controls stay clear and a laid-out room, placed as shares of the band, does not move.
+const shrunk = (ring: RingGeometry, cap: number): RingGeometry => {
+  if (cap >= ring.size || ring.positions.length === 0) return ring
+  const scale = 1 - (1 - cap / ring.size) / 2
+  const rx = ring.rx * scale
+  const ry = ring.ry * scale
+  return { ...ring, size: cap, rx, ry, positions: seatPositions(ring.band, rx, ry, ring.positions.length) }
+}
 
 export interface BoardMeasures {
   readonly width: number // inside the safe insets
@@ -67,10 +81,10 @@ export const boardGeometry = ({ width, height, landscape, live, reserved, toolba
     ] : [],
   }
   // Replay lays its ring out as live play does, so a seat seen live is seen in replay too.
-  const aroundControls = fitRingAroundControls({ width: columnWidth, height: height - (sideways ? 0 : statusHeight) }, seats, seatMetrics, controls, tokenCap)
+  const aroundControls = fitRingAroundControls({ width: columnWidth, height: height - (sideways ? 0 : statusHeight) }, seats, seatMetrics, controls)
   const band = aroundControls?.band ?? { width: columnWidth,
     height: Math.max(0, height - toolbarHeight - statusHeight - utilitiesHeight) }
-  const ring = aroundControls?.geometry ?? fitRing(band, seats, seatMetrics, tokenCap)
+  const ring = shrunk(aroundControls?.geometry ?? fitRing(band, seats, seatMetrics), tokenCap)
   return {
     columnWidth,
     statusHeight,

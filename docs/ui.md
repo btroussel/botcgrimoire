@@ -288,8 +288,10 @@ kept for the device when it lets go. The far right is the size the board picks b
 sliding back there forgets the choice, and so does Auto, a word key after the large disc, in one
 tap; it rests while the board already picks the size. It is a word rather than the timer's
 circling arrow, which in the corner would read as a third turn. The size is a cap, in points, never a share: a crowded table
-already under it keeps its own size, and a smaller token spreads the circle to the band's edges, so
-the middle opens. When a laid-out room has no clear middle, the line of a seat in hand sits in the
+already under it keeps its own size. A smaller token draws the circle tighter by half as much, so
+the table keeps its shape: spread to the edges, small tokens looked scattered, and drawn in step
+with them, names collided. The band stays the fitted size's, so the corner controls stay clear and
+a laid-out room does not move. When a laid-out room has no clear middle, the line of a seat in hand sits in the
 panel over its heading. A board on its side has seats along its foot, so there the slider joins
 the turns in the toolbar's corner, between rules, its word a tooltip: a panel at the foot would
 cover seats, and keeping the foot whole only while arranging would stretch a laid-out room once
