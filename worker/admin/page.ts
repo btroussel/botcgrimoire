@@ -407,12 +407,17 @@ const draw = (stats) => {
   })
   fill('card-characters', stats.characters, (into, section) => bars(into, section.rows.map((bar) => ({ label: bar.key, n: bar.n }))))
   fill('card-errors', errors, (into, section) => {
-    table(into, [['Message', 'message'], ['Class', ''], ['Where', 'code'], ['Build', 'code'], ['Count', 'n']], section.rows.map((row) => {
+    // Browser, system, device and country of the devices that hit it, the three most first: an
+    // in-app browser on iOS counts as Other.
+    const seenOn = (seen) => seen.slice(0, 3).map((on) => [plain[on.browser] || on.browser, plain[on.system] || on.system,
+      (plain[on.device] || on.device).toLowerCase(), (plain[on.mode] || on.mode).toLowerCase(), countryLabel(on.country)].join(', ') + ': ' + count(on.n))
+      .concat(seen.length > 3 ? ['and ' + (seen.length - 3) + ' more'] : []).join('; ')
+    table(into, [['Message', 'message'], ['Class', ''], ['Where', 'code'], ['Seen on', 'message'], ['Build', 'code'], ['Count', 'n']], section.rows.map((row) => {
       const build = el('span', '', row.build)
       const where = row.area + (row.at ? ' ' + row.at : '')
       const kind = row.kind === 'rejection' ? row.name + ' (rejection)' : row.name
       if (row.build === section.newest) build.append(el('span', 'tag', 'newest'))
-      return [row.message, kind, where, build, row.n]
+      return [row.message, kind, where, seenOn(row.seen), build, row.n]
     }))
   })
   fill('card-shelf', stats.shelf, (into, section) => {
