@@ -79,12 +79,14 @@ export const sampleResults = (query: StatsQuery, today: string): Record<QueryNam
     ['FR|burgundy', 22], ['FR|parchment', 6], ['US|burgundy', 12], ['GB|night', 6], ['DE|burgundy', 8], ['CA|parchment', 4], ['ES|burgundy', 4],
     ['PL|night', 3], ['HU|burgundy', 2], ['JP|parchment', 2], ['BE|burgundy', 3], ['AU|night', 2], ['XX|burgundy', 1],
   ]), 'blob10', 'blob11')
-  const builds: Row[] = [
-    { blob2: 'bef17b8', first_day: dayName(last - 2), last_day: today, n: Math.round(devicesInRange * 0.18) },
-    { blob2: '136736a', first_day: dayName(last - 12), last_day: today, n: Math.round(devicesInRange * 0.52) },
-    { blob2: 'e2769b1', first_day: period.from, last_day: dayName(last - 3), n: Math.round(devicesInRange * 0.26) },
-    { blob2: 'none', first_day: period.from, last_day: today, n: Math.round(devicesInRange * 0.04) },
-  ]
+  // A build's devices spread evenly over the days it ran, as the SQL API gives them: one row per day.
+  const builds: Row[] = ([
+    ['bef17b8', dayName(last - 2), today, 0.18], ['136736a', dayName(last - 12), today, 0.52],
+    ['e2769b1', period.from, dayName(last - 3), 0.26], ['none', period.from, today, 0.04],
+  ] as const).flatMap(([blob2, from, to, part]) => {
+    const days = dayNumber(to)! - dayNumber(from)! + 1
+    return Array.from({ length: days }, (_, at) => ({ blob2, blob1: dayName(dayNumber(from)! + at), n: Math.round((devicesInRange * part) / days) }))
+  })
   const starts = total(spread(startsInRange, [
     ['tb|5-7', 8], ['tb|8-10', 22], ['tb|11-13', 18], ['tb|14-15', 5], ['custom|8-10', 9], ['custom|11-13', 8], ['custom|16-20', 2],
     ['bmr|8-10', 5], ['bmr|11-13', 5], ['snv|8-10', 4], ['snv|11-13', 4], ['tb|1-4', 1],

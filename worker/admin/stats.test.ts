@@ -170,11 +170,17 @@ describe('the overview', () => {
     const error = (blob12: string, blob13: string, blob17: string, n: number) => ({ blob12, blob13, blob14: '', blob15: 'game', blob16: 'error', blob17, n })
     const stats = shapeStats(query({ days: 7 }), today, {
       ...none(),
-      builds: { rows: [{ blob2: 'aaaaaaa', first_day: '2026-12-01', last_day: today, n: 3 }, { blob2: 'bbbbbbb', first_day: '2026-12-05', last_day: today, n: 9 }] },
+      builds: { rows: [
+        { blob2: 'aaaaaaa', blob1: today, n: 1 }, { blob2: 'bbbbbbb', blob1: '2026-12-05', n: 4 },
+        { blob2: 'aaaaaaa', blob1: '2026-12-01', n: 2 }, { blob2: 'bbbbbbb', blob1: today, n: 5 },
+      ] },
       errors: { rows: [error('TypeError', 'old', 'aaaaaaa', 30), error('TypeError', 'old', 'bbbbbbb', 2), error('RangeError', 'new', 'bbbbbbb', 1)] },
     }, shelf, 'now')
     if ('error' in stats.errors || 'error' in stats.builds) throw new Error('a section failed')
-    expect(stats.builds.rows.map(row => row.build)).toEqual(['bbbbbbb', 'aaaaaaa'])
+    expect(stats.builds.rows).toEqual([
+      { build: 'bbbbbbb', devices: 9, first: '2026-12-05', last: today },
+      { build: 'aaaaaaa', devices: 3, first: '2026-12-01', last: today },
+    ])
     expect(stats.errors.rows.map(row => [row.build, row.message])).toEqual([['bbbbbbb', 'old'], ['bbbbbbb', 'new'], ['aaaaaaa', 'old']])
     expect(stats.errors).toMatchObject({ newest: 'bbbbbbb', fresh: 1 })
   })

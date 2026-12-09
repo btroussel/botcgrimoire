@@ -57,7 +57,7 @@ for 90 days, all at once, and answers one JSON overview: the daily counts of dev
 and errors, the counters over the range and over the range before, and one query for each card.
 Each uses only what the
 [SQL reference](https://developers.cloudflare.com/analytics/analytics-engine/sql-reference/)
-documents: `SELECT` with aliases, `SUM`, `MIN` and `MAX`, `WHERE` with `=`, `>=`, `<=`, `IN`,
+documents: `SELECT` with aliases, `SUM`, `WHERE` with `=`, `>=`, `<=`, `IN`,
 `AND` and `OR`, `GROUP BY`, `ORDER BY` an alias, `LIMIT` and `FORMAT JSON`, with the time filter
 written as the SQL API page writes it, `timestamp > NOW() - INTERVAL '7' DAY`. They rest on these
 assumptions:
@@ -71,6 +71,8 @@ assumptions:
   summed per day: one device used on three days counts three times, and nothing could tell
   otherwise, by design.
 - A build is a hash, so the newest build is the one whose first day in the range is the latest.
+  The SQL API refuses `MIN` and `MAX` over a text column, so the query counts each build by day
+  and the Worker finds each build's first and last day from those rows.
   An error in it whose class and message no older build has is counted as new.
 - The previous period is the same length just before, for 7 and 28 days. The store keeps three
   months, so 90 days has none.
@@ -90,7 +92,9 @@ of the last 30 days. Never which scripts.
 
 `/admin`, `/admin/*`, `/api/admin` and `/api/admin/*` are served by the Worker alone: nothing of
 the admin is in the app's bundle or in `dist/`, and the service worker leaves those paths, like
-`/api/*`, to the network. Cloudflare Access stands in front with a policy for the maintainer's
+`/api/*` and the host's own `/cdn-cgi/*`, to the network. Access ends a sign-in at
+`/cdn-cgi/access/authorized`, where it sets its cookie: a cached page answering there would leave
+the maintainer signed out. Cloudflare Access stands in front with a policy for the maintainer's
 address, and the Worker checks Access's word again, so a mistake in the dashboard does not open the
 page. On each request it:
 

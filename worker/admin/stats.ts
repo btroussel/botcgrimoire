@@ -88,7 +88,9 @@ export const statsQueries = (query: StatsQuery, today: string): Partial<Record<Q
     devices: select(`blob4, blob5, blob6, blob7, ${n}`, opened, 'GROUP BY blob4, blob5, blob6, blob7 LIMIT 2000'),
     windows: select(`blob8, blob9, ${n}`, opened, 'GROUP BY blob8, blob9 LIMIT 1000'),
     places: select(`blob10, blob11, ${n}`, opened, 'GROUP BY blob10, blob11 LIMIT 5000'),
-    builds: select(`blob2, MIN(blob1) AS first_day, MAX(blob1) AS last_day, ${n}`, opened, 'GROUP BY blob2 ORDER BY first_day DESC LIMIT 50'),
+    // One row per build and day: the SQL API takes MIN and MAX of numbers only, so each build's
+    // first and last day are found from these in shapeStats.
+    builds: select(`blob2, blob1, ${n}`, opened, 'GROUP BY blob2, blob1 LIMIT 5000'),
     starts: select(`blob13, blob14, ${n}`, "index1 = 'start'", 'GROUP BY blob13, blob14 LIMIT 1000'),
     ends: select(`blob15, blob16, blob17, ${n}`, "index1 = 'end'", 'GROUP BY blob15, blob16, blob17 LIMIT 1000'),
     characters: select(`blob12, ${n}`, "index1 = 'character'", 'GROUP BY blob12 ORDER BY n DESC LIMIT 30'),
@@ -281,9 +283,16 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
     colour: largest(tally(rows, row => text(row.blob11))),
   }))
 
-  const buildRows = 'error' in results.builds ? [] : results.builds.rows
-    .map(row => ({ build: text(row.blob2), devices: number(row.n), first: text(row.first_day), last: text(row.last_day) }))
-    .sort((a, b) => b.first.localeCompare(a.first) || b.devices - a.devices)
+  const buildDays = new Map<string, { build: string; devices: number; first: string; last: string }>()
+  for (const row of 'error' in results.builds ? [] : results.builds.rows) {
+    const build = text(row.blob2)
+    const day = text(row.blob1)
+    const seen = buildDays.get(build)
+    buildDays.set(build, seen
+      ? { build, devices: seen.devices + number(row.n), first: day < seen.first ? day : seen.first, last: day > seen.last ? day : seen.last }
+      : { build, devices: number(row.n), first: day, last: day })
+  }
+  const buildRows = [...buildDays.values()].sort((a, b) => b.first.localeCompare(a.first) || b.devices - a.devices).slice(0, 50)
   const builds = section(results.builds, () => ({ rows: buildRows }))
 
   const starts = section(results.starts, rows => ({
