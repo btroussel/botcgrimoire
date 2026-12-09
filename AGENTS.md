@@ -24,32 +24,17 @@ still allows any board from one to twenty seats, so the Storyteller can run smal
 Unofficial fan project. The art, ability text and name belong to The Pandemonium Institute: keep it
 free, non-commercial.
 
-## Layout
+## Docs
 
-- **`assets/`** The data and art the app bundles, so a game never fetches, and their sources:
-  upstream data dumps, the custom-script schema, official art and our own art. `assets/README.md`
-  says where each piece comes from.
-- **`public/`** Copied to the site root as is: icons, the manifest, robots, sitemap, the sharing
-  and search images, and the host's rules in `_headers` and `_redirects`.
-- **`src/`** The app, six folders with imports flowing downward, which lint enforces: `app/`
-  routes, `features/` screens, `ui/` shared pieces, `store/` the saved game, `engine/` the manual
-  reducer, `content/` the characters and text. `ui/` never imports `store/` or `engine/`, and no
-  feature imports another; [docs/app.md](docs/app.md#layers) has the exact rules.
-- **`docs/`** What has to stay true, one file per concern. [docs/README.md](docs/README.md) maps
-  each concern and source folder to its contract and explains how to resolve disagreements. Read
-  the relevant contract before changing its concern, [docs/model.md](docs/model.md) for
-  architectural reasoning and the scope of character support, and
-  [docs/content.md](docs/content.md) for static character references.
-- **`tools/`** Node scripts for the build, its checks and the bundled content, run from the
-  repository root and indexed by `tools/README.md`. `sync-upstream.mjs` brings the upstream content
-  in `assets/` to the current commit of each repository's ref in `assets/upstream.json` and records
-  that commit there.
+`docs/` holds what has to stay true, one file per concern. [docs/README.md](docs/README.md) maps
+each concern and source folder to its contract and explains how to resolve disagreements. Read the
+relevant contract before changing its concern, [docs/model.md](docs/model.md) for architectural
+reasoning and the scope of character support, and [docs/content.md](docs/content.md) for static
+character references.
 
 ## Working in the repository
 
-Use the Node version in `.nvmrc`. `npm ci` installs the locked dependencies; `npm start` opens the
-web development server. [docs/ci.md](docs/ci.md) owns the verification commands and what each
-proves. While working, `npm run check` is the quick loop; before a pull request, `npm run verify`
+[docs/ci.md](docs/ci.md) owns the verification commands and what each proves. While working, `npm run check` is the quick loop; before a pull request, `npm run verify`
 runs it, then builds and tests the site offline and in a browser. A change to Markdown alone needs
 only `node tools/check-links.mjs` and a read for consistency with the code.
 [CONTRIBUTING.md](CONTRIBUTING.md) sets the scope a change must keep to and the rules for interface
@@ -70,8 +55,9 @@ The app sends anonymous usage counts to its own origin, as [PRIVACY.md](PRIVACY.
 Anything counted is a count or a range from the closed lists in `src/store/usageProtocol.ts`, listed
 in PRIVACY.md in the same change, and never a name, a note, typed text or an id.
 
-A push to `main` deploys botcgrimoire.com once the checks pass. Commit and push only when the
-developer asks or approves; they say when to use a branch.
+A push to `main` deploys botcgrimoire.com once the checks pass. `main` takes changes only through
+pull requests, and only the developer merges them. On your own working branch, commit the files you
+changed and push freely.
 
 Other agents may be working in the same checkout. Re-read a file before editing it, preserve
 unrelated changes, and never reset the working tree to make a task easier. Expo guidance about
