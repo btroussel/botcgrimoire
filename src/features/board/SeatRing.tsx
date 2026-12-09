@@ -80,11 +80,9 @@ export interface SeatRingProps {
   readonly onMoveReminder?: (placedBy: EventId, to: SeatId) => void
   readonly onEditNote?: (placedBy: EventId) => void
   readonly onGap?: (at: number, spot: Point) => void // the gap's index, and where a seat added there would sit clear
-  readonly onTurn?: (direction: 'clockwise' | 'counterclockwise') => void
-  readonly onArrangeDone?: () => void // the ring's centre holds Done, between the turning controls
-  readonly onBackToCircle?: () => void // set while some seat is laid out off the circle
-  readonly turnAt?: Point // where the arrangement's controls sit on a laid-out board, the ring's middle otherwise
-  readonly turnDocked?: boolean // the board docks them at its foot, as a laid-out room leaves no clear middle
+  readonly onArrangeDone?: () => void // set while the seats are arranged; Done itself is the toolbar's
+  readonly turnAt?: Point // where the arrangement's line sits on a laid-out board, the ring's middle otherwise
+  readonly turnDocked?: boolean // the board docks it at its foot, as a laid-out room leaves no clear middle
   readonly onTurnSize?: (size: Size) => void
   // Onto another seat, or into the gap before that index, with the spot clear between its new neighbours.
   readonly onMoveSeat?: (seat: SeatId, to: SeatId | number, spot?: Point) => void
@@ -136,7 +134,7 @@ interface Landing {
 }
 
 export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry, free = false, obstacles = noObstacles, t, onAddReminder, onRemoveReminder, onMoveReminder,
-  onEditNote, onGap, onTurn, onArrangeDone, onBackToCircle, turnAt, turnDocked = false, onTurnSize, onMoveSeat, onPlaceSeat, chosenSeat, onChooseSeat, trading = false, onTrade, ringed,
+  onEditNote, onGap, onArrangeDone, turnAt, turnDocked = false, onTurnSize, onMoveSeat, onPlaceSeat, chosenSeat, onChooseSeat, trading = false, onTrade, ringed,
   readOnly = false, lit = noSeats, panelDocked = false, panelAt, deal = false, showCards = false, hands, unrevealed = noSeats, onReveal, seatsFixed = false }: SeatRingProps) {
   const interaction = useBoardInteraction()
   const e = useEdits()
@@ -471,8 +469,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
             <Token size={marker} add onPress={() => tapGap(position)} accessibilityLabel={t('board.addSeatAt', { n: position + 1 })} />
           </View>
         })}
-        {onArrangeDone && !readOnly && !turnDocked && (onTurn || onBackToCircle) ? <ArrangeControls t={t} onTurn={onTurn} onBackToCircle={onBackToCircle}
-          hint={onMoveSeat && liftedSeat === undefined && mover ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: mover.name }) : undefined}
+        {onArrangeDone && !readOnly && !turnDocked && onMoveSeat && liftedSeat === undefined && mover ? <ArrangeControls
+          hint={t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: mover.name })}
           {...(onTurnSize ? { onSize: onTurnSize } : {})}
           style={[styles.centerPanel, styles.turnPanel, { left: (turnAt ?? centre).x, top: (turnAt ?? centre).y }]} /> : null}
         {interaction.centerPanel && !readOnly && !panelDocked ? <View pointerEvents="box-none" style={[styles.centerPanel, {

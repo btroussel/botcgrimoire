@@ -30,6 +30,11 @@ const centre = box => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
 // A moved seat glides to its place, so a press waits for it to arrive.
 const settled = page => page.waitForFunction(() => document.getAnimations().every(run => run.playState !== 'running'))
 const order = (list, ...indices) => indices.map(i => list[i])
+// The ring's middle, where the seats' discs average out: the arrangement keeps it clear.
+const ringMiddle = async page => {
+  const boxes = await page.locator('[data-seat-disc]').evaluateAll(discs => discs.map(disc => disc.getBoundingClientRect()))
+  return { x: boxes.reduce((sum, b) => sum + b.x + b.width / 2, 0) / boxes.length, y: boxes.reduce((sum, b) => sum + b.y + b.height / 2, 0) / boxes.length }
+}
 
 test('a mouse drags a seat onto another to swap them and into a gap to move it, and one undo puts it back', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -64,11 +69,11 @@ test('a mouse drags a seat onto another to swap them and into a gap to move it, 
 
   // Escape puts a lifted seat back and keeps the arrangement open.
   await settled(page)
-  const middle = await page.locator('#ring-turn').boundingBox()
+  const middle = await ringMiddle(page)
   const back = centre(await token(1).boundingBox())
   await page.mouse.move(back.x, back.y)
   await page.mouse.down()
-  await page.mouse.move(middle.x + middle.width / 2, middle.y - 40, { steps: 10 })
+  await page.mouse.move(middle.x, middle.y - 40, { steps: 10 })
   await page.keyboard.press('Escape')
   await page.mouse.up()
   await expect.poll(names).toEqual(moved)
@@ -87,8 +92,8 @@ test('a seat let go over the velvet stays there with its neighbours, and Back to
   const start = await names()
   await settled(page)
   const circle = centre(await token(0).boundingBox())
-  const middle = centre(await page.locator('#ring-turn').boundingBox())
-  // Between the Done capsule and the seats on the left, where the players' sofa might be.
+  const middle = await ringMiddle(page)
+  // Between the ring's middle and the seats on the left, where the players' sofa might be.
   const spot = { x: middle.x - 220, y: middle.y + 60 }
   await page.mouse.move(circle.x, circle.y)
   await page.mouse.down()

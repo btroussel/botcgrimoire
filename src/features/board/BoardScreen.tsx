@@ -233,7 +233,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     document.addEventListener('click', cancelOutside, true)
     return () => document.removeEventListener('click', cancelOutside, true)
   }, [pick, cancelRequest])
-  // Arranging the seats ends on a click anywhere but its own controls and the seats, or Escape.
+  // Arranging the seats ends on a click anywhere but its own controls, in the toolbar's corner, and
+  // the seats, or Escape.
   // Either first puts down a seat that a tap picked up, or closes a seat's menu.
   const picked = chosenSeat !== undefined
   useEffect(() => {
@@ -243,7 +244,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
     const cancelOutside = (event: MouseEvent) => {
       // Keep the controls mounted until their press has recorded its edit, and the arrangement
       // open behind a seat's menu or the question its Remove asks.
-      if (event.target instanceof Element && event.target.closest('[id^="seat-insertion-"], #ring-turn, [data-seat-context-target], [data-seat-menu], [aria-modal="true"], [role="dialog"], [role="alertdialog"]')) return
+      if (event.target instanceof Element && event.target.closest('[id^="seat-insertion-"], #ring-turn, #arrange-tools, [data-seat-context-target], [data-seat-menu], [aria-modal="true"], [role="dialog"], [role="alertdialog"]')) return
       if (!menuOpen()) stop()
     }
     // A dragged seat hears Escape first and goes back where it was.
@@ -449,7 +450,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const revealHint = revealing ? unrevealed.length > 0 || bluffsHidden ? t('board.revealHint') : '' : undefined
   const phaseAction = live && !over
   const toolbar = <BoardToolbar t={t}
-    arranging={arranging} onArrange={toggleArrange} onDone={stopArranging}
+    arranging={arranging} onArrange={toggleArrange}
+    {...(arranging ? { arrange: { onTurn: seatCount > 1 ? turnSeats : undefined, onBackToCircle: free ? backToCircle : undefined, onDone: stopArranging } } : {})}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
@@ -507,8 +509,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
               {...(live ? { onAddReminder: addReminder, onRemoveReminder: removeReminder, onEditNote: editNote } : {})}
               {...(reminderTarget !== undefined ? { ringed: reminderTarget } : {})}
               {...(live && !arranging ? { onMoveReminder: moveReminder } : {})} {...(arranging && live && seatCount < maxSeats ? { onGap: addSeat } : {})}
-              {...(arranging && live && !hasCenterPanel ? { onArrangeDone: stopArranging, ...(free ? { onBackToCircle: backToCircle } : {}),
-                ...(seatCount > 1 ? { onTurn: turnSeats, onMoveSeat: moveSeat, onPlaceSeat: placeSeat,
+              {...(arranging && live && !hasCenterPanel ? { onArrangeDone: stopArranging,
+                ...(seatCount > 1 ? { onMoveSeat: moveSeat, onPlaceSeat: placeSeat,
                 onChooseSeat: setChosenSeat, onTrade: trade, trading, ...(chosenSeat !== undefined ? { chosenSeat } : {}) } : {}) } : {})} />
           </View>
           {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
@@ -573,10 +575,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]}>
           {interaction.centerPanel}
         </View> : null}
-        {arranging && live && !hasCenterPanel && turnDocked ? <ArrangeControls t={t} docked={{ height: statusHeight - space.xs }}
-          onTurn={seatCount > 1 ? turnSeats : undefined} onBackToCircle={backToCircle}
-          hint={seatCount > 1 && chosenSeat !== undefined ? t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })
-            : undefined}
+        {arranging && live && !hasCenterPanel && turnDocked && seatCount > 1 && chosenSeat !== undefined ? <ArrangeControls docked={{ height: statusHeight - space.xs }}
+          hint={t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: board.seats.find(seat => seat.id === chosenSeat)?.name ?? '' })}
           style={[styles.dockedPanel, { left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]} /> : null}
         {actionsDocked ? <GameOverActions t={t} docked hint={revealHint} onPlayAgain={b.playAgain} onReplay={b.enterReplay} onHome={b.goHome}
           style={[styles.dockedPanel, styles.dockedActions, { left: insets.left, right: insets.right, bottom: insets.bottom + space.md }]} /> : null}
