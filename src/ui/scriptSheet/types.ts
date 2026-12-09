@@ -51,7 +51,6 @@ export interface ScriptSheetLabels {
   readonly footnote: string // what the asterisk means: not the first night
   readonly jinxes: string
   readonly rules: string // names the list of the Bootlegger's homebrew rules for a screen reader
-  readonly teensyville?: string // shown under the title when the script is recognised as one
   readonly credit?: string // whose game this is, at the foot of every printed page
 }
 

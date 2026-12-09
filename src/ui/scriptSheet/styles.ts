@@ -17,7 +17,6 @@ const countLabel = 120
 export const styles = StyleSheet.create({
   paper: { flex: 1 },
   grow: { flex: 1 },
-  centred: { textAlign: 'center' },
   // Above the scrolling paper, so the reason a blocked Save gives can open under the toolbar.
   toolbar: { flexDirection: 'row', alignItems: 'center', minHeight: touch, paddingHorizontal: space.sm, gap: space.xs, zIndex: 1 },
   content: { paddingBottom: space.xl, width: '100%', maxWidth: layout.contentMax, alignSelf: 'center' },
