@@ -170,13 +170,35 @@ describe('the overview', () => {
     const error = (blob12: string, blob13: string, blob17: string, n: number) => ({ blob12, blob13, blob14: '', blob15: 'game', blob16: 'error', blob17, n })
     const stats = shapeStats(query({ days: 7 }), today, {
       ...none(),
-      builds: { rows: [{ blob2: 'aaaaaaa', first_day: '2026-12-01', last_day: today, n: 3 }, { blob2: 'bbbbbbb', first_day: '2026-12-05', last_day: today, n: 9 }] },
+      builds: { rows: [
+        { blob2: 'aaaaaaa', blob1: today, n: 1 }, { blob2: 'bbbbbbb', blob1: '2026-12-05', n: 4 },
+        { blob2: 'aaaaaaa', blob1: '2026-12-01', n: 2 }, { blob2: 'bbbbbbb', blob1: today, n: 5 },
+      ] },
       errors: { rows: [error('TypeError', 'old', 'aaaaaaa', 30), error('TypeError', 'old', 'bbbbbbb', 2), error('RangeError', 'new', 'bbbbbbb', 1)] },
     }, shelf, 'now')
     if ('error' in stats.errors || 'error' in stats.builds) throw new Error('a section failed')
-    expect(stats.builds.rows.map(row => row.build)).toEqual(['bbbbbbb', 'aaaaaaa'])
+    expect(stats.builds.rows).toEqual([
+      { build: 'bbbbbbb', devices: 9, first: '2026-12-05', last: today },
+      { build: 'aaaaaaa', devices: 3, first: '2026-12-01', last: today },
+    ])
     expect(stats.errors.rows.map(row => [row.build, row.message])).toEqual([['bbbbbbb', 'old'], ['bbbbbbb', 'new'], ['aaaaaaa', 'old']])
     expect(stats.errors).toMatchObject({ newest: 'bbbbbbb', fresh: 1 })
+  })
+
+  it('folds an error\'s devices into one row, the most first', () => {
+    const on = (blob6: string, blob7: string, blob10: string, n: number) =>
+      ({ blob12: 'RangeError', blob13: 'deep', blob14: 'scripts:1:2', blob15: 'scripts', blob16: 'error', blob17: 'aaaaaaa', blob4: 'phone', blob5: 'tab', blob6, blob7, blob10, n })
+    const stats = shapeStats(query({ days: 7 }), today, {
+      ...none(),
+      errors: { rows: [on('safari', 'ios', 'FR', 2), on('other', 'ios', 'US', 6)] },
+    }, shelf, 'now')
+    if ('error' in stats.errors) throw new Error(stats.errors.error)
+    expect(stats.errors.rows).toHaveLength(1)
+    expect(stats.errors.rows[0]).toMatchObject({ name: 'RangeError', message: 'deep', n: 8 })
+    expect(stats.errors.rows[0]!.seen).toEqual([
+      { device: 'phone', mode: 'tab', browser: 'other', system: 'ios', country: 'US', n: 6 },
+      { device: 'phone', mode: 'tab', browser: 'safari', system: 'ios', country: 'FR', n: 2 },
+    ])
   })
 
   it('shows a failed query as its section\'s error and draws the rest', () => {

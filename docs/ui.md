@@ -274,7 +274,7 @@ size, so laying one out never shrinks the rest. Dropped over another token or na
 the nearest clear spot; with none within a token and a half it may cover a token, since a long jump
 would surprise more, but never a control. On a laid-out board each seat's reminders stack toward
 the middle of the room, a gap marker sits halfway between its two seats wherever they are, and the
-count starts in the gap after the nominee as on the circle. The line of a seat in hand, the vote controls and the
+count starts in the gap after the nominee as on the circle. The arrangement's line, the vote controls and the
 result make way for the seats rather than the seats for them: each goes to clear velvet across the
 room's middle, and the line and the vote dock at the foot when there is none, over the bluffs and
 the plaque, which neither needs. Back to the circle moves every laid-out token at once, and the

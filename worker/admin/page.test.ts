@@ -131,6 +131,7 @@ describe('the page drawing the overview', () => {
     expect(text('tile-started')).toMatch(/^\d{1,3}(,\d{3})*\u25B2|^\d{1,3}(,\d{3})*\u25BC/)
     expect(text('card-scripts')).toContain('Trouble Brewing')
     expect(text('card-errors')).toContain("Cannot read properties of undefined (reading 'seat')")
+    expect(text('card-errors')).toContain('Other, iOS, phone, browser tab, United States: 3')
     expect(text('card-shelf')).toContain('1,284')
     for (const section of body.querySelectorAll('section')) expect(section.textContent).not.toMatch(/Loading|Could not load/)
   })
@@ -140,10 +141,11 @@ describe('the page drawing the overview', () => {
     const stats = sample()
     if ('error' in stats.errors || 'error' in stats.characters) throw new Error('the sample failed')
     const { made, text } = await run(sample({
-      errors: { ...stats.errors, rows: [{ name: 'TypeError', message: hostile, at: '', area: 'game', kind: 'error', build: 'bef17b8', n: 1 }] },
+      errors: { ...stats.errors, rows: [{ name: 'TypeError', message: hostile, at: '', area: 'game', kind: 'error', build: 'bef17b8', n: 1,
+        seen: [{ device: 'phone', mode: 'tab', browser: hostile, system: 'ios', country: 'XX', n: 1 }] }] },
       characters: { rows: [{ key: '<b>imp</b>', n: 3 }] },
     }))
-    expect(text('card-errors')).toContain(hostile)
+    expect(text('card-errors')).toContain(hostile + ', iOS, phone, browser tab, Unknown: 1')
     expect(text('card-characters')).toContain('<b>imp</b>')
     expect(new Set(made)).toEqual(new Set(['div', 'span', 'p', 'h3', 'table', 'tr', 'th', 'td', 'option', 'strong', 'details', 'summary']))
   })

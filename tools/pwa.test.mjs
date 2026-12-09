@@ -240,13 +240,15 @@ test('unknown offline routes keep their 404 status instead of serving the homepa
   assert.equal(await response.text(), 'not found')
 })
 
-test('the admin page and the site\'s API always reach the Worker, online or not', async () => {
+test('the admin page, the site\'s API and the host\'s own paths always reach the network, online or not', async () => {
   const files = new Map([['/index.html', 'homepage'], ['/404.html', 'not found']])
   const w = worker({ source: build('admin', files), files })
   await w.dispatch('install')
   for (const offline of [false, true]) {
     if (offline) w.goOffline()
-    for (const path of ['/admin', '/admin/', '/admin?days=7']) assert.equal(await w.navigate(path), undefined)
+    for (const path of ['/admin', '/admin/', '/admin?days=7', '/cdn-cgi/access/authorized?nonce=n&state=s']) {
+      assert.equal(await w.navigate(path), undefined)
+    }
     for (const path of ['/api/admin/stats?days=28', '/api/scripts/ABCDEFGH', '/api/usage']) {
       assert.equal(await w.dispatch('fetch', { request: { url: origin + path, method: 'GET', mode: 'cors' } }), undefined)
     }

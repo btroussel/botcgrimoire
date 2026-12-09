@@ -21,16 +21,19 @@ export const ArrangeControls = ({ hint, docked, onSize, style }: {
   readonly style: StyleProp<ViewStyle>
 }) => (
   <View id="ring-turn" style={style} onLayout={event => onSize?.({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-    <Appear style={[styles.line, docked ? [styles.docked, { minHeight: docked.height }] : null]}>
-      <Text style={[type.text.small, styles.text]}>{hint}</Text>
+    <Appear style={docked ? [styles.panel, { minHeight: docked.height }] : styles.line}>
+      <Text style={[type.text.small, styles.text, docked ? null : styles.onFelt]}>{hint}</Text>
     </Appear>
   </View>
 )
 
 const styles = StyleSheet.create({
-  // The toolbar's ink capsule, so the line reads over any velvet and any token.
-  line: { paddingVertical: space.xs, paddingHorizontal: space.sm, borderRadius: radius.control, maxWidth: 124,
+  // On the velvet the words stand alone, lifted by a shadow, at about a token's width so they
+  // never reach the names either side.
+  line: { maxWidth: 116 },
+  onFelt: { textShadowColor: palette.felt, textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
+  // Docked, the toolbar's ink capsule across the foot, as tall as what it covers.
+  panel: { alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', padding: space.sm, borderRadius: radius.control,
     backgroundColor: palette.ink, borderWidth: hairline, borderColor: palette.inkMuted, boxShadow: shadows.lifted },
-  docked: { maxWidth: undefined, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   text: { color: palette.text, textAlign: 'center' },
 })
