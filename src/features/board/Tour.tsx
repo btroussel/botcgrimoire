@@ -1,6 +1,6 @@
 // The tour's card: the board darkens a little, a light rests on one control, and a sheet of
 // paper beside it names the gesture in a few words. One step at a time; a tour of several steps
-// counts them and offers Skip. Rules in docs/ui.md#the-tour.
+// counts them in the title's corner and offers Skip beside Next. Rules in docs/ui.md#the-tour.
 import { useCallback, useEffect, useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 
@@ -133,14 +133,14 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
         style={[styles.card, { left, top, width, opacity: cardHeight > 0 && (box || !light) ? 1 : 0 }]}>
         <PaperTexture radius={radius.dialog} />
         {light ? <View pointerEvents="none" style={[styles.pointer, below ? { top: -arrow / 2 } : { bottom: -arrow / 2 }, { left: pointerLeft }]} /> : null}
-        {single ? null : <View style={styles.counter}>
-          <Text style={[type.text.body, { color: palette.inkMuted }]}>{t('board.tourCount', { n: at + 1, total: steps.length })}</Text>
-          <Button label={t('board.tourSkip')} onPress={end} variant="text" surface="paper" />
-        </View>}
         {fresh ? <Text style={styles.seal}>{t('board.tourNew')}</Text> : null}
-        <Text style={[type.display.title, { color: palette.ink }]}>{title}</Text>
+        <View style={styles.heading}>
+          <Text style={[type.display.title, styles.title, { color: palette.ink }]}>{title}</Text>
+          {single ? null : <Text style={[type.text.small, styles.count, { color: palette.inkMuted }]}>{t('board.tourCount', { n: at + 1, total: steps.length })}</Text>}
+        </View>
         <Text style={[type.text.body, { color: palette.ink }]}>{t(keys.body)}</Text>
         <View style={styles.actions}>
+          {single ? null : <View style={styles.skip}><Button label={t('board.tourSkip')} onPress={end} variant="text" surface="paper" /></View>}
           <Button label={t(last ? 'board.tourDone' : 'board.tourNext')} onPress={next} variant="brass" surface="paper" />
         </View>
       </View>
@@ -151,11 +151,15 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
 const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   clip: { overflow: 'hidden' },
-  card: { position: 'absolute', borderRadius: radius.dialog, padding: space.lg, paddingTop: space.md, gap: space.xs,
+  card: { position: 'absolute', borderRadius: radius.dialog, padding: space.lg, paddingBottom: space.md, gap: space.xs,
     backgroundColor: palette.parchment, borderWidth: hairline, borderColor: palette.accent, boxShadow: shadows.sheet },
   pointer: { position: 'absolute', width: arrow, height: arrow, backgroundColor: palette.parchment, transform: [{ rotate: '45deg' }] },
-  counter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: -space.sm, marginRight: -space.md },
+  heading: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
+  title: { flex: 1 },
+  count: { flexShrink: 0 },
+  // Skip sits at the left of Next's line, its text set back to the card's edge.
+  skip: { marginLeft: -space.lg, marginRight: 'auto' },
   seal: { ...type.text.label, alignSelf: 'flex-start', paddingHorizontal: space.sm, paddingVertical: space.xxs, borderRadius: 999,
     backgroundColor: palette.danger, color: palette.onDanger, overflow: 'hidden' },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: space.sm, marginTop: space.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: space.sm, marginTop: space.xs },
 })
