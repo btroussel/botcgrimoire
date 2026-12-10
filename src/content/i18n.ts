@@ -19,8 +19,10 @@ const loadedUi: Partial<Record<Locale, UiBundle>> = { ...initialUi }
 const fullyLoaded = new Set<Locale>(Object.keys(initialUi) as Locale[])
 const inflight = new Map<Locale, Promise<void>>()
 
-// A localized Home HTML page embeds only its common and home strings so hydration matches the
-// exported markup before the full locale chunk finishes loading.
+// A localized Home HTML page embeds the strings Home draws, so hydration matches the exported
+// markup before the full locale chunk finishes loading. A namespace Home reads and this list
+// leaves out hydrates in English, which React reports as error #418 and redraws the whole page.
+export const homeNamespaces = ['common', 'home', 'town'] as const
 export const homeLocaleScriptId = 'grimoire-home-locale'
 
 const hydrateHomeLocale = () => {
@@ -41,8 +43,9 @@ hydrateHomeLocale()
 export const homeLocalePayload = (locale: Locale): string | undefined => {
   if (locale === 'en') return undefined
   const bundle = loadedUi[locale]
-  if (!bundle?.common || !bundle.home) return undefined
-  return JSON.stringify({ locale, ui: { common: bundle.common, home: bundle.home } }).replace(/</g, '\\u003c')
+  if (!bundle || homeNamespaces.some((name) => !bundle[name])) return undefined
+  const ui = Object.fromEntries(homeNamespaces.map((name) => [name, bundle[name]]))
+  return JSON.stringify({ locale, ui }).replace(/</g, '\\u003c')
 }
 
 export const isLocaleLoaded = (locale: Locale): boolean => fullyLoaded.has(locale)
