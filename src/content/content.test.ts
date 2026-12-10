@@ -89,7 +89,7 @@ describe('locales', () => {
     expect(entriesOf(locale).filter(([, entry]) => /[–—]/.test(JSON.stringify(entry))).map(([key]) => key)).toEqual([])
   })
 
-  test('eager locale metadata matches every bundle and Home payload embeds only common and home', async () => {
+  test('eager locale metadata matches every bundle and Home payload embeds the namespaces Home reads', async () => {
     for (const locale of locales) {
       expect(localeNames[locale]).toBe(t(locale, 'common.localeName'))
       expect(appNames[locale]).toBe(t(locale, 'common.appName'))
@@ -100,7 +100,7 @@ describe('locales', () => {
     expect(payload).not.toContain('<')
     const parsed = JSON.parse(payload!) as { locale: string; ui: Record<string, unknown> }
     expect(parsed.locale).toBe('fr')
-    expect(Object.keys(parsed.ui).sort()).toEqual(['common', 'home'])
+    expect(Object.keys(parsed.ui).sort()).toEqual(['common', 'home', 'town'])
     await expect(loadLocale('fr')).resolves.toBeUndefined()
   })
 })

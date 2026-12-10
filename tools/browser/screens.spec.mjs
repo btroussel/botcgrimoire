@@ -31,6 +31,8 @@ test('the export holds its controls but not its text until React has hydrated it
 test('a language\'s Home opens in its language and keeps it until another is chosen', async ({ page, request }) => {
   const errors = []
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  // React 19 reports a hydration mismatch as an uncaught error, not on the console.
+  page.on('pageerror', (error) => errors.push(error.message))
   // The browser asks for English; a first visit to the French Home stays French.
   await open(page, '/fr')
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
