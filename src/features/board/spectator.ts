@@ -122,7 +122,7 @@ export const openVote = (g: Grimoire, ballot: EventId | undefined): PublicVote |
     by: nomination.by,
     of: nomination.of,
     exile: nomination.exile === true,
-    hands: votingOrder(g.seats.map(seat => seat.id), nomination.of, nomination.votes) as readonly SeatId[],
+    hands: votingOrder(g.seats.map(seat => seat.id), nomination.of, nomination.votes),
     count: nomination.weight,
     needed: nomination.exile ? exileThreshold(g) : nominationThresholds(g, nomination.opened).execute,
   }
