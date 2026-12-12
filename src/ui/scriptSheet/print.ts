@@ -43,7 +43,6 @@ export const printCss = `
 @media screen {
   #script-sheet { container-type: inline-size; --paper-width: 100cqw; }
   .script-count-table {
-    table-layout: fixed;
     width: 100%;
     border-collapse: collapse;
     font: clamp(13px, 3.7cqw, 16px)/1.2 ${font.body.regular};
@@ -51,16 +50,17 @@ export const printCss = `
     color: ${palette.ink};
   }
   .script-count-table :is(th, td) {
-    padding: 8px 0;
+    padding: 10px max(2px, 2cqw - 5px);
     text-align: center;
     border-bottom: 1px solid ${palette.parchmentShade};
   }
   .script-count-table th { font-family: ${font.body.bold}; font-weight: normal; }
+  /* Keep the label column at its longest word. Two-digit counts get more of the remaining width. */
   .script-count-table th:first-child {
-    width: 7.5em;
-    padding-inline: 4px;
+    width: 1%;
+    white-space: nowrap;
+    padding-inline: 4px 7px;
     text-align: left;
-    overflow-wrap: anywhere;
   }
   .script-count-table thead th {
     background: ${palette.paperInset};
