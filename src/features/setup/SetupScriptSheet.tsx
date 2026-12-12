@@ -6,7 +6,6 @@ import { editionAuthor, isLoose, scriptAuthor, scriptName, scriptRules } from '.
 import { useStore } from '../../store'
 import { djinnText, jinxesAmong, listed, sheetGroups, sheetLabels, teamLabels, unknownNotice } from '../../store/scriptSheet'
 import { Button, IconButton } from '../../ui/Button'
-import { PaperTexture } from '../../ui/PaperTexture'
 import { listedLogo } from '../../ui/ScriptListRow'
 import { ScriptSheet } from '../../ui/ScriptSheet'
 import { Token } from '../../ui/Token'
@@ -179,7 +178,6 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
       </View>
     </View>} />
     <View style={styles.footer}>
-      <PaperTexture page />
       {notice ? <Text accessibilityRole="alert" style={[type.text.small, styles.notice, { color: palette.danger }]}>{notice}</Text> : null}
       <View style={styles.actions}>
         {/* A phone has room for one labelled button; the shuffle glyph is familiar enough alone. */}
@@ -214,7 +212,7 @@ const styles = StyleSheet.create({
   count: { minWidth: 96, textAlign: 'center' },
   centered: { alignSelf: 'center' },
   footer: { flexShrink: 0, paddingVertical: space.sm, paddingHorizontal: space.sm,
-    gap: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.parchmentShade, backgroundColor: palette.parchment },
+    gap: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.parchmentShade },
   notice: { maxWidth: 480, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.control,
     backgroundColor: palette.parchment, borderWidth: 1, borderColor: palette.parchmentShade, boxShadow: shadows.card },
   open: { flexGrow: 1, flexShrink: 1, maxWidth: 322 },

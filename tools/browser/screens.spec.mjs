@@ -101,6 +101,18 @@ test('a direct load on a wide window draws the wide layout', async ({ page }) =>
   await expect.poll(async () => (await logo.boundingBox())?.width).toBe(112)
 })
 
+test('the deal keeps the paper edges at the sides of a wide window', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, '/new?script=tb')
+  const band = page.locator('#script-sheet-band-townsfolk')
+  await expect(band).toBeInViewport()
+  expect((await band.boundingBox()).width).toBeLessThan(1280)
+  // The text column is narrow, but even its sticky headings use the full page gradient.
+  const continuous = await page.locator('.paper-texture:visible').evaluateAll(layers => layers.every(layer =>
+    layer.clientWidth === innerWidth || getComputedStyle(layer).backgroundSize.endsWith(`${innerWidth}px 100%`)))
+  expect(continuous).toBe(true)
+})
+
 test('on a phone the script fills the width and the deal controls stay clear of the list', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '/new')

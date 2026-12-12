@@ -9,7 +9,11 @@ const vellum: ArtSource = require('../../assets/art/paper/warm-vellum.webp')
 // The page darkens near the two cut edges. The board keeps its original vellum.
 const paper = `${grain}, var(--paper)`
 
-export const PaperTexture = memo(function PaperTexture({ radius = 0, page = false }: { readonly radius?: number; readonly page?: boolean }) {
+export const PaperTexture = memo(function PaperTexture({ radius = 0, page = false, pageWidth = '100%' }: {
+  readonly radius?: number
+  readonly page?: boolean
+  readonly pageWidth?: string
+}) {
   const uri = typeof vellum === 'string' ? vellum : artUri(vellum)
   return (
     <div
@@ -24,7 +28,7 @@ export const PaperTexture = memo(function PaperTexture({ radius = 0, page = fals
         opacity: page ? 1 : 0.39,
         backgroundImage: page ? paper : uri ? `url("${uri}")` : undefined,
         backgroundPosition: page ? 'center top' : undefined,
-        backgroundSize: page ? 'auto, var(--paper-width, 100%) 100%' : '440px 440px',
+        backgroundSize: page ? `auto, ${pageWidth} 100%` : '440px 440px',
       }}
     />
   )

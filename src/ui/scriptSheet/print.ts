@@ -39,9 +39,8 @@ const pageHeight = 281 // mm: A4 less the top and bottom margins
 
 export const printCss = `
 .script-jinx-markers, .script-reference-title, .script-print-only, #script-sheet-page-foot { display: none; }
-/* The sticky team bands use the whole sheet's wash, even in the narrower text column. */
 @media screen {
-  #script-sheet { container-type: inline-size; --paper-width: 100cqw; }
+  #script-sheet { container-type: inline-size; }
   .script-count-table {
     width: 100%;
     border-collapse: collapse;
