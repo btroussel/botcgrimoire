@@ -30,15 +30,15 @@ const anHourLater = page => page.evaluate(async () => {
     db.close()
   }
 })
-const stored = page => page.evaluate(async () => {
+const stored = (page, key = 'usage') => page.evaluate(async key => {
   const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
   const db = await request(indexedDB.open('botcgrimoire'))
   try {
-    return await request(db.transaction('settings').objectStore('settings').get('usage'))
+    return await request(db.transaction('settings').objectStore('settings').get(key))
   } finally {
     db.close()
   }
-})
+}, key)
 // The page is put away, as when the Storyteller switches app.
 const putAway = page => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')))
 
@@ -114,4 +114,22 @@ test('counts go out on their own, hold nothing typed, and stop when the switch i
   await open(page, '/settings')
   await expect(page.getByRole('switch', { name: 'Send usage counts', exact: true })).not.toBeChecked()
   expect(bundles).toHaveLength(2)
+})
+
+test('changing colour in an older tab leaves usage counts off', async ({ page, context }) => {
+  const other = await context.newPage()
+  const toggle = p => p.getByRole('switch', { name: 'Send usage counts', exact: true })
+  const forest = p => p.getByRole('radio', { name: 'Forest', exact: true })
+  await open(page, '/settings')
+  await open(other, '/settings')
+  await expect(toggle(other)).toBeChecked()
+  await expect.poll(() => stored(page)).toBeDefined()
+  await toggle(page).click()
+  await expect.poll(() => stored(page)).toBeUndefined()
+  await forest(other).check()
+  await expect.poll(async () => (await stored(other, 'settings'))?.boardColour).toBe('forest')
+  await open(page, '/settings')
+  await expect(forest(page)).toBeChecked()
+  await expect(toggle(page)).not.toBeChecked()
+  await expect(await stored(page)).toBeUndefined()
 })
