@@ -169,11 +169,10 @@ that feature and moves to `ui/` when a second one needs it.
 
 ## Home
 
-The tagline shows only when there is no game to resume, for a first visit from a search. The tokens
-and actions stay hidden until they are ready, so nothing changes size and New game never turns into
-Resume game under your finger. The actions stay on screen without scrolling, phone on its side
-included, and the first-visit prompt covers no control. [App](app.md#search-and-sharing) owns when
-the prompt and the About card appear and what they say.
+The tokens and actions stay hidden until they are ready, so nothing changes size and New game
+never turns into Resume game under your finger. The actions stay on screen without scrolling,
+phone on its side included, and the first-visit prompt covers no control.
+[App](app.md#search-and-sharing) owns when the prompt and the About card appear and what they say.
 
 Join a town leads the navigation rows where the window has the height for one more row, laid out
 as a window that much shorter would be. It opens a window over Home that asks for the town's code

@@ -41,7 +41,6 @@ export const HomeScreen = () => {
   const badge = !measured || height >= (beside ? 554 : 702)
   const compact = measured && height < (beside ? 595 : width < 380 ? 822 : 775)
   const cramped = measured && height < (beside ? 470 : 640)
-  const tagline = !home.current && (!measured || height >= (beside ? 410 : 817))
   // A translation or a long game name can take another line. Measure the space left by
   // the actions so that only the fan shrinks, and never its tap targets.
   const [skyHeight, setSkyHeight] = useState(0)
@@ -86,7 +85,13 @@ export const HomeScreen = () => {
           <View style={[styles.name, cramped && styles.nameTight]}>
             <Text accessibilityRole="header" style={[styles.title, (width < 760 || compact) && styles.compactTitle, narrow && styles.tightTitle,
               cramped && styles.crampedTitle]}>{t('common.appName')}</Text>
-            {tagline ? <Text id="home-tagline" style={[type.text.body, styles.tagline]}>{t('common.tagline')}</Text> : null}
+            {!cramped && (
+              <svg aria-hidden width="184" height="18" viewBox="-92 -9 184 18" fill={palette.accent}>
+                <path d="M-91 0L-25-.85-19 0-25 .85ZM91 0L25-.85 19 0 25 .85Z" />
+                <path d="M-14-2.5L-12 0l-2 2.5-2-2.5ZM14-2.5L16 0l-2 2.5-2-2.5Z" />
+                <path d="M1-7A7.2 7.2 0 1 0 7 3.5 6.5 6.5 0 0 1 1-7ZM5-6Q5-3 8-3 5-3 5 0 5-3 2-3 5-3 5-6Z" />
+              </svg>
+            )}
           </View>
         </div>
         <div className="home-paper">
@@ -286,13 +291,13 @@ const Nudge = memo(function Nudge({ label, closeLabel, onFollow, onDismiss, besi
 
 const styles = StyleSheet.create({
   art: { flex: 1, alignSelf: 'stretch', justifyContent: 'flex-end', alignItems: 'center' },
-  title: { fontFamily: font.display.semibold, fontSize: 54, lineHeight: 58, textAlign: 'center', color: palette.text },
-  compactTitle: { fontSize: 46, lineHeight: 50 },
-  tightTitle: { fontSize: 40, lineHeight: 44 },
+  title: { fontFamily: font.display.semibold, fontSize: 58, lineHeight: 62, textAlign: 'center', color: palette.text,
+    textShadowColor: `${palette.accent}99`, textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 0 },
+  compactTitle: { fontSize: 50, lineHeight: 54 },
+  tightTitle: { fontSize: 42, lineHeight: 46 },
   crampedTitle: { fontSize: 36, lineHeight: 40 },
-  name: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xl },
+  name: { alignItems: 'center', gap: space.xxs, paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg },
   nameTight: { paddingVertical: space.sm },
-  tagline: { maxWidth: 360, textAlign: 'center', color: palette.muted },
   hero: { width: '100%', minHeight: 64, flexDirection: 'row', alignItems: 'center',
     gap: space.md, paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.control },
   heroQuiet: { minHeight: touch, paddingVertical: space.xs },
@@ -355,8 +360,6 @@ const entranceCss = `
   to { opacity: 1; transform: translate(0, 0) rotate(var(--angle)) scale(1); }
 }
 @keyframes home-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-/* Balanced lines, so a wrapped tagline never leaves a word or two alone. */
-#home-tagline { text-wrap: balance; }
 /* The first visit's prompt drops in once the tokens have landed. */
 .home-nudge {
   position: absolute; top: calc(env(safe-area-inset-top) + ${space.sm}px); left: 0; right: 0; z-index: 2;
