@@ -142,6 +142,8 @@
   "doesNotWake": "Nem ébred fel",
   "nightInstruction": "Mesélői utasítás",
   "setupFlag": "Módosítja az előkészítést",
+  "preview": "Előnézet",
+  "saveAndAdd": "Mentés és hozzáadás a szkripthez",
   "saveCharacter": "Karakter mentése",
   "characterNameNeeded": "Adj nevet a karakternek",
   "abilityNeeded": "Írd meg a karakter képességét",

@@ -142,6 +142,8 @@
   "doesNotWake": "Does not wake",
   "nightInstruction": "Storyteller instruction",
   "setupFlag": "Changes the setup",
+  "preview": "Preview",
+  "saveAndAdd": "Save and add to script",
   "saveCharacter": "Save character",
   "characterNameNeeded": "Give the character a name",
   "abilityNeeded": "Write the character's ability",

@@ -142,6 +142,8 @@
   "doesNotWake": "No despierta",
   "nightInstruction": "Instrucción del Narrador",
   "setupFlag": "Cambia la preparación",
+  "preview": "Vista previa",
+  "saveAndAdd": "Guardar y agregar al escenario",
   "saveCharacter": "Guardar rol",
   "characterNameNeeded": "Ponle un nombre al rol",
   "abilityNeeded": "Escribe la habilidad del rol",

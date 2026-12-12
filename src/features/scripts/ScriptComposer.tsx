@@ -81,7 +81,8 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const [writing, setWriting] = useState<{ readonly initial?: Homebrew; readonly resume?: CharacterDraft } | undefined>(
     () => resumeCharacter && { resume: resumeCharacter.draft, ...(resumeCharacter.initial ? { initial: resumeCharacter.initial } : {}) },
   )
-  const closeWriter = () => setWriting(undefined)
+  const [writerChanged, setWriterChanged] = useState(false)
+  const closeWriter = () => { setWriting(undefined); setWriterChanged(false) }
   const keepWritten = (character: Homebrew) => saveCharacter(character).then(() => {
     const id = character.id as CharacterId
     setDraft((d) => (d.ids.includes(id) ? d : { ...d, ids: [...d.ids, id] }))
@@ -123,7 +124,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   // here can wake after.
   const onSheet = useMemo(() => orderIds(shown, records).flatMap((id) => records.get(id) ?? []), [shown, records])
   // A new character, under the name the catalogue was searched for when nothing matched it.
-  const openCreator = useCallback((name?: string) => setWriting(name ? { resume: { ...draftOfCharacter(undefined, onSheet), name: name.slice(0, limits.name) } } : {}), [onSheet])
+  const openCreator = useCallback((name?: string) => setWriting(name ? {
+    resume: { ...draftOfCharacter(), team: team === 'all' ? 'townsfolk' : team, name: name.slice(0, limits.name) },
+  } : {}), [team])
   const shownSet = useMemo(() => new Set(shown), [shown])
   const chosen = useMemo(() => roster.filter((c) => shownSet.has(c.id)), [roster, shownSet])
   const counts = useMemo(() => teamCounts(chosen), [chosen])
@@ -153,7 +156,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
     || draft.ids.length !== initial.ids.length
     || draft.ids.some((id) => !initial.ids.includes(id))
     || (draft.rules ?? []).join('\n') !== (initial.rules ?? []).join('\n')
-  useKept(keepScript, useMemo(() => (changed ? { draft, initial } : undefined), [changed, draft, initial]))
+  // Even the very first character needs its script back after a reload.
+  const keepDraft = changed || writerChanged
+  useKept(keepScript, useMemo(() => (keepDraft ? { draft, initial } : undefined), [keepDraft, draft, initial]))
   // A draft with no saved script behind it, a new one or a copy, has something to save from the start.
   const unsaved = changed || initial.id === undefined
   const back = () => (changed ? setLeaving(true) : onBack())
@@ -329,6 +334,8 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
             {...(writing.resume ? { resume: writing.resume } : {})}
             script={shown}
             homebrew={onSheet}
+            {...(team !== 'all' ? { defaultTeam: team } : {})}
+            onDirtyChange={setWriterChanged}
             onBack={closeWriter}
             onSave={keepWritten}
           />

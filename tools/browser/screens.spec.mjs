@@ -117,7 +117,7 @@ test('a character created from the phone catalogue joins the draft', async ({ pa
   await page.getByRole('button', { name: 'Create a character', exact: true }).click()
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Lamplighter')
   await page.getByRole('textbox', { name: 'Ability', exact: true }).fill('Each night, learn a number.')
-  await page.getByRole('button', { name: 'Save character', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and add to script', exact: true }).click()
   // The catalogue is still open for more additions, with the new character chosen.
   await expect(page.getByRole('checkbox', { name: 'Remove Lamplighter', exact: true })).toBeChecked()
   await page.getByRole('button', { name: 'Done', exact: true }).click()

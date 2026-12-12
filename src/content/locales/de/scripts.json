@@ -142,6 +142,8 @@
   "doesNotWake": "Erwacht nicht",
   "nightInstruction": "Anweisung für den Erzähler",
   "setupFlag": "Ändert den Aufbau",
+  "preview": "Vorschau",
+  "saveAndAdd": "Speichern und zum Skript hinzufügen",
   "saveCharacter": "Charakter speichern",
   "characterNameNeeded": "Gib dem Charakter einen Namen",
   "abilityNeeded": "Schreibe die Fähigkeit des Charakters",

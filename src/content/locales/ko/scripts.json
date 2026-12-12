@@ -140,6 +140,8 @@
   "doesNotWake": "깨우지 않음",
   "nightInstruction": "이야기꾼 안내",
   "setupFlag": "세팅을 변경함",
+  "preview": "미리보기",
+  "saveAndAdd": "저장하고 스크립트에 추가",
   "saveCharacter": "캐릭터 저장",
   "characterNameNeeded": "캐릭터 이름을 입력하세요",
   "abilityNeeded": "캐릭터 능력을 입력하세요",

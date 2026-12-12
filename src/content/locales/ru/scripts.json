@@ -146,6 +146,8 @@
   "doesNotWake": "Не просыпается",
   "nightInstruction": "Инструкция для Рассказчика",
   "setupFlag": "Меняет подготовку игры",
+  "preview": "Предпросмотр",
+  "saveAndAdd": "Сохранить и добавить в сценарий",
   "saveCharacter": "Сохранить роль",
   "characterNameNeeded": "Дайте роли имя",
   "abilityNeeded": "Опишите способность роли",

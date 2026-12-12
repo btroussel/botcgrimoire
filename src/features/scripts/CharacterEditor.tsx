@@ -3,9 +3,9 @@
 // wakes and its one jinx. A changed draft is kept on the device until it is saved or discarded,
 // and leaving it in the app asks first. Saving hands the record back; the screen that opened the
 // editor decides where it goes.
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import type { Alignment, Homebrew, Team } from '../../content'
 import { teamSide } from '../../content'
@@ -14,7 +14,8 @@ import { mintCharacterId, useStore } from '../../store'
 import { pickFile } from '../../store/browser'
 import type { Listed } from '../../store/scriptSheet'
 import { sheetTeams, teamLabels } from '../../store/scriptSheet'
-import { usePhone } from '../../ui/breakpoint'
+import { Art } from '../../ui/Art'
+import { usePhone, useWindowWidth } from '../../ui/breakpoint'
 import { Button, focusStyle, isFocused } from '../../ui/Button'
 import { CharacterIcon, useEvilCopies } from '../../ui/CharacterIcon'
 import { Confirm } from '../../ui/Confirm'
@@ -23,12 +24,12 @@ import { Field } from '../../ui/Field'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { Screen } from '../../ui/Screen'
-import { Section } from '../../ui/Section'
 import { PrintedName } from '../../ui/Token'
 import { TokenDisc } from '../../ui/TokenDisc'
 import { border, focusRing, gutter, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
-import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, sameCharacterDraft, shownImage, teamWords } from './character'
+import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, placeOf, sameCharacterDraft, scriptSteps, shownImage, teamWords, wakeOrdinal, withHomebrew } from './character'
+import { CharacterDetail, CharacterPreview } from './CharacterDetails'
 import { composeRoster, recordsOf } from './compose'
 import { keepCharacter, useKept } from './drafts'
 import { iconFromFile } from './image'
@@ -38,6 +39,8 @@ import { ReminderTokens } from './ReminderTokens'
 export interface CharacterEditorProps {
   readonly initial?: Homebrew // editing a saved one; a new character otherwise
   readonly resume?: CharacterDraft // the kept draft to go on with, changed from initial
+  readonly defaultTeam?: Team
+  readonly onDirtyChange?: (changed: boolean) => void
   readonly script?: readonly string[] // the ids on the script it is written for, whose night order it is placed in
   readonly homebrew?: readonly Homebrew[] // that script's homebrew characters, in its order, which it can wake after
   readonly onBack: () => void
@@ -45,14 +48,17 @@ export interface CharacterEditorProps {
   readonly onDelete?: () => void
 }
 
-const previewSize = 148
-
-export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onSave, onDelete }: CharacterEditorProps) => {
+export const CharacterEditor = ({ initial, resume, defaultTeam, onDirtyChange, script, homebrew, onBack, onSave, onDelete }: CharacterEditorProps) => {
   const store = useStore()
   const { t } = store
   const locale = store.settings.locale
   const pad = usePhone() ? gutter.phone : gutter.tablet
-  const start = useMemo(() => draftOfCharacter(initial, homebrew), [initial, homebrew])
+  const width = useWindowWidth()
+  const [preview, setPreview] = useState(false)
+  const start = useMemo(() => ({
+    ...draftOfCharacter(initial, homebrew),
+    ...(!initial && defaultTeam ? { team: defaultTeam } : {}),
+  }), [initial, homebrew, defaultTeam])
   const [draft, setDraft] = useState<CharacterDraft>(resume ?? start)
   const [leaving, setLeaving] = useState(false)
   const [imageError, setImageError] = useState(false)
@@ -77,6 +83,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
 
   const problem = characterProblem(draft)
   const changed = !sameCharacterDraft(draft, start)
+  useEffect(() => onDirtyChange?.(changed), [changed, onDirtyChange])
   useKept(keepCharacter, useMemo(() => (changed ? { draft, ...(initial ? { initial } : {}) } : undefined), [changed, draft, initial]))
   const back = () => (changed ? setLeaving(true) : onBack())
   // Saved, the kept draft goes; failed, it stays, and so does the editor, saying so.
@@ -132,81 +139,106 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
   const instruction = (value: string, onChange: (text: string) => void) =>
     <Field label={t('scripts.nightInstruction')} value={value} maxLength={limits.instruction} multiline lines={2} onChange={onChange} />
 
+  const marks = [
+    ...(draft.firstNight !== undefined ? ['firstnight'] : []),
+    ...(draft.otherNight !== undefined ? ['othernight'] : []),
+    ...(draft.setup ? ['setup'] : []),
+    ...(reminders > 0 ? [`count_${Math.min(7, reminders)}`] : []),
+  ]
+  const token = (size: number, side?: Alignment) => (
+    <TokenPreview size={size} name={draft.name} art={art(size * 0.64, side)} markers={marks} />
+  )
+  const previewSize = width < 360 ? 108 : width < 540 ? 128 : 148
+  const imageLabel = flipped ? t(flipped === 'good' ? 'scripts.chooseGoodImage' : 'scripts.chooseEvilImage') : t(image ? 'scripts.changeImage' : 'scripts.chooseImage')
+  const changeTeam = (team: Team) => {
+    setFlippedShown(false)
+    setDraft((d) => ({ ...d, team, image: imageForTeam(d.image, d.team, team) }))
+  }
+  const place = (night: 'first' | 'other', position: string | undefined) => {
+    if (position === undefined) return t('scripts.doesNotWake')
+    const steps = withHomebrew(night === 'first' ? first : other, night, homebrew ?? [], initial?.id)
+    const previous = placeOf(onScript ? scriptSteps(steps, onScript) : steps, wakeOrdinal(steps, position), position)
+    return t('scripts.momentAfter', { after: previous?.label ?? position })
+  }
+  const firstPlace = place('first', draft.firstNight)
+  const otherPlace = place('other', draft.otherNight)
+  const partner = jinxable.find(c => c.id === draft.jinxWith)?.name ?? draft.jinxWith ?? t('scripts.noJinx')
+
   return (
-    <Screen surface="paper" scroll={false} title={t(initial ? 'scripts.editCharacter' : 'scripts.newCharacter')} onBack={back} backLabel={t('common.back')}>
+    <Screen surface="paper" scroll={false} title={t(preview ? 'scripts.preview' : initial ? 'scripts.editCharacter' : 'scripts.newCharacter')}
+      onBack={preview ? () => setPreview(false) : back} backLabel={t('common.back')}
+      right={<Button icon={preview ? 'edit' : 'show'} label={t(preview ? 'scripts.edit' : 'scripts.preview')} variant="text" onPress={() => setPreview(!preview)} />}>
       <EditorStyles />
       <View style={styles.fill}>
-        <ScrollView style={styles.fill} contentContainerStyle={{ padding: pad }} keyboardShouldPersistTaps="handled">
+        {preview && (
+          <ScrollView style={styles.fill} contentContainerStyle={{ padding: pad }}>
+            <CharacterPreview draft={draft} token={token(184)} art={art} first={firstPlace} other={otherPlace} partner={partner} />
+          </ScrollView>
+        )}
+        <ScrollView style={[styles.fill, preview && styles.hidden]} contentContainerStyle={{ padding: pad }} keyboardShouldPersistTaps="handled">
           <div className="editor-form">
-            <View style={styles.identity}>
-              <div className="editor-head">
-                <div className="editor-preview">
-                  <TokenPreview name={draft.name} art={art(previewSize * 0.64, flipped)} disabled={reading}
-                    label={flipped ? t(flipped === 'good' ? 'scripts.chooseGoodImage' : 'scripts.chooseEvilImage') : t(image ? 'scripts.changeImage' : 'scripts.chooseImage')}
-                    onPress={() => void chooseImage()}
-                    markers={[
-                      ...(draft.firstNight !== undefined ? ['firstnight'] : []),
-                      ...(draft.otherNight !== undefined ? ['othernight'] : []),
-                      ...(draft.setup ? ['setup'] : []),
-                      ...(reminders > 0 ? [`count_${Math.min(7, reminders)}`] : []),
-                    ]} />
-                  {own !== undefined && otherSide !== undefined && images.main !== undefined ? (
-                    <SideChoice label={t('scripts.imageSide')} sides={[own, otherSide]} value={flipped ?? own} words={{ good: t('board.good'), evil: t('board.evil') }}
-                      art={(side) => art(sideIcon, side === own ? undefined : side)} onChange={(side) => setFlippedShown(side !== own)} />
-                  ) : null}
-                  {flipped === undefined && draft.image !== undefined
-                    ? <Button label={t(images.flipped ? 'scripts.removeImages' : 'scripts.removeImage')} onPress={() => { setFlippedShown(false); set({ image: undefined }) }} variant="text" surface="paper" />
-                    : null}
-                  {flipped !== undefined && images.flipped !== undefined
-                    ? <Button label={t('scripts.useSameImage')} onPress={() => set({ image: images.main })} variant="text" surface="paper" />
-                    : null}
-                  {flipped !== undefined && images.flipped === undefined
-                    ? <Text style={[type.text.small, styles.centred, { color: palette.inkMuted }]}>{t(tinted ? 'scripts.tintedImageHint' : 'scripts.sameImageHint')}</Text>
-                    : null}
-                  {imageError ? <Text accessibilityRole="alert" style={[type.text.small, styles.centred, { color: palette.danger }]}>{t('scripts.imageUnreadable')}</Text> : null}
-                </div>
-                <View style={styles.identity}>
-                  <Field label={t('scripts.characterName')} value={draft.name} maxLength={limits.name} onChange={(name) => set({ name })} />
-                  <Field label={t('scripts.characterAbility')} value={draft.ability} maxLength={limits.ability} multiline lines={2} onChange={(ability) => set({ ability })} />
-                </View>
+            <div className="editor-head">
+              <ImageButton label={imageLabel} disabled={reading} onPress={() => void chooseImage()}>
+                {token(previewSize, flipped)}
+              </ImageButton>
+              <View style={styles.identity}>
+                <Field label={t('scripts.characterName')} value={draft.name} maxLength={limits.name} onChange={(name) => set({ name })} />
+                <TeamChoice label={t('scripts.filterTeam')} value={draft.team} words={teamWords(t)} onChange={changeTeam} />
+              </View>
+            </div>
+            {(draft.image !== undefined || imageError) && (
+              <div className="editor-images">
+                {own !== undefined && otherSide !== undefined && images.main !== undefined ? (
+                  <SideChoice label={t('scripts.imageSide')} sides={[own, otherSide]} value={flipped ?? own} words={{ good: t('board.good'), evil: t('board.evil') }}
+                    art={(side) => art(sideIcon, side === own ? undefined : side)} onChange={(side) => setFlippedShown(side !== own)} />
+                ) : null}
+                {flipped === undefined && draft.image !== undefined
+                  ? <Button label={t(images.flipped ? 'scripts.removeImages' : 'scripts.removeImage')} onPress={() => { setFlippedShown(false); set({ image: undefined }) }} variant="text" surface="paper" />
+                  : null}
+                {flipped !== undefined && images.flipped !== undefined
+                  ? <Button label={t('scripts.useSameImage')} onPress={() => set({ image: images.main })} variant="text" surface="paper" />
+                  : null}
+                {flipped !== undefined && images.flipped === undefined
+                  ? <Text style={[type.text.small, styles.centred, { color: palette.inkMuted }]}>{t(tinted ? 'scripts.tintedImageHint' : 'scripts.sameImageHint')}</Text>
+                  : null}
+                {imageError ? <Text accessibilityRole="alert" style={[type.text.small, styles.centred, { color: palette.danger }]}>{t('scripts.imageUnreadable')}</Text> : null}
               </div>
-              <TeamChoice label={t('scripts.filterTeam')} value={draft.team} words={teamWords(t)}
-                onChange={(team) => setDraft((d) => ({ ...d, team, image: imageForTeam(d.image, d.team, team) }))} />
-              <label className="editor-toggle">
-                <span style={toggleLabel}>{t('scripts.setupFlag')}</span>
-                <input type="checkbox" role="switch" className="editor-switch" checked={draft.setup} onChange={(event) => set({ setup: event.target.checked })} />
-              </label>
-            </View>
-
-            <Section label={t('scripts.characterReminders')}>
-              <ReminderTokens reminders={draft.reminders} art={art} onChange={(list) => set({ reminders: list })}
+            )}
+            <Field label={t('scripts.characterAbility')} value={draft.ability} maxLength={limits.ability} multiline lines={3} onChange={(ability) => set({ ability })} />
+            <label className="editor-toggle">
+              <span style={toggleLabel}>{t('scripts.setupFlag')}</span>
+              <input type="checkbox" role="switch" className="editor-switch" checked={draft.setup} onChange={(event) => set({ setup: event.target.checked })} />
+            </label>
+            <div className="editor-details">
+              <ReminderTokens title={t('scripts.characterReminders')} reminders={draft.reminders} art={art} onChange={(list) => set({ reminders: list })}
                 words={{
                   add: t('scripts.addReminder'),
                   text: (n) => t('scripts.reminderText', { n }),
                   remove: (name) => t('scripts.removeReminder', { name }),
                   placeholder: t('scripts.reminderPlaceholder'),
                 }} />
-            </Section>
-
-            <Section label={t('scripts.firstNight')}>
-              <NightPlacement label={t('scripts.firstNight')} night="first" steps={first} {...placing} position={draft.firstNight}
-                name={draft.name} team={draft.team} token={art(32)} onPosition={(firstNight) => set({ firstNight })}>
-                {instruction(draft.firstNightReminder, (firstNightReminder) => set({ firstNightReminder }))}
-              </NightPlacement>
-            </Section>
-            <Section label={t('scripts.otherNights')}>
-              <NightPlacement label={t('scripts.otherNights')} night="other" steps={other} {...placing} position={draft.otherNight}
-                name={draft.name} team={draft.team} token={art(32)} onPosition={(otherNight) => set({ otherNight })}>
-                {instruction(draft.otherNightReminder, (otherNightReminder) => set({ otherNightReminder }))}
-              </NightPlacement>
-            </Section>
-            <Section label={t('scripts.characterJinx')}>
-              <JinxChoice label={t('scripts.jinxWith')} none={t('scripts.noJinx')} hint={t('scripts.jinxHint')} teams={teamLabels(t)}
-                value={draft.jinxWith} choices={jinxable} onChange={(jinxWith) => set({ jinxWith })} />
-              {draft.jinxWith !== undefined
-                ? <Field label={t('scripts.jinxReason')} value={draft.jinxReason} maxLength={limits.jinx} multiline lines={2} onChange={(jinxReason) => set({ jinxReason })} />
-                : null}
-            </Section>
+              <CharacterDetail kind="first" title={t('scripts.firstNight')} summary={firstPlace}>
+                <NightPlacement label={t('scripts.firstNight')} night="first" steps={first} {...placing} position={draft.firstNight}
+                  name={draft.name} team={draft.team} token={art(32)} onPosition={(firstNight) => set({ firstNight })}>
+                  {instruction(draft.firstNightReminder, (firstNightReminder) => set({ firstNightReminder }))}
+                </NightPlacement>
+              </CharacterDetail>
+              <CharacterDetail kind="other" title={t('scripts.otherNights')} summary={otherPlace}>
+                <NightPlacement label={t('scripts.otherNights')} night="other" steps={other} {...placing} position={draft.otherNight}
+                  name={draft.name} team={draft.team} token={art(32)} onPosition={(otherNight) => set({ otherNight })}>
+                  {instruction(draft.otherNightReminder, (otherNightReminder) => set({ otherNightReminder }))}
+                </NightPlacement>
+              </CharacterDetail>
+              {(jinxable.length > 0 || draft.jinxWith !== undefined) && (
+                <CharacterDetail kind="jinx" title={t('scripts.characterJinx')} summary={problem === 'jinxReasonNeeded' ? t('scripts.jinxReasonNeeded') : partner}>
+                  <JinxChoice label={t('scripts.jinxWith')} none={t('scripts.noJinx')} hint={t('scripts.jinxHint')} teams={teamLabels(t)}
+                    value={draft.jinxWith} choices={jinxable} onChange={(jinxWith) => set({ jinxWith })} />
+                  {draft.jinxWith !== undefined
+                    ? <Field label={t('scripts.jinxReason')} value={draft.jinxReason} maxLength={limits.jinx} multiline lines={2} onChange={(jinxReason) => set({ jinxReason })} />
+                    : null}
+                </CharacterDetail>
+              )}
+            </div>
             {onDelete ? <Button label={t('scripts.deleteCharacterConfirm')} icon="trash" onPress={onDelete} variant="dangerText" surface="paper" style={styles.delete} /> : null}
           </div>
         </ScrollView>
@@ -215,7 +247,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
             even when the label wraps. Delete stays at the end of the form. */}
         <View style={[styles.bar, { paddingHorizontal: pad }]}>
           {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: palette.danger }]}>{t('scripts.characterSaveFailed')}</Text> : null}
-          <Button label={t('scripts.saveCharacter')} icon="check" onPress={save} variant="primary" surface="paper" disabled={problem !== undefined || saving}
+          <Button label={t(script && !initial ? 'scripts.saveAndAdd' : 'scripts.saveCharacter')} icon="check" onPress={save} variant="primary" surface="paper" disabled={problem !== undefined || saving || reading}
             {...(problem ? { hintOnPress: t(`scripts.${problem}`) } : {})} />
         </View>
       </View>
@@ -234,10 +266,22 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
 }
 
 // The token as the board will draw it, using the draft. The pencil marks where to choose its image.
-const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
+const TokenPreview = ({ size, name, art, markers }: {
+  readonly size: number
   readonly name: string
   readonly art: ReactNode
   readonly markers: readonly string[]
+}) => (
+  <TokenDisc size={size}>
+    {tokenArt.character_bg ? <Art source={tokenArt.character_bg} fit="cover" /> : null}
+    {markers.map(marker => tokenArt[marker] ? <Art key={marker} source={tokenArt[marker]} style={{ position: 'absolute', inset: 0 }} /> : null)}
+    <View style={[styles.centre, { transform: [{ translateY: -size * 0.035 }] }]}>{art}</View>
+    {name.trim() ? <PrintedName name={name.trim()} size={size} color={palette.ink} /> : null}
+  </TokenDisc>
+)
+
+const ImageButton = ({ children, label, disabled, onPress }: {
+  readonly children: ReactNode
   readonly label: string
   readonly disabled: boolean
   readonly onPress: () => void
@@ -245,13 +289,8 @@ const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
   const focusVisible = useFocusVisible()
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
-      style={(state) => [{ borderRadius: previewSize / 2 }, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-      <TokenDisc size={previewSize}>
-        {tokenArt.character_bg ? <img src={tokenArt.character_bg.uri} alt="" draggable={false} width={previewSize} height={previewSize} style={fillImage} /> : null}
-        {markers.map((marker) => <Image key={marker} source={tokenArt[marker]} style={StyleSheet.absoluteFill} resizeMode="contain" accessible={false} />)}
-        <View style={[styles.centre, { transform: [{ translateY: -previewSize * 0.035 }] }]}>{art}</View>
-        {name.trim() ? <PrintedName name={name.trim()} size={previewSize} color={palette.ink} /> : null}
-      </TokenDisc>
+      style={(state) => [styles.disc, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+      {children}
       <View style={[styles.badge, { backgroundColor: palette.wine }]}>
         <Icon name="edit" color={palette.text} size={18} />
       </View>
@@ -261,34 +300,24 @@ const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
 
 const ChoiceMark = () => <span className="editor-check"><Icon name="check" color={palette.text} size={16} /></span>
 
-// Each native radio covers its tile so a tap on the icon lands on the radio itself.
-// The two good teams stay together, as do the evil ones. Travellers, Fabled and Loric
-// share the last row at any width.
 const TeamChoice = ({ label, value, words, onChange }: {
   readonly label: string
   readonly value: Team
   readonly words: Readonly<Record<Team, string>>
   readonly onChange: (team: Team) => void
-}) => {
-  const name = useId()
-  return (
-    <View style={styles.teamGroup}>
-      <Text style={[type.text.small, { color: palette.inkMuted }]}>{label}</Text>
-      <div className="editor-teams" role="radiogroup" aria-label={label}>
-        {sheetTeams.map((team) => (
-          <label key={team} className="editor-team">
-            <input type="radio" name={name} value={team} checked={team === value} aria-label={words[team]} onChange={() => onChange(team)} />
-            <CharacterIcon id="" team={team} size={teamIcon} />
-            <span className="editor-team-name" style={{ color: palette.teamOnPaper[team] }}>{words[team]}</span>
-            {team === value ? <ChoiceMark /> : null}
-          </label>
-        ))}
-      </div>
-    </View>
-  )
-}
-
-const teamIcon = 20
+}) => (
+  <View style={styles.teamGroup}>
+    <Text style={[type.text.small, { color: palette.inkMuted }]}>{label}</Text>
+    <div className="editor-type">
+      <CharacterIcon id="" team={value} size={24} />
+      <Text style={[type.text.strong, styles.chosen, { color: palette.teamOnPaper[value] }]}>{words[value]}</Text>
+      <Icon name="chevronDown" size={18} color={palette.inkMuted} />
+      <select aria-label={label} value={value} onChange={event => onChange(event.target.value as Team)}>
+        {sheetTeams.map(team => <option key={team} value={team}>{words[team]}</option>)}
+      </select>
+    </div>
+  </View>
+)
 
 // Which side the token preview shows, the team's own first, each tile with that side's art. The
 // choice decides which image a tap on the token replaces. Native radios, as for the teams.
@@ -353,28 +382,43 @@ const JinxChoice = ({ label, none, hint, teams, value, choices, onChange }: {
 
 const jinxIcon = 32
 
-// The panel's width decides whether the token fits beside the fields before the first paint.
 const EditorStyles = () => <style href="grimoire-character-editor" precedence="default">{`
-  .editor-form { position: relative; container: character-editor / inline-size; display: flex; flex-direction: column; gap: ${space.xl}px; min-width: 0; }
-  .editor-head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: ${space.lg}px; }
-  .editor-preview { position: relative; display: flex; flex-direction: column; align-items: center; gap: ${space.sm}px; }
-  .editor-teams { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: ${space.sm}px; }
-  .editor-sides { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${space.sm}px; width: ${previewSize}px; }
-  .editor-team, .editor-side {
+  .editor-form { position: relative; container: character-editor / inline-size; display: flex; flex-direction: column; min-width: 0; gap: ${space.md}px; }
+  .editor-head > :first-child { justify-self: center; }
+  .editor-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: ${space.lg}px; }
+  .editor-images { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: ${space.sm}px; }
+  .editor-type {
+    position: relative; display: flex; align-items: center; gap: ${space.sm}px; min-height: ${touch}px;
+    border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px; background-color: ${palette.paperInset};
+    padding: 0 ${space.md}px; box-sizing: border-box;
+  }
+  .editor-type select { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .editor-details { position: relative; border-bottom: 1px solid ${palette.parchmentShade}; }
+  .editor-detail { position: relative; border-top: 1px solid ${palette.parchmentShade}; }
+  .editor-line {
+    display: flex; align-items: center; justify-content: space-between; gap: ${space.sm}px; width: 100%;
+    border: 0; background: transparent; padding: ${space.md}px 0; min-height: ${touch + space.md}px;
+    color: ${palette.inkMuted}; font: 14px/18px ${type.text.small.fontFamily}; text-align: left;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere;
+  }
+  .editor-line-words { display: flex; flex: 1; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 ${space.sm}px; min-width: 0; }
+  .editor-line-words > span { margin-left: auto; }
+  .editor-line:hover, .editor-type:hover { background-color: ${hoverWash.paper}; }
+  .editor-line:focus-visible, .editor-type:has(select:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
+  .editor-sides { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${space.sm}px; width: min(212px, 100%); }
+  .editor-side {
     position: relative; display: flex; align-items: center; justify-content: center;
     gap: ${space.xxs}px ${space.xs}px; min-height: ${touch}px; box-sizing: border-box; padding: ${space.xs}px; cursor: pointer;
     border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px;
     -webkit-tap-highlight-color: transparent;
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .editor-team { grid-column: span 6; flex-wrap: wrap; align-content: center; }
-  .editor-team:nth-child(n+5) { grid-column: span 4; }
   .editor-side { flex-direction: column; }
-  .editor-team input, .editor-side input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-  .editor-team:hover, .editor-side:hover { background-color: ${hoverWash.paper}; }
-  .editor-team:active, .editor-side:active { opacity: ${motion.pressedOpacity}; }
-  .editor-team:has(input:focus-visible), .editor-side:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  .editor-team:has(input:checked), .editor-side:has(input:checked) {
+  .editor-side input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  .editor-side:hover { background-color: ${hoverWash.paper}; }
+  .editor-side:active { opacity: ${motion.pressedOpacity}; }
+  .editor-side:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
+  .editor-side:has(input:checked) {
     border-color: ${palette.wine}; box-shadow: inset 0 0 0 1px ${palette.wine}; background-color: ${palette.paperPressed};
   }
   .editor-check {
@@ -401,19 +445,21 @@ const EditorStyles = () => <style href="grimoire-character-editor" precedence="d
   .editor-switch:checked::before { transform: translateX(18px); background-color: ${palette.parchment}; }
   .editor-select:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .editor-switch:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  @container character-editor (max-width: 400px) {
-    .editor-team:nth-child(n+5) { flex-direction: column; }
+  @container character-editor (max-width: 320px) {
+    .editor-head { gap: ${space.md}px; }
+    .editor-type { padding: 0 ${space.sm}px; gap: ${space.xs}px; }
+  }
+  @container character-editor (max-width: 260px) {
+    .editor-head { grid-template-columns: minmax(0, 1fr); }
   }
   @container character-editor (min-width: 520px) {
-    .editor-head { grid-template-columns: ${previewSize}px minmax(0, 1fr); gap: ${space.xl}px; }
-    .editor-team { grid-column: span 3; }
+    .editor-head { gap: ${space.xl}px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .editor-team, .editor-side, .editor-switch, .editor-switch::before { transition: none; }
+    .editor-side, .editor-switch, .editor-switch::before { transition: none; }
   }
 `}</style>
 
-const fillImage: CSSProperties = { display: 'block', width: '100%', height: '100%', objectFit: 'cover' }
 // A DOM span reads a bare line height as a multiple of the font size, so the measure gets its unit.
 const toggleLabel: CSSProperties = {
   flex: 1, minWidth: 0, fontFamily: type.text.body.fontFamily, fontSize: type.text.body.fontSize, lineHeight: `${type.text.body.lineHeight}px`, color: palette.ink,
@@ -427,9 +473,12 @@ const selectStyle: CSSProperties = {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, minHeight: 0 },
-  identity: { gap: space.lg },
-  teamGroup: { gap: space.sm },
-  centred: { textAlign: 'center', maxWidth: previewSize + space.xl },
+  hidden: { display: 'none' },
+  identity: { gap: space.sm },
+  disc: { alignSelf: 'center', borderRadius: '50%' },
+  teamGroup: { gap: space.xs },
+  chosen: { flex: 1, minWidth: 0 },
+  centred: { textAlign: 'center', maxWidth: 250 },
   centre: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   // Above the rim's printed name, which runs along the lower edge.
   badge: { position: 'absolute', right: space.xs, top: space.xs, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

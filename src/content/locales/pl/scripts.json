@@ -146,6 +146,8 @@
   "doesNotWake": "Nie budzi się",
   "nightInstruction": "Instrukcja dla Bajarza",
   "setupFlag": "Zmienia przygotowanie gry",
+  "preview": "Podgląd",
+  "saveAndAdd": "Zapisz i dodaj do skryptu",
   "saveCharacter": "Zapisz postać",
   "characterNameNeeded": "Nadaj postaci nazwę",
   "abilityNeeded": "Opisz umiejętność postaci",

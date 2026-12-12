@@ -142,6 +142,8 @@
   "doesNotWake": "No es desperta",
   "nightInstruction": "Instrucció per al narrador",
   "setupFlag": "Canvia la preparació",
+  "preview": "Vista prèvia",
+  "saveAndAdd": "Desa i afegeix al guió",
   "saveCharacter": "Desa el personatge",
   "characterNameNeeded": "Poseu un nom al personatge",
   "abilityNeeded": "Escriviu l’habilitat del personatge",

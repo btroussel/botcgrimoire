@@ -140,6 +140,8 @@
   "doesNotWake": "不会被唤醒",
   "nightInstruction": "说书人说明",
   "setupFlag": "会改变开局配置",
+  "preview": "预览",
+  "saveAndAdd": "保存并加入剧本",
   "saveCharacter": "保存角色",
   "characterNameNeeded": "请为角色命名",
   "abilityNeeded": "请填写角色的能力",

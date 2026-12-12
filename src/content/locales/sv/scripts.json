@@ -142,6 +142,8 @@
   "doesNotWake": "Vaknar inte",
   "nightInstruction": "Instruktion till berättaren",
   "setupFlag": "Ändrar rollfördelningen",
+  "preview": "Förhandsvisning",
+  "saveAndAdd": "Spara och lägg till i manuset",
   "saveCharacter": "Spara rollen",
   "characterNameNeeded": "Ge rollen ett namn",
   "abilityNeeded": "Skriv rollens förmåga",

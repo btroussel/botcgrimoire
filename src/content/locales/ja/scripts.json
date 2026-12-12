@@ -140,6 +140,8 @@
   "doesNotWake": "起きない",
   "nightInstruction": "ストーリーテラーへの指示",
   "setupFlag": "セットアップを変更する",
+  "preview": "プレビュー",
+  "saveAndAdd": "保存して台本に追加",
   "saveCharacter": "キャラクターを保存",
   "characterNameNeeded": "キャラクターに名前を付けてください",
   "abilityNeeded": "キャラクターの能力を入力してください",

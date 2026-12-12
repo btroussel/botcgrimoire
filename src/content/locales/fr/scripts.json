@@ -142,6 +142,8 @@
   "doesNotWake": "Ne se réveille pas",
   "nightInstruction": "Instruction du Conteur",
   "setupFlag": "Modifie la mise en place",
+  "preview": "Aperçu",
+  "saveAndAdd": "Enregistrer et ajouter au script",
   "saveCharacter": "Enregistrer le rôle",
   "characterNameNeeded": "Donnez un nom au rôle",
   "abilityNeeded": "Écrivez la capacité du rôle",

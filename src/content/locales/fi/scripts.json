@@ -142,6 +142,8 @@
   "doesNotWake": "Ei herää",
   "nightInstruction": "Ohje Tarinankertojalle",
   "setupFlag": "Muuttaa valmistelua",
+  "preview": "Esikatselu",
+  "saveAndAdd": "Tallenna ja lisää kässäriin",
   "saveCharacter": "Tallenna hahmo",
   "characterNameNeeded": "Anna hahmolle nimi",
   "abilityNeeded": "Kirjoita hahmon kyky",

@@ -537,6 +537,12 @@ draft is incomplete. A press on an incomplete draft explains what it needs. A va
 a complete copy fills the button. The character editor keeps Save below its own scrolling form,
 so the last field can scroll clear of both the button and the keyboard.
 
+The token, name, type and ability come first. A reminder takes one tap to add. Each night and
+the jinx open separately. Folded, they name the preceding step or the other character. Leave
+out the jinx when a new character has no partner on the script. Preview reads the draft without
+saving it, with its reminder tokens and the instructions for nights it actually wakes on.
+Returning to the editor keeps the choices open and the draft intact.
+
 A blank script opens with the catalogue alongside, or at half height on a phone that can show
 both. Leave the name field and search unfocused so the keyboard stays down. A copy, an edit,
 a resumed draft or a window too short for half height starts with the catalogue closed.
@@ -561,7 +567,9 @@ Search, Filters and Done share one row on a phone. The team and edition menus op
 then fold away after a choice or on Escape. The filter button shows how many filters apply and
 the empty search shows their names. Both menus stay visible beside the script on a wide screen.
 The team menu carries each team's count. Writing a new character waits at the end of the list
-and where a search found nothing, which opens the editor on the name searched for.
+and where a search found nothing. Carry the chosen type into the editor and use the query as
+a name only when the search found nothing. From a script, the save button says that the new
+character also joins the script.
 
 A script is listed the same way wherever it is listed, its author then its character count, so
 the list to play from and the library read as one list.

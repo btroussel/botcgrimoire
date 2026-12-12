@@ -142,6 +142,8 @@
   "doesNotWake": "No se despierta",
   "nightInstruction": "Instrucción para el Narrador",
   "setupFlag": "Cambia la preparación",
+  "preview": "Vista previa",
+  "saveAndAdd": "Guardar y añadir al guion",
   "saveCharacter": "Guardar personaje",
   "characterNameNeeded": "Ponle nombre al personaje",
   "abilityNeeded": "Escribe la habilidad del personaje",

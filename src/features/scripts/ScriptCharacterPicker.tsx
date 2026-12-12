@@ -150,7 +150,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
     : edition === 'carousel' ? t('scripts.experimental')
     : edition === 'homebrew' ? t('scripts.homebrew')
     : text.edition(edition).name
-  const create = <Button label={t('scripts.createCharacter')} icon="add" onPress={() => onCreate(query.trim() || undefined)} surface="paper" />
+  const create = <Button label={t('scripts.createCharacter')} icon="add" onPress={() => onCreate(shown.length === 0 ? query.trim() || undefined : undefined)} surface="paper" />
 
   if (wide && !visible) return null
 

@@ -140,6 +140,8 @@
   "doesNotWake": "ไม่ตื่น",
   "nightInstruction": "คำแนะนำสำหรับนักเล่าเรื่อง",
   "setupFlag": "ส่งผลต่อการเซตอัป",
+  "preview": "ดูตัวอย่าง",
+  "saveAndAdd": "บันทึกและเพิ่มลงในสคริปต์",
   "saveCharacter": "บันทึกตัวละคร",
   "characterNameNeeded": "ตั้งชื่อตัวละคร",
   "abilityNeeded": "เขียนความสามารถของตัวละคร",

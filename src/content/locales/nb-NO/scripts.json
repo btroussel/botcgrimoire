@@ -142,6 +142,8 @@
   "doesNotWake": "Våkner ikke",
   "nightInstruction": "Instruks til fortelleren",
   "setupFlag": "Endrer oppsettet",
+  "preview": "Forhåndsvisning",
+  "saveAndAdd": "Lagre og legg til i manuskriptet",
   "saveCharacter": "Lagre rollen",
   "characterNameNeeded": "Gi rollen et navn",
   "abilityNeeded": "Skriv rollens evne",
