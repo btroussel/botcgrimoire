@@ -76,8 +76,6 @@
   "usageCounts": "Statystyki użycia",
   "usageSwitch": "Wysyłaj statystyki",
   "usageBody": "Te anonimowe statystyki użycia pomagają ulepszać aplikację. Nie są zbierane żadne dane osobowe: ani imiona, ani notatki.",
-  "settingsHint": "Język, styl Grymuaru, opinie i informacje",
-  "historyHint": "Rozegrane gry, powtórki i importy",
   "notFoundTitle": "Nie znaleziono strony",
   "notFound": "Pod tym adresem nic nie ma. Twoje gry i skrypty są na stronie Start."
 }

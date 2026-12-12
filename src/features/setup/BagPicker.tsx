@@ -61,7 +61,7 @@ export const ShownPicker = memo(function ShownPicker({ name, choices, chosen, vi
   const [shownChoices, setShownChoices] = useState<readonly Listed[] | undefined>(() => (visible ? choices : undefined))
   if (visible && shownChoices !== choices) setShownChoices(choices)
   const groups = useMemo(() => (shownChoices ? keyGroups(shownChoices, t) : emptyGroups), [shownChoices, t])
-  return <Drawer visible={visible} title={t('setup.disguiseTitle', { name })} onClose={onClose} closeLabel={t('common.close')}
+  return <Drawer page visible={visible} title={t('setup.disguiseTitle', { name })} onClose={onClose} closeLabel={t('common.close')}
     // At the foot, apart from the cross, as a seat's Clear character is.
     {...(chosen ? { dock: <View style={styles.clear}><Button variant="text" surface="paper" label={t('setup.disguiseClear')} onPress={() => onChoose(undefined)} /></View> } : {})}>
     {choices.length === 0 ? <Text style={[type.text.body, styles.empty, { color: palette.inkMuted }]}>{t('board.nothingMatches')}</Text> : null}

@@ -14,6 +14,7 @@ import { IconButton, focusStyle, isFocused, isHovered } from './Button'
 import { CharacterIcon } from './CharacterIcon'
 import { useFocusVisible } from './focus'
 import { Icon } from './icons'
+import { grain, InkTexture } from './InkTexture'
 import { durationFor, useReducedMotion } from './motion'
 import { PaperTexture } from './PaperTexture'
 import { MenuItem, menuClass, menuSurface, togglePopover } from './popover'
@@ -148,7 +149,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
               </View>
             </Pressable>
             {logoField.own ? (
-              <div ref={logoMenu} popover="auto" aria-label={logoField.label} className={menuClass} style={menuSurface(176)}>
+              <div ref={logoMenu} popover="auto" aria-label={logoField.label} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
                 <MenuItem icon="edit" label={logoField.own.pick} onPress={() => fromLogoMenu(logoField.onPick)} />
                 <MenuItem icon="trash" label={logoField.own.remove} onPress={() => fromLogoMenu(logoField.own!.onRemove)} />
               </div>
@@ -360,15 +361,18 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   const hasToolbar = onBack !== undefined || actions !== undefined
   return (
     <View id="script-sheet" style={[styles.paper, { backgroundColor: p.parchment }]} onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}>
-      <PaperTexture />
+      <PaperTexture page />
       <style href="script-sheet-layout" precedence="default">
         {printCss}
       </style>
       {hasToolbar ? (
         <View id="script-sheet-toolbar" style={styles.masthead} {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
+          <InkTexture />
           <View style={styles.toolbar}>
             {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}
-            <View style={styles.grow} />
+            <View style={styles.grow}>
+              {props.toolbarTitle ? <Text role="heading" style={[type.display.band, { color: p.text }]}>{props.toolbarTitle}</Text> : null}
+            </View>
             {actions}
           </View>
         </View>

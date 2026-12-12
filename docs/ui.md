@@ -18,9 +18,11 @@ Show character icons rather than written lists of names. Keep the names for scre
 hover, and write them out only where text is needed to tell characters apart.
 
 On a phone, the vellum reaches the edges. Give text one gutter and cap its width for reading on
-larger screens. Keep the grain at one scale, with ink washes inside the paper. Primary controls
-use burgundy on the paper and cream on dark surfaces. The warm highlight stays on the board for
-seats, votes and other marks that must stand out against every velvet.
+larger screens. One tiled grain runs through the paper, the village and the ink of the controls.
+Keep it behind the words and character art. The edges darken only at the sides of the page, even
+on a sticky team heading in a narrower column. Primary controls use burgundy on the paper and
+cream on dark surfaces. The board keeps its velvet and vellum, with warm highlights for seats,
+votes and marks that must stand out against every velvet.
 
 Home and the navigation pages show the village in the chosen grimoire colour. Keep the scene
 behind the cover tokens or above the page, clear of the text. Reading, editing and play need the
@@ -171,7 +173,10 @@ that feature and moves to `ui/` when a second one needs it.
 
 The tokens and actions stay hidden until they are ready, so nothing changes size and New game
 never turns into Resume game under your finger. The actions stay on screen without scrolling,
-phone on its side included, and the first-visit prompt covers no control.
+phone on its side included, and the first-visit prompt covers no control. The filled play triangle
+marks the main action. With a game to resume, its script and phase sit under the label and New
+game takes a plus on the next line. Only Join a town and Scripts have a line of explanation when
+there is room.
 [App](app.md#search-and-sharing) owns when the prompt and the About card appear and what they say.
 
 Join a town leads the navigation rows where the window has the height for one more row, laid out
@@ -500,16 +505,14 @@ compose; the board's reference lists them the same way. The Fabled and Loric tak
 rules keep the sheet's width.
 
 On screen, team headers stick while their team scrolls past. The night orders become two lists
-below the characters, since paper's upside-down column is meant for turning the page. New game
-sits in the toolbar and never floats at the foot, where the bag it opens has Open grimoire: a
-second tap landing there would open a board nobody dealt.
+below the characters, since paper's upside-down column is meant for turning the page. Play sits
+in the toolbar, away from Open grimoire at the foot of the bag it opens. A second tap in the
+same spot must never open a board nobody dealt.
 
-The toolbar is glyphs, named by their tooltips, so the paper stays the heaviest thing on the page.
-Only Save keeps its word: on a received script it is the one thing that page asks, and in compose
-it is the only action there. The pencil edits a
-saved script and, on an edition, edits a copy, its only way to edit. A phone has no hover to name a
-glyph, so there a saved script's copy and Print go in a More menu that writes them out; New game,
-the pencil and Share stay in the bar.
+Play pairs its triangle with a word. On a received script the labelled action is Save. The
+pencil edits a saved script and, on an edition, edits a copy, its only way to edit. A phone has
+no hover to name a glyph, so a saved script's copy and Print go in a More menu that writes them
+out. Play, the pencil and Share stay in the bar.
 
 In compose the sheet lists only what the script holds, so every row is drawn as chosen, and a
 band says its count against the usual number in words: only the deal's band fills. A band at its
@@ -526,18 +529,24 @@ the line shows comes back with one Undo, the names joined as the language joins 
 reader hears the line. A row removed from the keyboard hands focus to the next row's cross, else
 the one before, else the team's add control, and Undo hands it to the row it brought back.
 
-Save sits in the toolbar. Its outline means the saved script is unchanged. Editing the script
-fills the button. A new script or a copy has no saved version, so Save starts filled.
+Save sits beside the composer title. Its outline means there is no change to save yet or the
+draft is incomplete. A press on an incomplete draft explains what it needs. A valid change or
+a complete copy fills the button. The character editor keeps Save below its own scrolling form,
+so the last field can scroll clear of both the button and the keyboard.
+
+A blank script opens with the catalogue alongside, or at half height on a phone that can show
+both. Leave the name field and search unfocused so the keyboard stays down. A copy, an edit,
+a resumed draft or a window too short for half height starts with the catalogue closed.
 
 On a phone the catalogue is a drawer at the foot of the sheet, since a full-screen catalogue hid the
 script being built. Closed, it is a bar that says what the script still lacks, a team word and the
 number missing, so no language needs a plural for it. That line is the bar's point, so it wraps
-rather than being cut off, and the bar is measured, not assumed. It rests on three stops. Half
-leaves the sheet readable above it with no scrim, and a character added there scrolls into view on
-the sheet and is washed for a moment, so each tap is seen to land. Whether there is a half is the
-window's answer alone: half the sheet must hold a one-line bar, the search, the chips and a
-catalogue row. A window shorter than that, such as a phone on its side, has no half, and the
-drawer is closed or full. The bar as it measures never decides it, since a tick wraps or unwraps
+rather than being cut off, and the bar is measured. It rests on three stops. Half leaves the
+sheet readable above it with no scrim. Its counts sit by the add buttons, so the missing numbers
+leave the bar at half height but stay in its accessible description. A character added there
+scrolls into view on the sheet and is washed for a moment, so each tap is seen to land. Half
+the window must hold the bar, the search, the filters and a catalogue row. A shorter window,
+such as a phone on its side, has no half. The drawer is closed or full. The bar as it measures never decides it, since a tick wraps or unwraps
 its line and the drawer would leap between stops under the finger; a tick changes only the bar's
 own height, and the list under it scrolls to keep its rows in place. Full stops under the toolbar so
 Back and Save stay in reach; a search takes it, as the keyboard would cover half, and it ends above
@@ -549,9 +558,9 @@ nothing under the bar takes focus. The sheet's foot scrolls clear of the drawer 
 it never covers a row. A window wide enough keeps the catalogue beside the sheet, opened from one
 control floating at the foot.
 
-The catalogue filters teams with a row of chips that carry each team's count, since at full height
-it covers the sheet that shows them. Writing a new character waits at the end of the list and where
-a search found nothing, which opens the editor on the name searched for.
+The catalogue filters by team and edition. The team menu carries each team's count, since at
+full height it covers the sheet that shows them. Writing a new character waits at the end of the
+list and where a search found nothing, which opens the editor on the name searched for.
 
 A script is listed the same way wherever it is listed, its author then its character count, so
 the list to play from and the library read as one list.

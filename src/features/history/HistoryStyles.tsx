@@ -21,53 +21,49 @@ const launch = palette.wine
 // The list, a game's page and the board's window each draw these rules, and the document keeps one copy.
 export const HistoryStyles = () => <style href="grimoire-history" precedence="default">{`
   .history-count { color: ${palette.inkMuted}; font: 16px/22px ${font.body.regular}; margin: 0; }
-  .history-list { display: grid; gap: ${space.md}px; min-width: 0; }
-  .history-group { display: grid; gap: ${space.sm}px; min-width: 0; }
-  .history-group-title { margin: ${space.sm}px 0 0; color: ${palette.wine}; font: 24px/28px ${font.display.semibold}; font-weight: normal; }
+  .history-list { display: grid; gap: ${space.xl}px; margin-top: ${space.sm}px; min-width: 0; }
+  .history-group { min-width: 0; }
   /* A month's name starts with a small letter in most languages, and a heading with a capital. */
-  .history-group-title::first-letter { text-transform: uppercase; }
-  .history-sheet {
-    position: relative; isolation: isolate; min-width: 0; overflow: hidden;
-    border-block: ${rule}; color: ${palette.ink};
+  .history-group h2::first-letter { text-transform: uppercase; }
+  .history-rows {
+    list-style: none; margin: 0; padding: 0; color: ${palette.ink};
     animation: history-appear ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .history-rows { position: relative; list-style: none; margin: 0; padding: 0; }
   /* A link and, beside it, one action: never a button inside the link. */
   .history-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: ${space.sm}px;
-    padding-right: ${space.md}px; scroll-margin: ${space.md}px;
+    scroll-margin: ${space.md}px;
   }
   .history-row + .history-row { border-top: 1px solid ${palette.parchmentShade}; }
   .history-row-link {
-    display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: ${space.md}px;
-    box-sizing: border-box; min-height: 84px; padding: ${space.md}px 0 ${space.md}px ${space.md}px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: ${space.md}px;
+    box-sizing: border-box; min-height: 84px; padding: ${space.md}px 0;
     color: inherit; text-decoration: none; font: 16px/22px ${font.body.regular};
     border-radius: ${radius.tile}px; cursor: pointer; -webkit-tap-highlight-color: transparent;
     transition: background-color ${motion.duration.fade}ms ${motion.css.ease};
   }
   .history-row-link:hover { background-color: ${palette.paperInset}; }
   .history-row-link:active { background-color: ${palette.paperPressed}; }
-  .history-row-link:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: -4px; }
-  .history-row-text { display: grid; min-width: 0; }
-  .history-row-title { font: 22px/25px ${font.display.semibold}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .history-row-line { display: flex; align-items: center; gap: ${space.sm}px; min-width: 0; color: ${palette.inkMuted}; ${small}; }
-  /* The winner is a word in its side's colour, on the bare paper: a wash under it costs contrast. */
-  .history-row-state { flex-shrink: 0; font-family: ${font.body.bold}; white-space: nowrap; }
-  .history-row-state[data-progress="true"] { padding: 0 ${space.sm}px; border-radius: ${radius.chipLabel}px; background: ${palette.paperPressed}; color: ${palette.inkMuted}; }
-  .history-row-when, .history-row-names { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .history-row-names { color: ${palette.inkMuted}; ${small}; }
+  .history-row-link:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: 2px; }
+  .history-row-text { display: grid; min-width: 0; color: ${palette.inkMuted}; ${small}; }
+  .history-row-title { color: ${palette.ink}; font: 24px/28px ${font.display.semibold}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-row-line { display: flex; flex-wrap: wrap; column-gap: ${space.md}px; min-width: 0; overflow-wrap: anywhere; }
+  .history-row-state { font-family: ${font.body.bold}; color: ${palette.ink}; }
+  .history-row-when { font-variant-numeric: tabular-nums; }
+  .history-row-names { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
   .history-launch {
-    display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: ${touch}px; height: ${touch}px;
-    margin: 0; padding: 0; background: none; border: 1px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
+    position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: ${touch}px; height: ${touch}px;
+    margin: 0; padding: 0; background: none; border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px;
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .history-launch:hover { background-color: ${palette.paperInset}; }
   .history-launch:active { background-color: ${palette.paperPressed}; }
   .history-launch[data-primary="true"] { background: ${launch}; border-color: ${launch}; box-shadow: ${shadows.ticket}; }
-  .history-launch[data-primary="true"]:active { background: ${palette.ink}; box-shadow: ${shadows.ticketPressed}; }
+  .history-launch[data-primary="true"]:enabled:hover { opacity: 0.88; }
+  .history-launch[data-primary="true"]:enabled:active { opacity: ${motion.pressedOpacity}; box-shadow: ${shadows.ticketPressed}; }
   .history-launch:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: 2px; }
   .history-launch:disabled { opacity: ${motion.disabledOpacity}; cursor: default; }
-  .history-failed { grid-column: 1 / -1; margin: 0 0 ${space.md}px ${space.md}px; color: ${palette.danger}; font: 14px/20px ${font.body.bold}; }
+  .history-failed { grid-column: 1 / -1; margin: 0 0 ${space.md}px; color: ${palette.danger}; font: 14px/20px ${font.body.bold}; }
 
   /* A game's page: the result, the players, the days and nights, one under the other. */
   .history-game { min-width: 0; container: history-card / inline-size; color: ${palette.ink}; font: 16px/22px ${font.body.regular}; outline: none; }
@@ -76,8 +72,12 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   .history-result-text { display: grid; min-width: 0; }
   .history-result-text p { margin: 0; }
   .history-result-state { font: 28px/32px ${font.display.semibold}; overflow-wrap: anywhere; }
-  .history-result-meta { color: ${palette.inkMuted}; ${small}; }
-  .history-actions { display: flex; gap: ${space.sm}px; max-width: 420px; margin-top: ${space.md}px; }
+  .history-result-meta { color: ${palette.inkMuted}; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; }
+  /* Stack Replay and Resume when a translated label would have to split mid-word. */
+  .history-actions {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr));
+    gap: ${space.sm}px; max-width: 420px; margin-top: ${space.lg}px;
+  }
   /* The titled rule every section of a paper page gets. */
   .history-section-title {
     display: flex; align-items: center; gap: ${space.md}px; margin: ${space.xl}px 0 ${space.xs}px;
@@ -199,6 +199,6 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   @keyframes history-appear { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .history-vote-chevron, .history-row-link { transition: none; }
-    .history-sheet, .history-sides { animation-duration: ${motion.duration.fade}ms; }
+    .history-rows, .history-sides { animation-duration: ${motion.duration.fade}ms; }
   }
 `}</style>

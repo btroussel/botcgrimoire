@@ -90,18 +90,18 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
     <Enter style={styles.sections}>
       <SectionTitle label={t('scripts.editions')} />
       <View>
-        {editions.map(e => <ScriptListRow key={e.id} name={text.edition(e.id).name} logo={editionArt[e.id]}
+        {editions.map((e, index) => <ScriptListRow key={e.id} divided={index > 0} name={text.edition(e.id).name} logo={editionArt[e.id]}
           {...scriptDetails(editionAuthor, t('scripts.charactersCount', { count: scriptCharacterCount(e.id as ScriptId) }))}
           accessibilityLabel={text.edition(e.id).name} onPress={() => choose(e.id as ScriptId)} />)}
       </View>
       <SectionTitle label={t('scripts.yourScripts')} />
+      {/* Keep import in the same place as in the library, ahead of any saved scripts. */}
+      <Button surface="paper" variant="primary" label={t('scripts.import')} icon="import" onPress={() => router.push({ pathname: '/scripts', params: { import: '1' } })} />
       {store.scripts.length > 0 ? <View>
-        {store.scripts.map(saved => <ScriptListRow key={saved.id} name={saved.script.name} logo={listedLogo(saved.script)}
+        {store.scripts.map((saved, index) => <ScriptListRow key={saved.id} divided={index > 0} name={saved.script.name} logo={listedLogo(saved.script)}
           {...scriptDetails(scriptAuthor(saved.script), t('scripts.charactersCount', { count: scriptCharacterCount(saved.script) }))}
           accessibilityLabel={saved.script.name} onPress={() => choose(saved.script)} />)}
       </View> : null}
-      {/* A script that is not here yet arrives through the library's import, whose sheet starts the game. */}
-      <Button surface="paper" variant="primary" label={t('scripts.import')} icon="import" onPress={() => router.push({ pathname: '/scripts', params: { import: '1' } })} />
     </Enter>
   </Screen>
 }

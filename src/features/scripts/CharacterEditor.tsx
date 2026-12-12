@@ -5,7 +5,7 @@
 // editor decides where it goes.
 import { useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import type { Alignment, Homebrew, Team } from '../../content'
 import { teamSide } from '../../content'
@@ -22,12 +22,11 @@ import { evilCopy } from '../../ui/evilTint'
 import { Field } from '../../ui/Field'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
-import { PaperTexture } from '../../ui/PaperTexture'
 import { Screen } from '../../ui/Screen'
 import { Section } from '../../ui/Section'
 import { PrintedName } from '../../ui/Token'
 import { TokenDisc } from '../../ui/TokenDisc'
-import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
+import { border, focusRing, gutter, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
 import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, sameCharacterDraft, shownImage, teamWords } from './character'
 import { composeRoster, recordsOf } from './compose'
@@ -52,7 +51,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
   const store = useStore()
   const { t } = store
   const locale = store.settings.locale
-  const pad = usePhone() ? space.lg : space.xl
+  const pad = usePhone() ? gutter.phone : gutter.tablet
   const start = useMemo(() => draftOfCharacter(initial, homebrew), [initial, homebrew])
   const [draft, setDraft] = useState<CharacterDraft>(resume ?? start)
   const [leaving, setLeaving] = useState(false)
@@ -134,10 +133,10 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
     <Field label={t('scripts.nightInstruction')} value={value} maxLength={limits.instruction} multiline lines={2} onChange={onChange} />
 
   return (
-    <Screen surface="paper" title={t(initial ? 'scripts.editCharacter' : 'scripts.newCharacter')} onBack={back} backLabel={t('common.back')}>
+    <Screen surface="paper" scroll={false} title={t(initial ? 'scripts.editCharacter' : 'scripts.newCharacter')} onBack={back} backLabel={t('common.back')}>
       <EditorStyles />
-      <View style={styles.paper}>
-        <div className="editor-frame">
+      <View style={styles.fill}>
+        <ScrollView style={styles.fill} contentContainerStyle={{ padding: pad }} keyboardShouldPersistTaps="handled">
           <div className="editor-form">
             <View style={styles.identity}>
               <div className="editor-head">
@@ -210,18 +209,17 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
             </Section>
             {onDelete ? <Button label={t('scripts.deleteCharacterConfirm')} icon="trash" onPress={onDelete} variant="dangerText" surface="paper" style={styles.delete} /> : null}
           </div>
-        </div>
+        </ScrollView>
 
-        {/* Save stays in reach however far down the night order the Storyteller has scrolled.
-            Delete waits at the end of the form, out of the way of the action taken every time. */}
-        <View style={[styles.bar, { marginHorizontal: -pad, marginBottom: -pad, paddingHorizontal: pad }]}>
-          <View style={styles.barPaper}><PaperTexture /></View>
+        {/* Give Save its own space so a field above the keyboard scrolls clear of the whole button,
+            even when the label wraps. Delete stays at the end of the form. */}
+        <View style={[styles.bar, { paddingHorizontal: pad }]}>
           {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: palette.danger }]}>{t('scripts.characterSaveFailed')}</Text> : null}
-          <Button label={t('scripts.saveCharacter')} onPress={save} variant="primary" surface="paper" disabled={problem !== undefined || saving}
+          <Button label={t('scripts.saveCharacter')} icon="check" onPress={save} variant="primary" surface="paper" disabled={problem !== undefined || saving}
             {...(problem ? { hintOnPress: t(`scripts.${problem}`) } : {})} />
         </View>
       </View>
-      <Confirm
+      <Confirm page
         visible={leaving}
         title={t('scripts.discardTitle')}
         message={t('scripts.discardCharacterMessage')}
@@ -235,8 +233,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
   )
 }
 
-// The token as the board will draw it, from the draft rather than a saved record. Tapping it
-// chooses the image; the brass badge says so.
+// The token as the board will draw it, using the draft. The pencil marks where to choose its image.
 const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
   readonly name: string
   readonly art: ReactNode
@@ -262,13 +259,11 @@ const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
   )
 }
 
-// The seven sheet teams as tiles, each with its team's icon beside its word in the printed colour,
-// one touch target tall: a choice made once should not take a third of a phone's screen. A word
-// too long for its tile drops under the icon, and its row grows with it. Native radios give one
-// tab stop and arrow-key selection; each lies unseen over its whole tile, so a tap on the icon
-// lands on the radio itself. A narrow panel sets them three, then two and two, and a wide one
-// four over three, the teams that take a seat first; every row is full, so a team never wraps
-// alone onto a line of its own.
+const ChoiceMark = () => <span className="editor-check"><Icon name="check" color={palette.text} size={16} /></span>
+
+// Each native radio covers its tile so a tap on the icon lands on the radio itself.
+// The two good teams stay together, as do the evil ones. Travellers, Fabled and Loric
+// share the last row at any width.
 const TeamChoice = ({ label, value, words, onChange }: {
   readonly label: string
   readonly value: Team
@@ -285,6 +280,7 @@ const TeamChoice = ({ label, value, words, onChange }: {
             <input type="radio" name={name} value={team} checked={team === value} aria-label={words[team]} onChange={() => onChange(team)} />
             <CharacterIcon id="" team={team} size={teamIcon} />
             <span className="editor-team-name" style={{ color: palette.teamOnPaper[team] }}>{words[team]}</span>
+            {team === value ? <ChoiceMark /> : null}
           </label>
         ))}
       </div>
@@ -312,6 +308,7 @@ const SideChoice = ({ label, sides, value, words, art, onChange }: {
           <input type="radio" name={name} value={side} checked={side === value} aria-label={words[side]} onChange={() => onChange(side)} />
           {art(side)}
           <span className="editor-team-name" style={{ color: side === 'good' ? palette.goodOnPaper : palette.evilOnPaper }}>{words[side]}</span>
+          {side === value ? <ChoiceMark /> : null}
         </label>
       ))}
     </div>
@@ -356,45 +353,40 @@ const JinxChoice = ({ label, none, hint, teams, value, choices, onChange }: {
 
 const jinxIcon = 32
 
-// Once the panel is 600 points wide the token stands beside the name and ability, about their
-// height, and the teams run four over three; a narrower one centres the token above everything. A
-// container query decides before paint, by the panel's width rather than the window's. Every
-// element here is positioned like the views around it, or the paper texture paints over it.
+// The panel's width decides whether the token fits beside the fields before the first paint.
 const EditorStyles = () => <style href="grimoire-character-editor" precedence="default">{`
-  .editor-frame { position: relative; container: character-editor / inline-size; }
-  .editor-form { position: relative; display: flex; flex-direction: column; gap: ${space.xxl}px; min-width: 0; }
+  .editor-form { position: relative; container: character-editor / inline-size; display: flex; flex-direction: column; gap: ${space.xl}px; min-width: 0; }
   .editor-head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: ${space.lg}px; }
-  .editor-preview { position: relative; display: flex; flex-direction: column; align-items: center; gap: ${space.xs}px; }
-  .editor-teams { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: ${space.sm}px; }
-  .editor-team {
-    position: relative; grid-column: span 2; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center;
-    gap: 0 ${space.xs}px; min-height: ${touch}px; box-sizing: border-box; padding: ${space.xs}px ${space.xxs}px; cursor: pointer;
-    border: ${border}px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
+  .editor-preview { position: relative; display: flex; flex-direction: column; align-items: center; gap: ${space.sm}px; }
+  .editor-teams { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: ${space.sm}px; }
+  .editor-sides { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${space.sm}px; width: ${previewSize}px; }
+  .editor-team, .editor-side {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    gap: ${space.xxs}px ${space.xs}px; min-height: ${touch}px; box-sizing: border-box; padding: ${space.xs}px; cursor: pointer;
+    border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px;
     -webkit-tap-highlight-color: transparent;
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .editor-team:nth-child(n+4) { grid-column: span 3; }
-  .editor-sides { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${space.xs}px; width: ${previewSize}px; }
-  .editor-side {
-    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: ${space.xxs}px; min-height: ${touch}px; padding: ${space.xs}px; cursor: pointer;
-    border: ${border}px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
-    -webkit-tap-highlight-color: transparent;
-    transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
-  }
+  .editor-team { grid-column: span 6; flex-wrap: wrap; align-content: center; }
+  .editor-team:nth-child(n+5) { grid-column: span 4; }
+  .editor-side { flex-direction: column; }
   .editor-team input, .editor-side input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
   .editor-team:hover, .editor-side:hover { background-color: ${hoverWash.paper}; }
   .editor-team:active, .editor-side:active { opacity: ${motion.pressedOpacity}; }
   .editor-team:has(input:focus-visible), .editor-side:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  .editor-team:has(input:checked), .editor-side:has(input:checked) { border-color: ${palette.wine}; background-color: ${palette.paperPressed}; }
+  .editor-team:has(input:checked), .editor-side:has(input:checked) {
+    border-color: ${palette.wine}; box-shadow: inset 0 0 0 1px ${palette.wine}; background-color: ${palette.paperPressed};
+  }
+  .editor-check {
+    position: absolute; top: -${space.xs}px; right: -${space.xs}px; display: flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%; background-color: ${palette.wine}; pointer-events: none;
+  }
   .editor-team-name {
-    max-width: 100%; text-align: center;
+    max-width: 100%; text-align: center; overflow-wrap: anywhere; hyphens: auto;
     font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.strong.fontFamily};
   }
   .editor-toggle {
-    position: relative; display: flex; align-items: center; gap: ${space.md}px; min-height: ${touch + space.sm}px;
-    padding: ${space.xs}px ${space.md}px; cursor: pointer; border-radius: ${radius.control}px;
-    background-color: ${palette.paperInset}; border: 1px solid ${palette.parchmentShade};
+    position: relative; display: flex; align-items: center; gap: ${space.md}px; min-height: ${touch}px; cursor: pointer;
   }
   .editor-switch {
     appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 46px; height: 28px; margin: 0; cursor: pointer;
@@ -409,12 +401,12 @@ const EditorStyles = () => <style href="grimoire-character-editor" precedence="d
   .editor-switch:checked::before { transform: translateX(18px); background-color: ${palette.parchment}; }
   .editor-select:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .editor-switch:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  /* After the narrow rules, which it overrides. */
-  @container character-editor (min-width: 600px) {
+  @container character-editor (max-width: 400px) {
+    .editor-team:nth-child(n+5) { flex-direction: column; }
+  }
+  @container character-editor (min-width: 520px) {
     .editor-head { grid-template-columns: ${previewSize}px minmax(0, 1fr); gap: ${space.xl}px; }
-    .editor-teams { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .editor-team, .editor-team:nth-child(n+4) { grid-column: span 3; }
-    .editor-team:nth-child(n+5) { grid-column: span 4; }
+    .editor-team { grid-column: span 3; }
   }
   @media (prefers-reduced-motion: reduce) {
     .editor-team, .editor-side, .editor-switch, .editor-switch::before { transition: none; }
@@ -429,28 +421,21 @@ const toggleLabel: CSSProperties = {
 
 const selectStyle: CSSProperties = {
   position: 'relative', flex: 1, minWidth: 0, minHeight: touch, padding: `0 ${space.md}px`, cursor: 'pointer',
-  borderRadius: radius.control, border: `1px solid ${palette.parchmentShade}`, backgroundColor: palette.paperInset, color: palette.ink,
+  borderRadius: radius.control, border: `1px solid ${palette.fieldEdge}`, backgroundColor: palette.paperInset, color: palette.ink,
   fontFamily: type.text.body.fontFamily, fontSize: type.text.body.fontSize,
 }
 
 const styles = StyleSheet.create({
-  paper: { gap: space.xl },
+  fill: { flex: 1, minHeight: 0 },
   identity: { gap: space.lg },
-  teamGroup: { gap: space.xs },
+  teamGroup: { gap: space.sm },
   centred: { textAlign: 'center', maxWidth: previewSize + space.xl },
   centre: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   // Above the rim's printed name, which runs along the lower edge.
   badge: { position: 'absolute', right: space.xs, top: space.xs, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  // Its own vellum, so the fields scrolling beneath it cannot show through. The web draws sticky;
-  // the types lack it.
-  bar: {
-    position: 'sticky', bottom: 0, zIndex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: space.sm,
-    paddingVertical: space.md, borderTopWidth: 1, borderColor: palette.parchmentShade, backgroundColor: palette.parchment,
-  } as object,
-  // Clipped on its own, so Save's floating reason can still rise above the bar.
-  barPaper: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' },
-  failed: { width: '100%', textAlign: 'right' },
-  delete: { alignSelf: 'flex-start' },
+  bar: { gap: space.xs, paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.parchmentShade },
+  failed: { textAlign: 'center' },
+  delete: { alignSelf: 'flex-start', maxWidth: '100%' },
   jinx: { gap: space.xs },
   jinxRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 })

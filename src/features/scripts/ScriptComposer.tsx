@@ -29,7 +29,7 @@ import { ScriptCharacterPicker } from './ScriptCharacterPicker'
 import type { Draft } from './compose'
 import { composeRoster, draftIds, draftNeedsBootlegger, draftProblem, fileOf, maxName, maxRules, orderIds, recordsOf, restoreIds, toggleId } from './compose'
 import type { Stop } from './drawerStops'
-import { fitStop, stopHeights } from './drawerStops'
+import { stopHeights } from './drawerStops'
 import { draftOfCharacter, limits } from './character'
 import type { KeptCharacter } from './drafts'
 import { keepScript, useKept } from './drafts'
@@ -55,10 +55,11 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const words = useSheetWords()
   const defaultName = t('scripts.defaultName')
   const [draft, setDraft] = useState<Draft>(() => resume ?? { ...initial, name: initial.name.trim() || defaultName })
-  const [asked, setStop] = useState<Stop>('closed')
+  // Only a blank start opens the catalogue. A copy, an edit or a returning writer sees the sheet.
+  const [asked, setStop] = useState<Stop>(() =>
+    !resume && !resumeCharacter && initial.id === undefined && initial.ids.length === 0 ? 'half' : 'closed')
   const [leaving, setLeaving] = useState(false)
   const [team, setTeam] = useState<Team | 'all'>('all')
-  const openPicker = useCallback((team: Team | 'all') => { setTeam(team); setStop((s) => (s === 'closed' ? 'half' : s)) }, [])
   // The phone drawer lies over the sheet's own frame, measured, so the picker keeps one place in
   // the tree and its search and edition survive a change of layout. Full ends under the toolbar,
   // and closed is the bar as it measures, its line wrapped in a long language.
@@ -66,8 +67,14 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const [toolbar, setToolbar] = useState(touch)
   const [bar, setBar] = useState(barEstimate)
   const heights = useMemo(() => stopHeights(frame?.height ?? 0, toolbar, bar, insets.bottom), [frame?.height, toolbar, bar, insets.bottom])
-  // Half asked for on a window with no room for it, such as a phone on its side, opens full.
-  const stop = wide ? asked : fitStop(asked, heights)
+  // Never cover the script unasked, even when the keyboard shortens the sheet to edit its name.
+  // A tap can still open the catalogue full on a phone on its side.
+  const room = wide || heights.half !== undefined
+  const stop = asked === 'half' && !room ? 'closed' : asked
+  const openPicker = useCallback((team: Team | 'all') => {
+    setTeam(team)
+    setStop(room ? 'half' : 'full')
+  }, [room])
   const picking = stop !== 'closed'
   // The character editor: blank for a new character, or on the record of one already on the draft.
   const [writing, setWriting] = useState<{ readonly initial?: Homebrew; readonly resume?: CharacterDraft } | undefined>(
@@ -264,12 +271,14 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           editLabel={name => t('scripts.editCharacterNamed', { name })}
           onBack={back}
           backLabel={t('common.back')}
+          {...(!saveFailed ? { toolbarTitle: t('scripts.compose') } : {})}
           actions={
             <View style={styles.actions}>
               {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.text }]}>{t('scripts.saveFailed')}</Text> : null}
               {/* An outline while there is nothing to save, so the ink one means there is. */}
               <Button
-                label={t('scripts.saveScript')}
+                label={t('common.save')}
+                accessibilityLabel={t('scripts.saveScript')}
                 onPress={save}
                 variant={unsaved ? 'primary' : 'secondary'}
                 surface="felt"
@@ -284,7 +293,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
         {!wide || picking ? null : (
           <View id="script-sheet-footer" pointerEvents="box-none" style={[styles.footer, { bottom: space.lg + insets.bottom }]}>
             <View style={{ backgroundColor: p.parchment, borderRadius: radius.control }}>
-              <PaperTexture radius={radius.control} />
+              <PaperTexture page radius={radius.control} />
               <Button label={t('scripts.addCharacters')} icon="add" variant="primary" onPress={() => openPicker('all')} surface="paper" />
             </View>
           </View>
@@ -324,7 +333,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           />
         </Modal>
       ) : null}
-      <Confirm
+      <Confirm page
         visible={leaving}
         title={t('scripts.discardTitle')}
         message={t('scripts.discardMessage')}

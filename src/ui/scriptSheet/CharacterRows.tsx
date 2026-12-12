@@ -30,12 +30,13 @@ export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTe
   const full = !fills && group.add !== undefined && group.count !== undefined && group.count.of > 0 && group.count.have === group.count.of
   return (
     <View id={`script-sheet-band-${group.team}`} style={[styles.band, group.add ? styles.editableBand : null, { backgroundColor: p.parchment }]}>
-      <PaperTexture />
+      <PaperTexture page />
       {!group.add && rule(Math.min(1, fill * 2))}
       <View style={[styles.bandLabel, group.add && styles.teamLabel]}>
         <Text style={[type.display.band, styles.teamTitle, { color }]} numberOfLines={1}>
           {group.label}
         </Text>
+        {group.add && rule(0)}
         {group.count ? (
           <View style={styles.bandCount}>
             <Text style={[type.text.strong, tabular, { color: full ? p.ink : p.inkMuted }]} numberOfLines={1}>
@@ -45,7 +46,7 @@ export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTe
           </View>
         ) : null}
       </View>
-      {rule(Math.max(0, fill * 2 - 1))}
+      {!group.add && rule(Math.max(0, fill * 2 - 1))}
       {group.add ? <BandAdd label={group.add.label} onPress={group.add.onPress} p={p} /> : null}
     </View>
   )

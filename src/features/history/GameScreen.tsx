@@ -80,13 +80,12 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
         {canResume || canReplay ? (
           <div className="history-actions">
             {canReplay ? (
-              <Button label={t('history.replay')} accessibilityLabel={t('history.replayGame', { name: row.name })}
-                {...(canResume ? {} : { icon: 'history' as const })}
-                variant={canResume ? 'secondary' : 'primary'} surface="paper" disabled={busy} onPress={() => launch(game, true)} style={styles.action} />
+              <Button label={t('history.replay')} accessibilityLabel={t('history.replayGame', { name: row.name })} icon="resume"
+                variant={canResume ? 'secondary' : 'primary'} surface="paper" disabled={busy} onPress={() => launch(game, true)} />
             ) : null}
             {canResume ? (
               <Button label={t('history.resume')} accessibilityLabel={t('history.resumeGame', { name: row.name })} icon="play"
-                variant="primary" surface="paper" disabled={busy} onPress={() => launch(game, false)} style={styles.action} />
+                variant="primary" surface="paper" disabled={busy} onPress={() => launch(game, false)} />
             ) : null}
           </div>
         ) : null}
@@ -102,7 +101,7 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
             variant="dangerText" surface="paper" onPress={() => setConfirming(true)} style={styles.delete} />
         </div>
       </article>
-      <Confirm visible={confirming}
+      <Confirm page visible={confirming}
         title={t('common.deleteGameTitle')} message={t('common.deleteGameMessage')}
         confirmLabel={t('common.deleteGameConfirm')} cancelLabel={t('common.cancel')}
         onConfirm={() => {
@@ -116,8 +115,6 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
 }
 
 const styles = StyleSheet.create({
-  // Replay and Resume share the row evenly, however long their translations run.
-  action: { flexGrow: 1, flexBasis: 0 },
   // A text button pads its label; pull it out so the word lines up with the page's edge.
   delete: { marginRight: -space.lg },
 })

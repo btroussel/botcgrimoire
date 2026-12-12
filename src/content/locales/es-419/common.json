@@ -68,8 +68,6 @@
   "usageCounts": "Estadísticas de uso",
   "usageSwitch": "Enviar estadísticas",
   "usageBody": "Estas estadísticas de uso anónimas ayudan a mejorar la app. No se recopila ningún dato personal: ni nombres ni notas.",
-  "settingsHint": "Idioma, estilo del Grimorio, comentarios y acerca de",
-  "historyHint": "Partidas pasadas, repeticiones e importaciones",
   "notFoundTitle": "Página no encontrada",
   "notFound": "No hay nada en esta dirección. Tus partidas y escenarios están en Inicio."
 }

@@ -21,7 +21,7 @@ export const JoinTown = ({ visible, t, onJoin, onClose }: {
   const join = () => { if (isTownCode(code)) { setCode(''); onJoin(code) } }
   const close = () => { setCode(''); onClose() }
   return (
-    <Sheet visible={visible} title={t('town.joinTitle')} onClose={close} closeLabel={t('common.close')} width={380}>
+    <Sheet page visible={visible} title={t('town.joinTitle')} onClose={close} closeLabel={t('common.close')} width={380}>
       <View style={styles.form}>
         <Text style={[type.text.body, styles.hint]}>{t('town.joinHint')}</Text>
         {/* Case, spaces and dashes do not matter, so a code pasted from a message goes in whole. */}

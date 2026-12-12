@@ -160,7 +160,7 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
   </>
 
   return (
-    <Sheet visible={visible} title={t('scripts.shareTitle')} onClose={close} closeLabel={t('common.close')}>
+    <Sheet page visible={visible} title={t('scripts.shareTitle')} onClose={close} closeLabel={t('common.close')}>
       {linkBlock}
       <View style={[styles.rule, { borderTopColor: p.inkMuted }]} />
       {canShareFile ? <Button label={t('scripts.shareFile')} icon="share" onPress={shareFile} surface="paper" /> : null}

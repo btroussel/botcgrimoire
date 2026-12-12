@@ -3,11 +3,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { Locale, Translate } from '../../content'
 import { countUse } from '../../store'
-import { focusStyle, isFocused } from '../../ui/Button'
+import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { TextLink } from '../../ui/TextLink'
-import { palette, radius, space, type } from '../../ui/theme'
+import { hoverWash, palette, radius, space, type } from '../../ui/theme'
 import { bugReport, contactAddress, feedbackMail, thisDevice } from './feedback'
 
 // False while React hydrates the export, which has no window, and true from then on.
@@ -48,14 +48,15 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
   return (
     <View style={styles.body}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} onPress={send}
-        style={(state) => [styles.row, { backgroundColor: state.pressed ? palette.paperPressed : 'transparent' },
+        style={(state) => [styles.row, isHovered(state) && { backgroundColor: hoverWash.paper },
+          state.pressed && { backgroundColor: palette.paperPressed },
           focusStyle(palette, isFocused(state) && focusVisible, 'paper')]}>
-        <Icon name="mail" color={palette.ink} size={22} />
+        <Icon name="mail" color={palette.wine} size={24} />
         <View style={styles.words}>
           <Text style={[type.text.strong, styles.ink]}>{t('common.sendFeedback')}</Text>
-          <Text style={[type.text.small, styles.muted]}>{t('common.feedbackLead')}</Text>
+          <Text style={[type.text.detail, styles.muted]}>{t('common.feedbackLead')}</Text>
         </View>
-        <Icon name="chevronRight" color={palette.ink} size={22} />
+        <Icon name="chevronRight" color={palette.wine} size={19} />
       </Pressable>
       <Text style={[type.text.small, styles.muted]}>
         <TextLink onPress={copy} surface="paper">{t(copied === 'yes' ? 'common.addressCopied' : 'common.copyAddress')}</TextLink>

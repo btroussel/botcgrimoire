@@ -47,6 +47,7 @@ test('a homebrew character opens from the script being composed, and its new wor
 
   await expect(ability(page, 'Each night, learn which player is dark.')).toBeVisible()
   await expect(ability(page, 'Each night, learn which player is lit.')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Add characters', exact: true })).toHaveAttribute('aria-expanded', 'false')
   // Edited, not copied: the draft still lists it once.
   await expect(page.getByRole('button', { name: 'Edit Lamplighter', exact: true })).toHaveCount(1)
 })
@@ -57,6 +58,9 @@ test('an empty draft shows every team without scrolling, and a search that finds
   for (const team of ['Townsfolk', 'Outsiders', 'Minions', 'Demons', 'Travellers', 'Fabled', 'Loric']) {
     await expect(page.getByRole('button', { name: `Add ${team}`, exact: true })).toBeInViewport({ ratio: 1 })
   }
+  await expect.poll(() => page.locator('#script-catalogue-head').evaluate(head =>
+    head.getBoundingClientRect().top - document.querySelector('#script-sheet-offered').getBoundingClientRect().bottom
+  )).toBeGreaterThanOrEqual(0)
 
   // A band's add control opens the catalogue on its team, whose menu says what the script has of it.
   await page.getByRole('button', { name: 'Add Minions', exact: true }).click()

@@ -8,6 +8,7 @@ import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-nat
 import { useFocusVisible } from './focus'
 import { Icon } from './icons'
 import type { IconName } from './icons'
+import { InkTexture } from './InkTexture'
 import type { Palette } from './theme'
 import { border, focusRing, hoverWash, motion, palette, radius, shadows, space, touch, type } from './theme'
 
@@ -90,9 +91,14 @@ export const Button = ({
   style,
 }: ButtonProps) => {
   const p = palette
-  const look = lookOf(p, variant, surface, tone)
+  // A blocked save still explains itself on press. Keep its words legible and leave
+  // the button unfilled until there is something that can be saved.
+  const blocked = disabled && hintOnPress !== undefined
+  const look = blocked
+    ? { background: 'transparent', borderColor: surface === 'paper' ? p.fieldEdge : `${p.muted}88`, color: surface === 'paper' ? p.inkMuted : p.muted }
+    : lookOf(p, variant, surface, tone)
   const outlined = variant !== 'text' && variant !== 'dangerText'
-  const filled = variant === 'primary' || variant === 'danger'
+  const filled = !blocked && (variant === 'primary' || variant === 'danger')
   const focusVisible = useFocusVisible()
   const [hintAttempt, setHintAttempt] = useState(0)
   useEffect(() => {
@@ -122,9 +128,10 @@ export const Button = ({
           filled ? { boxShadow: state.pressed ? shadows.ticketPressed : shadows.ticket } : null,
           isHovered(state) && !disabled ? filled ? { opacity: 0.88 } : { backgroundColor: hoverWash[surface] } : null,
           isFocused(state) && focusVisible ? focusStyle(p, true, surface) : null,
-          disabled ? { opacity: motion.disabledOpacity } : state.pressed && { opacity: motion.pressedOpacity },
+          disabled && !blocked ? { opacity: motion.disabledOpacity } : state.pressed && { opacity: motion.pressedOpacity },
         ]}
       >
+        {filled && variant === 'primary' && <InkTexture radius={radius.control - 1} stamp={surface === 'paper' && !tone} />}
         {icon ? <Icon name={icon} color={look.color} size={22} /> : null}
         <Text style={[type.text.strong, { color: look.color, flexShrink: 1, textAlign: 'center' }]}>
           {label}

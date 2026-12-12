@@ -5,12 +5,14 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { IconButton } from './Button'
+import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
 import { PaperTexture } from './PaperTexture'
 import { useViewport } from './Viewport'
 import { hairline, headerSurface, layout, palette, radius, scrim, shadows, space, type } from './theme'
 
 export interface SheetProps {
+  readonly page?: boolean
   readonly visible: boolean
   readonly title: string
   readonly onClose: () => void
@@ -24,7 +26,7 @@ export interface SheetProps {
   readonly contentPaddingHorizontal?: number
 }
 
-export const Sheet = ({ visible, title, onClose, closeLabel, children, width = 440, onBack, backLabel, footer, right, contentPaddingHorizontal = space.lg }: SheetProps) => {
+export const Sheet = ({ page = false, visible, title, onClose, closeLabel, children, width = 440, onBack, backLabel, footer, right, contentPaddingHorizontal = space.lg }: SheetProps) => {
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { height: windowHeight, width: windowWidth } = viewport
@@ -49,8 +51,9 @@ export const Sheet = ({ visible, title, onClose, closeLabel, children, width = 4
           <Pressable accessible={false} focusable={false} onPress={onClose} style={styles.fill} />
         </View>
         <View ref={windowRef} {...surface} style={[styles.paper, windowBounds]}>
-          <PaperTexture radius={radius.sheet} />
+          <PaperTexture page={page} radius={radius.sheet} />
           <View style={headerSurface}>
+            {page && <InkTexture />}
             <View style={styles.header}>
               {onBack ? <IconButton icon="back" label={backLabel ?? title} onPress={onBack} surface="felt" /> : null}
               {/* A title never breaks inside a word: it keeps its longest word's width and the

@@ -151,7 +151,7 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
 
   return (
     <Animated.View role="region" aria-label={label} style={[styles.drawer, { height, paddingBottom: bottomInset, borderTopColor: palette.parchmentShade }]}>
-      <PaperTexture />
+      <PaperTexture page />
       <div id="script-catalogue-head" {...handlers} style={{ touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', flexShrink: 0 }}>
         <View onLayout={event => onHeadHeight(event.nativeEvent.layout.height)}>
           <View style={[styles.grabber, { backgroundColor: palette.parchmentShade }]} />

@@ -68,8 +68,6 @@
   "usageCounts": "Nutzungszahlen",
   "usageSwitch": "Nutzungszahlen senden",
   "usageBody": "Diese anonymen Nutzungszahlen helfen, die App zu verbessern. Es werden keine persönlichen Daten erfasst: keine Namen, keine Notizen.",
-  "settingsHint": "Sprache, Grimoire-Stil, Feedback und Info",
-  "historyHint": "Frühere Spiele, Replays und Importe",
   "notFoundTitle": "Seite nicht gefunden",
   "notFound": "Unter dieser Adresse gibt es nichts. Deine Spiele und Skripte findest du auf der Startseite."
 }

@@ -7,6 +7,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { IconButton } from './Button'
+import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
 import { PaperTexture } from './PaperTexture'
 import { tokenKeysWidth } from './tokenKeysLayout'
@@ -14,6 +15,7 @@ import { useViewport } from './Viewport'
 import { drawer, hairline, headerSurface, palette, radius, scrim, shadows, space, type } from './theme'
 
 export interface DrawerProps {
+  readonly page?: boolean
   readonly visible: boolean
   readonly title: string
   readonly onClose: () => void
@@ -37,7 +39,7 @@ export const useOnOpen = (visible: boolean, onOpen: () => void) => {
   }
 }
 
-export const Drawer = ({ visible, title, onClose, closeLabel, children, right, dock, avoid }: DrawerProps) => {
+export const Drawer = ({ page = false, visible, title, onClose, closeLabel, children, right, dock, avoid }: DrawerProps) => {
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { mounted, windowRef, surface, backdrop } = usePresence(visible, 'drawer')
@@ -57,8 +59,9 @@ export const Drawer = ({ visible, title, onClose, closeLabel, children, right, d
           <Pressable accessible={false} focusable={false} onPress={onClose} style={styles.fill} />
         </View>
         <View ref={windowRef} {...surface} style={[styles.paper, { width, maxHeight, paddingBottom: insets.bottom }]}>
-          <PaperTexture />
+          <PaperTexture page={page} />
           <View style={[headerSurface, styles.header]}>
+            {page && <InkTexture />}
             <Text accessibilityRole="header" numberOfLines={2} style={[type.display.title, styles.title, { color: palette.text }]}>{title}</Text>
             {right ? <View style={styles.right}>{right}</View> : null}
             <IconButton icon="close" label={closeLabel} onPress={onClose} surface="felt" />

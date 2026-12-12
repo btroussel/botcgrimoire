@@ -6,6 +6,7 @@ import { editionAuthor, isLoose, scriptAuthor, scriptName, scriptRules } from '.
 import { useStore } from '../../store'
 import { djinnText, jinxesAmong, listed, sheetGroups, sheetLabels, teamLabels, unknownNotice } from '../../store/scriptSheet'
 import { Button, IconButton } from '../../ui/Button'
+import { PaperTexture } from '../../ui/PaperTexture'
 import { listedLogo } from '../../ui/ScriptListRow'
 import { ScriptSheet } from '../../ui/ScriptSheet'
 import { Token } from '../../ui/Token'
@@ -178,6 +179,7 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
       </View>
     </View>} />
     <View style={styles.footer}>
+      <PaperTexture page />
       {notice ? <Text accessibilityRole="alert" style={[type.text.small, styles.notice, { color: palette.danger }]}>{notice}</Text> : null}
       <View style={styles.actions}>
         {/* A phone has room for one labelled button; the shuffle glyph is familiar enough alone. */}
@@ -186,7 +188,7 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
             disabled={busy || roles.length === 0} onPress={shuffle} />
           : <Button surface="paper" icon="shuffle" label={t('setup.shuffle')} accessibilityLabel={t('setup.shuffleBag')}
             disabled={busy || roles.length === 0} onPress={shuffle} />}
-        <Button surface="paper" variant="primary" icon="newGame" label={t('setup.manualOpen')} disabled={busy} onPress={onCreate} />
+        <Button style={styles.open} surface="paper" variant="primary" icon="play" label={t('setup.manualOpen')} disabled={busy} onPress={onCreate} />
       </View>
     </View>
     <ShownPicker visible={!!choosing?.open && !!editing} name={editing ? nameOf(editing.character) : ''}
@@ -215,5 +217,6 @@ const styles = StyleSheet.create({
     gap: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.parchmentShade, backgroundColor: palette.parchment },
   notice: { maxWidth: 480, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.control,
     backgroundColor: palette.parchment, borderWidth: 1, borderColor: palette.parchmentShade, boxShadow: shadows.card },
-  actions: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm, maxWidth: '100%' },
+  open: { flexGrow: 1, flexShrink: 1, maxWidth: 322 },
+  actions: { width: '100%', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm, maxWidth: 550 },
 })

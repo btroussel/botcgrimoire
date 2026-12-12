@@ -244,7 +244,7 @@ export const ScriptsScreen = () => {
 
   // Deleting leaves the scripts and games that carry the character their own copy.
   const confirmCharacterDelete = (
-    <Confirm
+    <Confirm page
       visible={deletingCharacter !== undefined}
       title={t('scripts.deleteCharacterTitle')}
       message={t('scripts.deleteCharacterMessage', { name: deletingCharacter?.name ?? '' })}
@@ -297,9 +297,10 @@ export const ScriptsScreen = () => {
       <Screen surface="village" title={t('scripts.title')} onBack={back} backLabel={t('common.back')}>
         <SectionTitle label={t('scripts.editions')} />
         <View>
-          {scripts.editions.map((e) => (
+          {scripts.editions.map((e, index) => (
             <ScriptListRow
               key={e.id}
+              divided={index > 0}
               {...(e.logo === undefined ? {} : { logo: e.logo })}
               name={e.name}
               {...scriptDetails(editionAuthor, t('scripts.charactersCount', { count: e.count }))}
@@ -316,15 +317,16 @@ export const ScriptsScreen = () => {
         </View>
         {importErrors.length > 0 ? (
           <View accessibilityRole="alert" style={[styles.errors, { backgroundColor: p.parchment }]}>
-            <PaperTexture radius={radius.tile} />
+            <PaperTexture page radius={radius.tile} />
             {importErrors.map((error, index) => <Text key={index} style={[index === 0 ? type.text.strong : type.text.small, { color: index === 0 ? p.danger : p.ink }]}>{error}</Text>)}
           </View>
         ) : null}
         {scripts.custom.length > 0 ? (
           <View>
-            {scripts.custom.map((c) => (
+            {scripts.custom.map((c, index) => (
               <ScriptListRow
                 key={c.saved.id}
+                divided={index > 0}
                 {...(c.logo === undefined ? {} : { logo: c.logo })}
                 name={c.name}
                 {...scriptDetails(scriptAuthor(c.saved.script), `${t('scripts.charactersCount', { count: c.count })} · ${c.edited}`)}
@@ -332,7 +334,7 @@ export const ScriptsScreen = () => {
                 onPress={() => readSaved(c.saved)}
                 onLongPress={() => edit(c.saved)}
                 right={
-                  <IconButton icon="trash" label={t('scripts.deleteScript', { name: c.name })} onPress={() => setDeleting(c.saved)} surface="paper" />
+                  <IconButton quiet icon="trash" label={t('scripts.deleteScript', { name: c.name })} onPress={() => setDeleting(c.saved)} surface="paper" />
                 }
               />
             ))}
@@ -340,28 +342,28 @@ export const ScriptsScreen = () => {
         ) : null}
 
         <SectionTitle label={t('scripts.yourCharacters')} />
-        <View style={styles.create}>
-          <Button surface="paper" style={styles.createAction} label={t('scripts.createCharacter')} icon="character" onPress={() => show({ kind: 'character' })} />
-        </View>
+        <Button surface="paper" label={t('scripts.createCharacter')} icon="character" onPress={() => show({ kind: 'character' })} />
         {scripts.characters.length > 0 ? (
           <View>
-            {scripts.characters.map((c) => (
+            {scripts.characters.map((c, index) => (
               <ScriptListRow
                 key={c.saved.character.id}
+                divided={index > 0}
                 leading={<Token size={64} character={c.saved.character.id} />}
                 name={c.name}
+                team={c.saved.character.team}
                 detail={c.team}
                 {...(c.scripts > 0 ? { detail2: t('scripts.onScripts', { count: c.scripts }) } : {})}
                 accessibilityLabel={t('scripts.editCharacterNamed', { name: c.name })}
                 onPress={() => show({ kind: 'character', character: c.saved.character })}
                 right={
-                  <IconButton icon="trash" label={t('scripts.deleteCharacter', { name: c.name })} onPress={() => setDeletingCharacter(c.saved.character)} surface="paper" />
+                  <IconButton quiet icon="trash" label={t('scripts.deleteCharacter', { name: c.name })} onPress={() => setDeletingCharacter(c.saved.character)} surface="paper" />
                 }
               />
             ))}
           </View>
         ) : null}
-        <Confirm
+        <Confirm page
           visible={deleting !== undefined}
           title={t('scripts.deleteTitle')}
           message={t('scripts.deleteMessage', { name: deleting?.script.name ?? '' })}
@@ -397,7 +399,7 @@ export const ScriptsScreen = () => {
 }
 
 const styles = StyleSheet.create({
-  create: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  createAction: { flexGrow: 1, flexBasis: 240 },
+  create: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  createAction: { flexGrow: 1, flexShrink: 1, flexBasis: 216, minWidth: 0 },
   errors: { gap: space.xs, padding: space.lg, borderRadius: radius.tile },
 })

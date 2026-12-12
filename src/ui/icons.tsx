@@ -52,7 +52,6 @@ export type IconName =
   | 'letters'
   | 'token'
   | 'news'
-  | 'newGame'
   | 'village'
   | 'resume'
   | 'import'
@@ -111,7 +110,6 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   // A screen on its stand, the one a room watches.
   screen: { d: ['M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M12 16v4', 'M8 20h8'] },
   script: { d: ['M3 21Q10 11 16 7M7 16Q6 10 10 6q4-3.5 11-4-.5 4-2 7l-4 1.5 2.5.7Q14 15.5 7 16ZM11.5 21H21'] },
-  newGame: { d: ['M2 7Q6 6 12 9.5Q18 6 22 7v12q-5-1-10 2-5-3-10-2ZM12 9.5V21M5 10.5l3.5 1M5 14l3.5 1M19 10.5l-3.5 1M19 14l-3.5 1M12 2v4M10 4h4'] },
   village: { d: ['M2 21h20M8 21V8M16 21V8M7 8l5-6 5 6ZM2 15l3-4 3 2.5M16 13.5l3-2.5 3 4M3.5 13.5V21M20.5 13.5V21M10.5 21v-3a1.5 1.5 0 0 1 3 0v3M5.75 16v1M18.25 16v1'], circle: [12, 12, 1.9] },
   resume: { d: ['M3.5 9A9 9 0 1 1 3.5 15M3.5 4V9H8.5M10 7.5l6.5 4.5-6.5 4.5Z'] },
   import: { d: ['M12 3v12M7.5 10.5 12 15l4.5-4.5M4 15v5h16v-5'] },
@@ -138,12 +136,12 @@ export interface IconProps {
   readonly size?: number
 }
 
-const svgStyle = { display: 'block', flexShrink: 0 } as const
+const svgStyle = { display: 'block', position: 'relative', flexShrink: 0 } as const
 
 export const Icon = memo(function Icon({ name, color, size = 24 }: IconProps) {
   const g = glyphs[name]
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden style={svgStyle}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={name === 'play' ? color : 'none'} aria-hidden style={svgStyle}>
       {g.d.map((d) => (
         <path key={d} d={d} stroke={color} strokeWidth={1.55} strokeLinecap="round" strokeLinejoin="round" />
       ))}

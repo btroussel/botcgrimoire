@@ -12,6 +12,7 @@ import { Button } from '../../ui/Button'
 import { Empty } from '../../ui/Empty'
 import { useReducedMotion } from '../../ui/motion'
 import { Screen } from '../../ui/Screen'
+import { SectionTitle } from '../../ui/Section'
 import { palette, type } from '../../ui/theme'
 import { gamePath, GameHistoryRow, rowId } from './GameHistoryRow'
 import { HistoryStyles } from './HistoryStyles'
@@ -103,16 +104,14 @@ export const GameHistoryScreen = () => {
         <div className="history-list">
           {groups.map((group) => (
             <section key={group.label} className="history-group" aria-label={group.label}>
-              <h2 className="history-group-title">{group.label}</h2>
-              <div className="history-sheet">
-                <ul className="history-rows">
-                  {group.rows.map(({ game, row }) => (
-                    <GameHistoryRow key={game.id} game={game} row={row} t={t}
-                      busy={openingId === game.id} failed={failedId === game.id}
-                      onOpen={open} onLaunch={launch} />
-                  ))}
-                </ul>
-              </div>
+              <SectionTitle label={group.label} />
+              <ul className="history-rows">
+                {group.rows.map(({ game, row }) => (
+                  <GameHistoryRow key={game.id} game={game} row={row} t={t}
+                    busy={openingId === game.id} failed={failedId === game.id}
+                    onOpen={open} onLaunch={launch} />
+                ))}
+              </ul>
             </section>
           ))}
         </div>

@@ -68,8 +68,6 @@
   "usageCounts": "Käyttötilastot",
   "usageSwitch": "Lähetä käyttötilastoja",
   "usageBody": "Nämä nimettömät käyttötilastot auttavat parantamaan sovellusta. Henkilötietoja ei kerätä: ei nimiä eikä merkintöjä.",
-  "settingsHint": "Kieli, Loitsukirjan tyyli, palaute ja tietoja",
-  "historyHint": "Menneet pelit, toistot ja tuonnit",
   "notFoundTitle": "Sivua ei löytynyt",
   "notFound": "Tässä osoitteessa ei ole mitään. Pelisi ja kässärisi löytyvät alkunäkymästä."
 }

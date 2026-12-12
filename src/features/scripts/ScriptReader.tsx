@@ -16,6 +16,7 @@ import { isTeensyville, countTable, djinnText, jinxesAmong, listed, nightOrders,
 import { usePhone } from '../../ui/breakpoint'
 import { Button, IconButton } from '../../ui/Button'
 import type { IconName } from '../../ui/icons'
+import { grain } from '../../ui/InkTexture'
 import { useReducedMotion } from '../../ui/motion'
 import { MenuItem, menuClass, menuSurface, togglePopover } from '../../ui/popover'
 import { ScriptSheet } from '../../ui/ScriptSheet'
@@ -98,7 +99,10 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
             {onSave ? <Button label={t('scripts.saveShared')} accessibilityLabel={t('scripts.saveSharedLabel')} icon="add" onPress={onSave} variant="primary" /> : null}
             {/* In the toolbar and not floating at the foot, where the next page has Open grimoire: a
                 second tap landing there would open a board nobody dealt. */}
-            {onPlay ? <IconButton icon="newGame" label={t('common.newGame')} onPress={onPlay} /> : null}
+            {onPlay ? <>
+              <Button variant="text" icon="play" label={t('scripts.play')} onPress={onPlay} style={styles.play} />
+              <View style={styles.divider} />
+            </> : null}
             {/* An edition's one way to edit is a copy, so it takes the pencil. */}
             {onEdit ? <IconButton icon="edit" label={t('scripts.edit')} onPress={onEdit} />
               : onCopy ? <IconButton icon="edit" label={t('scripts.editCopy')} onPress={onCopy} /> : null}
@@ -109,7 +113,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
               <div ref={trigger}>
                 <IconButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} />
               </div>
-              <div ref={menu} popover="auto" aria-label={t('common.more')} className={menuClass} style={menuSurface(176)}>
+              <div ref={menu} popover="auto" aria-label={t('common.more')} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
                 {more.map(item => <MenuItem key={item.icon} icon={item.icon} label={item.label} onPress={() => choose(item.onPress)} />)}
               </div>
             </> : more.map(item => <IconButton key={item.icon} icon={item.icon} label={item.label} onPress={item.onPress} />)}
@@ -123,6 +127,8 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.masthead },
-  actions: { flexDirection: 'row', alignItems: 'center' },
+  actions: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+  play: { flexShrink: 1, minWidth: 0 },
+  divider: { height: 22, width: 1, marginRight: space.xs, backgroundColor: `${palette.text}55` },
   failed: { flexShrink: 1 },
 })

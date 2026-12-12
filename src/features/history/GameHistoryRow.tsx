@@ -5,8 +5,9 @@ import type { Translate } from '../../content'
 import type { SavedGame } from '../../store'
 import type { GameRow } from '../../store/gameSummary'
 import { Icon } from '../../ui/icons'
+import { InkTexture } from '../../ui/InkTexture'
 import { listedLogo } from '../../ui/ScriptListRow'
-import { palette } from '../../ui/theme'
+import { palette, radius } from '../../ui/theme'
 
 interface Props {
   readonly game: SavedGame
@@ -40,11 +41,11 @@ export const GameHistoryRow = memo(function GameHistoryRow({ game, row, t, busy,
           event.preventDefault()
           onOpen(game.id)
         }}>
-        <Image source={listedLogo(game.script)} style={{ width: 40, height: 44 }} resizeMode="contain" accessible={false} />
+        <Image source={listedLogo(game.script)} style={{ width: 56, height: 62 }} resizeMode="contain" accessible={false} />
         <span className="history-row-text">
           <span className="history-row-title">{row.name}</span>
           <span className="history-row-line">
-            <span className="history-row-state" data-progress={winnerColor === undefined} style={winnerColor ? { color: winnerColor } : undefined}>{row.phase}</span>
+            <span className="history-row-state" style={winnerColor ? { color: winnerColor } : undefined}>{row.phase}</span>
             <span className="history-row-when">{row.day} · {row.duration}</span>
           </span>
           <span className="history-row-names">{row.players} · {row.names}</span>
@@ -53,7 +54,8 @@ export const GameHistoryRow = memo(function GameHistoryRow({ game, row, t, busy,
       {resume || game.log.length > 0 ? (
         <button type="button" className="history-launch" data-primary={resume} disabled={busy} aria-label={launch} title={launch}
           onClick={() => onLaunch(game, !resume)}>
-          <Icon name={resume ? 'resume' : 'play'} size={20} color={resume ? palette.text : palette.wine} />
+          {resume && <InkTexture stamp radius={radius.control - 1} />}
+          <Icon name={resume ? 'play' : 'resume'} size={22} color={resume ? palette.text : palette.wine} />
         </button>
       ) : null}
       {failed ? <p role="alert" className="history-failed">{t('history.openFailed')}</p> : null}

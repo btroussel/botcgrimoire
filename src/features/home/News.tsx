@@ -23,7 +23,7 @@ export const NewsSheet = memo(function NewsSheet({ visible, t, locale, onClose }
   readonly onClose: () => void
 }) {
   return (
-    <Sheet visible={visible} title={t('home.news')} onClose={onClose} closeLabel={t('common.close')} width={480}>
+    <Sheet page visible={visible} title={t('home.news')} onClose={onClose} closeLabel={t('common.close')} width={480}>
       <View style={styles.releases}>
         {news.map((release) => (
           <Section key={release.date} label={newsDate(release.date, locale)}>

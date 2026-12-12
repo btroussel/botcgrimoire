@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { usePhone } from './breakpoint'
 import { IconButton } from './Button'
+import { InkTexture } from './InkTexture'
 import { PaperTexture } from './PaperTexture'
 import { PageVelvet } from './Velvet'
 import { Village } from './Village'
@@ -36,6 +37,7 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
   const header = hasHeader ? (
     <View style={[safe, { paddingTop: insets.top, backgroundColor: paper ? palette.masthead : 'transparent' }]}>
       {village && <Village />}
+      {paper && <InkTexture />}
       <View style={[styles.header, { maxWidth: contentMax, paddingHorizontal: space.sm }, village && styles.skyline]}>
         {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}
         <Text accessibilityRole={title ? 'header' : undefined} style={[village ? type.display.page : type.display.title,
@@ -46,7 +48,7 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
       </View>
     </View>
   ) : null
-  // A non-scrolling paper screen is the setup sheet, which owns its row gutters and footer.
+  // Non-scrolling sheets own their row gutters and footer.
   const inset = paper && !scroll ? 0 : pad
   const content = (
     <View style={[styles.content, scroll ? styles.scrollContent : styles.fill, {
@@ -58,7 +60,7 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
   )
   return (
     <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, backgroundColor: paper ? p.parchment : p.felt }]}>
-      {paper ? <PaperTexture /> : <PageVelvet />}
+      {paper ? <PaperTexture page /> : <PageVelvet />}
       <PageEnter>
         {header}
         <View style={[styles.fill, safe]}>

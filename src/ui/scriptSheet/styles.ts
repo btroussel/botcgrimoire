@@ -46,7 +46,7 @@ export const styles = StyleSheet.create({
   rule: { flex: 1, height: hairline, justifyContent: 'center' },
   fill: { position: 'absolute', left: 0, height: border },
   bandLabel: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1, gap: space.sm, paddingHorizontal: space.sm },
-  teamLabel: { paddingLeft: 0 },
+  teamLabel: { flex: 1, alignItems: 'center', paddingLeft: 0 },
   teamTitle: { flexShrink: 1 },
   rows: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: space.sm },
   full: { width: '100%' },

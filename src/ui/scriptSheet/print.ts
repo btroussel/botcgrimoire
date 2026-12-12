@@ -39,6 +39,10 @@ const pageHeight = 281 // mm: A4 less the top and bottom margins
 
 export const printCss = `
 .script-jinx-markers, .script-reference-title, .script-count-table, .script-print-only, #script-sheet-page-foot { display: none; }
+/* The sticky team bands use the whole sheet's wash, even in the narrower text column. */
+@media screen {
+  #script-sheet { container-type: inline-size; --paper-width: 100cqw; }
+}
 @media print {
   /* Leave printable margins without room for the browser's automatic header and footer. */
   @page { size: A4; margin: 8mm 12mm; }

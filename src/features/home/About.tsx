@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { memo, useContext } from 'react'
+import { memo } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import type { Translate } from '../../content'
@@ -7,7 +7,7 @@ import { IconButton } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { shop, TextLink, withLink } from '../../ui/TextLink'
-import { Velvet, VelvetColourContext } from '../../ui/Velvet'
+import { PaperTexture } from '../../ui/PaperTexture'
 import { font, hairline, motion, palette, radius, scrim, shadows, space, touch, type, velvetPanel } from '../../ui/theme'
 
 // What the grimoire is, in the card the button beside the badge opens, written for a first visit:
@@ -25,14 +25,13 @@ interface AboutProps {
 }
 
 export const About = memo(function About({ t, dialog }: AboutProps) {
-  const colour = useContext(VelvetColourContext)
   const close = () => dialog.current?.close()
   return (
     // A tap on the scrim lands on the dialog itself, around its card.
     <dialog ref={dialog} className="home-about" aria-labelledby="home-about-title" onClick={(event) => { if (event.target === event.currentTarget) close() }}>
       <style href="grimoire-about" precedence="default">{aboutCss}</style>
-      <View style={[styles.card, { borderColor: velvetPanel.borderColor }]}>
-        <Velvet colour={colour} />
+      <View style={styles.card}>
+        <PaperTexture page />
         {/* First, so opening the card focuses it, as a sheet's header does; it sits over the picture
             on a dark disc, so it reads on any part of the board. */}
         <IconButton icon="close" label={t('common.close')} onPress={close} surface="felt" style={styles.close} />
@@ -47,14 +46,14 @@ export const About = memo(function About({ t, dialog }: AboutProps) {
             <View role="list" style={styles.list}>
               {features.map(([icon, key]) => (
                 <View key={key} role="listitem" style={styles.item}>
-                  <Icon name={icon} color={palette.text} size={22} />
+                  <Icon name={icon} color={palette.wine} size={22} />
                   <Text style={[type.text.body, styles.itemText]}>{t(`home.${key}`)}</Text>
                 </View>
               ))}
             </View>
             <View style={styles.footer}>
               <Text style={[type.text.small, styles.muted]}>
-                {withLink(t('common.supportCreators'), <TextLink href={shop} external surface="felt">{t('common.buyGrimoire')}</TextLink>)}
+                {withLink(t('common.supportCreators'), <TextLink href={shop} external surface="paper">{t('common.buyGrimoire')}</TextLink>)}
               </Text>
               <Text style={[type.text.small, styles.muted]}>{t('common.unofficial')}</Text>
             </View>
@@ -88,15 +87,15 @@ const aboutCss = `
 `
 
 const styles = StyleSheet.create({
-  card: { width: '100%', maxWidth: 420, maxHeight: '100%', overflow: 'hidden', borderRadius: radius.sheet, borderWidth: hairline, boxShadow: shadows.sheet },
+  card: { width: '100%', maxWidth: 420, maxHeight: '100%', overflow: 'hidden', borderRadius: radius.sheet, borderWidth: hairline, borderColor: palette.masthead, backgroundColor: palette.parchment, boxShadow: shadows.sheet },
   scroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
   content: { gap: space.lg, paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: space.xl },
   words: { gap: space.sm },
-  heading: { fontFamily: font.display.semibold, fontSize: 28, lineHeight: 32, color: palette.text },
-  muted: { color: palette.muted },
+  heading: { fontFamily: font.display.semibold, fontSize: 28, lineHeight: 32, color: palette.ink },
+  muted: { color: palette.inkMuted },
   list: { gap: space.md },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  itemText: { flex: 1, minWidth: 0, color: palette.text },
+  itemText: { flex: 1, minWidth: 0, color: palette.ink },
   footer: { gap: space.sm },
   close: { position: 'absolute', top: space.sm, right: space.sm, zIndex: 1, borderRadius: touch / 2, borderColor: velvetPanel.borderColor, backgroundColor: palette.felt },
 })

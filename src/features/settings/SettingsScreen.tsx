@@ -3,13 +3,14 @@ import { useEffect, useId, useState } from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { BoardColour, Locale, Translate } from '../../content'
-import { focusStyle, isFocused } from '../../ui/Button'
+import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
+import { grain } from '../../ui/InkTexture'
 import { Picker } from '../../ui/Picker'
 import { Screen } from '../../ui/Screen'
 import { Section } from '../../ui/Section'
-import { focusRing, motion, palette, radius, space, type } from '../../ui/theme'
+import { focusRing, hoverWash, motion, palette, radius, space, type } from '../../ui/theme'
 import { velvetArt } from '../../ui/Velvet'
 import { AboutSection } from './AboutSection'
 import { useBuildVersion } from './feedback'
@@ -81,10 +82,12 @@ const Languages = ({ t, options, onChange }: {
     <>
       <Pressable accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={`${t('common.language')}, ${current?.name ?? ''}`}
         onPress={() => setOpen(true)}
-        style={(state) => [styles.languageRow, { backgroundColor: state.pressed ? palette.paperPressed : 'transparent' },
+        style={(state) => [styles.languageRow, isHovered(state) && { backgroundColor: hoverWash.paper },
+          state.pressed && { backgroundColor: palette.paperPressed },
           focusStyle(palette, isFocused(state) && focusVisible, 'paper')]}>
+        <Icon name="letters" color={palette.wine} size={24} />
         <span lang={current?.locale} style={{ flex: 1, minWidth: 0, display: 'block', textAlign: 'start' }}><Text style={[type.text.strong, styles.languageName]}>{current?.name}</Text></span>
-        <Icon name="chevronRight" color={palette.ink} size={22} />
+        <Icon name="chevronRight" color={palette.wine} size={19} />
       </Pressable>
       <Picker visible={open} title={t('common.language')} onClose={() => setOpen(false)} closeLabel={t('common.close')}
         rows={options.map((o) => ({ id: o.locale, name: withCode(o.name, o.locale, options), lang: o.locale }))}
@@ -113,7 +116,7 @@ const Swatches = ({ label, options, onChange }: {
             <input type="radio" name={name} value={o.key} checked={o.selected} aria-label={o.name} onChange={() => onChange(o.key)} />
             <span className="settings-fabric">
               <Image source={velvetArt[o.key]} resizeMode="cover" style={styles.fabric} accessible={false} />
-              <span className="settings-check" aria-hidden="true"><Icon name="check" color={palette.text} size={18} /></span>
+              <span className="settings-check" aria-hidden="true"><Icon name="check" color={palette.wine} size={18} /></span>
             </span>
             <span className="settings-swatch-name">{o.name}</span>
           </label>
@@ -131,7 +134,7 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
   @container settings-swatches (min-width: 520px) { .settings-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .settings-swatch {
     position: relative; display: flex; flex-direction: column; min-width: 0; cursor: pointer;
-    border: 2px solid ${palette.parchmentShade}; border-radius: ${radius.control}px; overflow: hidden;
+    border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px; overflow: hidden;
     -webkit-tap-highlight-color: transparent;
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease};
   }
@@ -140,17 +143,18 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
   .settings-swatch:active { opacity: ${motion.pressedOpacity}; }
   .settings-swatch:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .settings-swatch:has(input:checked) { border-color: ${palette.wine}; }
-  .settings-fabric { position: relative; display: block; height: 96px; overflow: hidden; }
+  .settings-fabric { position: relative; display: block; height: clamp(64px, 18cqw, 88px); overflow: hidden; }
   .settings-swatch-name {
-    display: block; padding: ${space.xs}px ${space.sm}px; text-align: center; overflow-wrap: anywhere;
+    display: flex; flex: 1; align-items: center; justify-content: center;
+    padding: ${space.xs}px ${space.sm}px; text-align: center; overflow-wrap: anywhere;
     font: ${type.text.strong.fontSize}px/${type.text.strong.lineHeight}px ${type.text.strong.fontFamily};
     color: ${palette.ink};
     transition: background-color ${motion.duration.mark}ms ${motion.css.ease}, color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .settings-swatch:has(input:checked) .settings-swatch-name { background-color: ${palette.wine}; color: ${palette.text}; }
+  .settings-swatch:has(input:checked) .settings-swatch-name { background: ${palette.wine} ${grain}; color: ${palette.text}; }
   .settings-check {
-    position: absolute; top: ${space.xs}px; right: ${space.xs}px; width: 28px; height: 28px; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center; background: ${palette.wine};
+    position: absolute; top: ${space.sm}px; right: ${space.sm}px; width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; background: ${palette.parchment};
     opacity: 0; transform: scale(0.8);
     transition: opacity ${motion.duration.mark}ms ${motion.css.ease}, transform ${motion.duration.mark}ms ${motion.css.ease};
   }
@@ -168,7 +172,7 @@ const styles = StyleSheet.create({
   // A close crop shows the weave instead of shrinking the whole board into a flat colour.
   fabric: { position: 'absolute', width: '300%', height: '300%', left: '-100%', top: '-100%' },
   languageRow: {
-    flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 52, paddingHorizontal: space.md,
+    flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.md, paddingVertical: space.sm,
     borderWidth: 1, borderColor: palette.fieldEdge, borderRadius: radius.control,
   },
   languageName: { color: palette.ink },

@@ -5,7 +5,7 @@ export type Stop = 'closed' | 'half' | 'full'
 
 const order: readonly Stop[] = ['closed', 'half', 'full']
 
-// Half is absent where it could not list a character under the search and the team chips, as on
+// Half is absent where it could not list a character under the search and the filters, as on
 // a phone on its side: a half that shows only filters is a stop with nothing to choose from.
 export interface StopHeights {
   readonly closed: number
@@ -13,13 +13,10 @@ export interface StopHeights {
   readonly full: number
 }
 
-// Whether half exists is the window's answer alone. It reckons with the bar as one line of what
-// the script lacks, never the bar as measured, since that line wraps and unwraps as characters are
-// ticked and the drawer would leap between half and full under the finger. Under that bar, half
-// holds the search and the chips, 112 points with their gaps, and one catalogue row of 72 at its
-// shortest.
-const oneLineBar = 76
-const halfLeast = oneLineBar + 112 + 72
+// The compact bar leaves room for its title to wrap, the search and filters (112 points) and
+// one short row. The window alone decides: measuring the taller bar at the other stops would
+// change which stops are available as the line of missing characters wraps or unwraps.
+const halfLeast = 76 + 112 + 72
 
 // Half is half the sheet, kept between the bar as it measures and full. `inset` is the safe area
 // under the bar, a property of the window too.

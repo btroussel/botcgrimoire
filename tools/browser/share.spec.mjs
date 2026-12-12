@@ -279,9 +279,9 @@ test('New game and the library lead to each other', async ({ page }) => {
   await (await chooser).setFiles({ name: 'script.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(script('Table Script'))) })
   await expect(page.getByRole('heading', { name: 'Table Script', exact: true })).toBeVisible()
   // A file opens unsaved, and only a script on the device starts a game.
-  await expect(button('New game')).toHaveCount(0)
+  await expect(button('Play')).toHaveCount(0)
   await button('Save to your scripts').click()
-  await expect(button('New game')).toBeVisible()
+  await expect(button('Play')).toHaveText('Play')
   // Every toolbar control stays on the paper at phone width.
   const toolbar = page.locator('#script-sheet-toolbar')
   expect(await toolbar.evaluate(bar => bar.scrollWidth <= bar.clientWidth)).toBe(true)
@@ -297,20 +297,20 @@ test('New game and the library lead to each other', async ({ page }) => {
   await expect(more).toHaveCount(0)
 
   // The sheet starts a game on its script, on the bag, and Back returns to the sheet.
-  await button('New game').click()
+  await button('Play').click()
   await expect(page).toHaveURL(/\/new\?script=\w+$/)
   await expect(button('Open grimoire')).toBeVisible()
   await expect(shown('Table Script')).toBeVisible()
   await button('Back').click()
   await expect(button('Share')).toBeVisible()
-  await button('New game').click()
+  await button('Play').click()
   await button('Open grimoire').click()
   await expect(page).toHaveURL(/\/game\/\w+$/)
 
   // An edition's sheet does the same, and a reload keeps the script.
   await open(page, '/scripts')
   await button('Open Bad Moon Rising').click()
-  await button('New game').click()
+  await button('Play').click()
   await expect(page).toHaveURL(/\/new\?script=bmr$/)
   await expect(shown('Bad Moon Rising')).toBeVisible()
   await expect(button('Open grimoire')).toBeVisible()

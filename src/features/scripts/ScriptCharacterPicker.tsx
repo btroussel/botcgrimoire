@@ -74,17 +74,17 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   const barHeight = (height: number) => {
     if (lastBar.current === height) return
     const node = listRef.current?.getScrollableNode() as HTMLElement | undefined
-    if (lastBar.current !== undefined && node) node.scrollTop += height - lastBar.current
+    if (lastBar.current !== undefined && node && node.scrollTop > 0) node.scrollTop += height - lastBar.current
     lastBar.current = height
     onBarHeight(height)
   }
   const [doneWidth, setDoneWidth] = useState(0)
-  // The list opens at its top, and a band's add control opens it on its team's top.
+  // The list opens at its top. Changing any filter starts with the first match.
   useEffect(() => {
     if (!visible) return
     const node = listRef.current?.getScrollableNode() as HTMLElement | undefined
     if (node) node.scrollTop = 0
-  }, [visible, team])
+  }, [visible, team, edition, deferredQuery])
   const close = useRef(onClose)
   useEffect(() => { close.current = onClose })
   const drawer = useRef<HTMLDivElement>(null)
@@ -97,13 +97,16 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   const focusOpener = () => (isWide.current
     ? document.querySelector<HTMLElement>('#script-sheet-footer [role="button"]')
     : drawer.current?.querySelector<HTMLElement>('[aria-expanded]'))?.focus()
+  const wasClosed = useRef(false)
   useEffect(() => {
-    if (!visible) return
-    // Beside the sheet the search takes focus, the panel being where the keys go next. The
-    // drawer leaves focus on what opened it, since focusing the search would go to full height.
-    const opener = document.activeElement
+    if (!visible) { wasClosed.current = true; return }
+    // Only opening the side panel takes focus. Arriving on a blank script must leave its name
+    // in reach, without raising a keyboard or taking a phone drawer to full height.
+    // A name field can still have focus when the keyboard goes away and half fits again. It did
+    // not open the drawer, so Done must never send focus back to it and raise the keyboard.
+    const opener = document.activeElement?.closest<HTMLElement>('[role="button"]')
     const frame = drawer.current
-    if (isWide.current) searchRef.current?.focus()
+    if (isWide.current && wasClosed.current) searchRef.current?.focus()
     // Escape closes the catalogue, and not the character editor's window over it.
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !layerAbove()) { event.preventDefault(); close.current() }
@@ -116,9 +119,8 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
       // Done has left the page by now, so focus that fell to the body was the drawer's too.
       const active = document.activeElement
       const held = active === null || active === document.body || frame?.contains(active) === true
-      if (!isWide.current && !held) return
-      const inside = opener instanceof Node && frame?.contains(opener) === true
-      if (opener instanceof HTMLElement && opener.isConnected && !inside) opener.focus()
+      if (!held) return
+      if (opener?.isConnected && !frame?.contains(opener)) opener.focus()
       else focusOpener()
     }
   }, [visible])
@@ -165,7 +167,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
         {/* Search and the filters stick under the header so they stay in reach down the list. In a
             window too short for them and two rows, they scroll away with the rest instead. */}
         <View style={[styles.filters, pinned ? [styles.pinned, { backgroundColor: p.parchment }] : null]}>
-          {pinned ? <PaperTexture /> : null}
+          {pinned ? <PaperTexture page /> : null}
           <View style={[styles.search, focusStyle(p, searchFocused && focusVisible, 'paper')]}>
             <Icon name="search" size={20} color={p.inkMuted} />
             <TextInput ref={searchRef} value={query} onChangeText={setQuery} accessibilityLabel={t('scripts.searchCharacters')}
@@ -221,10 +223,10 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   if (wide) {
     return (
       <Enter from="right" style={styles.grow}>
-        <View id="script-character-picker" style={[styles.panel, { backgroundColor: p.parchment, paddingBottom: insets.bottom }]}>
-          <PaperTexture />
+        <View id="script-character-picker" role="region" aria-label={t('scripts.addCharacters')} style={[styles.panel, { backgroundColor: p.parchment, paddingBottom: insets.bottom }]}>
+          <PaperTexture page />
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={[type.display.title, styles.grow, { color: p.ink }]}>{t('scripts.addCharacters')}</Text>
+            <Text accessibilityRole="header" style={[type.display.title, styles.grow, { color: p.wine }]}>{t('scripts.addCharacters')}</Text>
             <Button label={t('common.done')} onPress={onClose} surface="paper" variant="text" />
           </View>
           {list}
@@ -239,11 +241,11 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   const lacking = short.length === 0 ? t('scripts.allFull') : t('scripts.stillShort', {
     teams: unitList.format(short.map(({ team: value, missing }) => t('scripts.shortTeam', { team: teams[value], n: missing }))),
   })
-  // The line is the bar's point, so it wraps rather than cut off, under the title and Done both:
-  // a narrow phone in a long language needs the bar's whole width for it. The drawer measures the
-  // bar, so the stops and the sheet's inset follow its height.
+  // At half the sheet above gives the counts. Keep the bar's accessible description and use
+  // the space for another character. Closed or full, the line wraps under Done too.
+  const half = stop === 'half'
   const head = (
-    <View style={styles.bar}>
+    <View style={[styles.bar, half && { paddingBottom: 0 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
         onPress={() => onStop(tapStop(stop, heights))}
         style={state => [styles.open, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
@@ -251,10 +253,10 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
           <View style={[styles.plus, { backgroundColor: p.wine }]}><Icon name="add" color={p.parchment} size={20} /></View>
           <Text style={[type.display.title, styles.grow, { color: p.wine }]}>{t('scripts.addCharacters')}</Text>
         </View>
-        <Text id={lackId} style={[type.text.small, styles.lack, { color: p.inkMuted }]}>{lacking}</Text>
+        <Text id={lackId} style={[type.text.small, styles.lack, { color: p.inkMuted }, half && { display: 'none' }]}>{lacking}</Text>
       </Pressable>
       {visible ? (
-        <View style={styles.done} onLayout={event => setDoneWidth(event.nativeEvent.layout.width)}>
+        <View style={[styles.done, half && { top: 0 }]} onLayout={event => setDoneWidth(event.nativeEvent.layout.width)}>
           <Button label={t('common.done')} onPress={onClose} surface="paper" variant="text" />
         </View>
       ) : null}
@@ -311,7 +313,7 @@ const PickerRow = memo(function PickerRow({ character, selected, label, onToggle
   const focusVisible = useFocusVisible()
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selected} onPress={() => onToggle(character.id)} style={state => [styles.row, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { backgroundColor: selected ? p.paperPressed : 'transparent', opacity: state.pressed ? 0.7 : 1 }]}>
-      <CharacterIcon id={character.id} team={character.team} size={56} lazy />
+      <CharacterIcon id={character.id} team={character.team} size={48} lazy />
       <View style={styles.grow}>
         <Text style={[type.text.strong, { color: p.teamOnPaper[character.team] }]}>{character.name}</Text>
         <Text style={[type.text.small, { color: p.ink }]}><AbilityText text={character.ability} /></Text>
@@ -328,7 +330,7 @@ const styles = StyleSheet.create({
   panel: { flex: 1, minHeight: 0, minWidth: 0 },
   grow: { flex: 1, minWidth: 0, minHeight: 0 },
   bar: { paddingHorizontal: space.sm, paddingBottom: space.xs },
-  open: { flex: 1, minWidth: 0, minHeight: touch, paddingHorizontal: space.xs, paddingVertical: space.xs, borderRadius: radius.control },
+  open: { flex: 1, minWidth: 0, minHeight: touch, justifyContent: 'center', paddingHorizontal: space.xs, paddingVertical: space.xs, borderRadius: radius.control },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: barDisc },
   plus: { width: barDisc, height: barDisc, borderRadius: barDisc / 2, alignItems: 'center', justifyContent: 'center' },
   // Under the title, past the plus, across the full width under Done.
@@ -336,18 +338,18 @@ const styles = StyleSheet.create({
   // Done's touch target ends with the title row, reaching up into the grabber's margin instead, so
   // a tap on the line under it never closes the drawer.
   done: { position: 'absolute', top: space.xs + barDisc - touch, right: space.sm },
-  header: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm },
+  header: { minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, paddingLeft: space.lg },
   // The top padding keeps the search's focus ring inside the scroll area.
-  filters: { paddingHorizontal: space.xs, paddingTop: space.sm, gap: space.xs },
+  filters: { paddingHorizontal: space.sm, paddingTop: space.sm, gap: space.xs },
   // It spans the list's side padding too, so no row shows beside it. React Native's types lack
   // sticky, which only the web draws.
-  pinned: { position: 'sticky', top: 0, zIndex: 1, paddingBottom: space.xs, marginHorizontal: -space.sm, paddingHorizontal: space.sm + space.xs } as object,
+  pinned: { position: 'sticky', top: 0, zIndex: 1, paddingBottom: space.xs, marginHorizontal: -space.sm, paddingHorizontal: space.lg } as object,
   search: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingLeft: space.md, borderRadius: radius.control, backgroundColor: palette.paperInset, borderWidth: 1, borderColor: palette.fieldEdge },
   // The browser's own ring on a focused input has style auto, which ignores a zero width, so the
   // style is set too and only the field's ring shows.
   searchInput: { flex: 1, minWidth: 0, minHeight: touch, paddingVertical: 0, outlineStyle: 'solid', outlineWidth: 0 },
   roster: { paddingHorizontal: space.sm, paddingBottom: space.lg, gap: space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.control },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 72, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.control },
   empty: { alignItems: 'center', padding: space.lg, gap: space.sm },
   last: { paddingTop: space.md, paddingHorizontal: space.xs },
 })

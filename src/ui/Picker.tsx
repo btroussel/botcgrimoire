@@ -30,7 +30,7 @@ export const Picker = ({ visible, title, onClose, closeLabel, rows, onPick, sele
   const p = palette
   const focusVisible = useFocusVisible()
   return (
-    <Sheet visible={visible} title={title} onClose={onClose} closeLabel={closeLabel} width={640}>
+    <Sheet page visible={visible} title={title} onClose={onClose} closeLabel={closeLabel} width={640}>
       <View style={styles.list}>
         {rows.map((row) => {
           const on = selected.includes(row.id)
