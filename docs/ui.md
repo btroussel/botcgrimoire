@@ -191,6 +191,10 @@ phone.
 
 ## Settings
 
+The panorama shows the selected background in the current grimoire colour. A swipe, either arrow
+or a diamond changes the background. The four colours stay available with every background.
+Velvet stays still. Choosing it leaves the motion preference for the illustrated scenes intact.
+
 Group headings sit one level below the page title for screen readers, and links in About are
 underlined. Feedback is one row drawn like Language's, with copying the address and the bug form as
 links under it, so it stands no taller than the groups a Storyteller comes here for. Usage counts

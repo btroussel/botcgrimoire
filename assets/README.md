@@ -43,7 +43,8 @@ Our own:
 - [art/village](art/village): original SVG panoramas for Home and the page headers.
 - [../public/board](../public/board) holds the original board scenes. They need a fluid SVG viewport
   so the sky can widen without stretching the clock or trees. Metro requires fixed image dimensions,
-  so the browser loads these drawings directly. The offline cache includes all four.
+  so the browser loads these drawings directly. The offline cache includes the scenes, the hanging
+  lantern and the dial's rotating rays.
 - [art/paper](art/paper) contains the original SVG grain tiled over the paper and ink of the
   navigation pages, scripts and controls. The board keeps its AI-generated warm vellum texture.
 - [art/velvet](art/velvet): AI-generated burgundy, forest, midnight and plum fabric textures, each

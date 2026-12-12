@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
-    <radialGradient id="halo">
-      <stop stop-color="#ffbf77" stop-opacity=".95"/>
-      <stop offset=".35" stop-color="#ff8153" stop-opacity=".38"/>
-      <stop offset="1" stop-color="#ff794a" stop-opacity="0"/>
-    </radialGradient>
     <path id="star" d="M0-5Q.5-.55 3.8 0Q.5.55 0 5Q-.5.55-3.8 0Q-.5-.55 0-5Z"/>
     <pattern id="stars" width="397" height="311" patternUnits="userSpaceOnUse">
       <g fill="none" stroke="#ffd199" stroke-linecap="round">
@@ -25,35 +20,12 @@
       <stop offset=".75" stop-color="#39152d"/>
       <stop offset="1" stop-color="#200e21"/>
     </linearGradient>
-    <radialGradient id="light">
-      <stop stop-color="#ff9957" stop-opacity=".85"/>
-      <stop offset=".19" stop-color="#ff7141" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#f84531" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="amber" x2="0" y2="1">
-      <stop stop-color="#b73535"/>
-      <stop offset=".56" stop-color="#f48442"/>
-      <stop offset="1" stop-color="#ffd075"/>
-    </linearGradient>
     <linearGradient id="val" x2="0" y2="1">
       <stop stop-color="#7c2941" stop-opacity="0"/>
       <stop offset=".47" stop-color="#b9434c" stop-opacity=".52"/>
       <stop offset=".71" stop-color="#db6649" stop-opacity=".66"/>
       <stop offset="1" stop-color="#993848" stop-opacity=".3"/>
     </linearGradient>
-    <g id="lantern">
-      <circle r="77" fill="url(#light)" opacity=".67"/>
-      <circle r="31" fill="url(#halo)" opacity=".52"/>
-      <g fill="#200c1c">
-        <circle cy="-24" r="3" stroke="#1b0c1a" stroke-width="1.8" fill="none"/>
-        <path d="M-14-10Q-4-15-3-21H3Q4-15 14-10L10-8 7 11 9 13Q3 16 0 24Q-2 17-9 13L-7 11-10-8Z"/>
-        <path d="M-11-9H11M-8 12H8M-5-19H5" fill="none" stroke="#8f3130" stroke-width="1.45"/>
-        <path d="M-7.9-7.5H-5L-3.5 9H-5.7ZM-3.6-7.5H3.6L2 9H-2ZM5-7.5H7.9L5.7 9H3.5Z" fill="url(#amber)"/>
-        <path d="M0-2Q4 7 0 9Q-3 7 0-2Z" fill="#ffea9f"/>
-        <circle cy="17" r=".9" fill="#c75339"/>
-        <path d="M-2-18-6-12H-4ZM0-18-1.6-12H.5Z" fill="#652032"/>
-      </g>
-    </g>
     <g id="leaves">
       <path d="M0 0Q9-3 17 2Q12 6 0 0ZM-4-1Q-1-8 9-10Q6-4-4-1ZM-2 1Q3 1 7 11Q1 8-2 1ZM-8-3Q-12-9-6-15Q-4-8-8-3ZM-9-1Q-9 4-5 9Q-12 5-9-1Z"/>
     </g>
@@ -127,10 +99,6 @@
       <use href="#branch" transform="translate(47 39) rotate(-5) scale(1.1)"/>
     </g>
     <use href="#oak" fill="#1e0e1c"/>
-    <path d="M42 63V133" stroke="#1b0916" stroke-width="1.6"/>
-    <g transform="translate(42 153) scale(.87)">
-      <use href="#lantern"/>
-    </g>
   </svg>
   <svg width="100%" height="100%" viewBox="0 0 390 800" overflow="visible" preserveAspectRatio="xMaxYMin meet">
     <g transform="translate(390 0) scale(-1 1)">
@@ -138,10 +106,6 @@
         <use href="#oak" transform="translate(10 -10) scale(1.63 1.26)"/>
       </g>
       <use href="#oak" transform="scale(1.18 .94)" fill="#1d0c1b"/>
-      <path d="M68 58V105" stroke="#210c1c" stroke-width="1.2"/>
-      <g transform="translate(68 121) scale(.71)">
-        <use href="#lantern"/>
-      </g>
     </g>
   </svg>
   <svg width="100%" height="40%" y="60%" viewBox="0 -140 390 330" overflow="visible" preserveAspectRatio="xMidYMax meet">

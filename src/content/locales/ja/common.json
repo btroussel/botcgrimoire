@@ -18,6 +18,8 @@
   "velvet_midnight": "ミッドナイト",
   "velvet_plum": "プラム",
   "boardBackground": "盤面の背景",
+  "scenePrevious": "前の背景",
+  "sceneNext": "次の背景",
   "scene_roofs": "屋根並み",
   "scene_woodland": "森の入り口",
   "scene_dial": "月の文字盤",

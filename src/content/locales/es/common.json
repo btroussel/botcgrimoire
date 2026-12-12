@@ -18,6 +18,8 @@
   "velvet_midnight": "Medianoche",
   "velvet_plum": "Ciruela",
   "boardBackground": "Fondo del tablero",
+  "scenePrevious": "Fondo anterior",
+  "sceneNext": "Fondo siguiente",
   "scene_roofs": "Tejados",
   "scene_woodland": "Bosque",
   "scene_dial": "Reloj lunar",

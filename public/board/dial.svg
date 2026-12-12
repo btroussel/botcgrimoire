@@ -33,14 +33,6 @@
       <use href="#spire" transform="rotate(60)"/>
       <use href="#diamonds"/>
     </g>
-    <g id="rays">
-      <path d="M0-39 1.6-48 0-63-1.6-48ZM0 39 1.6 48 0 63-1.6 48Z"/>
-      <path fill="none" stroke="currentColor" stroke-width=".8" d="M0-37v-19M0 37v19" transform="rotate(7.5)"/>
-    </g>
-    <g id="sun">
-      <use href="#rays"/><use href="#rays" transform="rotate(15)"/><use href="#rays" transform="rotate(30)"/>
-      <use href="#rays" transform="rotate(45)"/><use href="#rays" transform="rotate(60)"/><use href="#rays" transform="rotate(75)"/>
-    </g>
     <g id="dial" fill="none" stroke="currentColor">
       <circle r="175" stroke-width=".7"/>
       <circle r="163" stroke-width="1.25"/>
@@ -55,7 +47,6 @@
       <g fill="currentColor" stroke="none">
         <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
         <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
-        <use href="#sun"/><use href="#sun" transform="rotate(90)"/>
         <use href="#crescent"/>
         <use href="#star" transform="translate(9 -10) scale(1.65)"/>
         <use href="#star" transform="translate(18 -2) scale(.71)"/>

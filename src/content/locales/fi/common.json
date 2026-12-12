@@ -18,6 +18,8 @@
   "velvet_midnight": "Keskiyö",
   "velvet_plum": "Luumu",
   "boardBackground": "Pelilaudan tausta",
+  "scenePrevious": "Edellinen tausta",
+  "sceneNext": "Seuraava tausta",
   "scene_roofs": "Katot",
   "scene_woodland": "Metsänreuna",
   "scene_dial": "Kuukello",
