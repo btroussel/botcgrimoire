@@ -248,10 +248,10 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
     )
   }
 
-  // The bar says what the script still lacks, team word then number, so no language needs a
+  // The bar suggests additions up to the usual counts, team word then number, so no language needs a
   // plural for it, joined the way the language joins a list.
   const short = shortfall(counts, target)
-  const lacking = short.length === 0 ? t('scripts.allFull') : t('scripts.stillShort', {
+  const suggestions = short.length === 0 ? t('scripts.allFull') : t('scripts.suggestions', {
     teams: unitList.format(short.map(({ team: value, missing }) => t('scripts.shortTeam', { team: teams[value], n: missing }))),
   })
   // Keep the search, filters and Done on one line. The closed bar has room for the
@@ -267,7 +267,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
           <Text style={[type.display.title, styles.grow, { color: p.wine }]}>{t('scripts.addCharacters')}</Text>
         </View>
       )}
-      <Text id={lackId} style={[type.text.small, styles.lack, visible && { display: 'none' }]}>{lacking}</Text>
+      <Text id={lackId} style={[type.text.small, styles.lack, visible && { display: 'none' }]}>{suggestions}</Text>
     </Pressable>
   )
   const controls = <>

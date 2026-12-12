@@ -27,7 +27,7 @@ import type { CharacterDraft } from './character'
 import { CharacterEditor } from './CharacterEditor'
 import { ScriptCharacterPicker } from './ScriptCharacterPicker'
 import type { Draft } from './compose'
-import { composeRoster, draftIds, draftNeedsBootlegger, draftProblem, fileOf, maxName, maxRules, orderIds, recordsOf, restoreIds, toggleId } from './compose'
+import { composeRoster, draftIds, draftNeedsBootlegger, fileOf, maxName, maxRules, orderIds, recordsOf, restoreIds, toggleId } from './compose'
 import type { Stop } from './drawerStops'
 import { stopHeights } from './drawerStops'
 import { draftOfCharacter, limits } from './character'
@@ -149,7 +149,6 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const conjunction = useMemo(() => new Intl.ListFormat(locale, { type: 'conjunction' }), [locale])
 
   const namedDraft = { ...draft, name: draft.name.trim() || defaultName }
-  const problem = draftProblem(namedDraft)
   const changed = namedDraft.name !== (initial.name.trim() || defaultName)
     || draft.author.trim() !== initial.author.trim()
     || draft.logo !== initial.logo
@@ -288,8 +287,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
                 onPress={save}
                 variant={unsaved ? 'primary' : 'secondary'}
                 surface="felt"
-                disabled={problem !== undefined || saving}
-                {...(problem ? { hintOnPress: t(`scripts.${problem}`), hintBelow: true } : {})}
+                disabled={saving}
               />
             </View>
           }

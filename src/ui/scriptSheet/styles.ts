@@ -7,16 +7,12 @@ export const rowIcon = 68
 export const readRowIcon = 48
 const rowMinHeight = 56
 export const smallArt = 24
-export const orderIcon = 36
+export const orderIcon = 26
 export const referenceIcon = readRowIcon
-const orderItemHeight = 36
-const countCell = 44
-const countLabel = 120
 
 export const styles = StyleSheet.create({
   paper: { flex: 1 },
   grow: { flex: 1 },
-  // Above the scrolling paper, so the reason a blocked Save gives can open under the toolbar.
   masthead: { backgroundColor: palette.masthead, zIndex: 1 },
   toolbar: { flexDirection: 'row', alignItems: 'center', minHeight: touch, padding: space.sm, gap: space.xs,
     width: '100%', maxWidth: layout.contentMax, alignSelf: 'center' },
@@ -72,14 +68,11 @@ export const styles = StyleSheet.create({
   footnote: { paddingHorizontal: space.lg, paddingTop: space.sm },
   section: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.md },
   heading: { textTransform: 'uppercase', letterSpacing: 1 },
-  table: { flexDirection: 'row', alignSelf: 'center', maxWidth: '100%', borderWidth: 1, borderRadius: radius.control, overflow: 'hidden' },
-  tableLabels: { width: countLabel, flexShrink: 0 },
-  tableRow: { flexDirection: 'row' },
-  cell: { width: countCell, height: 36, flexShrink: 0, borderBottomWidth: 1, borderRightWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  labelCell: { width: countLabel, alignItems: 'flex-start', paddingHorizontal: space.sm },
-  nights: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xl },
-  order: { maxWidth: '100%', gap: space.md },
+  counts: { paddingTop: space.xl, paddingHorizontal: space.sm },
+  nights: { flexDirection: 'row', paddingTop: space.lg, paddingHorizontal: space.md, gap: space.md },
+  order: { flex: 1, minWidth: 0, gap: space.sm },
+  orderHeading: { paddingBottom: space.xs, borderBottomWidth: hairline, borderColor: palette.fieldEdge, color: palette.wine, fontSize: 21 },
   orderName: { flexShrink: 1, minWidth: 0 },
   orderFlow: { gap: space.xs },
-  orderItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: orderItemHeight },
+  orderItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: orderIcon },
 })

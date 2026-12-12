@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { open, reload } from './app.mjs'
 import { stringsIn } from './locales.mjs'
 
 test.use({ serviceWorkers: 'block', viewport: { width: 412, height: 915 }, hasTouch: true })
@@ -79,7 +79,7 @@ test('the phone catalogue rests at the foot and reaches every stop by tap and by
   const bar = page.getByRole('button', { name: 'Add characters', exact: true })
   const search = page.getByRole('textbox', { name: 'Search characters', exact: true })
   await expect(bar).toHaveAttribute('aria-expanded', 'false')
-  await expect(bar).toHaveAccessibleDescription('Still needed: Demons 3')
+  await expect(bar).toHaveAccessibleDescription('Suggestions · Demons 3')
   const closed = await settled(page)
 
   // Half leaves the sheet above it readable, and a character added there shows on the sheet.
@@ -87,7 +87,7 @@ test('the phone catalogue rests at the foot and reaches every stop by tap and by
   await expect(bar).toHaveAttribute('aria-expanded', 'true')
   const half = await settled(page)
   expect(half.height).toBeGreaterThan(closed.height * 3)
-  await expect(bar).toHaveAccessibleDescription('Still needed: Demons 3')
+  await expect(bar).toHaveAccessibleDescription('Suggestions · Demons 3')
   await expect(await listAtTop(page)).toHaveAccessibleName('Add Steward')
   await page.getByRole('checkbox', { name: 'Add Clockmaker', exact: true }).click()
   await expect.poll(() => page.locator('#script-sheet-row-clockmaker').evaluate(row => row.getBoundingClientRect().bottom)).toBeLessThanOrEqual(half.top)
@@ -244,6 +244,29 @@ test('a keyboard removal keeps focus in the list, and Undo waits while it has fo
   await page.keyboard.press('Enter')
   await expect(page.locator('#script-sheet-undo')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Remove Chef', exact: true })).toBeFocused()
+})
+
+test('a script can be saved empty, given one character and saved empty again', async ({ page }) => {
+  const button = name => page.getByRole('button', { name, exact: true })
+  const saveAndReopen = async () => {
+    await button('Save script').click()
+    await expect(page.getByRole('heading', { name: 'My script', exact: true })).toBeVisible()
+    await reload(page)
+    await button('Open My script').click()
+    await button('Edit').click()
+  }
+
+  await open(page, '/scripts')
+  await button('Compose a script').click()
+  await saveAndReopen()
+  await button('Add characters').click()
+  await page.getByRole('textbox', { name: 'Search characters', exact: true }).fill('Chef')
+  await page.getByRole('checkbox', { name: 'Add Chef', exact: true }).click()
+  await button('Done').click()
+  await saveAndReopen()
+  await button('Remove Chef').click()
+  await saveAndReopen()
+  await expect(page.locator('#script-sheet-row-chef')).toHaveCount(0)
 })
 
 test('Save is ink while there is something to save, and an outline once the script is saved as it stands', async ({ page }) => {

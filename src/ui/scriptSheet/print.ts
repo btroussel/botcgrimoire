@@ -38,10 +38,37 @@ const footHeight = 7 // mm
 const pageHeight = 281 // mm: A4 less the top and bottom margins
 
 export const printCss = `
-.script-jinx-markers, .script-reference-title, .script-count-table, .script-print-only, #script-sheet-page-foot { display: none; }
+.script-jinx-markers, .script-reference-title, .script-print-only, #script-sheet-page-foot { display: none; }
 /* The sticky team bands use the whole sheet's wash, even in the narrower text column. */
 @media screen {
   #script-sheet { container-type: inline-size; --paper-width: 100cqw; }
+  .script-count-table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    font: clamp(13px, 3.7cqw, 16px)/1.2 ${font.body.regular};
+    font-variant-numeric: tabular-nums;
+    color: ${palette.ink};
+  }
+  .script-count-table :is(th, td) {
+    padding: 8px 0;
+    text-align: center;
+    border-bottom: 1px solid ${palette.parchmentShade};
+  }
+  .script-count-table th { font-family: ${font.body.bold}; font-weight: normal; }
+  .script-count-table th:first-child {
+    width: 7.5em;
+    padding-inline: 4px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .script-count-table thead th {
+    background: ${palette.paperInset};
+    color: ${palette.wine};
+    border-block: 1px solid ${palette.fieldEdge};
+    font-size: clamp(12px, 3.6cqw, 16px);
+  }
+  .script-count-table tr > :not(:first-child) { border-left: 1px solid ${palette.paperInset}; }
 }
 @media print {
   /* Leave printable margins without room for the browser's automatic header and footer. */
@@ -116,7 +143,7 @@ export const printCss = `
   #script-sheet-nights > div > div { gap: 1.2mm !important; }
   #script-sheet-nights > div > div > div { min-height: 9mm !important; gap: 1.5mm !important; }
   #script-sheet-nights [dir="auto"] { font-family: ${font.body.bold} !important; font-size: 8pt !important; line-height: 1.15 !important; }
-  #script-sheet #script-sheet-nights > div > [dir="auto"]:first-child { font-family: ${font.display.semibold} !important; font-size: 12pt !important; line-height: 1.15 !important; letter-spacing: 0.06em; text-transform: uppercase; color: ${gold} !important; }
+  #script-sheet #script-sheet-nights > div > [dir="auto"]:first-child { border: none; padding: 0; font-family: ${font.display.semibold} !important; font-size: 12pt !important; line-height: 1.15 !important; letter-spacing: 0.06em; text-transform: uppercase; color: ${gold} !important; }
   #script-sheet-nights > div > div > div > div:first-child,
   #script-sheet-nights > div > div > div > div:first-child *,
   #script-sheet-nights img { width: 8.5mm !important; height: 8.5mm !important; }
@@ -137,7 +164,6 @@ export const printCss = `
   #script-sheet .script-reference-band { display: flex; align-items: center; gap: 3mm; font-family: ${font.display.medium}; font-size: 10pt; letter-spacing: 0.1em; text-transform: uppercase; }
   #script-sheet .script-reference-band::before, #script-sheet .script-reference-band::after { content: ''; flex: 1; border-top: 0.2mm solid #9b8872; }
   #script-sheet-counts { grid-column: 2; grid-row: 2; padding: 5mm 0 0 !important; }
-  #script-sheet-counts-screen { display: none !important; }
   /* The official sheet's table: a double gold frame, no inner rules, a row per team in its colour. */
   #script-sheet .script-count-table {
     display: table !important;

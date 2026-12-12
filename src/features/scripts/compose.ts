@@ -116,15 +116,6 @@ export const shortfall = (counts: Readonly<Partial<Record<Team, number>>>, targe
     return missing > 0 ? [{ team, missing }] : []
   })
 
-// The official schema asks for five items at least; five characters is the smallest script that
-// seats a table, and the _meta item comes on top.
-export const minCharacters = 5
-
-export type DraftProblem = 'nameNeeded' | 'tooFew'
-
-export const draftProblem = (draft: Draft): DraftProblem | undefined =>
-  draft.name.trim() === '' ? 'nameNeeded' : draft.ids.length < minCharacters ? 'tooFew' : undefined
-
 const bootlegger = asCharacterId('bootlegger')
 
 const rulesOf = (draft: Draft): readonly string[] => (draft.rules ?? []).map((rule) => rule.trim()).filter((rule) => rule !== '')

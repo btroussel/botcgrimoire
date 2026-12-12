@@ -3,7 +3,7 @@ import { asCharacterId, character, parseScript } from '../../content'
 import type { SavedScript, SavedScriptId } from '../../store'
 import { serializeScript } from '../../store'
 import { everyCharacter, fullTarget, listed, unknownIds } from '../../store/scriptSheet'
-import { composeRoster, copyOf, draftIds, draftNeedsBootlegger, draftOf, draftProblem, editionDraft, emptyDraft, fileName, fileOf, importLink, importText, matchesSearch, maxName, minCharacters, orderIds, recordsOf, restoreIds, searchCharacters, searchPick, shortfall, toggleId } from './compose'
+import { composeRoster, copyOf, draftIds, draftNeedsBootlegger, draftOf, editionDraft, emptyDraft, fileName, fileOf, importLink, importText, matchesSearch, maxName, orderIds, recordsOf, restoreIds, searchCharacters, searchPick, shortfall, toggleId } from './compose'
 
 const id = asCharacterId
 const teensyIds = ['imp', 'poisoner', 'washerwoman', 'librarian', 'chef', 'butler', 'drunk', 'spy', 'empath', 'fortuneteller', 'undertaker'].map(id)
@@ -36,8 +36,8 @@ describe('the file a draft saves as', () => {
     expect(file.items).toHaveLength(2)
   })
 
-  test('round-trips through the content parser and the store serializer', () => {
-    const file = fileOf({ name: 'Teensy', author: 'Ann', ids: teensyIds })
+  test.each([0, 1, 4, teensyIds.length])('round-trips through the parser and serializer with %i characters', (count) => {
+    const file = fileOf({ name: 'Teensy', author: 'Ann', ids: teensyIds.slice(0, count) })
     const parsed = parseScript(JSON.parse(serializeScript(file)))
     expect(parsed).toEqual(file)
   })
@@ -77,7 +77,6 @@ describe('a copy to edit', () => {
     const copy = copyOf(editionDraft('tb' as ScriptId, 'Trouble Brewing', 'en'), named)
     expect(copy.name).toBe('Trouble Brewing (copy)')
     expect(copy.id).toBeUndefined()
-    expect(draftProblem(copy)).toBeUndefined()
     expect(copy.ids).toEqual(listed('tb' as ScriptId, 'en').map((c) => c.id))
     expect(copy.ids).toContain('washerwoman')
     expect(copy.ids.some((x) => character(x).team === 'traveller')).toBe(true)
@@ -174,14 +173,6 @@ describe('homebrew characters in a draft', () => {
     expect(draftOf({ id: 's1' as SavedScriptId, script, updatedAt: 1 }).logo).toBe(logo)
     const { logo: _logo, ...removed } = draft
     expect(fileOf(removed).items[0]).toEqual({ id: '_meta', name: 'Home' })
-  })
-})
-
-describe('draftProblem', () => {
-  test('a name first, then five characters', () => {
-    expect(draftProblem(emptyDraft)).toBe('nameNeeded')
-    expect(draftProblem({ name: 'X', author: '', ids: teensyIds.slice(0, minCharacters - 1) })).toBe('tooFew')
-    expect(draftProblem({ name: 'X', author: '', ids: teensyIds.slice(0, minCharacters) })).toBeUndefined()
   })
 })
 

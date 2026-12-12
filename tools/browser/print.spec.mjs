@@ -12,6 +12,31 @@ test.use({ serviceWorkers: 'block' })
 const drawn = (locator) => locator.evaluate((img) =>
   img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0 && getComputedStyle(img).opacity === '1')
 
+test('the whole count table fits above both night orders on a narrow phone and still prints', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page, '/scripts')
+  await page.getByRole('button', { name: 'Open Trouble Brewing', exact: true }).click()
+  const table = page.getByRole('table', { name: 'Counts', exact: true })
+  await expect(table.getByRole('columnheader')).toHaveText(['Counts', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'])
+  await expect(table.getByRole('rowheader')).toHaveText(['Townsfolk', 'Outsiders', 'Minions', 'Demon'])
+  await expect(table.getByRole('button')).toHaveCount(0)
+  const town = table.getByRole('rowheader', { name: 'Townsfolk', exact: true })
+  expect(await town.evaluate(th => {
+    const range = document.createRange()
+    range.selectNodeContents(th)
+    return range.getClientRects().length
+  })).toBe(1)
+  await table.scrollIntoViewIfNeeded()
+  await expect(table).toBeInViewport({ ratio: 1 })
+  const nights = page.locator('#script-sheet-nights')
+  const first = await nights.getByRole('heading', { name: 'First night', exact: true }).boundingBox()
+  const other = await nights.getByRole('heading', { name: 'Other nights', exact: true }).boundingBox()
+  expect(first.y).toBe(other.y)
+  expect(first.x + first.width).toBeLessThanOrEqual(other.x)
+  await page.emulateMedia({ media: 'print' })
+  await expect(table).toBeVisible()
+})
+
 test('the printed sheet keeps the script logo and the night markers', async ({ page }) => {
   await open(page, '/scripts')
   await page.getByRole('button', { name: 'Open Trouble Brewing', exact: true }).click()

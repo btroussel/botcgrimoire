@@ -24,6 +24,8 @@ the [setup shuffle](app.md#setup) works from ids, never ability text.
 A script is a bundled edition id or an embedded custom script in the official schema, kept in
 `assets/schema` as the reference the import follows. [Store](store.md) owns saving it.
 
+- A script can be saved with just its name and no characters. The official schema asks for at
+  least five items including `_meta`, so a tool that checks the schema may refuse a short export.
 - Official characters reduce to their ids. Other character objects are
   [homebrew characters](#homebrew-characters).
 - An id the bundled data doesn't know is kept, since it's usually a newer character. The sheet names

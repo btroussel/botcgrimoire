@@ -515,10 +515,13 @@ rules sit under the Bootlegger, whose ability says the script has them, and are 
 compose; the board's reference lists them the same way. The Fabled and Loric take one column, so the
 rules keep the sheet's width.
 
-On screen, team headers stick while their team scrolls past. The night orders become two lists
-below the characters, since paper's upside-down column is meant for turning the page. Play sits
-in the toolbar, away from Open grimoire at the foot of the bag it opens. A second tap in the
-same spot must never open a board nobody dealt.
+On screen, team headers stick while their team scrolls past. Below the characters, the
+distribution table shows every player count at once, even on a phone. The two night orders sit
+side by side below it. Only characters have icons in these lists. The four night markers keep
+their discs in print.
+
+Play sits in the toolbar, away from Open grimoire at the foot of the bag it opens. A second tap
+in the same spot must never open a board nobody dealt.
 
 Play pairs its triangle with a word. On a received script the labelled action is Save. The
 pencil edits a saved script and, on an edition, edits a copy, its only way to edit. A phone has
@@ -540,10 +543,10 @@ the line shows comes back with one Undo, the names joined as the language joins 
 reader hears the line. A row removed from the keyboard hands focus to the next row's cross, else
 the one before, else the team's add control, and Undo hands it to the row it brought back.
 
-Save sits beside the composer title. Its outline means there is no change to save yet or the
-draft is incomplete. A press on an incomplete draft explains what it needs. A valid change or
-a complete copy fills the button. The character editor keeps Save below its own scrolling form,
-so the last field can scroll clear of both the button and the keyboard.
+Save sits beside the composer title. A new script, a copy or a change fills the button, even
+with no characters. An outline means the script is already saved as it stands. The usual team
+counts are suggestions. The character editor keeps Save below its own scrolling form, so the
+last field can scroll clear of both the button and the keyboard.
 
 The token, name, type and ability come first. A reminder takes one tap to add. Each night and
 the jinx open separately. Folded, they name the preceding step or the other character. Leave
@@ -555,8 +558,8 @@ A blank script opens with the catalogue alongside, or at half height on a phone 
 both. Leave the name field and search unfocused so the keyboard stays down. A copy, an edit,
 a resumed draft or a window too short for half height starts with the catalogue closed.
 
-On a phone the catalogue rests at the foot of the sheet. Closed, the bar names each team
-and the number it still needs. Let the line wrap and measure the bar. That line remains the
+On a phone the catalogue rests at the foot of the sheet. Closed, the bar suggests how many
+characters to add per team. Let the line wrap and measure the bar. That line remains the
 toggle's accessible description when open. At half height the sheet above keeps its taps,
 with no scrim. Adding a character scrolls it into view on the sheet and marks it briefly.
 Half height is available where the window can fit the grip, search and two typical rows.

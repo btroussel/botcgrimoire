@@ -148,8 +148,7 @@ test('on a script of homebrew alone, an Outsider placed after a Minion wakes aft
   await page.getByRole('textbox', { name: 'Script name', exact: true }).fill('Evil First')
   await create('Owl', 'Outsider')
   await create('Hex', 'Minion')
-  // A script needs five characters; these never wake.
-  for (const name of ['Baker', 'Cooper', 'Draper']) await create(name, 'Townsfolk', false)
+  await create('Baker', 'Townsfolk', false)
 
   await page.getByRole('button', { name: 'Edit Owl', exact: true }).click()
   await page.getByRole('button', { name: 'First night', exact: true }).click()
