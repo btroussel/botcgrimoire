@@ -59,6 +59,8 @@
   "buyGrimoire": "実物のグリモワールの購入",
   "credits": "クレジット",
   "gameCredits": "ゲームのクレジット",
+  "sourceCode": "GitHub でソースコードを見る",
+  "codeLicense": "アプリのソースコードは MIT ライセンスのもとで公開されています。このライセンスはゲームの公式コンテンツには適用されません。",
   "fanProject": "BotC Grimoire は The Pandemonium Institute とは関係のないファンによるプロジェクトです。",
   "buyPhysicalGrimoire": "実物のグリモワールを購入する",
   "buyCoffee": "開発者にコーヒーをおごる",

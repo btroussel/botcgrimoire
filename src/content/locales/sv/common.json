@@ -63,6 +63,8 @@
   "buyGrimoire": "Köp gärna en egen fysisk grimoar",
   "credits": "Upphovspersoner",
   "gameCredits": "Spelets skapare",
+  "sourceCode": "Källkod på GitHub",
+  "codeLicense": "Appens öppna källkod är tillgänglig under MIT-licensen. Licensen gäller inte spelets officiella innehåll.",
   "fanProject": "BotC Grimoire är ett fanprojekt utan koppling till The Pandemonium Institute.",
   "buyPhysicalGrimoire": "Köp en fysisk grimoar",
   "buyCoffee": "Bjud utvecklaren på en kaffe",

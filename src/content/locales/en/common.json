@@ -63,6 +63,8 @@
   "buyGrimoire": "buying your own physical Grimoire",
   "credits": "Credits",
   "gameCredits": "Game credits",
+  "sourceCode": "Source code on GitHub",
+  "codeLicense": "The app’s code is open source under the MIT license. This license excludes official game content.",
   "fanProject": "BotC Grimoire is a fan project with no affiliation to The Pandemonium Institute.",
   "buyPhysicalGrimoire": "Buy the physical Grimoire",
   "buyCoffee": "Buy the developer a coffee",

@@ -63,6 +63,8 @@
   "buyGrimoire": "comprar el vostre propi grimori físic",
   "credits": "Crèdits",
   "gameCredits": "Crèdits del joc",
+  "sourceCode": "Codi font a GitHub",
+  "codeLicense": "El codi font de l’aplicació es publica sota la llicència MIT. Aquesta llicència no cobreix el contingut oficial del joc.",
   "fanProject": "BotC Grimoire és un projecte de fans independent de The Pandemonium Institute.",
   "buyPhysicalGrimoire": "Comprar el grimori físic",
   "buyCoffee": "Convidar el desenvolupador a un cafè",

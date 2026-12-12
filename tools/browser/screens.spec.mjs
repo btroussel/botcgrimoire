@@ -49,13 +49,16 @@ test('a narrow phone fits a long Settings title and keeps Language in reach down
   await expect(page.getByRole('button', { name: 'Språk, Norsk bokmål', exact: true })).toBeInViewport()
 })
 
-test('About keeps both links side by side and the game credits in reach on a narrow phone', async ({ page }) => {
+test('About keeps the shop and coffee side by side with source and credits in reach on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 590 })
   await open(page, '/settings')
   const shop = page.getByRole('link', { name: 'Buy the physical Grimoire', exact: true })
   const coffee = page.getByRole('link', { name: 'Buy the developer a coffee', exact: true })
+  const source = page.getByRole('link', { name: 'Source code on GitHub', exact: true })
   await expect(shop).toHaveAttribute('href', 'https://bloodontheclocktower.com/pages/buy')
   await expect(coffee).toHaveAttribute('href', 'https://ko-fi.com/btroussel')
+  await expect(source).toHaveAttribute('href', 'https://github.com/btroussel/botcgrimoire')
+  await expect(source).toHaveAttribute('target', '_blank')
   await shop.scrollIntoViewIfNeeded()
   await expect(coffee).toBeInViewport()
   const left = await shop.boundingBox()
@@ -66,6 +69,7 @@ test('About keeps both links side by side and the game credits in reach on a nar
   await page.getByRole('button', { name: 'Credits', exact: true }).click()
   const credits = page.getByRole('dialog', { name: 'Game credits' })
   await expect(credits).toContainText('Steven Medway and The Pandemonium Institute')
+  await expect(credits).toContainText('MIT license')
   await page.keyboard.press('Escape')
   await expect(credits).toBeHidden()
   await expect(shop).toBeInViewport()

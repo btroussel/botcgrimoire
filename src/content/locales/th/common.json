@@ -59,6 +59,8 @@
   "buyGrimoire": "ซื้อคัมภีร์ตัวจริงไว้เป็นของตัวเอง",
   "credits": "เครดิต",
   "gameCredits": "เครดิตเกม",
+  "sourceCode": "ซอร์สโค้ดบน GitHub",
+  "codeLicense": "ซอร์สโค้ดของแอปเป็นโอเพนซอร์สภายใต้สัญญาอนุญาต MIT สัญญาอนุญาตนี้ไม่ครอบคลุมเนื้อหาอย่างเป็นทางการของเกม",
   "fanProject": "BotC Grimoire เป็นโปรเจกต์ของแฟนเกมที่ไม่มีส่วนเกี่ยวข้องกับ The Pandemonium Institute",
   "buyPhysicalGrimoire": "ซื้อคัมภีร์ตัวจริง",
   "buyCoffee": "เลี้ยงกาแฟผู้พัฒนา",

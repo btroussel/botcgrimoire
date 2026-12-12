@@ -63,6 +63,8 @@
   "buyGrimoire": "Osta oma fyysinen Loitsukirja",
   "credits": "Tekijät",
   "gameCredits": "Pelin tekijät",
+  "sourceCode": "Lähdekoodi GitHubissa",
+  "codeLicense": "Sovelluksen avoin lähdekoodi on julkaistu MIT-lisenssillä. Lisenssi ei koske pelin virallista sisältöä.",
   "fanProject": "BotC Grimoire on fanien tekemä projekti, jolla ei ole yhteyttä The Pandemonium Instituteen.",
   "buyPhysicalGrimoire": "Osta fyysinen Loitsukirja",
   "buyCoffee": "Tarjoa kehittäjälle kahvit",

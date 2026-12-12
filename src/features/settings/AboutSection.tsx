@@ -11,6 +11,7 @@ import { useReducedMotion } from '../../ui/motion'
 import { SectionTitle } from '../../ui/Section'
 import { shop, TextLink, tip } from '../../ui/TextLink'
 import { focusRing, font, palette, radius, space, touch, type } from '../../ui/theme'
+import { repository } from './feedback'
 import { Coffee, PhysicalGrimoire } from './SupportArt'
 
 const play = (container: Element) => {
@@ -67,11 +68,22 @@ export const AboutSection = ({ t, version }: { readonly t: Translate; readonly v
           <Image source={communityArt['ccc-parchment']} style={styles.badge} resizeMode="contain" accessible={false} />
         </View>
       </div>
-      {version ? <Text style={[type.text.small, styles.version]}>{t('common.version', { version })}</Text> : null}
+      <View style={styles.footer}>
+        <div className="settings-source">
+          <TextLink href={repository} external surface="paper">
+            {t('common.sourceCode')}
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+              <path d="M2 10 10 2M3 2h7v7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </TextLink>
+        </div>
+        {version ? <Text style={[type.text.small, styles.muted]}>{t('common.version', { version })}</Text> : null}
+      </View>
       <Drawer page visible={credits} title={t('common.gameCredits')} closeLabel={t('common.close')} onClose={() => setCredits(false)}>
         <View style={styles.group}>
           <Text style={[type.text.body, styles.ink]}>{t('common.ownership')}</Text>
           <Text style={[type.text.small, styles.muted]}>{t('common.unofficial')}</Text>
+          <Text style={[type.text.small, styles.muted]}>{t('common.codeLicense')}</Text>
         </View>
       </Drawer>
     </View>
@@ -84,9 +96,9 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   notice: { alignSelf: 'center', alignItems: 'center', gap: space.lg },
   badge: { width: 146, height: 55, maxWidth: '100%' },
+  footer: { alignItems: 'center', marginTop: -space.sm },
   ink: { color: palette.ink },
   muted: { color: palette.inkMuted },
-  version: { textAlign: 'center', color: palette.inkMuted },
 })
 
 const css = `
@@ -114,6 +126,10 @@ const css = `
 .settings-support > :last-child .grimoire-link { font: 15px/21px ${font.body.regular}; }
 .settings-support > :last-child svg { width: 86px; }
 .settings-support > :last-child span { max-width: 128px; }
-.settings-support a:hover, .settings-credits:hover { text-decoration-thickness: 2px; }
+.settings-source a {
+  display: flex; align-items: center; gap: ${space.xs}px; min-height: ${touch}px;
+  color: ${palette.wine}; font: 14px/18px ${font.body.regular};
+}
+.settings-support a:hover, .settings-credits:hover, .settings-source a:hover { text-decoration-thickness: 2px; }
 .settings-project { max-width: 390px; color: ${palette.inkMuted}; font: 14px/18px ${font.body.regular}; text-align: center; text-wrap: balance; }
 `
