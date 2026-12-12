@@ -39,7 +39,8 @@ test('one illustrated choice changes the whole grimoire and respects reduced mot
 test('a narrow phone fits a long Settings title and keeps Language in reach down the page', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 590 })
   await open(page, '/nb-no')
-  await open(page, '/settings')
+  // A second page load can interrupt the first visit's language save.
+  await page.getByRole('button', { name: 'Innstillinger', exact: true }).click()
   const title = page.getByRole('heading', { name: 'Innstillinger', exact: true })
   await expect(title).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
