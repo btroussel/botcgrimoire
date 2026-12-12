@@ -9,6 +9,10 @@
   // page and file of the app is served as before without it. A pattern ending in /* does not cover
   // the bare path, so /admin is listed beside /admin/*.
   "main": "worker/index.ts",
+  // The admin embeds the same village, paper and fonts as the app, without depending on Metro's file names.
+  "rules": [
+    { "type": "Data", "globs": ["**/*.woff2", "**/*.svg"], "fallthrough": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

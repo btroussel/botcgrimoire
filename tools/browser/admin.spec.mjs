@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module'
+
 import { expect, test } from '@playwright/test'
 
 import { open } from './app.mjs'
@@ -19,6 +21,53 @@ test('the admin stays shut with no Access set up, and the app around it works', 
 
   await open(page, '/')
   await expect(page.getByRole('heading', { name: 'BotC Grimoire', exact: true })).toBeVisible()
+})
+
+// A separate local Worker lets a browser exercise the actual document and its policy while
+// the shared test server above stays closed. Never read a developer's analytics account.
+test('the private page renders its own assets and filters the sample on a phone', async ({ page }) => {
+  const { createTestHarness } = createRequire(import.meta.url)('wrangler')
+  const host = createTestHarness({ workers: [{
+    configPath: './wrangler.jsonc', vars: { ADMIN_LOCAL: '1' }, secrets: { ANALYTICS_TOKEN: '' },
+  }] })
+  try {
+    const { url } = await host.listen()
+    const requests = []
+    page.on('request', request => requests.push(new URL(request.url()).pathname))
+    await page.setViewportSize({ width: 360, height: 760 })
+    await page.goto(new URL('/admin?days=90', url).href)
+    await expect(page.getByText('Sample data')).toBeVisible()
+    await expect(page.getByRole('status')).toContainText('Updated')
+    expect(await page.evaluate(async () => [...await document.fonts.ready].filter(face => face.status === 'loaded').length)).toBe(3)
+    const chart = page.getByRole('slider', { name: 'Daily activity' })
+    await chart.press('Home')
+    await expect(chart).toHaveValue('0')
+    await expect(chart).toHaveAttribute('aria-valuetext', /Devices .+Games started .+Real games/)
+    await page.getByRole('link', { name: 'Games' }).click()
+    await page.getByRole('button', { name: 'Real game filters' }).click()
+    await page.getByRole('combobox', { name: 'Play time' }).selectOption('60')
+    await expect(page).toHaveURL(/days=90&minutes=60#games$/)
+    await page.getByRole('button', { name: 'Reset filters' }).click()
+    await expect(page).toHaveURL(/days=90#games$/)
+    await page.getByRole('link', { name: 'Features' }).click()
+    await page.locator('#card-counters summary').click()
+    await page.getByRole('searchbox').fill('town.share')
+    await expect(page.locator('#card-counters tbody tr')).toHaveCount(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+    expect(requests).toEqual(['/admin', '/api/admin/stats'])
+
+    await page.getByRole('link', { name: 'Overview' }).click()
+    await page.route('**/api/admin/stats*', route => route.fulfill({ status: 503 }), { times: 1 })
+    await page.getByRole('button', { name: '7 days' }).click()
+    await expect(page.getByRole('alert')).toContainText('503')
+    await expect(page.getByRole('button', { name: '90 days' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page).toHaveURL(/days=90#overview$/)
+    await page.getByRole('button', { name: 'Refresh statistics' }).click()
+    await expect(page.getByRole('alert')).toBeHidden()
+    await expect(page.getByRole('status')).toContainText('Updated')
+  } finally {
+    await host.close()
+  }
 })
 
 test('usage counts are taken from the site\'s own pages alone', async ({ request, baseURL }) => {

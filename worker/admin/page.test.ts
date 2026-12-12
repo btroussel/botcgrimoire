@@ -11,17 +11,17 @@ describe('the admin page', () => {
   it('lets only its own style and script run, and fetches nothing elsewhere', () => {
     const policy = pageHeaders(nonce)['Content-Security-Policy']!
     expect(policy.split('; ')).toEqual([
-      "default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "connect-src 'self'", "img-src 'self' data:",
+      "default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "connect-src 'self'", "img-src data:", "font-src data:",
       "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
     ])
     expect(html.match(/<script\b/g)).toHaveLength(1)
     expect(html.match(/<style\b/g)).toHaveLength(1)
     expect(html).toContain(`<script nonce="${nonce}">`)
     expect(html).toContain(`<style nonce="${nonce}">`)
-    // No address of another site, and no attribute that loads or runs anything.
-    expect(html).not.toMatch(/https?:\/\//)
-    expect(html).not.toMatch(/\s(src|href|style|on[a-z]+)="(?!data:,)/)
-    expect(html).not.toMatch(/@import|url\(/)
+    // The SVG namespace isn't a request. Links stay on the page and the art and fonts are inline.
+    expect(html.replace("createElementNS('http://www.w3.org/2000/svg', tag)", '')).not.toMatch(/https?:\/\//)
+    expect(html).not.toMatch(/\s(src|style|on[a-z]+)="|href="(?!data:,"|#[a-z]+")/)
+    expect(html).not.toMatch(/@import|url\((?!"data:(image\/svg\+xml|font\/woff2);base64,)/)
   })
 
   it('writes data as text, never as markup', () => {
@@ -86,19 +86,22 @@ const makeDocument = () => {
   for (const [, days] of html.matchAll(/data-days="(\d+)"/g)) body.append(element('button', { className: 'pill', dataset: { days: days! } }))
   for (const [, games] of html.matchAll(/data-games="(\w+)"/g)) body.append(element('button', { className: 'pill', dataset: { games: games! } }))
   for (const [, id] of html.matchAll(/<select id="([^"]+)"/g)) body.append(element('select', { id: id! }))
-  for (const id of ['sample', 'failed', 'updated']) body.append(element('div', { id }))
+  for (const [, tag, id] of html.matchAll(/<(button|p|div|span) [^>]*?\bid="([^"]+)"/g)) body.append(element(tag!, { id: id! }))
   for (const [, classes, id] of html.matchAll(/<section class="([^"]+)" id="([^"]+)">/g)) {
     const section = element('section', { className: classes!, id: id! })
     if (classes!.includes('tile')) section.append(element('p', { className: 'v' }), element('p', { className: 'd' }))
     else section.append(element('div', { className: 'body' }))
     body.append(section)
   }
+  const createElement = (tag: string) => { made.push(tag); return new FakeElement(tag.toUpperCase()) }
   const document = {
     body,
+    addEventListener: body.addEventListener.bind(body),
     getElementById: (id: string) => body.querySelector(`#${id}`),
     querySelector: (selector: string) => body.querySelector(selector),
     querySelectorAll: (selector: string) => body.querySelectorAll(selector),
-    createElement: (tag: string) => { made.push(tag); return new FakeElement(tag.toUpperCase()) },
+    createElement,
+    createElementNS: (_: string, tag: string) => createElement(tag),
   }
   return { document, body, made }
 }
@@ -110,7 +113,7 @@ const run = async (stats: unknown, search = '?days=7') => {
   // The page's globals, handed in by name; the rest are this runtime's own.
   const globals = {
     document, Node: FakeNode,
-    location: { search, pathname: '/admin' },
+    location: { search, pathname: '/admin', hash: '' },
     history: { replaceState: (_: unknown, __: string, address: string) => { addresses.push(address) } },
     fetch: async (url: string) => { asked.push(url); return Response.json(stats) },
   }
@@ -139,6 +142,17 @@ describe('the page drawing the overview', () => {
     for (const section of body.querySelectorAll('section')) expect(section.textContent).not.toMatch(/Loading|Could not load/)
   })
 
+  it('scales percentages to the total and counts to the largest row', async () => {
+    const { body } = await run(sample({
+      places: { country: [{ key: 'FR', n: 6 }, { key: 'ES', n: 4 }], colour: [] },
+      languages: { rows: [{ key: 'es', devices: 6, games: 4 }, { key: 'es-419', devices: 4, games: 2 }] },
+    }))
+    const widths = (card: string) => body.querySelectorAll('#card-' + card + ' .bar').map(bar => bar.style.width)
+    expect(widths('countries')).toEqual(['60%', '40%'])
+    expect(widths('languages')).toEqual(['100%', '50%'])
+    expect(new Set(body.querySelectorAll('#card-languages .row').map(row => row.firstChild!.textContent)).size).toBe(2)
+  })
+
   it('writes what a device sent as text', async () => {
     const hostile = '<img src=x onerror="alert(1)">'
     const stats = sample()
@@ -150,7 +164,8 @@ describe('the page drawing the overview', () => {
     }))
     expect(text('card-errors')).toContain(hostile + ', iOS, phone, browser tab, Unknown: 1')
     expect(text('card-characters')).toContain('<b>imp</b>')
-    expect(new Set(made)).toEqual(new Set(['div', 'span', 'p', 'h3', 'table', 'tr', 'th', 'td', 'option', 'strong', 'details', 'summary']))
+    expect(new Set(made)).toEqual(new Set(['div', 'span', 'p', 'h3', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'option', 'strong',
+      'details', 'summary', 'input', 'label', 'svg', 'polyline']))
   })
 
   it('shows a failed query in its own card and an empty one as having no data', async () => {
@@ -161,6 +176,7 @@ describe('the page drawing the overview', () => {
     expect(text('card-characters')).toBe('No data yet')
     const real = await run(sample({ ends: { error: 'timeout' } }), '?days=28')
     expect(real.text('tile-real')).toBe('Could not load')
+    expect(real.body.querySelectorAll('#card-daily polyline')).toHaveLength(2)
     for (const id of ['card-scripts', 'card-players', 'card-length', 'card-winners']) expect(real.text(id)).toBe('Could not load: timeout')
   })
 })
@@ -187,7 +203,7 @@ describe('the real games of the page', () => {
     expect(text('card-winners')).toContain('5 real games with an ending.')
     expect(text('card-signs')).toMatch(/Seats with a typed nameNone0Some2Most0All5/)
     expect(text('card-signs')).toContain('1 of these 7 real games shared a town that another screen joined.')
-    expect(text('card-daily')).toContain('Real games, by the last day they were played, highest 7')
+    expect(body.querySelector('#card-daily input')!.attributes.get('aria-valuetext')).toMatch(/^7 Dec, Devices \d+, Games started \d+, Real games 7$/)
     expect(body.querySelector('#min-named')!.textContent).toBe('Any namesSome namesMost namesAll names')
     expect(body.querySelector('#min-deaths')!.textContent).toBe('Any deaths1+ dead2+ dead4+ dead7+ dead')
     expect(body.querySelector('#min-seats')!.value).toBe('5')
@@ -218,6 +234,10 @@ describe('the real games of the page', () => {
     expect(text('card-length')).toContain('Every game finished or left, try-outs included.')
     expect(text('card-scripts')).toContain('Every game started, try-outs included.')
     expect(addresses.at(-1)).toBe('/admin?days=7&minutes=0&games=all')
+    body.querySelector('#reset')!.listeners.get('click')!()
+    expect(minutes.value).toBe('15')
+    expect(text('tile-real')).toBe('7of 15 finished or left')
+    expect(addresses.at(-1)).toBe('/admin?days=7&games=all')
     expect(asked).toEqual(['/api/admin/stats?days=7'])
   })
 

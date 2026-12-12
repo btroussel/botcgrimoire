@@ -104,14 +104,16 @@ winner, how many seats had a typed name, how many actions were recorded after se
 players were dead, each a range from the closed lists, with the number of games described that way
 and how many of them shared a town another screen joined.
 
-The page keeps the games that reach its thresholds, one for each fact, read by a range's lower
-bound and by the place of the named seats among none, some, most and all: 5 players, night 2 and
-15 minutes unless the menus under the title say otherwise, and anything for names, actions and
-deaths. Those are the Real games tile and the first chart of Games per day. The cards about
-games, script, players, length, winner and Signs of a real game, show the real games, or with All
-games every start and every described game. Signs of a real game draws the spread of names,
-actions and deaths, which is where to look before moving a threshold. The thresholds and that
-choice live in the page's own address, never in a query.
+Real game filters use the lower bound of each range and the order of the named seats from
+none through some and most to all. By default a real game has at least 5 players, reaches
+night 2 and lasts at least 15 minutes. Names, actions and deaths have no minimum. The Real games
+total and the line in Daily activity always use these filters, counting a game on its last day
+of play.
+
+With All games selected, the script and player charts count every start. Play time, nights
+and signs of play count every described game. Winners still require an ending. The spread
+of names, actions and deaths helps the maintainer choose the thresholds. The thresholds
+and the choice of games stay in the page's address and never reach the stats API.
 
 What this cannot see: a started game the device never came back to is in Games started and
 nowhere else, and the characters in play and the feature counts are of every game. A game
@@ -143,8 +145,10 @@ page. On each request it:
 
 The page sends a `Content-Security-Policy` that lets only its own inline style and script run, by a
 nonce made for each response, and connect only to its own origin, with `nosniff`, `no-referrer`,
-`noindex` and `no-store`. It writes every value as text, never as markup: an error's message and a
-character id come from devices, and anyone can send one. `public/robots.txt` disallows `/admin`.
+`noindex` and `no-store`. The Worker embeds the app's fonts, village and grain as data URLs so
+only the stats need a request and the page works independently of the static export. It writes
+every value as text, never as markup. An error's message and a character id come from devices,
+and anyone can send one. `public/robots.txt` disallows `/admin`.
 
 `workers_dev` and `preview_urls` are off in `wrangler.jsonc`, so the Worker answers on the custom
 domain alone, where Access stands.
@@ -159,7 +163,7 @@ jump from one country or build is the sign to look for.
 
 On `localhost` or `127.0.0.1`, with `ADMIN_LOCAL` set to `1`, the Worker skips the Access check,
 and with no analytics secrets `/api/admin/stats` answers made-up numbers flagged `sample: true`,
-drawn under a Sample data banner. This cannot open on the site: a request to the custom domain
+marked Sample data beside the title. This cannot open on the site: a request to the custom domain
 always has that domain as its hostname, and `ADMIN_LOCAL` is in no deployed configuration. Set it
 on the command line, or in a `.dev.vars` file, which git ignores:
 
