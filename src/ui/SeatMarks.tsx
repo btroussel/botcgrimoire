@@ -57,27 +57,22 @@ export const GhostVoteMark = memo(function GhostVoteMark({ size }: MarkProps) {
 
 type NominationRole = 'nominator' | 'nominee'
 
-// The same two marks flank the names in the vote, so the heading doubles as a key to the seats.
-export const NominationBadge = ({ diameter, role }: { readonly diameter: number; readonly role: NominationRole }) => {
-  const pointing = role === 'nominator'
-  return <View aria-hidden style={[styles.mark, { width: diameter, height: diameter, borderRadius: diameter / 2,
-    backgroundColor: pointing ? palette.accent : palette.text }]}>
-    <Icon name={pointing ? 'nominate' : 'nominee'} color={pointing ? palette.onAccent : palette.ink} size={Math.round(diameter * 0.72)} />
-  </View>
-}
-
 export const NominationMark = memo(function NominationMark({ size, role }: MarkProps & { readonly role: NominationRole }) {
-  const diameter = Math.round(Math.max(20, size * 0.28))
+  const pointing = role === 'nominator'
+  const diameter = Math.round(Math.max(20, size * 0.28) * (pointing ? 1 : 0.92))
   // The centre sits just outside the rim, 25 degrees below the horizontal: a long character name
   // runs nearly that far round, and the night leaves sit at three and nine o'clock.
   const r = size / 2
   const angle = 25 * Math.PI / 180
-  const x = r + (role === 'nominator' ? -1 : 1) * 1.1 * r * Math.cos(angle)
+  const x = r + (pointing ? -1 : 1) * 1.1 * r * Math.cos(angle)
   const y = r + 1.1 * r * Math.sin(angle)
   return (
     <Appear pointerEvents="none" style={{ position: 'absolute', left: x - diameter / 2, top: y - diameter / 2,
-      boxShadow: `0 0 0 1.5px ${palette.ink}, ${shadows.lifted}`, borderRadius: diameter / 2 }}>
-      <NominationBadge diameter={diameter} role={role} />
+      width: diameter, height: diameter, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={[styles.mark, !pointing && styles.pin]} />
+      {pointing
+        ? <Icon name="nominate" color={palette.onAccent} size={Math.round(diameter * 0.8)} strokeWidth={1.9} />
+        : <Icon name="player" color={palette.ink} size={Math.round(diameter * 0.72)} strokeWidth={2.5} />}
     </Appear>
   )
 })
@@ -118,7 +113,9 @@ export const AvailableRing = memo(function AvailableRing({ size }: MarkProps) {
 
 const styles = StyleSheet.create({
   ghost: { position: 'absolute' },
-  mark: { alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 1px #fff9, inset 0 -2px 2px #4e1b1440' },
+  mark: { position: 'absolute', inset: 0, borderRadius: '50%', backgroundColor: palette.accent,
+    boxShadow: `0 0 0 1.5px ${palette.ink}, ${shadows.lifted}, inset 0 1px 1px #fff9, inset 0 -2px 2px #4e1b1440` },
+  pin: { backgroundColor: palette.text, borderBottomLeftRadius: 2, transform: [{ rotate: '-45deg' }] },
   ring: { position: 'absolute' },
   ringLine: { borderWidth: ring.width },
   asked: { borderColor: palette.text, boxShadow: `0 0 0 1px ${palette.ink}, 0 0 10px ${palette.text}66` },

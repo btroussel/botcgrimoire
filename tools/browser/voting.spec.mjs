@@ -368,6 +368,7 @@ test('a long nominator leaves the nominee visible on a narrow phone', async ({ p
   await page.getByRole('button', { name: 'Nominate a player', exact: true }).tap()
   await seat(page, 2).tap()
   const controls = page.getByRole('region', { name: `${by} nominates Seat 3` })
+  await expect(controls.getByText('nominates', { exact: true })).toBeInViewport({ ratio: 1 })
   const nominee = controls.getByText('Seat 3', { exact: true })
   await expect(nominee).toBeInViewport({ ratio: 1 })
   expect(await nominee.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)

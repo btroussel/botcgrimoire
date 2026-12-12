@@ -3,11 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
 import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
-import { Icon, NominationArrow } from '../../ui/icons'
+import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { Enter } from '../../ui/Enter'
 import { InkTexture } from '../../ui/InkTexture'
-import { NominationBadge } from '../../ui/SeatMarks'
 import { motion, palette, radius, shadows, space, tabular, touch, type, voteDock } from '../../ui/theme'
 
 // What the dock offers under its heading. While the count runs, the two answers for the seat being
@@ -69,7 +68,7 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
       {between ? <View style={styles.endRoom} /> : null}
       <View style={[styles.heading, !wide && styles.stackedHeading]}>
         {exile ? <Text numberOfLines={wide ? 1 : 2} style={styles.who}>{title}</Text>
-          : <NominationNames by={by} of={of} width={width} />}
+          : <NominationNames by={by} of={of} template={t('day.nominationArrow')} wide={wide} />}
         {between ? null : tally}
       </View>
       {keys.kind === 'count' ? <View style={[between && styles.endRoom, styles.endCorner]}>
@@ -89,20 +88,20 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
   </Enter>
 }
 
-// Each name gets half the space, and can take what the other leaves. A single line of text
-// with an ellipsis at the end could lose the nominee entirely.
-const NominationNames = ({ by, of, width }: { readonly by: string; readonly of: string; readonly width: number }) => {
-  const wide = width >= voteDock.rowFrom
-  const roomy = width >= 340
-  const badge = roomy ? 24 : 22
-  const names = 'minmax(0, max-content) auto minmax(0, max-content)'
-  return <div style={{ display: 'grid', alignItems: 'center', minWidth: 0, maxWidth: '100%', gap: roomy ? space.sm : space.xs,
-    gridTemplateColumns: wide ? `auto ${names} auto` : names }}>
-    {wide ? <NominationBadge role="nominator" diameter={badge} /> : null}
-    <Text numberOfLines={wide ? 1 : 2} style={styles.who}>{by}</Text>
-    <NominationArrow color={palette.accent} width={roomy ? 32 : 24} />
-    <Text numberOfLines={wide ? 1 : 2} style={styles.who}>{of}</Text>
-    {wide ? <NominationBadge role="nominee" diameter={badge} /> : null}
+// Keep the verb where the language puts it. Only the names shorten, each able to take the
+// space the other leaves. Splitting the template also works when a player nominates themselves.
+const NominationNames = ({ by, of, template, wide }: {
+  readonly by: string; readonly of: string; readonly template: string; readonly wide: boolean
+}) => {
+  const parts = template.split(/(\{by\}|\{of\})/).filter(Boolean).map(part => ({
+    name: part === '{by}' || part === '{of}',
+    text: part === '{by}' ? by : part === '{of}' ? of : part.trim(),
+  }))
+  const columns = parts.map(part => part.name ? 'minmax(0, max-content)' : 'fit-content(40%)')
+  return <div style={{ display: 'grid', alignItems: 'center', minWidth: 0, maxWidth: '100%', gap: wide ? space.sm : space.xs,
+    gridTemplateColumns: columns.join(' ') }}>
+    {parts.map(({ name, text }, i) => <Text key={i} numberOfLines={name && wide ? 1 : 2}
+      style={name ? styles.who : styles.verb}>{text}</Text>)}
   </div>
 }
 
@@ -157,6 +156,7 @@ const styles = StyleSheet.create({
   heading: { flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: space.sm },
   stackedHeading: { flexDirection: 'column', rowGap: space.xxs },
   who: { ...type.text.strong, color: palette.text, textAlign: 'center', flexShrink: 1, minWidth: 0 },
+  verb: { ...type.text.detail, color: palette.accent, textAlign: 'center', lineHeight: endSize / 2 },
   // The tally is the number the table watches, so it is the largest thing in the dock, and
   // between the keys it stands where the eye already is. Its column is as wide as its words,
   // and the keys share what is left.

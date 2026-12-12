@@ -52,7 +52,7 @@
   "reminderOn": "{reminder} sur {name}",
   "reminderOff": "On retire {reminder} de {name}",
   "seatBelieves": "{name} se croit {character}",
-  "nominated": "{name} est nommé",
+  "nominated": "{name} est nominé",
   "offBlock": "{name} n’est plus sur le billot",
   "moves": "{name} change de place",
   "ghostVoteUsed": "{name} dépense son vote fantôme",

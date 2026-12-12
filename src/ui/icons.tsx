@@ -43,7 +43,6 @@ export type IconName =
   | 'hand'
   | 'noHand'
   | 'nominate'
-  | 'nominee'
   | 'players'
   | 'player'
   | 'sun'
@@ -62,8 +61,7 @@ export type IconName =
 const fingers = 'M8.4 4.2a1.65 1.65 0 0 1 2.9 1.1V9.5 3.4a1.65 1.65 0 0 1 3.3 0V9.5 4.5a1.65 1.65 0 0 1 3.3 0V10.5 7a1.65 1.65 0 0 1 3.3 0v6.5q0 1.5-.4 2.8'
 const palm = 'Q15.3 22 13.3 22C10 22 8 21 6.5 19L2.3 13.3C1 11.3 3.4 9.5 5.1 10.9L8 13.5'
 
-// Each glyph can combine an outline, a solid silhouette and a circular lens or disc.
-const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonly circle?: readonly [number, number, number]; readonly solid?: string }>> = {
+const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonly circle?: readonly [number, number, number] }>> = {
   back: { d: ['M15 5 8 12l7 7'] },
   // Ringed dots: a bare round cap is under two pixels wide and vanishes on a dim board.
   more: { d: ['M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0'] },
@@ -83,16 +81,10 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   vote: { circle: [12, 12, 9], d: ['M8 12l3 3 5-6'] },
   hand: { d: [`${fingers}Q20.2 19.6 16.8 21.3${palm}V5.3a1.65 1.65 0 0 1 .4-1.1Z`] },
   noHand: { d: [`${fingers}M16.8 21.3${palm}`, 'M2 2 22 22'] },
-  // Solid silhouettes stay distinct inside the small brass and cream seat marks.
-  nominate: {
-    d: ['M6.1 9.3 8 17.4'],
-    solid: 'M.6 9.5H4l2 8.8-3 1.5Q2.6 20 2.5 19.5L.3 10Q.2 9.5.6 9.5ZM2.2 14.3a1 1 0 1 0 2 0 1 1 0 1 0-2 0Z' +
-      'M8.2 9.2C10 8.2 11 5.7 14 5l6.5-1.5a1.5 1.5 0 0 1 .7 3L15 7.9q-.8.6.2 1l2.2-.5a1.3 1.3 0 0 1 .6 2.6l-2.2.5q-.8.6.2 1l1.3-.3a1.3 1.3 0 0 1 .6 2.6l-1.8.4q-.8.6.2 1l.6-.1c1.7-.4 2.2 2-.3 2.5Q14 19 10 17Z',
-  },
-  nominee: {
-    d: ['M2.5 7.5V3H7M17 3h4.5v4.5M2.5 16.5V21H7M17 21h4.5v-4.5'],
-    solid: 'M8.5 9a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0ZM6 18c.5-6.5 11.5-6.5 12 0Z',
-  },
+  nominate: { d: [
+    'M5.9 10.5C8.3 9.8 8.8 6.5 11.7 5.6l7.7-2.3a1.8 1.8 0 0 1 1 3.4l-7.6 2.4 3.3-1.1a1.8 1.8 0 0 1 1.1 3.5l-3 .9 1.8-.6a1.8 1.8 0 0 1 1.1 3.5l-2.7.8 1.2-.4c2.1-.6 3.1 2.6.4 3.5-3.4 1-5.3-.7-7.5-.1Z',
+    'M5.9 10.5 3 11.4q-.9.3-.6 1.3l2 6.6q.3 1 1.3.7l2.8-.9',
+  ] },
   players: { d: ['M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7', 'M2 21v-2a6 6 0 0 1 12 0v2', 'M16 4a3.5 3.5 0 0 1 0 7', 'M17 14a5 5 0 0 1 5 5v2'] },
   player: { circle: [12, 7, 3.5], d: ['M5 21v-2a7 7 0 0 1 14 0v2'] },
   setup: { d: ['M9 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M3 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M15 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0'] },
@@ -146,6 +138,7 @@ export interface IconProps {
   readonly name: IconName
   readonly color: string
   readonly size?: number
+  readonly strokeWidth?: number
 }
 
 const svgStyle = { display: 'block', position: 'relative', flexShrink: 0 } as const
@@ -160,15 +153,15 @@ export const NominationArrow = ({ color, width = 24 }: { readonly color: string;
   </svg>
 )
 
-export const Icon = memo(function Icon({ name, color, size = 24 }: IconProps) {
+export const Icon = memo(function Icon({ name, color, size = 24, strokeWidth = 1.55 }: IconProps) {
   const g = glyphs[name]
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={name === 'play' ? color : 'none'} aria-hidden style={svgStyle}>
-      {g.solid ? <path d={g.solid} fill={color} fillRule="evenodd" /> : null}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={name === 'play' ? color : 'none'} aria-hidden style={svgStyle}
+      stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {g.d.map((d) => (
-        <path key={d} d={d} stroke={color} strokeWidth={g.solid ? 2 : 1.55} strokeLinecap="round" strokeLinejoin="round" />
+        <path key={d} d={d} />
       ))}
-      {g.circle ? <circle cx={g.circle[0]} cy={g.circle[1]} r={g.circle[2]} stroke={color} strokeWidth={1.55} /> : null}
+      {g.circle ? <circle cx={g.circle[0]} cy={g.circle[1]} r={g.circle[2]} /> : null}
     </svg>
   )
 })

@@ -7,7 +7,7 @@
   },
   "noVoters": "Aucune main notée.",
   "voteNumber": "Vote {n}",
-  "nominationArrow": "{by} nomme {of}",
+  "nominationArrow": "{by} nomine {of}",
   "exileOf": "Exil : {of}",
   "manualNight": "Commencer la nuit suivante",
   "startNight": "Commencer la nuit {n}",

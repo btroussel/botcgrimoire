@@ -362,8 +362,8 @@ its own marks; that pick ends on a tap off the seats or Escape, since a phone ha
 
 During a vote the controls sit inside the ring, or dock at the foot when the gap is too small, so no
 voter is covered. An upright phone always docks them at the foot, so the keys are under the thumbs
-in every game whatever the table's size. They name the nomination as the day's list does, nominator
-then nominee. Each name shortens separately so one long name can never hide the other. The count's two
+in every game whatever the table's size. The heading says who nominates whom in the language of
+the board. Each name shortens separately so one long name can never hide the other. The count's two
 keys take the two sides, No hand in the dark fitting on the left and Hand up in cream on the right,
 each taller than any other key with its icon above its word, so a thumb finds them without a look
 at the screen. Between them stands the tally, the largest thing in the dock, over the count it is
@@ -389,9 +389,9 @@ The day's list is a ledger: one line of names per nomination and its count in a 
 right, where the eye compares the day's votes. The row that put a player on the block carries the
 skull's chip, so the list and the board say the same thing; no other row is singled out.
 
-By day a pointing hand on brass marks the nominator low on the left of the rim. A framed portrait on
-cream marks the nominee low on the right. The shapes differ so the marks read even without
-colour. They flank the names in the vote heading where there is room.
+By day a pointing hand on brass marks the nominator low on the left of the rim. A cream pin with
+a player's outline marks the nominee low on the right. The shapes differ so the marks read even
+without colour.
 They come from the day's recorded nominations, exiles aside, and go at nightfall. Like the
 vote's thresholds they are references only: a second nomination records as the first did.
 
