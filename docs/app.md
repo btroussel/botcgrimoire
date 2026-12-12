@@ -88,11 +88,11 @@ off the ring like Lil' Monsta. After the deal the Storyteller puts Is The Marion
 neighbor of the Demon and makes them evil, two ordinary board edits. Until then the off-ring token
 and the first night's Marionette row are the reminder.
 
-Open grimoire saves the game with every seat empty and the bag face down. Let players draw has
-each player tap a token that is then theirs, so nobody feels the Storyteller chose for them; the
-Storyteller deals the drawn tokens after the last player. A refill replaces only the face-down
-tokens, since a player who drew has seen theirs. Deal at random keeps what players drew and
-spreads the rest. Dealt Minions and Demons start evil, everyone else good.
+Open grimoire saves the game with every seat empty and the bag face down. With Let players draw,
+each player chooses their own token by tapping it or pulling it out of the bag. They can mix the
+remaining tokens first. The Storyteller deals the drawn tokens after the last player. A refill
+replaces only the face-down tokens, since a player who drew has seen theirs. Deal at random keeps
+what players drew and spreads the rest. Dealt Minions and Demons start evil, everyone else good.
 
 Discovery is for boards set by hand: each player in turn sees their token and its side, the shown
 character when one is saved. A seat sitting as the token its player believes in shows that

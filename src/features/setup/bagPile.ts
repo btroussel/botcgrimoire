@@ -8,15 +8,15 @@
 // (dragged, tossed or picked by keyboard), so nothing sinks out of sight or pops back up.
 
 // Overlap allowed between two resting discs, and between a dragged disc and the rest.
-const allow = 0.42
-const allowDrag = 0.3
+const allow = 0.32
+const allowDrag = 0.2
 const slide = 0.05
 const damp = 0.88
 const grip = 0.12
 // The bag's bottom is a bowl, but only while the heap slumps as the bag opens.
 const bowl = 0.0014
-// How far a disc's centre may sit from the middle: a little of it tucks under the lip.
-const tuck = 0.32
+// Leave the stitched lip visible even where the tokens lean against the side.
+const tuck = 0.51
 
 export interface Disc {
   readonly at: number // the token's place in the draw
@@ -48,9 +48,9 @@ export interface Pile {
   loose: boolean
 }
 
-// Large enough to tap, small enough that twenty make a heap rather than a carpet.
+// The last few tokens have more room. Leave the centre of each one clear to press.
 export const bagToken = (radius: number, count: number): number =>
-  Math.min(radius * 0.62, 2 * radius * Math.sqrt(1.25 / Math.max(1, count)))
+  radius * Math.min(1.04, 2 * Math.sqrt(1.08 / (count + 1)))
 
 const pair = (a: Disc, b: Disc) => Math.min(a.at, b.at) * 1000 + Math.max(a.at, b.at)
 const top = (pile: Pile) => pile.discs.reduce((m, d) => Math.max(m, d.z), 0)
@@ -63,10 +63,10 @@ export const wakePile = (pile: Pile) => { pile.asleep = false; pile.quiet = 0 }
 export const openPile = (places: readonly number[], radius: number, token: number, random: () => number): Pile => {
   const spread = Math.min(radius - token * 0.6, token * 0.45 * Math.sqrt(places.length))
   const pile: Pile = {
-    radius, token, contacts: new Set(), drag: undefined, finger: undefined, quiet: 0, asleep: false, slump: 400, loose: true,
+    radius, token, contacts: new Set(), drag: undefined, finger: undefined, quiet: 0, asleep: false, slump: 260, loose: true,
     discs: places.map((at, z) => {
-      const r = Math.sqrt(random()) * spread, a = random() * Math.PI * 2
-      return { at, x: r * Math.cos(a), y: r * Math.sin(a), vx: 0, vy: 0, turn: random() * 360, spin: 0, z, hop: 0, fx: 0, fy: 0, press: [] }
+      const r = places.length === 1 ? 0 : Math.sqrt(random()) * spread, a = random() * Math.PI * 2
+      return { at, x: r * Math.cos(a), y: r * Math.sin(a), vx: 0, vy: 0, turn: (random() - 0.5) * 140, spin: 0, z, hop: 0, fx: 0, fy: 0, press: [] }
     }),
   }
   for (let i = 0; i < 900 && (pile.slump > 0 || !pile.asleep); i++) stepPile(pile)
@@ -79,7 +79,11 @@ const bound = (pile: Pile, d: Disc) => {
   const limit = pile.radius - pile.token * tuck, r = Math.hypot(d.x, d.y)
   if (r <= limit) return
   const nx = d.x / r, ny = d.y / r
-  d.x = nx * limit; d.y = ny * limit
+  // A cancelled pull may start the frame over the cord. Slide back in while the token
+  // drops, without letting a toss from inside the bag clear the rim.
+  const beyond = d.hop > 1 ? Math.max(0, Math.hypot(d.x - d.vx, d.y - d.vy) - limit) : 0
+  const reach = Math.min(r, limit + beyond * 0.62)
+  d.x = nx * reach; d.y = ny * reach
   const out = d.vx * nx + d.vy * ny
   if (out > 0) { d.vx -= 1.4 * out * nx; d.vy -= 1.4 * out * ny }
 }
@@ -97,7 +101,7 @@ export const stepPile = (pile: Pile): number => {
     // A contact ends a little past touching, so two discs at the edge do not flicker in and out of it.
     if (d2 >= D * D * (was ? 1.08 : 1)) continue
     now.add(key)
-    const d = Math.sqrt(d2) || 0.01, nx = dx / d || 1, ny = dy / d
+    const d = Math.sqrt(d2), nx = d ? dx / d : 1, ny = d ? dy / d : 0
     const wa = a === pile.drag ? 0 : b === pile.drag ? 1 : 0.5, wb = a === pile.drag ? 1 : b === pile.drag ? 0 : 0.5
     if (!was) {
       if (a === pile.drag) above(pile, a, b); else if (b === pile.drag) above(pile, b, a)
@@ -162,10 +166,6 @@ export const stepPile = (pile: Pile): number => {
   return energy
 }
 
-// The disc a finger lands on: the highest one under it.
-export const hitPile = (pile: Pile, x: number, y: number): Disc | undefined =>
-  pile.discs.filter(d => Math.hypot(d.x - x, d.y - y) < pile.token * 0.48).sort((a, b) => b.z - a.z)[0]
-
 // Picked up: on top of everything, and seen to rise there.
 export const lift = (pile: Pile, d: Disc, hop = 0) => {
   d.z = top(pile) + 1
@@ -190,9 +190,25 @@ export const letGo = (pile: Pile) => {
 export const dragTo = (pile: Pile, x: number, y: number) => {
   const d = pile.drag
   if (!d) return
-  d.vx = (x - d.x) * 0.55; d.vy = (y - d.y) * 0.55
+  // A held token can cross the rim. Keep it in sight if the finger keeps going.
+  const reach = pile.radius * 1.12
+  const k = reach / Math.max(reach, Math.hypot(x, y))
+  d.vx = (x * k - d.x) * 0.72; d.vy = (y * k - d.y) * 0.72
   d.x += d.vx; d.y += d.vy
-  bound(pile, d)
+}
+
+// Stir around the centre with a different throw for each token. Only positions change.
+export const mixPile = (pile: Pile, random: () => number) => {
+  wakePile(pile)
+  const direction = random() < 0.5 ? -1 : 1
+  for (const d of pile.discs) {
+    const angle = Math.atan2(d.y, d.x) + direction * (1.3 + random() * 1.3)
+    const speed = pile.radius * (0.09 + 0.14 * random())
+    d.vx = Math.cos(angle) * speed
+    d.vy = Math.sin(angle) * speed
+    d.spin = direction * (random() * 18 + 5)
+    d.hop = 6 + Math.floor(random() * 12)
+  }
 }
 
 // The bag moved: every disc keeps some of its old speed, so relative to the bag it lurches the other way.

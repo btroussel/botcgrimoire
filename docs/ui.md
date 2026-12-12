@@ -217,10 +217,14 @@ a role readable. The board is unmounted during discovery, not just covered.
 
 The draw is the same turn with a bag of face-down tokens first. Nothing on the bag names a character
 or an alignment, and a token's place in the bag says nothing, since the bag is shuffled when it is
-filled. Twenty tokens stay big enough to tap. Shaking the phone shakes the bag, past a threshold
-that handing the phone over stays under; iPhone allows motion only after a tap, so the start button
-asks. Only the Storyteller reads the introduction, so each turn says under the name how to take a
-token, in the place the pass button takes once the token is turned.
+filled. Twenty tokens stay big enough to tap. A drag takes the token under the finger only on
+release past the rim. Sliding it back inside or cancelling leaves it face down. The hint says
+when to release and keeps its space so the rim stays still. Once the token turns, the pass
+button names the next player.
+
+Mix tokens works on any device. Shaking the phone also mixes the bag, past a threshold that
+handing the phone over stays under. The start button asks for motion access on iPhone. With
+reduced motion the tokens lie still for a tap and the app skips the permission request.
 
 ## The board
 
