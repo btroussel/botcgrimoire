@@ -20,9 +20,6 @@ export interface Lift {
   readonly turn: number
 }
 
-// A disc gives under the finger, like the board's tokens.
-const pressedScale = 0.96
-
 interface SpreadProps {
   readonly size: number
   readonly room: number // how far the open bag may spread round the token's square
@@ -47,7 +44,7 @@ const Honeycomb = ({ size, free, taken, t, onTake }: SpreadProps) => {
       if (!free[at]) return <View key={at} style={[styles.place, styles.socket, box]} />
       return <Pressable key={at} accessibilityRole="button" accessibilityLabel={t('setup.drawTake', { n: at + 1 })}
         onPress={() => onTake(at, { x: place.x, y: place.y, token, turn: place.turn })}
-        style={state => [styles.place, box, { transform: state.pressed ? [turn, { scale: pressedScale }] : [turn] },
+        style={state => [styles.place, box, { transform: [turn], opacity: state.pressed ? motion.pressedOpacity : 1 },
           focusStyle(palette, isFocused(state) && focusVisible)]}>
         <TokenBack size={token} />
       </Pressable>

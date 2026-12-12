@@ -1,7 +1,7 @@
 // Temporary editing and reading windows share a centered parchment surface. The feature owns
 // its contents and dismissal; the window owns its arrival, viewport bounds and scrolling.
 import type { ReactNode } from 'react'
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { IconButton } from './Button'
@@ -33,7 +33,7 @@ export const Sheet = ({ visible, title, onClose, closeLabel, children, width = 4
     width: Math.max(0, Math.min(width, windowWidth - insets.left - insets.right - margin * 2)),
     maxHeight: Math.max(0, windowHeight - insets.top - insets.bottom - margin * 2),
   }
-  const { mounted, opacity, scale } = usePresence(visible)
+  const { mounted, windowRef, surface, backdrop } = usePresence(visible)
 
   if (!mounted) return null
 
@@ -45,10 +45,10 @@ export const Sheet = ({ visible, title, onClose, closeLabel, children, width = 4
         paddingTop: insets.top + margin, paddingBottom: insets.bottom + margin,
         paddingLeft: insets.left + margin, paddingRight: insets.right + margin,
       }]}>
-        <Animated.View style={[styles.fill, { backgroundColor: scrim.sheet, opacity }]}>
+        <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.sheet }]}>
           <Pressable accessible={false} focusable={false} onPress={onClose} style={styles.fill} />
-        </Animated.View>
-        <Animated.View style={[styles.paper, windowBounds, { opacity, transform: [{ scale }] }]}>
+        </View>
+        <View ref={windowRef} {...surface} style={[styles.paper, windowBounds]}>
           <PaperTexture radius={radius.sheet} />
           <View style={headerSurface}>
             <View style={styles.header}>
@@ -68,7 +68,7 @@ export const Sheet = ({ visible, title, onClose, closeLabel, children, width = 4
             <View style={[styles.content, { paddingHorizontal: contentPaddingHorizontal, paddingVertical: space.lg }]}>{children}</View>
           </ScrollView>
           {footer ? <View style={styles.footer}><View style={styles.content}>{footer}</View></View> : null}
-        </Animated.View>
+        </View>
       </View>
     </Modal>
   )

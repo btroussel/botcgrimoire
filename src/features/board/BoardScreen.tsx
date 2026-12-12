@@ -60,7 +60,7 @@ import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 import { Tour } from '../../ui/Tour'
 import { useTour } from '../../ui/useTour'
-import { arrangeTour, boardTour, drawerTour } from '../../ui/tour'
+import { arrangeTour, boardTour, drawerTour } from '../../ui/tourSteps'
 
 export interface BoardHistoryProps {
   readonly visible: boolean

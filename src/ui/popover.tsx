@@ -76,6 +76,6 @@ export const togglePopover = (popup: HTMLDivElement | null, anchorElement: HTMLD
   }
   const offset = above ? 'translateY(4px)' : 'translateY(-4px)'
   popup.animate?.(reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: offset }, { opacity: 1, transform: 'none' }],
-    { duration: durationFor(motion.duration.mark, reduced, true), easing: motion.css.ease })
+    { duration: durationFor(motion.duration.release, reduced, true), easing: motion.css.ease })
   popup.querySelector<HTMLButtonElement>('[role="button"]:not([aria-disabled="true"])')?.focus()
 }

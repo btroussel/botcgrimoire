@@ -1,8 +1,6 @@
 // The small motion for a thing that has just been put on the board: a chip placed, a mark set,
-// the gap markers armed. It scales from 0.8 to 1 with its opacity over 160 ms on mount, and
-// under reduced motion only fades, in 120 ms. Wrap the piece; the style goes on the wrapper so
-// an absolutely positioned piece keeps its place. The run is WAAPI, started before the first
-// paint, so it costs React nothing per frame.
+// the gap markers armed. The wrapper keeps an absolutely positioned piece in place.
+// Start before the first paint so it costs React nothing per frame.
 import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
@@ -20,7 +18,7 @@ export interface AppearProps {
   readonly from?: number // the scale it grows from; 1 for a fade alone
 }
 
-export const Appear = ({ children, style, pointerEvents, delay = 0, from = 0.8 }: AppearProps) => {
+export const Appear = ({ children, style, pointerEvents, delay = 0, from = 0.88 }: AppearProps) => {
   const reduced = useReducedMotion()
   const piece = useRef<ViewInstance>(null)
   useLayoutEffect(() => {

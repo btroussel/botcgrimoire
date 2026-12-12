@@ -40,15 +40,17 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
     stop()
     const from = current.current
     if (reduced || Math.abs(target - from) < 1) { write(target); return }
+    // A small correction after a drag should settle sooner than a whole opening.
+    const duration = motion.duration.drawer * Math.min(1, 0.5 + Math.abs(target - from) / (2 * compact))
     const started = performance.now()
     const tick = (now: number) => {
-      const time = Math.min(1, (now - started) / motion.duration.drawer)
+      const time = Math.max(0, Math.min(1, (now - started) / duration))
       write(from + (target - from) * motion.ease(time))
       if (time < 1) frame.current = requestAnimationFrame(tick)
       else frame.current = undefined
     }
     frame.current = requestAnimationFrame(tick)
-  }, [reduced, stop, write])
+  }, [compact, reduced, stop, write])
   useLayoutEffect(() => {
     if (!drag.current?.moved) animate(open ? preferred.current === 'full' ? maximum : compact : 0)
   }, [open, maximum, compact, animate])
@@ -62,7 +64,6 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
   const handlers: HTMLAttributes<HTMLDivElement> = {
     onPointerDown: event => {
       if (event.button !== 0 || !event.isPrimary) return
-      stop()
       suppressClick.current = false
       drag.current = { x: event.clientX, y: event.clientY, width: current.current, moved: false }
     },
@@ -77,7 +78,15 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
       }
       if (!start.moved && Math.abs(delta) < 5) return
       event.preventDefault()
-      if (!start.moved) { start.moved = true; event.currentTarget.setPointerCapture(event.pointerId); setDragging(true); onOpen() }
+      // A tap on another tab or a vertical scroll must not freeze a slide halfway.
+      if (!start.moved) {
+        stop()
+        start.width = current.current
+        start.moved = true
+        event.currentTarget.setPointerCapture(event.pointerId)
+        setDragging(true)
+        onOpen()
+      }
       suppressClick.current = true
       pending.current = Math.max(0, Math.min(maximum, start.width + delta))
       if (frame.current === undefined) {

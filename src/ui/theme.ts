@@ -364,35 +364,42 @@ export const seatNameStyle = (token: number): TextStyle =>
 export const breakpoint = { tablet: 768 } as const
 
 // ---------------------------------------------------------------------------------------------
-// Motion. Three moments earn real motion (the reveal, the deal, the win); the rest is small.
-// Every duration becomes 0 under reduced motion except opacity fades, which become 120 ms; the
-// hook that applies that is in motion.ts.
+// Short feedback stays close to the tap. A piece crossing the table needs a gentler
+// start so the eye can follow its path. Only the two resizable drawers need a JS curve.
 export const motion = {
-  ease: Easing.bezier(0.2, 0.8, 0.2, 1),
-  easeIn: Easing.bezier(0.4, 0, 1, 1),
-  css: { ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)', easeIn: 'cubic-bezier(0.4, 0, 1, 1)' },
+  ease: Easing.bezier(0.2, 0.72, 0.24, 1),
+  css: {
+    ease: 'cubic-bezier(0.2, 0.72, 0.24, 1)',
+    easeIn: 'cubic-bezier(0.4, 0, 0.85, 0.55)',
+    travel: 'cubic-bezier(0.3, 0.12, 0.22, 1)',
+    exchange: 'cubic-bezier(0.42, 0.08, 0.32, 1)',
+  },
   duration: {
-    reveal: 420, // the token rises on the card
-    flipOut: 120, // the neutral back turns to its edge before the character mounts
-    flipIn: 180,
-    flipStagger: 90, // between one token of a ring turned up and the next
-    lift: 380, // a drawn token rises from the face-down bag to full size before it turns
-    revealWords: 200,
-    revealWordsDelay: 240,
-    deal: 380, // each token leaves the centre and lands on its seat
-    swap: 520, // two swapped characters cross the board to each other's seat
-    dealStagger: 45,
-    dealSpread: 400, // a large table shortens the stagger so its last token leaves this soon after the first
-    win: 900, // the dark glow behind the result opens; the words rise from 300 ms in over 500 ms
-    winWords: 500,
-    winWordsDelay: 300,
-    sheetIn: 260, // a page step or a full-screen sheet rises into place
-    drawer: 220, // the reference opens and closes on a tap
-    mark: 160, // a chip placed, a mark set, gap markers armed: scale 0.8 to 1 with opacity
-    added: 1200, // a row just added to the script sheet fades from the selection wash, long enough to find it
-    markStagger: 100, // a second mark that follows the first, the ghost vote after the token greys
-    tint: 220, // a token's art crossfades to its other side
-    fade: 120, // what every fade becomes under reduced motion
+    release: 110,
+    mark: 150,
+    markStagger: 70, // the ghost vote follows the greying of its token
+    tint: 200,
+    fade: 100, // reduced motion keeps short fades only
+    sheetIn: 200,
+    sheetOut: 110,
+    drawer: 210,
+    reveal: 340, // the token rises on the card
+    flipOut: 125, // the neutral back turns to its edge before the character mounts
+    flipIn: 175,
+    flipStagger: 70,
+    flipSpread: 600, // even a full table turns up in under a second
+    lift: 300, // from the bag to full size, before the turn
+    revealWords: 180,
+    revealWordsDelay: 140,
+    deal: 360,
+    dealStagger: 42,
+    dealSpread: 320, // the last token leaves the centre by then
+    move: 260, // a seat returning to the ring or moving one place
+    swap: 440,
+    win: 720,
+    winWords: 420,
+    winWordsDelay: 260, // the winner reaches the middle as the words start to rise
+    added: 1200, // keep a row just added to a script lit long enough to find it
   },
   pressedOpacity: 0.7, // a button press is opacity; a token presses by scale instead
   disabledOpacity: 0.4,

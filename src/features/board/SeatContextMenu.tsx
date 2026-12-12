@@ -97,7 +97,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   useLayoutEffect(() => {
     const element = menu.current
     element?.animate?.(reduced ? [{ opacity: 0 }, { opacity: 1 }]
-      : [{ opacity: 0, transform: 'scale(0.94)' }, { opacity: 1, transform: 'none' }],
+      : [{ opacity: 0, transform: 'scale(0.975)' }, { opacity: 1, transform: 'none' }],
     { duration: durationFor(motion.duration.mark, reduced, true), easing: motion.css.ease })
     // Keyboard focus moves into the menu and back to its seat when the menu closes from within.
     element?.querySelector<HTMLElement>('[role="button"]:not([aria-disabled="true"])')?.focus({ preventScroll: true })

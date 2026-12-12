@@ -8,7 +8,7 @@
 // new character waits at the end of the list and where a search found nothing, the moment it is
 // wanted.
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import type { ScrollViewInstance, TextInputInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -22,7 +22,7 @@ import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
-import { durationFor, useReducedMotion } from '../../ui/motion'
+import { Enter } from '../../ui/Enter'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import { useViewport } from '../../ui/Viewport'
@@ -54,20 +54,11 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   const p = palette
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
-  const reduced = useReducedMotion()
   const visible = stop !== 'closed'
   const onClose = () => onStop('closed')
   // The drawer's list is built on its first opening, not with the composer, and kept after.
   const [mounted, setMounted] = useState(visible)
   if (visible && !mounted) setMounted(true)
-  const [entry] = useState(() => new Animated.Value(0))
-  useEffect(() => {
-    if (!visible || !wide) return
-    entry.setValue(0)
-    const run = Animated.timing(entry, { toValue: 1, duration: durationFor(motion.duration.sheetIn, reduced, true), easing: motion.ease, useNativeDriver: false })
-    run.start()
-    return () => run.stop()
-  }, [visible, wide, reduced, entry])
   // Keep the edition choice when the picker closes or changes size.
   const [edition, setEdition] = useState('all')
   const [query, setQuery] = useState('')
@@ -228,9 +219,8 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   )
 
   if (wide) {
-    const slide = entry.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 0 : space.xl, 0] })
     return (
-      <Animated.View style={[styles.grow, { opacity: entry, transform: [{ translateX: slide }] }]}>
+      <Enter from="right" style={styles.grow}>
         <View id="script-character-picker" style={[styles.panel, { backgroundColor: p.parchment, paddingBottom: insets.bottom }]}>
           <PaperTexture />
           <View style={styles.header}>
@@ -239,7 +229,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
           </View>
           {list}
         </View>
-      </Animated.View>
+      </Enter>
     )
   }
 

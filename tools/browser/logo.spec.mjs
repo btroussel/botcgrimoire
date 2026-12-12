@@ -1,10 +1,12 @@
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
 
 import { open } from './app.mjs'
 
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } })
 
-const image = new URL('../../assets/art/editions/tb.webp', import.meta.url).pathname
+const image = fileURLToPath(new URL('../../assets/art/editions/tb.webp', import.meta.url))
 
 const choose = async (page, label) => {
   const chooser = page.waitForEvent('filechooser')

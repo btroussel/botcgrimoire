@@ -74,7 +74,7 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
     {...(ability !== undefined ? { ability } : {})}
     {...(emptyStyle !== undefined ? { emptyStyle } : {})} {...(add ? { add } : {})} {...(faceDown ? { faceDown } : {})} {...(veiled ? { sideless: true } : {})} />
   // The fade sits on the face alone, so a dead voter's brass ring and focus outline keep their colour.
-  const face = dead === undefined ? drawn : <div style={{ ...box, filter: dead ? tokenMaterial.dead : 'none',
+  const face = dead === undefined ? drawn : <div data-token-face style={{ ...box, pointerEvents: 'none', filter: dead ? tokenMaterial.dead : 'none',
     transition: `filter ${durationFor(motion.duration.tint, reduced, true)}ms ease-in-out` }}>{drawn}</div>
 
   const ringMark = selected ? <SelectedRing size={size} /> : null
@@ -101,8 +101,8 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
         styles.box,
         box,
         focusStyle(p, !disabled && isFocused(state) && focusVisible, surface),
-        { transform: [{ scale: !disabled && state.pressed ? pressedScale : 1 }] },
-        dimStyle,
+        { transform: [{ scale: !disabled && !reduced && state.pressed ? pressedScale : 1 }] },
+        !disabled && reduced && state.pressed ? { opacity: motion.pressedOpacity } : dimStyle,
         style,
       ]}
     >

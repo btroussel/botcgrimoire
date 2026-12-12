@@ -213,6 +213,38 @@ test('a tap opens the seat\'s menu, whose Move picks it up for the next tap to s
   await expect.poll(names).toEqual(moved)
 })
 
+test('a second turn continues from the visible seats and reduced motion moves them at once', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { names } = await openBoard(page, 7)
+  await settled(page)
+  const turn = page.getByRole('button', { name: 'Rotate clockwise', exact: true })
+  const jump = await turn.evaluate(async button => {
+    const place = document.querySelector('[data-seat-context-target]').parentElement
+    const frame = () => new Promise(requestAnimationFrame)
+    button.click()
+    await frame()
+    // Hold the first turn partway through, still running. Compare its position
+    // with frame zero of the next one, independent of the test machine's speed.
+    const [first] = place.getAnimations()
+    first.playbackRate = 0
+    first.currentTime = first.effect.getTiming().duration / 4
+    const before = place.getBoundingClientRect()
+    button.click()
+    await frame()
+    const [second] = place.getAnimations()
+    second.currentTime = 0
+    const after = place.getBoundingClientRect()
+    return Math.hypot(after.x - before.x, after.y - before.y)
+  })
+  expect(jump).toBeLessThan(1)
+  await settled(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const before = await names()
+  await turn.click()
+  await expect.poll(names).not.toEqual(before)
+  expect(await page.locator('[data-seat-context-target]').first().evaluate(seat => seat.parentElement.getAnimations().length)).toBe(0)
+})
+
 test('Swap characters trades two tokens and leaves the players seated, and one undo puts them back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const { names, token } = await openBoard(page, 6)

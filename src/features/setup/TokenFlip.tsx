@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { useReducedMotion } from '../../ui/motion'
-import { motion } from '../../ui/theme'
+import { turnToken, useReducedMotion } from '../../ui/motion'
 import { TokenBack } from './TokenBack'
 
 export const TokenFlip = ({ size, revealed, children, onSettled }: {
@@ -26,16 +25,7 @@ const TurningToken = ({ size, children, onSettled }: {
     if (!element || phase === 'settled') return
     let active = true
     const back = phase === 'back'
-    const animation = typeof element.animate === 'function' ? element.animate(reduced ? [
-      { opacity: back ? 1 : 0 }, { opacity: back ? 0 : 1 },
-    ] : [
-      { transform: `perspective(900px) rotateY(${back ? 0 : -90}deg)` },
-      { transform: `perspective(900px) rotateY(${back ? 90 : 0}deg)` },
-    ], {
-      duration: reduced ? motion.duration.fade / 2 : back ? motion.duration.flipOut : motion.duration.flipIn,
-      easing: back ? motion.css.easeIn : motion.css.ease,
-      fill: 'forwards',
-    }) : undefined
+    const animation = turnToken(element, back, reduced)
     void (animation?.finished ?? Promise.resolve()).then(() => {
       if (!active) return
       // The layout effect starts the second half before the newly mounted face can paint.

@@ -285,6 +285,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     setTurns({ down, ranks })
   }
 
+  const turnStagger = Math.min(motion.duration.flipStagger, motion.duration.flipSpread / Math.max(1, turns.ranks.size - 1))
   const centre = { x: band.width / 2, y: band.height / 2 }
   // While the seats are arranged a tap opens the seat's arrangement menu, until a seat is picked up.
   const contextIndex = !pick && !action && (onArrangeDone ? !mover : !onGap) ? seats.findIndex(seat => seat.id === contextSeat) : -1
@@ -339,19 +340,25 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     if (reduced || !pa || !pb) return
     for (const [id, from, to] of [[a, pb, pa], [b, pa, pb]] as const) {
       const seat = document.querySelector<HTMLElement>(`[data-seat-context-target="${id}"]`)
-      const disc = seat?.querySelector<HTMLElement>('[data-seat-disc]')
+      const disc = seat?.querySelector<HTMLElement>('[data-seat-disc] [data-token-face]')
       const place = seat?.parentElement
       if (!disc || !place || typeof disc.animate !== 'function') continue
       const dx = from.x - to.x
       const dy = from.y - to.y
-      place.style.zIndex = '20'
-      disc.animate([
-        { transform: `translate(${dx}px, ${dy}px)` },
-        { transform: `translate(${dx / 2}px, ${dy / 2}px) scale(1.12)`, offset: 0.5 },
-        { transform: 'none' },
-      ], { duration: motion.duration.swap, easing: motion.css.ease }).finished.then(() => { place.style.zIndex = '' }, () => { place.style.zIndex = '' })
+      // Bend to the same side of each direction of travel so the discs pass one
+      // another. Short exchanges need less room, especially near the board's edge.
+      const bend = Math.min(0.38, size * 0.56 / Math.hypot(dx, dy))
+      const path = Array.from({ length: 9 }, (_, i) => {
+        const t = i / 8
+        const rise = 4 * t * (1 - t)
+        const x = dx * (1 - t) - dy * bend * rise
+        const y = dy * (1 - t) + dx * bend * rise
+        return { transform: `translate(${x}px, ${y}px) scale(${1 + 0.06 * rise})` }
+      })
+      place.animate([{ zIndex: 20 }, { zIndex: 20 }], motion.duration.swap)
+      disc.animate(path, { duration: motion.duration.swap, easing: motion.css.exchange })
     }
-  }, [seats, positions, reduced])
+  }, [seats, positions, reduced, size])
   // Each seat is handed the same functions on every render, reading the ring's latest state
   // when called, so a seat whose own values are unchanged is left alone.
   const nominate = interaction.nominate
@@ -423,7 +430,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           const editable = !readOnly && !inPick && !arranging
           return <RingSeat key={seat.id} seat={seat} size={size} x={at.x} y={at.y} cx={centre.x} cy={centre.y}
             angle={reminderAngle} raised={expandedSeat === seat.id} rank={tracked.ranks.get(seat.id)}
-            stagger={tracked.ranks.has(seat.id) ? stagger : 0} arrived={tracked.arrived.has(seat.id)} seatCount={seats.length} index={i} turnRank={turns.ranks.get(seat.id) ?? 0}
+            stagger={tracked.ranks.has(seat.id) ? stagger : 0} arrived={tracked.arrived.has(seat.id)} seatCount={seats.length} index={i} turnDelay={(turns.ranks.get(seat.id) ?? 0) * turnStagger}
             placed={seat.place ? `${seat.place.x},${seat.place.y}` : ''}
             selected={inPick ? chosen : arranging ? (liftedSeat === undefined && mover?.id === seat.id) || contextPlayer?.id === seat.id : contextPlayer?.id === seat.id || drawerSeat === seat.id || place > 0 || undefined}
             pickable={inPick ? allowed : swapTarget || toReveal || undefined} allowed={allowed}
@@ -525,7 +532,7 @@ interface RingSeatProps {
   readonly arrived: boolean
   readonly seatCount: number
   readonly index: number // its place round the ring
-  readonly turnRank: number // its place among the tokens turned face up with it
+  readonly turnDelay: number // stagger a group turned face up together
   readonly placed: string // where it was laid out, '' on the circle, so a new place glides
   readonly selected: boolean | undefined // a toggle only while the ring answers a pick or a vote
   readonly pickable: boolean | undefined // set while a panel asks the ring for seats
@@ -555,7 +562,7 @@ interface RingSeatProps {
 const sameRingSeat = (a: RingSeatProps, b: RingSeatProps) =>
   (Object.keys(a) as (keyof RingSeatProps)[]).every(key => key === 'seat' ? sameSeat(a.seat, b.seat) : a[key] === b[key])
 
-const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raised, rank, stagger, arrived, seatCount, index, turnRank, placed, selected, pickable, allowed,
+const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raised, rank, stagger, arrived, seatCount, index, turnDelay, placed, selected, pickable, allowed,
   quietPick, readOnly, editChips, canRemove, canDrag, lifted, dropTarget, seatLifted, parted, swapping, swapLabel, canAdd, pickLabel, marked, markedLabel, askedLabel, t, handlers }: RingSeatProps) {
   const reduced = useReducedMotion()
   const empty = seat.character === ''
@@ -600,7 +607,7 @@ const RingSeat = memo(function RingSeat({ seat, size, x, y, cx, cy, angle, raise
         dead={seat.dead}
         veiled={seat.veiled === true}
         faceDown={seat.faceDown === true}
-        turnDelay={turnRank * motion.duration.flipStagger}
+        turnDelay={turnDelay}
         onBlock={seat.onBlock === true}
         ghostVote={seat.ghostVote}
         nominator={seat.nominator === true}
@@ -663,11 +670,17 @@ const Dealt = ({ size, x, y, cx, cy, rank, stagger, arrived, seatCount, index, p
     const node = domElement(place.current)
     return !reduced && typeof node?.animate === 'function' ? node : undefined
   }
-  const fromCentre = () => [{ transform: `translate(${cx - x}px, ${cy - y}px) scale(${tokenSize.corner / size})` }, { transform: 'none' }]
+  const fromCentre = () => [
+    { opacity: 0, transform: `translate(${cx - x}px, ${cy - y}px) scale(${tokenSize.corner / size})` },
+    { opacity: 1, offset: 0.24 },
+    { opacity: 1, transform: 'none' },
+  ]
   useLayoutEffect(() => {
     if (rank === undefined) return
-    dealing.current = element()?.animate(fromCentre(),
-      { duration: motion.duration.deal, delay: rank * stagger, easing: motion.css.ease, fill: 'backwards' })
+    // The name and the hit target stay at the seat while its art crosses the board.
+    dealing.current = element()?.querySelector<HTMLElement>('[data-seat-disc] [data-token-face]')?.animate(fromCentre(),
+      { duration: motion.duration.deal, delay: rank * stagger, easing: motion.css.travel, fill: 'backwards' })
+    return () => dealing.current?.cancel()
     // Only a new deal starts a run: the ring re-fits while tokens are in flight.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rank])
@@ -676,6 +689,7 @@ const Dealt = ({ size, x, y, cx, cy, rank, stagger, arrived, seatCount, index, p
       { duration: motion.duration.mark, easing: motion.css.ease })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  const moving = useRef<Animation | undefined>(undefined)
   const last = useRef({ x, y, size, seatCount, index, placed })
   useLayoutEffect(() => {
     const before = last.current
@@ -684,11 +698,26 @@ const Dealt = ({ size, x, y, cx, cy, rank, stagger, arrived, seatCount, index, p
     // Under a point, as recording a layout's share can shift a token by a fraction of one.
     const moved = Math.hypot(before.x - x, before.y - y) >= 1 || before.size !== size
     if (deal?.playState === 'running' && deal.effect instanceof KeyframeEffect) deal.effect.setKeyframes(fromCentre())
-    else if ((before.seatCount !== seatCount || before.index !== index || before.placed !== placed) && moved) {
+    if ((before.seatCount !== seatCount || before.index !== index || before.placed !== placed) && moved) {
+      // Moving a seat takes over from any deal still in flight.
+      deal?.cancel()
       const dropped = landing()
+      const node = element()
+      if (!node) return
       const from = dropped ? { x: dropped.x, y: dropped.y, scale: seatLiftScale } : { x: before.x, y: before.y, scale: before.size / size }
-      element()?.animate([{ transform: `translate(${from.x - x}px, ${from.y - y}px) scale(${from.scale})` }, { transform: 'none' }],
-        { duration: motion.duration.deal, easing: motion.css.ease })
+      // A second turn can arrive before the first lands. Continue from the visible
+      // position, not the previous destination. A drop already has the finger's position.
+      if (moving.current?.playState === 'running') {
+        if (!dropped) {
+          const offset = new DOMMatrixReadOnly(getComputedStyle(node).transform)
+          from.x += offset.e
+          from.y += offset.f
+          from.scale *= offset.a
+        }
+        moving.current.cancel()
+      }
+      moving.current = node.animate([{ transform: `translate(${from.x - x}px, ${from.y - y}px) scale(${from.scale})` }, { transform: 'none' }],
+        { duration: motion.duration.move, easing: motion.css.ease })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [x, y, cx, cy, size, seatCount, index, placed])

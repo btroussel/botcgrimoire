@@ -5,13 +5,14 @@
 // the felt puts the keyboards away before the device is turned round.
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, MouseEvent, ReactNode, RefObject } from 'react'
-import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import type { TextInputInstance, TextStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { CardSpec, PrintedCharacter } from '../../ui/BoardInteraction'
 import { IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { usePhone } from '../../ui/breakpoint'
+import { Enter } from '../../ui/Enter'
 import { fieldCount } from '../../ui/fieldCount'
 import { useFocusVisible } from '../../ui/focus'
 import { durationFor, useReducedMotion } from '../../ui/motion'
@@ -126,16 +127,6 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
     [captioned, printed, cell],
   )
   const printedIds = useMemo(() => printed.map((c) => c.id), [printed])
-
-  // The reveal, once as the card comes up: the tokens rise from scale 0.6 and no opacity. Under
-  // reduced motion the rise is only the fade.
-  const [rise] = useState(() => new Animated.Value(0))
-  useEffect(() => {
-    const run = Animated.timing(rise, { toValue: 1, duration: durationFor(motion.duration.reveal, reduced, true), easing: motion.ease, useNativeDriver: false })
-    run.start()
-    return () => run.stop()
-  }, [reduced, rise])
-  const scale = rise.interpolate({ inputRange: [0, 1], outputRange: reduced ? [1, 1] : [0.6, 1] })
 
   // The caret comes with the letters and leaves with them, so the device's keyboard and the
   // token keys never stand up together. It is focused in a layout effect: React renders a tap's
@@ -259,7 +250,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
               ) : null}
             </View>
             {offered ? <Presets answers={answers} presets={presets} onPick={pick} /> : null}
-            {!wordsOnly ? <Animated.View style={[styles.stage, { opacity: rise, transform: [{ scale }] }, worded ? { marginTop: card.wordsGap } : null]}>
+            {!wordsOnly ? <Enter from="reveal" style={[styles.stage, worded ? { marginTop: card.wordsGap } : null]}>
               {slots > 0 ? (
                 <div data-card-tokens style={{ display: 'contents' }}><View style={[styles.grid, { gap, width: columns * cell + (columns - 1) * gap }]}>
                   {empty ? <div data-card-token style={{ display: 'contents' }}><Token size={size} /></div> : printed.map((c, i) => (
@@ -286,7 +277,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
                   {spec.caption}
                 </Text>
               ) : null}
-            </Animated.View> : null}
+            </Enter> : null}
           </ScrollView>
           {/* Under the card it belongs to: above the keys at the foot, and beside them when they
               stand on the right, where the paper takes the whole height. Drawn in this one place,
@@ -301,7 +292,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
           ? { display: 'flex', flexDirection: side ? 'row' : 'column', flexShrink: 0, overflow: 'hidden', [along]: room,
               transition: held?.folding ? `${along} ${fold}ms ${motion.css.ease}` : 'none' }
           : { display: 'contents' }}>
-          <KeysDock side={side} reduced={reduced} onLayout={(size) => { keysSize.current = size }}>
+          <KeysDock side={side} onLayout={(size) => { keysSize.current = size }}>
           <View style={[styles.paper, side ? styles.paperSide : { maxHeight: page.height * card.keys.heightShare },
             { backgroundColor: p.parchment, borderColor: p.accent }]}>
             <PaperTexture />
@@ -424,23 +415,15 @@ const Preset = ({ label, short = false, onPress, children }: { readonly label: s
 }
 
 // The keys come up from the foot, or in from the side, as a device's keyboard does.
-const KeysDock = ({ side, reduced, onLayout, children }: {
-  readonly side: boolean; readonly reduced: boolean; readonly onLayout: (size: Size) => void; readonly children: ReactNode
+const KeysDock = ({ side, onLayout, children }: {
+  readonly side: boolean; readonly onLayout: (size: Size) => void; readonly children: ReactNode
 }) => {
   const window = useWindowDimensions()
-  const [shown] = useState(() => new Animated.Value(0))
-  useEffect(() => {
-    const run = Animated.timing(shown, { toValue: 1, duration: durationFor(motion.duration.sheetIn, reduced, true), easing: motion.ease, useNativeDriver: false })
-    run.start()
-    return () => run.stop()
-  }, [shown, reduced])
-  const travel = reduced ? 0 : space.xxxl
-  const offset = shown.interpolate({ inputRange: [0, 1], outputRange: [travel, 0] })
   return (
-    <Animated.View onLayout={(event) => onLayout(event.nativeEvent.layout)} style={[side ? { width: Math.min(card.keys.sideMaximum, window.width * card.keys.sideShare) } : styles.dockFoot,
-      { opacity: shown, transform: [side ? { translateX: offset } : { translateY: offset }] }]}>
+    <Enter from={side ? 'right' : 'bottom'} onLayout={(event) => onLayout(event.nativeEvent.layout)}
+      style={side ? { width: Math.min(card.keys.sideMaximum, window.width * card.keys.sideShare) } : styles.dockFoot}>
       {children}
-    </Animated.View>
+    </Enter>
   )
 }
 
