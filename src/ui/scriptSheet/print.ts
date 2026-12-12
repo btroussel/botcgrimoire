@@ -49,26 +49,26 @@ export const printCss = `
     font-variant-numeric: tabular-nums;
     color: ${palette.ink};
   }
-  .script-count-table :is(th, td) {
-    padding: 10px max(2px, 2cqw - 5px);
-    text-align: center;
-    border-bottom: 1px solid ${palette.parchmentShade};
-  }
+  .script-count-table :is(th, td) { padding: 8px 0; text-align: center; }
   .script-count-table th { font-family: ${font.body.bold}; font-weight: normal; }
-  /* Keep the label column at its longest word. Two-digit counts get more of the remaining width. */
+  /* Let the labels fit their language, then give every column room for two digits. */
   .script-count-table th:first-child {
     width: 1%;
     white-space: nowrap;
-    padding-inline: 4px 7px;
+    padding-inline-end: 6px;
     text-align: left;
   }
+  .script-count-table tr > :not(:first-child) { min-width: 2ch; }
   .script-count-table thead th {
-    background: ${palette.paperInset};
     color: ${palette.wine};
-    border-block: 1px solid ${palette.fieldEdge};
+    border-bottom: 1px solid ${palette.fieldEdge};
     font-size: clamp(12px, 3.6cqw, 16px);
   }
-  .script-count-table tr > :not(:first-child) { border-left: 1px solid ${palette.paperInset}; }
+  .script-count-table thead th:first-child {
+    font-family: ${font.display.semibold};
+    font-size: clamp(17px, 4.8cqw, 21px);
+  }
+  .script-count-table tbody tr + tr { border-top: 1px solid ${palette.parchmentShade}; }
 }
 @media print {
   /* Leave printable margins without room for the browser's automatic header and footer. */

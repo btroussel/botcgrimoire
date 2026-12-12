@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
   footnote: { paddingHorizontal: space.lg, paddingTop: space.sm },
   section: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.md },
   heading: { textTransform: 'uppercase', letterSpacing: 1 },
-  counts: { paddingTop: space.xl, paddingHorizontal: space.sm },
+  counts: { paddingTop: space.lg, paddingHorizontal: space.md },
   nights: { flexDirection: 'row', paddingTop: space.lg, paddingHorizontal: space.md, gap: space.md },
   order: { flex: 1, minWidth: 0, gap: space.sm },
   orderHeading: { paddingBottom: space.xs, borderBottomWidth: hairline, borderColor: palette.fieldEdge, color: palette.wine, fontSize: 21 },
