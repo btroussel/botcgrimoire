@@ -126,10 +126,13 @@ test('a player can stir, put a token back or pull it out, and only the one relea
   const cloth = page.locator('canvas').first()
   const token = button(page, 'Take face-down token 3')
   const pull = async () => {
+    // Focus lifts this token above its neighbours before Chromium picks a touch target.
+    await token.focus()
     await token.tap({ trial: true })
     const box = await token.boundingBox()
     await touch('touchStart', { x: box.x + box.width / 2, y: box.y + box.height / 2 })
     await touch('touchMove', { x: 195, y: 210 })
+    await expect(token).toHaveAttribute('data-held', 'out')
     await expect(ready).toBeVisible()
     await expect(cloth).toBeVisible()
     await expect(page.getByRole('img')).toHaveCount(0)
@@ -151,6 +154,8 @@ test('a player can stir, put a token back or pull it out, and only the one relea
   const pass = button(page, 'Hide and pass to Seat 2')
   await expect(pass).toBeVisible()
   await expect.poll(async () => (await storedGame(page)).draw.tokens.map(t => !!t.seat)).toEqual([false, false, true, false, false])
+  // The button is visible from the first frame of the reveal's fade.
+  await page.waitForFunction(() => document.getAnimations().every(run => run.playState !== 'running'))
   await pass.tap()
   await expect(faceDown(page)).toHaveCount(4)
   await expect(token).toHaveCount(0)
