@@ -40,6 +40,11 @@ Install the test browser once with `npx playwright install --only-shell chromium
 `npx playwright install-deps chromium` adds its libraries). The browser tests use port 4173, so keep
 it free.
 
+For a second browser, install WebKit once with `npx playwright install webkit` and run
+`npm run test:webkit` after a build. It runs the History, Undo, two-window and usage tests
+against the same export, including phone layouts and touch input. It uses the same port as the
+Chromium run, so run them in turn.
+
 [Dependabot](../.github/dependabot.yml) proposes new major versions of the workflow's actions once a
 month. Its version updates leave npm alone: Expo's packages move together and get upgraded by hand.
 Its security updates are a repository setting, not that file, so an advisory on an npm package still
@@ -73,9 +78,10 @@ from. A commit hash would not do: it would change the bundle on every push. `wra
 
 ## What the checks miss
 
-- The browser tests run in Chromium only, one case per risk, not every screen, language or phone.
-  Safari, a real phone keyboard, the QR scanner and sharing still need a manual try, and so does the
-  printed page's layout: the test checks what prints, not how it falls on A4.
+- CI runs Chromium. The separate WebKit run covers a subset of those tests.
+  Safari, a real phone keyboard, the QR scanner and sharing still need a manual try. The print
+  tests check the A4 preview, including long scripts and night orders. Check page breaks and
+  margins in the printer's output by hand.
 - After an Expo upgrade, export twice with `--clear` and compare with `diff -r`: nothing checks that
   two builds still match.
 - Green means the app records what the Storyteller enters. It says nothing about rulings.
