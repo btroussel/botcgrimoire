@@ -1,7 +1,7 @@
 // A character's circle: the art on the parchment disc at any size, and once the disc is at least
 // `show` the name printed on an arc along its lower rim, the way the physical piece is printed.
 // One rule: alignment is the tint of the art and nothing else, no badge, no second mark; the one
-// ring a token can wear is the brass selected ring, which is about the tap and not the seat.
+// ring a token can wear is the selected ring, which is about the tap and not the seat.
 // Seats also print the name at board size; small reference chips keep only the art.
 import { memo, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -30,9 +30,9 @@ export interface TokenProps {
   readonly printName?: boolean // print the name even below that size
   readonly ability?: string // full text inside a large reference token
   readonly markers?: boolean // printed setup, wake and reminder counts; omitted on a player reveal
-  readonly selected?: boolean // the brass ring
+  readonly selected?: boolean // the selection ring
   readonly toggle?: boolean // the ring means chosen, so it is announced as pressed; off, it only marks
-  readonly surface?: Surface // what the token lies on, for the colour of its focus outline
+  readonly surface?: Surface // what the token lies on, for its focus outline and selection ring
   readonly dim?: boolean // keep the token readable while drawing attention elsewhere
   readonly dead?: boolean // the disc fades toward grey; a seat passes it always so the face never remounts
   readonly veiled?: boolean // its side must not show: the art is drawn without its colour
@@ -77,7 +77,7 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
   const face = dead === undefined ? drawn : <div data-token-face style={{ ...box, pointerEvents: 'none', filter: dead ? tokenMaterial.dead : 'none',
     transition: `filter ${durationFor(motion.duration.tint, reduced, true)}ms ease-in-out` }}>{drawn}</div>
 
-  const ringMark = selected ? <SelectedRing size={size} /> : null
+  const ringMark = selected ? <SelectedRing size={size} paper={surface === 'paper'} /> : null
   const dimStyle = dim ? { opacity: motion.dimOpacity } : null
 
   if (!onPress && !onLongPress) {

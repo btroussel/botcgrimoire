@@ -143,8 +143,8 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
               onPress={logoField.own ? () => togglePopover(logoMenu.current, logoButton.current, { left: true, reduced }) : logoField.onPick}
               style={(state) => [styles.logoButton, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
               <View id="script-sheet-logo"><SheetLogo source={logo} /></View>
-              <View id="script-sheet-logo-badge" style={[styles.logoBadge, { backgroundColor: p.parchment, borderColor: p.parchmentShade }]}>
-                <Icon name="edit" color={p.ink} size={14} />
+              <View id="script-sheet-logo-badge" style={[styles.logoBadge, { backgroundColor: p.parchment, borderColor: p.fieldEdge }]}>
+                <Icon name="edit" color={p.wine} size={14} />
               </View>
             </Pressable>
             {logoField.own ? (
@@ -169,9 +169,9 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
               selectTextOnFocus
               onFocus={() => setNameFocused(true)}
               onBlur={() => { setNameFocused(false); nameField.onBlur?.() }}
-              style={[type.display.title, styles.nameField, { color: p.ink, borderBottomColor: nameFocused ? p.accent : p.parchmentShade }]}
+              style={[type.display.page, styles.nameField, { color: p.ink, borderBottomColor: nameFocused ? p.wine : p.parchmentShade }]}
             />
-          ) : title ? <Text id="script-sheet-title" role="heading" style={[type.display.title, { color: p.ink }]}>{title}</Text> : null}
+          ) : title ? <Text id="script-sheet-title" role="heading" style={[type.display.page, { color: p.ink }]}>{title}</Text> : null}
           {authorField ? (
             <TextInput
               value={authorField.value}
@@ -182,9 +182,9 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
               selectTextOnFocus
               onFocus={() => setAuthorFocused(true)}
               onBlur={() => { setAuthorFocused(false); authorField.onBlur?.() }}
-              style={[type.text.body, styles.nameField, { color: p.inkMuted, borderBottomColor: authorFocused ? p.accent : p.parchmentShade }]}
+              style={[type.text.body, styles.nameField, { color: p.inkMuted, borderBottomColor: authorFocused ? p.wine : p.parchmentShade }]}
             />
-          ) : props.author ? <Text id="script-sheet-author" style={[type.text.small, { color: p.inkMuted }]}>{props.author}</Text> : null}
+          ) : props.author ? <Text id="script-sheet-author" style={[type.text.detail, { color: p.inkMuted }]}>{props.author}</Text> : null}
         </View>
         {/* Paper names the Fabled and Loric beside the title, since their text waits on the next page. */}
         {npcs.length > 0 ? (
@@ -365,10 +365,12 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
         {printCss}
       </style>
       {hasToolbar ? (
-        <View id="script-sheet-toolbar" style={styles.toolbar} {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
-          {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} surface="paper" /> : null}
-          <View style={styles.grow} />
-          {actions}
+        <View id="script-sheet-toolbar" style={styles.masthead} {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
+          <View style={styles.toolbar}>
+            {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}
+            <View style={styles.grow} />
+            {actions}
+          </View>
         </View>
       ) : null}
       <ScrollView

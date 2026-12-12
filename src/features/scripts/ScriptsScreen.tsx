@@ -1,6 +1,6 @@
 // The /scripts route (docs/app.md, Scripts): the three editions with their logos, the custom
-// scripts and the Storyteller's own characters on this device on felt, create controls below
-// each list, and the sheet in read or compose mode or the character editor taking the whole
+// scripts and the Storyteller's own characters on this device, create controls above
+// saved items, and the sheet in read or compose mode or the character editor taking the whole
 // screen from here. A share link lands here too, its script in the fragment. Which script is
 // open is this screen's own state; the scripts themselves live in the store, and an editor's
 // unsaved work is kept beside them until it is saved or discarded.
@@ -23,6 +23,7 @@ import { Enter } from '../../ui/Enter'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { preloadArt } from '../../ui/preloadArt'
 import { Screen } from '../../ui/Screen'
+import { SectionTitle } from '../../ui/Section'
 import { ScriptListRow, scriptDetails } from '../../ui/ScriptListRow'
 import { Token } from '../../ui/Token'
 import { palette, radius, space, type } from '../../ui/theme'
@@ -293,9 +294,9 @@ export const ScriptsScreen = () => {
 
   return (
     <Enter key="list">
-      <Screen title={t('scripts.title')} onBack={back} backLabel={t('common.back')}>
-        <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, styles.label, { color: p.muted }]}>{t('scripts.editions')}</Text>
-        <View style={styles.list}>
+      <Screen surface="village" title={t('scripts.title')} onBack={back} backLabel={t('common.back')}>
+        <SectionTitle label={t('scripts.editions')} />
+        <View>
           {scripts.editions.map((e) => (
             <ScriptListRow
               key={e.id}
@@ -308,9 +309,19 @@ export const ScriptsScreen = () => {
           ))}
         </View>
 
-        <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, styles.label, { color: p.muted }]}>{t('scripts.yourScripts')}</Text>
+        <SectionTitle label={t('scripts.yourScripts')} />
+        <View style={styles.create}>
+          <Button surface="paper" style={styles.createAction} label={t('scripts.compose')} icon="script" variant="primary" onPress={() => show({ kind: 'compose', draft: emptyDraft })} />
+          <Button surface="paper" style={styles.createAction} label={t('scripts.import')} icon="import" onPress={() => { setImportErrors([]); setImportOpen(true) }} disabled={importing} />
+        </View>
+        {importErrors.length > 0 ? (
+          <View accessibilityRole="alert" style={[styles.errors, { backgroundColor: p.parchment }]}>
+            <PaperTexture radius={radius.tile} />
+            {importErrors.map((error, index) => <Text key={index} style={[index === 0 ? type.text.strong : type.text.small, { color: index === 0 ? p.danger : p.ink }]}>{error}</Text>)}
+          </View>
+        ) : null}
         {scripts.custom.length > 0 ? (
-          <View style={styles.list}>
+          <View>
             {scripts.custom.map((c) => (
               <ScriptListRow
                 key={c.saved.id}
@@ -328,19 +339,12 @@ export const ScriptsScreen = () => {
           </View>
         ) : null}
 
+        <SectionTitle label={t('scripts.yourCharacters')} />
         <View style={styles.create}>
-          <Button style={styles.createAction} label={t('scripts.compose')} icon="add" variant="primary" onPress={() => show({ kind: 'compose', draft: emptyDraft })} />
-          <Button style={styles.createAction} label={t('scripts.import')} icon="script" onPress={() => { setImportErrors([]); setImportOpen(true) }} disabled={importing} />
+          <Button surface="paper" style={styles.createAction} label={t('scripts.createCharacter')} icon="character" onPress={() => show({ kind: 'character' })} />
         </View>
-        {importErrors.length > 0 ? (
-          <View accessibilityRole="alert" style={[styles.errors, { backgroundColor: p.parchment }]}>
-            <PaperTexture radius={radius.tile} />
-            {importErrors.map((error, index) => <Text key={index} style={[index === 0 ? type.text.strong : type.text.small, { color: index === 0 ? p.danger : p.ink }]}>{error}</Text>)}
-          </View>
-        ) : null}
-        <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, styles.label, { color: p.muted }]}>{t('scripts.yourCharacters')}</Text>
         {scripts.characters.length > 0 ? (
-          <View style={styles.list}>
+          <View>
             {scripts.characters.map((c) => (
               <ScriptListRow
                 key={c.saved.character.id}
@@ -357,9 +361,6 @@ export const ScriptsScreen = () => {
             ))}
           </View>
         ) : null}
-        <View style={styles.create}>
-          <Button style={styles.createAction} label={t('scripts.createCharacter')} icon="character" onPress={() => show({ kind: 'character' })} />
-        </View>
         <Confirm
           visible={deleting !== undefined}
           title={t('scripts.deleteTitle')}
@@ -399,6 +400,4 @@ const styles = StyleSheet.create({
   create: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   createAction: { flexGrow: 1, flexBasis: 240 },
   errors: { gap: space.xs, padding: space.lg, borderRadius: radius.tile },
-  label: { marginTop: space.md },
-  list: { gap: space.md },
 })

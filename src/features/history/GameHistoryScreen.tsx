@@ -11,9 +11,8 @@ import type { GameRow } from '../../store/gameSummary'
 import { Button } from '../../ui/Button'
 import { Empty } from '../../ui/Empty'
 import { useReducedMotion } from '../../ui/motion'
-import { PaperTexture } from '../../ui/PaperTexture'
 import { Screen } from '../../ui/Screen'
-import { palette, radius, type } from '../../ui/theme'
+import { palette, type } from '../../ui/theme'
 import { gamePath, GameHistoryRow, rowId } from './GameHistoryRow'
 import { HistoryStyles } from './HistoryStyles'
 import { useLaunch } from './useLaunch'
@@ -95,18 +94,17 @@ export const GameHistoryScreen = () => {
   )
 
   return (
-    <Screen title={t('common.history')} onBack={() => backOrHome(router, settings.locale)} backLabel={t('common.back')}
+    <Screen surface="village" title={t('common.history')} onBack={() => backOrHome(router, settings.locale)} backLabel={t('common.back')}
       right={importButton}>
       <HistoryStyles />
       {store.ready && count > 0 ? <p className="history-count">{t('history.savedGames', { count })}</p> : null}
-      {importFailed ? <Text accessibilityRole="alert" style={[type.text.body, { color: palette.text }]}>{t('history.importFailed')}</Text> : null}
+      {importFailed ? <Text accessibilityRole="alert" style={[type.text.body, { color: palette.danger }]}>{t('history.importFailed')}</Text> : null}
       {store.ready ? count > 0 ? (
         <div className="history-list">
           {groups.map((group) => (
             <section key={group.label} className="history-group" aria-label={group.label}>
               <h2 className="history-group-title">{group.label}</h2>
               <div className="history-sheet">
-                <PaperTexture radius={radius.tile} />
                 <ul className="history-rows">
                   {group.rows.map(({ game, row }) => (
                     <GameHistoryRow key={game.id} game={game} row={row} t={t}
@@ -118,7 +116,7 @@ export const GameHistoryScreen = () => {
             </section>
           ))}
         </div>
-      ) : <Empty message={t('common.noGames')} actionLabel={t('common.newGame')} onAction={() => router.push('/new')} /> : null}
+      ) : <Empty icon="history" message={t('common.noGames')} actionLabel={t('common.newGame')} onAction={() => router.push('/new')} /> : null}
     </Screen>
   )
 }

@@ -17,9 +17,14 @@ the feel.
 Show character icons rather than written lists of names. Keep the names for screen readers and
 hover, and write them out only where text is needed to tell characters apart.
 
-Every page sits on the selected velvet. The brass border and gold corners belong to the game board
-only. Things you read sit on the bundled vellum at one fixed scale, so its grain matches across
-screens, with ink washes rather than opaque fills inside it.
+On a phone, the vellum reaches the edges. Give text one gutter and cap its width for reading on
+larger screens. Keep the grain at one scale, with ink washes inside the paper. Primary controls
+use burgundy on the paper and cream on dark surfaces. The warm highlight stays on the board for
+seats, votes and other marks that must stand out against every velvet.
+
+Home and the navigation pages show the village in the chosen grimoire colour. Keep the scene
+behind the cover tokens or above the page, clear of the text. Reading, editing and play need the
+space for the script or the seats.
 
 The logo is for the favicon and the installed icon, never on app screens.
 [The icon notes](../assets/README.md#icons) hold its sources.
@@ -90,7 +95,7 @@ are keys too, under the same rule labels as the characters. Everything read rath
 keeps the centred window: notes, language and history.
 
 A drawer's keys fill their row, and its dock is never wider than the keys, so its buttons stand
-under their columns. A chosen key draws a little smaller inside its brass ring, so two chosen
+under their columns. A chosen key draws a little smaller inside its ink ring, so two chosen
 neighbours never run their rings together. Keys carry no wake or setup marks: on a key they only
 cover the name.
 
@@ -109,7 +114,9 @@ Changes of state animate instead of snapping. Animation never delays an accepted
 the current state, and a closing window takes no taps. Three moments get a real show: revealing a
 token to a player, dealing the tokens and the win.
 
-Reduced motion removes all movement and keeps only short fades.
+Reduced motion removes all movement and keeps only short fades. The village stays still in
+that mode. Its animations also stop when another page covers it, since Home can stay mounted
+throughout a game.
 
 ## The device
 
@@ -192,8 +199,8 @@ Each team's band fills toward the usual count for the chosen number of players. 
 advisory. A chosen character has its art at full strength, its name in bold and its ability in
 black. An unchosen one has faint art, a regular name and muted ink. The weight of the name carries
 the choice, since a faded row alone is easy to misread in a dim room, and no badge sits on the art.
-Shuffle and Open grimoire float at the bottom of the sheet, under the thumb wherever you have
-scrolled.
+Shuffle and Open grimoire stay at the foot of the sheet, clear of its last row when scrolled
+to the end.
 
 Discovery hands the phone from player to player, so it must never leak a role. The neutral back is
 the same for everyone. Hiding removes the face at once, with no closing animation that could leave
@@ -261,7 +268,7 @@ controls, while the names stay put; under reduced motion they are simply there.
 A click on the velvet closes an open menu or puts a seat down, and never ends the arrangement: only Done or Escape does, so a stray touch on the board cannot end it mid-way. Escape first closes an open menu, then puts a seat down. The arrangement's controls
 all stand in the toolbar's corner, where Show a card and More stand otherwise, so they never move
 and nothing of theirs sits on the ring: the two turns, Back to the circle while a seat is laid out,
-and after a rule Done, a check filled in brass, the one way out. Done once sat between the turns
+and after a rule Done, a check filled in cream, the one way out. Done once sat between the turns
 in the ring's middle, drawn like them, and read as one more tool; a capsule there also went to the
 foot whenever a laid-out room had no clear middle. While a seat is in hand, a short line in the
 ring's middle names it and says what the next tap does, narrow enough that it never reaches a
@@ -281,7 +288,7 @@ the plaque, which neither needs. Back to the circle moves every laid-out token a
 tokens glide home.
 
 The status plaque is also the phase control, in thumb reach at the lower right. A phone has no
-hover to show it is a button, so a brass border and a chevron mark it. The floating controls, Show
+hover to show it is a button, so a pale border and a chevron mark it. The floating controls, Show
 a card then More, keep that order in every phase and width until the game ends, when the result's
 own actions replace them, and while the seats are arranged, when its controls take their place, and their first tap always acts. A finished game keeps More alone in
 that corner where a second window can be opened or the town is shared.
@@ -346,7 +353,7 @@ During a vote the controls sit inside the ring, or dock at the foot when the gap
 voter is covered. An upright phone always docks them at the foot, so the keys are under the thumbs
 in every game whatever the table's size. They name the nomination as the day's list does, nominator
 then nominee, alone on the heading's line so two long names fit it. Under that line the count's two
-keys take the two sides, No hand in the dark fitting on the left and Hand up in brass on the right,
+keys take the two sides, No hand in the dark fitting on the left and Hand up in cream on the right,
 each taller than any other key with its icon above its word, so a thumb finds them without a look
 at the screen. Between them stands the tally, the largest thing in the dock, over the count it is
 measured against, "of 5", and under that the count that ties where a player is already on the
@@ -362,7 +369,7 @@ thresholds and the numbers are references only: an answer is all that moves the 
 In the ring's centre, where the card is narrower, the tally takes a line of its own under the names.
 
 When the last seat has answered, the two keys give way to the result. A vote that put its nominee
-on the block shows the tally beside the names, Cancel, then a brass key that says so, "Chloé is on the block", and
+on the block shows the tally beside the names, Cancel, then a cream key that says so, "Chloé is on the block", and
 puts the result away. Any other vote shows Done alone. The result's keys take no tap for their
 first half second, so a tap still meant for the count cannot land on Cancel. The seats open their
 menus again as soon as the vote has closed.
@@ -520,10 +527,8 @@ the line shows comes back with one Undo, the names joined as the language joins 
 reader hears the line. A row removed from the keyboard hands focus to the next row's cross, else
 the one before, else the team's add control, and Undo hands it to the row it brought back.
 
-Save sits in the toolbar, inside its padding and clear of the paper's corner. It is an outline
-only when there is nothing to save, a saved script unchanged; a new script or a copy has nothing
-saved behind it, so it is ink from the start, and the darkest thing on the page means a press
-does something.
+Save sits in the toolbar. Its outline means the saved script is unchanged. Editing the script
+fills the button. A new script or a copy has no saved version, so Save starts filled.
 
 On a phone the catalogue is a drawer at the foot of the sheet, since a full-screen catalogue hid the
 script being built. Closed, it is a bar that says what the script still lacks, a team word and the
@@ -556,7 +561,7 @@ The share QR code is black on white with the standard quiet zone, whatever the v
 camera reads contrast.
 
 A custom script shows the bundled custom logo until it has its own. In compose the logo is a
-button, marked by a pencil on a parchment disc at its corner: quieter than the brass one on the
+button, marked by a pencil on a parchment disc at its corner: quieter than the burgundy one on the
 character editor's token, since a logo is chosen rarely. A tap picks an image; once the
 script has one, the tap opens a menu to choose another or remove it, so the head of the sheet
 never grows a control. The image is cropped to its visible pixels and keeps its shape, since a
@@ -579,7 +584,7 @@ background, because browsers leave backgrounds off paper unless the reader turns
 
 `theme.ts` holds the palette, type, spacing and touch sizes, each with its reason, and a piece takes
 its colours from there. Lower layers never import it. What is drawn rather than themed keeps its
-colours beside the drawing: the board's frame, the bag, the QR code, shadows, and the printed
+colours beside the drawing: the village, the bag, the QR code, shadows, and the printed
 sheet's inks, which include a blue and a red of their own. The page's background before the app
 loads repeats the felt.
 

@@ -416,10 +416,10 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
             </View>
             {compactTabs ? <span title={t(tabKeys[value])} aria-hidden="true"
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', width: 32, height: 32 }}>
-              <Icon name={value === 'characters' ? 'script' : 'order'} size={22} color={palette.ink} />
+              <Icon name={value === 'characters' ? 'script' : 'order'} size={22} color={palette.wine} />
               {value !== 'characters' ? <span style={{ position: 'absolute', right: 0, bottom: 0, fontFamily: font.body.bold,
                 fontSize: 11, lineHeight: '12px', color: palette.ink }}>{value === 'first' ? '1' : '2+'}</span> : null}
-            </span> : <span style={{ ...tabLabel, transform: 'rotate(180deg)', color: palette.ink }}>
+            </span> : <span style={{ ...tabLabel, transform: 'rotate(180deg)', color: palette.wine }}>
               {t(tabKeys[value])}
             </span>}
           </View>}

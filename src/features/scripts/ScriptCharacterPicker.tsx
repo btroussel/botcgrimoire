@@ -24,7 +24,7 @@ import { layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { Enter } from '../../ui/Enter'
 import { PaperTexture } from '../../ui/PaperTexture'
-import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
+import { focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import { useViewport } from '../../ui/Viewport'
 import { CatalogueDrawer } from './CatalogueDrawer'
 import { searchCharacters, searchPick, shortfall } from './compose'
@@ -248,8 +248,8 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
         onPress={() => onStop(tapStop(stop, heights))}
         style={state => [styles.open, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
         <View style={[styles.titleRow, visible ? { paddingRight: doneWidth } : null]}>
-          <View style={[styles.plus, { backgroundColor: p.ink }]}><Icon name="add" color={p.parchment} size={20} /></View>
-          <Text style={[type.text.strong, styles.grow, { color: p.ink }]}>{t('scripts.addCharacters')}</Text>
+          <View style={[styles.plus, { backgroundColor: p.wine }]}><Icon name="add" color={p.parchment} size={20} /></View>
+          <Text style={[type.display.title, styles.grow, { color: p.wine }]}>{t('scripts.addCharacters')}</Text>
         </View>
         <Text id={lackId} style={[type.text.small, styles.lack, { color: p.inkMuted }]}>{lacking}</Text>
       </Pressable>
@@ -273,15 +273,13 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
 // two rows of 74 to 92 below them. A phone on its side just fits; a keyboard over one does not.
 const pinFrom = 340
 
-// The two filters: native selects, each lying unseen over a chip that says its choice, so the
-// browser's own list opens by click, tap or keys. On a phone too narrow for the pair in a long
-// language the second goes under the first, and a chip wider than the row ends with an ellipsis. Every element is positioned like the views around it,
-// or the paper texture paints over it.
+// The native selects cover their labels. Wrap the words inside the buttons so the two
+// filters still leave room for a character at half height on a short phone.
 const MenuStyles = () => <style href="grimoire-picker-menus" precedence="default">{`
-  .picker-menus { position: relative; display: flex; flex-wrap: wrap; gap: ${space.xs}px; padding: ${focusRing.width + focusRing.offset}px 0; }
+  .picker-menus { position: relative; display: flex; gap: ${space.xs}px; padding: ${focusRing.width + focusRing.offset}px 0; }
   .picker-menu {
-    position: relative; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: ${space.xs}px; min-height: ${touch}px; box-sizing: border-box;
-    padding: 0 ${space.sm}px 0 ${space.md}px; cursor: pointer; border: ${border}px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
+    position: relative; flex: auto; min-width: 0; display: flex; align-items: center; gap: ${space.xs}px; min-height: ${touch}px; box-sizing: border-box;
+    padding: 0 ${space.xs}px 0 ${space.sm}px; cursor: pointer; border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px;
     -webkit-tap-highlight-color: transparent;
     transition: background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
@@ -294,7 +292,7 @@ const MenuStyles = () => <style href="grimoire-picker-menus" precedence="default
   .picker-menu:has(select:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .picker-menu-name {
     font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.strong.fontFamily};
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: balance;
   }
   .picker-menu-count {
     flex: none; font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.small.fontFamily}; font-variant-numeric: tabular-nums;
@@ -318,7 +316,7 @@ const PickerRow = memo(function PickerRow({ character, selected, label, onToggle
         <Text style={[type.text.strong, { color: p.teamOnPaper[character.team] }]}>{character.name}</Text>
         <Text style={[type.text.small, { color: p.ink }]}><AbilityText text={character.ability} /></Text>
       </View>
-      <Icon name={selected ? 'check' : 'add'} size={20} color={p.inkMuted} />
+      <Icon name={selected ? 'check' : 'add'} size={20} color={p.wine} />
     </Pressable>
   )
 })
@@ -344,9 +342,9 @@ const styles = StyleSheet.create({
   // It spans the list's side padding too, so no row shows beside it. React Native's types lack
   // sticky, which only the web draws.
   pinned: { position: 'sticky', top: 0, zIndex: 1, paddingBottom: space.xs, marginHorizontal: -space.sm, paddingHorizontal: space.sm + space.xs } as object,
-  search: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingLeft: space.md, borderRadius: radius.control, backgroundColor: palette.paperInset, borderWidth: 1, borderColor: palette.parchmentShade },
+  search: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingLeft: space.md, borderRadius: radius.control, backgroundColor: palette.paperInset, borderWidth: 1, borderColor: palette.fieldEdge },
   // The browser's own ring on a focused input has style auto, which ignores a zero width, so the
-  // style is set too and only the pill's ring shows.
+  // style is set too and only the field's ring shows.
   searchInput: { flex: 1, minWidth: 0, minHeight: touch, paddingVertical: 0, outlineStyle: 'solid', outlineWidth: 0 },
   roster: { paddingHorizontal: space.sm, paddingBottom: space.lg, gap: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.control },

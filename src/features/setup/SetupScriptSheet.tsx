@@ -12,7 +12,7 @@ import { Token } from '../../ui/Token'
 import { Tour } from '../../ui/Tour'
 import { bagTour } from '../../ui/tourSteps'
 import { useTour } from '../../ui/useTour'
-import { palette, radius, shadows, space, tabular, touch, type } from '../../ui/theme'
+import { palette, radius, shadows, space, tabular, type } from '../../ui/theme'
 import { ShownPicker } from './BagPicker'
 import { bagDisguises } from './draw'
 import { randomBag } from './randomBag'
@@ -49,7 +49,6 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   const tour = useTour({ store, quiet: !busy, tour: bagTour })
   const locale = settings.locale
   const [shuffleError, setShuffleError] = useState(false)
-  const [footerHeight, setFooterHeight] = useState(touch)
   // The disguise whose shown character is being chosen, kept while its picker closes.
   const [choosing, setChoosing] = useState<{ readonly character: CharacterId; readonly open: boolean }>()
   const { width } = useWindowDimensions()
@@ -160,15 +159,14 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
     <ScriptSheet mode="deal" teams={teams} jinxes={jinxes} djinn={djinn} selected={bag}
     {...(unknown ? { notice: unknown } : {})}
     rules={rules}
-    bottomInset={footerHeight + space.md + space.lg}
     onTapCharacter={toggle} onLongPressCharacter={longPress}
     labels={labels}
     scrollHeader={<View style={[styles.heading, compact && styles.stacked]}>
       <View style={[styles.identity, compact && styles.stackedIdentity]}>
         <Image source={listedLogo(script)} style={styles.logo} resizeMode="contain" />
         <View style={styles.identityText}>
-          <Text style={[type.text.strong, { color: palette.ink }]}>{scriptName(script, locale)}</Text>
-          {author ? <Text style={[type.text.small, { color: palette.inkMuted }]}>{t('scripts.byAuthor', { author })}</Text> : null}
+          <Text style={[type.display.title, { color: palette.ink }]}>{scriptName(script, locale)}</Text>
+          {author ? <Text style={[type.text.detail, { color: palette.inkMuted }]}>{t('scripts.byAuthor', { author })}</Text> : null}
         </View>
       </View>
       <View style={[styles.stepper, compact && styles.centered]}>
@@ -179,16 +177,16 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
           disabled={busy || count >= 20} onPress={() => changeCount(count + 1)} />
       </View>
     </View>} />
-    <View pointerEvents="box-none" style={styles.footer} onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}>
+    <View style={styles.footer}>
       {notice ? <Text accessibilityRole="alert" style={[type.text.small, styles.notice, { color: palette.danger }]}>{notice}</Text> : null}
-      <View pointerEvents="box-none" style={styles.actions}>
+      <View style={styles.actions}>
         {/* A phone has room for one labelled button; the shuffle glyph is familiar enough alone. */}
         {width < 440
-          ? <IconButton surface="paper" icon="shuffle" label={t('setup.shuffleBag')} style={[styles.floating, styles.step]}
+          ? <IconButton surface="paper" icon="shuffle" label={t('setup.shuffleBag')} style={styles.step}
             disabled={busy || roles.length === 0} onPress={shuffle} />
           : <Button surface="paper" icon="shuffle" label={t('setup.shuffle')} accessibilityLabel={t('setup.shuffleBag')}
-            style={styles.floating} disabled={busy || roles.length === 0} onPress={shuffle} />}
-        <Button surface="paper" variant="primary" icon="play" label={t('setup.manualOpen')} disabled={busy} onPress={onCreate} />
+            disabled={busy || roles.length === 0} onPress={shuffle} />}
+        <Button surface="paper" variant="primary" icon="newGame" label={t('setup.manualOpen')} disabled={busy} onPress={onCreate} />
       </View>
     </View>
     <ShownPicker visible={!!choosing?.open && !!editing} name={editing ? nameOf(editing.character) : ''}
@@ -200,23 +198,22 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
 
 const styles = StyleSheet.create({
   root: { flex: 1, minHeight: 0 },
-  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
   stacked: { flexDirection: 'column', alignItems: 'stretch' },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
   stackedIdentity: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', width: '100%' },
-  logo: { width: 88, height: 56, flexShrink: 0 },
+  logo: { width: 76, height: 66, flexShrink: 0 },
   identityText: { flex: 1, minWidth: 0, gap: space.xs },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 0 },
   copies: { flexDirection: 'row', gap: space.sm },
   choice: { alignSelf: 'flex-start', maxWidth: '100%', marginTop: space.xs },
-  step: { borderColor: palette.parchmentShade },
+  step: { borderWidth: 1, borderColor: palette.fieldEdge },
   // Wide enough for "20 joueurs", so the buttons stay put while the number changes.
   count: { minWidth: 96, textAlign: 'center' },
   centered: { alignSelf: 'center' },
-  footer: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.md, gap: space.sm, alignItems: 'center' },
+  footer: { flexShrink: 0, paddingVertical: space.sm, paddingHorizontal: space.sm,
+    gap: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.parchmentShade, backgroundColor: palette.parchment },
   notice: { maxWidth: 480, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.control,
     backgroundColor: palette.parchment, borderWidth: 1, borderColor: palette.parchmentShade, boxShadow: shadows.card },
   actions: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm, maxWidth: '100%' },
-  // A secondary button is see-through by design; floating over rows it needs the paper behind it.
-  floating: { backgroundColor: palette.parchment, borderRadius: radius.control, boxShadow: shadows.card },
 })

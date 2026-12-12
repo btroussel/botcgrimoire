@@ -40,6 +40,7 @@ Our own:
 
 - [art/tokens](art/tokens): token backgrounds, night, setup and count markers, and the back every
   role shares, `character_back.webp`, an original crescent engraving on the parchment disc.
+- [art/village](art/village): original SVG panoramas for Home and the page headers.
 - [art/paper](art/paper): an AI-generated warm vellum texture, repeated on paper surfaces.
 - [art/velvet](art/velvet): AI-generated burgundy, forest, midnight and plum fabric textures, each
   stretched once across the board or page. These WebPs are the only copies, so they are the sources.

@@ -54,8 +54,8 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
 
   if (!game || !row || !board || !chronicle) {
     return (
-      <Screen title={t('common.history')} onBack={back} backLabel={t('common.back')}>
-        {store.ready ? <Text accessibilityRole="alert" style={[type.text.body, { color: palette.text }]}>{t('history.missing')}</Text> : null}
+      <Screen surface="village" title={t('common.history')} onBack={back} backLabel={t('common.back')}>
+        {store.ready ? <Text accessibilityRole="alert" style={[type.text.body, { color: palette.ink }]}>{t('history.missing')}</Text> : null}
       </Screen>
     )
   }

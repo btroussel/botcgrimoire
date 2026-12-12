@@ -8,7 +8,7 @@ const vellum: ArtSource = require('../../assets/art/paper/warm-vellum.webp')
 // Keep the material at the same scale on a button and a full page. Stretching it would
 // turn the fibres into broad streaks on tall readers. The static import also bundles it offline,
 // and CSS tiling shares one decoded texture across every paper surface on the screen.
-export const PaperTexture = memo(function PaperTexture({ radius = 0, opacity = 1 }: { readonly radius?: number; readonly opacity?: number }) {
+export const PaperTexture = memo(function PaperTexture({ radius = 0, opacity = 0.39 }: { readonly radius?: number; readonly opacity?: number }) {
   const uri = typeof vellum === 'string' ? vellum : artUri(vellum)
   return (
     <div

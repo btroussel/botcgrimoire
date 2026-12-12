@@ -1,7 +1,5 @@
 // The app's menus, the board's More, Start day and seat menu and the script sheet's More on a
-// phone, share one look: an ink card with the brass hairline of the board's compartments, a cloth
-// shadow that reads on velvet and on paper, and compact rows that grow to a touch target on touch
-// screens.
+// phone, share a burgundy surface and compact rows that grow on touch screens.
 import type { CSSProperties } from 'react'
 import { Pressable, StyleSheet, Text } from 'react-native'
 
@@ -13,7 +11,7 @@ import { durationFor } from './motion'
 import { boardBlock, hoverWash, motion, palette, radius, shadows, space, touch, type } from './theme'
 
 export const menuFrame: CSSProperties = { boxSizing: 'border-box', padding: space.xs, border: `1px solid ${String(boardBlock.borderColor)}`,
-  borderRadius: radius.control, background: palette.ink, color: palette.text, boxShadow: shadows.lifted }
+  borderRadius: radius.control, background: palette.masthead, color: palette.text, boxShadow: shadows.lifted }
 
 // A toolbar menu grows to its longest label rather than wrap one, growing away from its anchored edge.
 export const menuSurface = (minWidth: number): CSSProperties => ({ ...menuFrame, position: 'fixed', margin: 0, left: 'auto',
@@ -31,7 +29,7 @@ const rowCss = `.${menuClass} > [role="button"], .${menuClass} > input { width: 
 export const menuStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs, paddingVertical: space.xxs, borderRadius: radius.control },
   label: { ...type.text.body, fontSize: 14, lineHeight: 20, color: palette.text, flexShrink: 1 },
-  rule: { height: 1, marginHorizontal: space.xs, marginVertical: space.xxs, backgroundColor: palette.inkMuted },
+  rule: { height: 1, marginHorizontal: space.xs, marginVertical: space.xxs, backgroundColor: palette.line },
 })
 
 export const MenuItem = ({ icon, label, onPress, disabled = false, armed = false }: {
@@ -48,7 +46,7 @@ export const MenuItem = ({ icon, label, onPress, disabled = false, armed = false
       isHovered(state) && !disabled ? { backgroundColor: hoverWash.felt } : null,
       focusStyle(palette, isFocused(state) && focusVisible),
       { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 }]}>
-    <Icon name={icon} size={16} color={armed ? palette.accent : palette.text} />
+    <Icon name={icon} size={18} color={armed ? palette.accent : palette.text} />
     <Text style={menuStyles.label}>{label}</Text>
   </Pressable></>
 }

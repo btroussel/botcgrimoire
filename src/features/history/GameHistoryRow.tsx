@@ -53,7 +53,7 @@ export const GameHistoryRow = memo(function GameHistoryRow({ game, row, t, busy,
       {resume || game.log.length > 0 ? (
         <button type="button" className="history-launch" data-primary={resume} disabled={busy} aria-label={launch} title={launch}
           onClick={() => onLaunch(game, !resume)}>
-          <Icon name={resume ? 'play' : 'history'} size={20} color={resume ? palette.parchment : palette.ink} />
+          <Icon name={resume ? 'resume' : 'play'} size={20} color={resume ? palette.text : palette.wine} />
         </button>
       ) : null}
       {failed ? <p role="alert" className="history-failed">{t('history.openFailed')}</p> : null}

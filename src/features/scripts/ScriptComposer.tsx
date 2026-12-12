@@ -17,14 +17,12 @@ import { editionArt } from '../../content/generated/art'
 import { useStore } from '../../store'
 import { pickFile } from '../../store/browser'
 import { isTeensyville, composeTarget, djinnText, jinxesAmong, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
-import { usePhone } from '../../ui/breakpoint'
 import { Button } from '../../ui/Button'
 import { Confirm } from '../../ui/Confirm'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { ScriptSheet } from '../../ui/ScriptSheet'
-import { PageVelvet } from '../../ui/Velvet'
 import { useViewport } from '../../ui/Viewport'
-import { gutter, layout, palette, radius, shadows, space, touch, type } from '../../ui/theme'
+import { palette, radius, shadows, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
 import { CharacterEditor } from './CharacterEditor'
 import { ScriptCharacterPicker } from './ScriptCharacterPicker'
@@ -54,7 +52,6 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const viewport = useViewport()
   const { width } = viewport
   const wide = width >= 800
-  const pad = usePhone() ? gutter.phone : gutter.tablet
   const words = useSheetWords()
   const defaultName = t('scripts.defaultName')
   const [draft, setDraft] = useState<Draft>(() => resume ?? { ...initial, name: initial.name.trim() || defaultName })
@@ -224,8 +221,8 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
     prev && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height ? prev : next), [])
 
   return (
-    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, padding: pad, paddingTop: insets.top + pad }]}>
-      <PageVelvet />
+    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top,
+      paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }]}>
       <View style={styles.sheet} onLayout={event => updateFrame(event.nativeEvent.layout)}>
         <ScriptSheet teensyville={isTeensyville(counts)}
           mode="compose"
@@ -269,13 +266,13 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           backLabel={t('common.back')}
           actions={
             <View style={styles.actions}>
-              {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.danger }]}>{t('scripts.saveFailed')}</Text> : null}
+              {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.text }]}>{t('scripts.saveFailed')}</Text> : null}
               {/* An outline while there is nothing to save, so the ink one means there is. */}
               <Button
                 label={t('scripts.saveScript')}
                 onPress={save}
                 variant={unsaved ? 'primary' : 'secondary'}
-                surface="paper"
+                surface="felt"
                 disabled={problem !== undefined || saving}
                 {...(problem ? { hintOnPress: t(`scripts.${problem}`), hintBelow: true } : {})}
               />
@@ -288,7 +285,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           <View id="script-sheet-footer" pointerEvents="box-none" style={[styles.footer, { bottom: space.lg + insets.bottom }]}>
             <View style={{ backgroundColor: p.parchment, borderRadius: radius.control }}>
               <PaperTexture radius={radius.control} />
-              <Button label={t('scripts.addCharacters')} icon="add" onPress={() => openPicker('all')} surface="paper" />
+              <Button label={t('scripts.addCharacters')} icon="add" variant="primary" onPress={() => openPicker('all')} surface="paper" />
             </View>
           </View>
         )}
@@ -347,18 +344,15 @@ const barEstimate = touch + space.xl + space.xs
 const undoFor = 5000
 
 const styles = StyleSheet.create({
-  // The draft keeps the reader's paper cap, centred with the catalogue beside it when open.
-  root: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
-  sheet: { flex: 1, minWidth: 0, maxWidth: layout.contentMax, borderRadius: radius.tile, overflow: 'hidden' },
-  picker: { width: 360, borderLeftWidth: 1, borderRadius: radius.tile, overflow: 'hidden', marginLeft: space.md },
+  root: { flex: 1, flexDirection: 'row', backgroundColor: palette.masthead },
+  sheet: { flex: 1, minWidth: 0, overflow: 'hidden' },
+  picker: { width: 380, borderLeftWidth: 1, overflow: 'hidden' },
   closedPicker: { width: 0 },
-  // Over the sheet, clipped to its corners; only the drawer in it takes taps.
-  drawerFrame: { position: 'absolute', borderRadius: radius.tile, overflow: 'hidden' },
+  drawerFrame: { position: 'absolute', overflow: 'hidden' },
   undo: { position: 'absolute', left: space.sm, right: space.sm },
   undoLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingLeft: space.lg, paddingRight: space.xs, borderRadius: radius.control, boxShadow: shadows.lifted },
   grow: { flex: 1, minWidth: 0 },
   footer: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  // Save stands inside the toolbar, clear of the paper's rounded corner.
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, minWidth: 0, paddingTop: space.sm, paddingBottom: space.xs, paddingRight: space.xs },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, minWidth: 0, paddingRight: space.xs },
   failed: { flexShrink: 1 },
 })

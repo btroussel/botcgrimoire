@@ -4,11 +4,45 @@ import { open } from './app.mjs'
 
 test.use({ serviceWorkers: 'block' })
 
+test('only the village in view moves, and reduced motion keeps it still', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page, '/')
+  const scene = page.locator('.village-motion')
+  const moving = () => scene.evaluate(el => el.getAnimations({ subtree: true }).length)
+  await expect(scene).toBeVisible()
+  await expect.poll(moving).toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(moving).toBe(0)
+  await page.getByRole('button', { name: 'New game', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Trouble Brewing', exact: true })).toBeVisible()
+  await expect(scene).toHaveCount(1)
+  await expect.poll(moving).toBe(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect.poll(moving).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Trouble Brewing', exact: true }).click()
+  await expect(scene).toHaveCount(0)
+})
+
 test('a direct load on a wide window draws the wide layout', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await open(page, '/scripts')
   const logo = page.getByRole('button', { name: 'Open Trouble Brewing', exact: true }).locator(':scope > div > div').first()
   await expect.poll(async () => (await logo.boundingBox())?.width).toBe(112)
+})
+
+test('on a phone the script fills the width and the deal controls stay clear of the list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/new')
+  await page.getByRole('button', { name: 'Trouble Brewing', exact: true }).click()
+  const list = page.locator('#script-sheet-scroll')
+  const start = page.getByRole('button', { name: 'Open grimoire', exact: true })
+  await expect(start).toBeInViewport()
+  await expect.poll(async () => {
+    const rows = await list.boundingBox()
+    const action = await start.boundingBox()
+    return rows?.x === 0 && rows.width === 390 && action && rows.y + rows.height <= action.y
+  }).toBe(true)
 })
 
 test('the export holds its controls but not its text until React has hydrated it', async ({ browser, baseURL, page }) => {

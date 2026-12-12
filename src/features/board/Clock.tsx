@@ -80,13 +80,13 @@ export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', al
   // The chevron turns to point where the window is, rather than swapping glyphs.
   const chevron = onPress ? <div aria-hidden style={{ display: 'flex', transform: expanded ? 'rotate(180deg)' : 'none',
     transition: `transform ${durationFor(motion.duration.mark, reduced)}ms ${motion.css.ease}` }}>
-    <Icon name="chevronUp" size={14} color={p.accent} />
+    <Icon name="chevronUp" size={14} color={p.text} />
   </div> : null
   // Opaque, unlike the bluffs tray, because it floats over an open reference's paper. As a control
   // it takes the brass of the thing to tap next, and a chevron points to where its window opens,
   // since a phone has no hover to reveal that a status reading is also a button.
   return (
-    <View style={[boardBlock, styles.block, { width, backgroundColor: p.ink, opacity: pressed ? motion.pressedOpacity : 1 }, onPress ? { borderColor: p.accent } : null]}>
+    <View style={[boardBlock, styles.block, { width, backgroundColor: p.felt, opacity: pressed ? motion.pressedOpacity : 1 }, onPress ? { borderColor: p.muted } : null]}>
       <View style={styles.row}>
         {/* A new phase fades in, so the change the Storyteller just made is seen to happen. */}
         <Appear key={phase} from={1} style={[styles.row, styles.phase]}>

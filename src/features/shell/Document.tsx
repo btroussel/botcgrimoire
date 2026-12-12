@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react'
 
 import { homeLocalePayload, homeLocaleScriptId, t as translate } from '../../content'
 import type { Translate } from '../../content'
-import { motion } from '../../ui/theme'
+import { motion, palette } from '../../ui/theme'
 import { homeOf } from './homePages'
 import { pageTags } from './pageTags'
 
@@ -82,7 +82,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
         {/* The keyboard shrinks only the visible view, so the page and the seating ring keep their size. */}
         <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=resizes-visual" />
         <script dangerouslySetInnerHTML={{ __html: androidViewport }} />
-        <meta name="theme-color" content="#121614" />
+        <meta name="theme-color" content={palette.felt} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <link rel="manifest" href="/manifest.webmanifest" />
@@ -97,7 +97,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
             while pinch zoom still works. A drag or long press would otherwise select headings and
             labels like a web page, so only text fields keep selection. */}
         <style>{`
-          html { overflow: hidden; background: #121614; }
+          html { overflow: hidden; background: ${palette.felt}; }
           body { overflow: clip; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
           input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
           * { scrollbar-width: none !important; }

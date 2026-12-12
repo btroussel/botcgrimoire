@@ -82,7 +82,7 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
       {keys.kind === 'count' ? <>
         <VoteButton label={t('day.noHand')} spoken={`${t('day.noHand')}. ${keys.asked}`} icon="noHand" onPress={() => keys.onAnswer(false)} />
         {between ? tally : null}
-        <VoteButton label={t('day.handUp')} spoken={`${t('day.handUp')}. ${keys.asked}`} icon="hand" brass onPress={() => keys.onAnswer(true)} />
+        <VoteButton label={t('day.handUp')} spoken={`${t('day.handUp')}. ${keys.asked}`} icon="hand" primary onPress={() => keys.onAnswer(true)} />
       </> : <Result keys={keys} of={of} t={t} />}
     </View>
   </Enter>
@@ -99,25 +99,25 @@ const Result = ({ keys, of, t }: { readonly keys: Exclude<VoteKeys, { kind: 'cou
   if (keys.kind === 'done') return <VoteButton label={t('common.done')} icon="check" waiting={waiting} onPress={keys.onDone} />
   return <>
     <VoteButton label={t('common.cancel')} waiting={waiting} onPress={keys.onCancel} />
-    <VoteButton label={t('history.onBlock', { name: of })} icon="skull" brass wide waiting={waiting} onPress={keys.onKeep} />
+    <VoteButton label={t('history.onBlock', { name: of })} icon="skull" primary wide waiting={waiting} onPress={keys.onKeep} />
   </>
 }
 
-// Brass marks the key that records a hand or keeps the skull; the rest share the dark fitting.
+// Cream marks the key that records a hand or keeps the skull; the rest share the dark fitting.
 // Each key is a tall half of the dock, its icon above its word, so a thumb finds it without a look.
-const VoteButton = ({ label, spoken, icon, brass, wide, waiting, onPress }: {
+const VoteButton = ({ label, spoken, icon, primary, wide, waiting, onPress }: {
   readonly label: string
   readonly spoken?: string // the label with the player it answers for
   readonly icon?: IconName
-  readonly brass?: boolean
+  readonly primary?: boolean
   readonly wide?: boolean // a sentence rather than a word: twice the room, the icon beside it and a second line
   readonly waiting?: boolean // drawn as ready, but not yet taking a tap
   readonly onPress: () => void
 }) => {
   const focusVisible = useFocusVisible()
-  const ink = brass ? palette.onAccent : palette.text
+  const ink = primary ? palette.wine : palette.text
   return <Pressable accessibilityRole="button" {...(spoken ? { accessibilityLabel: spoken } : {})} disabled={waiting} onPress={onPress}
-    style={state => [styles.key, wide && styles.wide, { backgroundColor: brass ? palette.accent : voteDock.fitting,
+    style={state => [styles.key, wide && styles.wide, { backgroundColor: primary ? palette.parchment : voteDock.fitting,
       opacity: state.pressed ? motion.pressedOpacity : 1 },
       focusStyle(palette, focusVisible && isFocused(state))]}>
     {icon ? <View style={styles.icon}><Icon name={icon} size={wide ? 20 : 24} color={ink} /></View> : null}

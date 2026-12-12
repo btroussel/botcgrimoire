@@ -1,5 +1,5 @@
-// The header stays put while content scrolls. Paper pages sit within the same velvet
-// frame as the library; the board keeps its own layout and ornamental corners.
+// A single sheet from edge to edge. Only the text column has a maximum width.
+// The navigation pages have room for the village. Editors keep just the title bar.
 import { useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -9,18 +9,19 @@ import { usePhone } from './breakpoint'
 import { IconButton } from './Button'
 import { PaperTexture } from './PaperTexture'
 import { PageVelvet } from './Velvet'
+import { Village } from './Village'
 import { useViewport } from './Viewport'
-import { gutter, layout, motion, palette, radius, space, touch, type } from './theme'
+import { gutter, layout, motion, palette, space, touch, type } from './theme'
 
 export interface ScreenProps {
-  readonly surface?: 'felt' | 'paper'
+  readonly surface?: 'felt' | 'paper' | 'village'
   readonly title?: string
   readonly children: ReactNode
   readonly onBack?: () => void // draws the back arrow; the route decides where back goes
   readonly backLabel?: string // the arrow's accessibility label, from t('common.back')
   readonly right?: ReactNode // a corner control on the header's right: settings, print, share
   readonly scroll?: boolean // false for a screen that lays out its own scrolling
-  readonly contentMax?: number // the home cover has room for artwork beside its title
+  readonly contentMax?: number
 }
 
 export const Screen = ({ title, children, onBack, backLabel, right, scroll = true, surface = 'felt', contentMax = layout.contentMax }: ScreenProps) => {
@@ -28,36 +29,45 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const pad = usePhone() ? gutter.phone : gutter.tablet
+  const paper = surface !== 'felt'
+  const village = surface === 'village' && (!viewport.height || viewport.height >= 540)
   const hasHeader = title !== undefined || onBack !== undefined || right !== undefined
+  const safe = { paddingLeft: insets.left, paddingRight: insets.right }
   const header = hasHeader ? (
-    <View style={[styles.header, { maxWidth: contentMax, paddingHorizontal: pad, paddingTop: insets.top + space.md }]}>
-      {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} surface={surface} /> : null}
-      <Text accessibilityRole={title ? 'header' : undefined} style={[type.display.title, styles.title, { color: surface === 'paper' ? p.ink : p.text, marginLeft: onBack ? 0 : space.xs }]} numberOfLines={1}>
-        {title ?? ''}
-      </Text>
-      {right ? <View style={styles.right}>{right}</View> : null}
+    <View style={[safe, { paddingTop: insets.top, backgroundColor: paper ? palette.masthead : 'transparent' }]}>
+      {village && <Village />}
+      <View style={[styles.header, { maxWidth: contentMax, paddingHorizontal: space.sm }, village && styles.skyline]}>
+        {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}
+        <Text accessibilityRole={title ? 'header' : undefined} style={[village ? type.display.page : type.display.title,
+          styles.title, { marginLeft: onBack ? 0 : space.sm }]} numberOfLines={village ? 2 : 1}>
+          {title ?? ''}
+        </Text>
+        {right ? <View style={styles.right}>{right}</View> : null}
+      </View>
     </View>
   ) : null
+  // A non-scrolling paper screen is the setup sheet, which owns its row gutters and footer.
+  const inset = paper && !scroll ? 0 : pad
   const content = (
-    <View style={[styles.content, scroll ? styles.scrollContent : styles.fill, { maxWidth: contentMax, paddingHorizontal: pad, paddingBottom: insets.bottom + pad, paddingTop: hasHeader ? space.sm : insets.top + pad }]}>
+    <View style={[styles.content, scroll ? styles.scrollContent : styles.fill, {
+      maxWidth: contentMax, paddingHorizontal: inset, paddingBottom: insets.bottom + inset,
+      paddingTop: hasHeader ? (paper ? inset : space.sm) : insets.top + inset,
+    }]}>
       {children}
     </View>
   )
   return (
-    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, backgroundColor: p.felt, padding: surface === 'paper' ? pad : space.sm }]}>
-      <PageVelvet />
+    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, backgroundColor: paper ? p.parchment : p.felt }]}>
+      {paper ? <PaperTexture /> : <PageVelvet />}
       <PageEnter>
-      <View style={[styles.page, surface === 'paper' ? [styles.paperPage, { maxWidth: contentMax, backgroundColor: p.parchment }] : null]}>
-        {surface === 'paper' ? <PaperTexture radius={radius.tile} /> : null}
         {header}
-        {scroll ? (
-          <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-            {content}
-          </ScrollView>
-        ) : (
-          <View style={styles.fill}>{content}</View>
-        )}
-      </View>
+        <View style={[styles.fill, safe]}>
+          {scroll ? (
+            <ScrollView style={styles.fill} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+              {content}
+            </ScrollView>
+          ) : content}
+        </View>
       </PageEnter>
     </View>
   )
@@ -92,8 +102,6 @@ export const PageEnter = ({ children }: { readonly children: ReactNode }) => {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  page: { flex: 1 },
-  paperPage: { width: '100%', alignSelf: 'center', borderRadius: radius.tile, overflow: 'hidden' },
   fill: { flex: 1 },
   scroll: { flexGrow: 1 },
   scrollContent: { flexGrow: 1, flexShrink: 0 },
@@ -102,15 +110,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
     minHeight: touch,
-    paddingBottom: space.sm,
+    paddingVertical: space.sm,
     width: '100%',
     maxWidth: layout.contentMax,
     alignSelf: 'center',
   },
-  title: { flex: 1 },
+  skyline: { paddingTop: space.lg, paddingBottom: space.xxl * 2, minHeight: 140 },
+  title: { flex: 1, color: palette.text },
   right: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   content: {
-    gap: space.lg,
+    gap: space.md,
     width: '100%',
     maxWidth: layout.contentMax,
     alignSelf: 'center',

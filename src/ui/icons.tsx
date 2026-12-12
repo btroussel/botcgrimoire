@@ -1,6 +1,4 @@
-// The interface's glyphs: line icons at 24 with a 1.75 stroke, drawn here so no icon library
-// ships and every glyph shares one weight. A piece picks the colour (text on felt, ink on
-// paper, onAccent on brass); the icon is the shape and nothing else.
+// Plume glyphs share the same 24 point drawing grid. The surface chooses their ink.
 import { memo } from 'react'
 
 export type IconName =
@@ -54,6 +52,10 @@ export type IconName =
   | 'letters'
   | 'token'
   | 'news'
+  | 'newGame'
+  | 'village'
+  | 'resume'
+  | 'import'
 
 // An open palm: three fingers, then the little finger running on round the palm to the thumb.
 const hand = 'M8 13V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V12V8.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.7-2.3L4.4 15.2a1.5 1.5 0 0 1 2.3-1.9L8 14.8'
@@ -84,15 +86,15 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   players: { d: ['M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7', 'M2 21v-2a6 6 0 0 1 12 0v2', 'M16 4a3.5 3.5 0 0 1 0 7', 'M17 14a5 5 0 0 1 5 5v2'] },
   player: { circle: [12, 7, 3.5], d: ['M5 21v-2a7 7 0 0 1 14 0v2'] },
   setup: { d: ['M9 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M3 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M15 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0'] },
-  info: { circle: [12, 12, 9], d: ['M12 11v5', 'M12 8h.01'] },
+  info: { circle: [12, 12, 9.5], d: ['M10 11h2v6m-2 0h4', 'M12 7v.25'] },
   sun: { circle: [12, 12, 4], d: ['M12 2v2', 'M12 20v2', 'M2 12h2', 'M20 12h2', 'M5 5l1.5 1.5', 'M17.5 17.5 19 19', 'M5 19l1.5-1.5', 'M17.5 6.5 19 5'] },
   search: { d: ['M15.5 15.5 20 20'], circle: [10.5, 10.5, 6] },
   check: { d: ['M5 12.5l4.5 4.5L19 7'] },
-  settings: { d: ['M9.5 3h5l.6 2.5 1.4.8 2.5-.7 2.5 4.3-1.9 1.8v1.6l1.9 1.8-2.5 4.3-2.5-.7-1.4.8-.6 2.5h-5l-.6-2.5-1.4-.8-2.5.7L2.5 15l1.9-1.8v-1.6L2.5 9.8 5 5.5l2.5.7 1.4-.8z'], circle: [12, 12, 3] },
+  settings: { d: ['M2.5 5h3M11 5h10.5M2.5 12H13M18.5 12h3M2.5 19H8M13.5 19h8', 'M5.5 5l2.75-2.75L11 5 8.25 7.75ZM13 12l2.75-2.75L18.5 12l-2.75 2.75ZM8 19l2.75-2.75L13.5 19l-2.75 2.75Z'] },
   chevronRight: { d: ['M9 5l7 7-7 7'] },
   chevronDown: { d: ['M5 9l7 7 7-7'] },
   chevronUp: { d: ['M5 15l7-7 7 7'] },
-  history: { d: ['M3 10a9 9 0 1 1 1 7', 'M3 4v6h6', 'M12 7v6l4 2'] },
+  history: { d: ['M4 2.5h16M4 21.5h16M6 3q0 5.5 5 9-5 3.5-5 9M18 3q0 5.5-5 9 5 3.5 5 9', 'M10 7.5h4L12 10ZM8 21l4-4 4 4M12 14v.1'] },
   // An arrow that turns back on itself.
   undo: { d: ['M9 14 4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'] },
   // A seat ring with a plus for the gap.
@@ -108,8 +110,11 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   show: { d: ['M2.5 12c2.5-4.5 5.7-6.5 9.5-6.5s7 2 9.5 6.5c-2.5 4.5-5.7 6.5-9.5 6.5S5 16.5 2.5 12z'], circle: [12, 12, 2.75] },
   // A screen on its stand, the one a room watches.
   screen: { d: ['M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M12 16v4', 'M8 20h8'] },
-  // A scroll, the printed sheet.
-  script: { d: ['M7 4h11a2 2 0 0 1 2 2v1H9', 'M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9', 'M9 12h6', 'M9 16h6'] },
+  script: { d: ['M3 21Q10 11 16 7M7 16Q6 10 10 6q4-3.5 11-4-.5 4-2 7l-4 1.5 2.5.7Q14 15.5 7 16ZM11.5 21H21'] },
+  newGame: { d: ['M2 7Q6 6 12 9.5Q18 6 22 7v12q-5-1-10 2-5-3-10-2ZM12 9.5V21M5 10.5l3.5 1M5 14l3.5 1M19 10.5l-3.5 1M19 14l-3.5 1M12 2v4M10 4h4'] },
+  village: { d: ['M2 21h20M8 21V8M16 21V8M7 8l5-6 5 6ZM2 15l3-4 3 2.5M16 13.5l3-2.5 3 4M3.5 13.5V21M20.5 13.5V21M10.5 21v-3a1.5 1.5 0 0 1 3 0v3M5.75 16v1M18.25 16v1'], circle: [12, 12, 1.9] },
+  resume: { d: ['M3.5 9A9 9 0 1 1 3.5 15M3.5 4V9H8.5M10 7.5l6.5 4.5-6.5 4.5Z'] },
+  import: { d: ['M12 3v12M7.5 10.5 12 15l4.5-4.5M4 15v5h16v-5'] },
   // A deep crescent with two clear tips stays recognisable at toolbar size.
   order: { d: ['M17.5 3.5a9 9 0 1 0 0 17A9.5 9.5 0 0 1 17.5 3.5Z'] },
   share: { d: ['M12 15V4', 'M8 8l4-4 4 4', 'M5 12v8h14v-8'] },
@@ -117,15 +122,14 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   scan: { d: ['M4 9V5a1 1 0 0 1 1-1h4', 'M15 4h4a1 1 0 0 1 1 1v4', 'M20 15v4a1 1 0 0 1-1 1h-4', 'M9 20H5a1 1 0 0 1-1-1v-4', 'M7 12h10'] },
   print: { d: ['M7 8V3h10v5', 'M5 8h14a1 1 0 0 1 1 1v7h-3', 'M4 16V9a1 1 0 0 1 1-1', 'M7 14h10v7H7z'] },
   trash: { d: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 14h10l1-14', 'M10 11v6', 'M14 11v6'] },
-  mail: { d: ['M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M3 7l9 6 9-6'] },
+  mail: { d: ['M2 5h20v14H2zM2 5l10 8L22 5M2 19l7-8M22 19l-7-8'] },
   // A pennant on its pole: the end of a game on the replay's timeline.
   flag: { d: ['M6 21V4', 'M6 4h12l-3 4.5 3 4.5H6'] },
   // A capital and a small letter, for typing words; four round keys, for the keyboard of tokens.
   letters: { d: ['M2.5 19 8 5l5.5 14', 'M4.5 14h7', 'M21 12.5V19', 'M21 16a2.75 2.75 0 1 1-5.5 0a2.75 2.75 0 1 1 5.5 0'] },
   token: { d: ['M4.25 7.5a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0-6.5 0', 'M13.25 7.5a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0-6.5 0',
     'M4.25 16.5a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0-6.5 0', 'M13.25 16.5a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0-6.5 0'] },
-  // A four-pointed spark and a small one: something new.
-  news: { d: ['M10 3c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z', 'M18.5 14.5v6', 'M15.5 17.5h6'] },
+  news: { d: ['M3 18h18q-3-2-3-7a6 6 0 0 0-12 0q0 5-3 7ZM12 5V2M10 21q2 2 4 0M2 10q0-4 3-6M22 10q0-4-3-6'] },
 }
 
 export interface IconProps {
@@ -141,9 +145,9 @@ export const Icon = memo(function Icon({ name, color, size = 24 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden style={svgStyle}>
       {g.d.map((d) => (
-        <path key={d} d={d} stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+        <path key={d} d={d} stroke={color} strokeWidth={1.55} strokeLinecap="round" strokeLinejoin="round" />
       ))}
-      {g.circle ? <circle cx={g.circle[0]} cy={g.circle[1]} r={g.circle[2]} stroke={color} strokeWidth={1.75} /> : null}
+      {g.circle ? <circle cx={g.circle[0]} cy={g.circle[1]} r={g.circle[2]} stroke={color} strokeWidth={1.55} /> : null}
     </svg>
   )
 })

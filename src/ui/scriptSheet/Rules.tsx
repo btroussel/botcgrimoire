@@ -60,7 +60,7 @@ export const Rules = ({ label, rules, field, p }: {
             onFocus={() => setFocused(i)}
             onBlur={() => setFocused(undefined)}
             onChangeText={(value) => field.onChange(field.values.map((r, at) => (at === i ? value : r)))}
-            style={[type.text.small, sheet.nameField, styles.input, { color: p.ink, borderBottomColor: focused === i ? p.accent : p.parchmentShade }]}
+            style={[type.text.small, sheet.nameField, styles.input, { color: p.ink, borderBottomColor: focused === i ? p.wine : p.parchmentShade }]}
           />
           <IconButton icon="close" label={field.remove(i + 1)} surface="paper"
             onPress={() => { setAdded(undefined); field.onChange(field.values.filter((_, at) => at !== i)) }} />

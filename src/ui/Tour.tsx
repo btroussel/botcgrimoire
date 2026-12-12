@@ -144,7 +144,7 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
         </Appear>
         <View style={styles.actions}>
           {single ? null : <View style={styles.skip}><Button label={t('board.tourSkip')} onPress={end} variant="text" surface="paper" /></View>}
-          <Button label={t(last ? 'board.tourDone' : 'board.tourNext')} onPress={next} variant="brass" surface="paper" />
+          <Button label={t(last ? 'board.tourDone' : 'board.tourNext')} onPress={next} variant="primary" surface="paper" />
         </View>
       </View>
     </Modal>
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   clip: { overflow: 'hidden' },
   card: { position: 'absolute', borderRadius: radius.dialog, padding: space.lg, paddingBottom: space.md, gap: space.xs,
-    backgroundColor: palette.parchment, borderWidth: hairline, borderColor: palette.accent, boxShadow: shadows.sheet },
+    backgroundColor: palette.parchment, borderWidth: hairline, borderColor: palette.parchmentShade, boxShadow: shadows.sheet },
   pointer: { position: 'absolute', width: arrow, height: arrow, backgroundColor: palette.parchment, transform: [{ rotate: '45deg' }] },
   heading: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   title: { flex: 1 },

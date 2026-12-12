@@ -82,15 +82,15 @@ export const NominationMark = memo(function NominationMark({ size, role }: MarkP
   )
 })
 
-// The brass ring outside a disc: a selected token, a hand recorded during the count.
-export const SelectedRing = memo(function SelectedRing({ size }: MarkProps) {
+// A selected disc needs dark ink in a drawer and a bright ring on velvet.
+export const SelectedRing = memo(function SelectedRing({ size, paper }: MarkProps & { readonly paper?: boolean }) {
   const p = palette
   const inset = ring.gap + ring.width
   const outer = size + 2 * inset
   // Set with the mark motion: the ring appears as the hand is recorded or the seat picked.
   return (
     <Appear from={1.06} pointerEvents="none" style={[styles.ring, { top: -inset, left: -inset, width: outer, height: outer }]}>
-      <View style={[styles.ringLine, { width: outer, height: outer, borderRadius: outer / 2, borderColor: p.accent }]} />
+      <View style={[styles.ringLine, { width: outer, height: outer, borderRadius: outer / 2, borderColor: paper ? p.wine : p.accent }]} />
     </Appear>
   )
 })

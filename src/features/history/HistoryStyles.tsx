@@ -16,20 +16,19 @@ export const voteToken = 16
 // game, in the room the body face was chosen for.
 const small = 'font-size: 14px; line-height: 20px'
 const rule = `${hairline}px solid ${palette.parchmentShade}99`
-const launch = '#3a2c22'
+const launch = palette.wine
 
 // The list, a game's page and the board's window each draw these rules, and the document keeps one copy.
 export const HistoryStyles = () => <style href="grimoire-history" precedence="default">{`
-  .history-count { color: ${palette.muted}; font: 16px/22px ${font.body.regular}; margin: 0; }
+  .history-count { color: ${palette.inkMuted}; font: 16px/22px ${font.body.regular}; margin: 0; }
   .history-list { display: grid; gap: ${space.md}px; min-width: 0; }
   .history-group { display: grid; gap: ${space.sm}px; min-width: 0; }
-  .history-group-title { margin: ${space.xs}px ${space.xs}px 0; color: ${palette.muted}; font: 14px/20px ${font.body.bold}; font-weight: normal; }
+  .history-group-title { margin: ${space.sm}px 0 0; color: ${palette.wine}; font: 24px/28px ${font.display.semibold}; font-weight: normal; }
   /* A month's name starts with a small letter in most languages, and a heading with a capital. */
   .history-group-title::first-letter { text-transform: uppercase; }
   .history-sheet {
     position: relative; isolation: isolate; min-width: 0; overflow: hidden;
-    background: ${palette.parchment}; border: 1px solid ${palette.parchmentShade};
-    border-radius: ${radius.tile}px; color: ${palette.ink};
+    border-block: ${rule}; color: ${palette.ink};
     animation: history-appear ${motion.duration.mark}ms ${motion.css.ease};
   }
   .history-rows { position: relative; list-style: none; margin: 0; padding: 0; }
@@ -50,7 +49,7 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   .history-row-link:active { background-color: ${palette.paperPressed}; }
   .history-row-link:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: -4px; }
   .history-row-text { display: grid; min-width: 0; }
-  .history-row-title { font-family: ${font.body.bold}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-row-title { font: 22px/25px ${font.display.semibold}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .history-row-line { display: flex; align-items: center; gap: ${space.sm}px; min-width: 0; color: ${palette.inkMuted}; ${small}; }
   /* The winner is a word in its side's colour, on the bare paper: a wash under it costs contrast. */
   .history-row-state { flex-shrink: 0; font-family: ${font.body.bold}; white-space: nowrap; }
@@ -82,7 +81,7 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   /* The titled rule every section of a paper page gets. */
   .history-section-title {
     display: flex; align-items: center; gap: ${space.md}px; margin: ${space.xl}px 0 ${space.xs}px;
-    color: ${palette.inkMuted}; font: 24px/28px ${font.display.semibold}; font-weight: normal;
+    color: ${palette.wine}; font: 24px/28px ${font.display.semibold}; font-weight: normal;
   }
   .history-section-title::after { content: ''; flex: 1; height: 1px; background: ${palette.parchmentShade}; }
   .history-game-footer {

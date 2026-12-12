@@ -50,8 +50,8 @@ export const Picker = ({ visible, title, onClose, closeLabel, rows, onPick, sele
                   <Text style={[type.text.strong, { color: p.ink }]}>{row.name}</Text>
                 </View>
                 {on ? (
-                  <View style={[styles.check, { backgroundColor: p.accent }]}>
-                    <Icon name="check" color={p.onAccent} size={16} />
+                  <View style={[styles.check, { backgroundColor: p.wine }]}>
+                    <Icon name="check" color={p.text} size={16} />
                   </View>
                 ) : null}
               </View>
@@ -64,10 +64,8 @@ export const Picker = ({ visible, title, onClose, closeLabel, rows, onPick, sele
 }
 
 const styles = StyleSheet.create({
-  // Ten names fit without scrolling on a phone, and 36 points still taps reliably in a single
-  // column.
   list: { gap: 0 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 36, paddingVertical: space.xxs, paddingHorizontal: space.sm, borderRadius: radius.control },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touch, paddingVertical: space.xxs, paddingHorizontal: space.sm, borderRadius: radius.control },
   rowHeading: { flexDirection: 'row', alignItems: 'center', gap: space.md, width: '100%' },
   rowText: { flex: 1, minWidth: 0, gap: space.xxs },
   check: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: (touch - 24) / 2 },

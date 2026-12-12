@@ -1,5 +1,5 @@
 // The script sheet in read mode (docs/app.md, Scripts): an edition or a custom script as the
-// printed player sheet, on parchment within the velvet frame. Character art stays static.
+// printed player sheet, on a full page of parchment. Character art stays static.
 // The toolbar starts a game on the script, prints the paper and, for a saved custom script,
 // shares or edits it; an edition or a saved script also opens as a copy to edit. A script opened
 // from a link or a file offers to save it first.
@@ -19,8 +19,7 @@ import type { IconName } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { MenuItem, menuClass, menuSurface, togglePopover } from '../../ui/popover'
 import { ScriptSheet } from '../../ui/ScriptSheet'
-import { gutter, layout, palette, radius, type } from '../../ui/theme'
-import { PageVelvet } from '../../ui/Velvet'
+import { palette, space, type } from '../../ui/theme'
 import { ShareScript } from './ShareScript'
 import { useSheetWords } from './useScripts'
 
@@ -44,7 +43,6 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   const p = palette
   const insets = useSafeAreaInsets()
   const phone = usePhone()
-  const pad = phone ? gutter.phone : gutter.tablet
   const words = useSheetWords()
   const [sharing, setSharing] = useState(false)
   const trigger = useRef<HTMLDivElement>(null)
@@ -79,56 +77,52 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   }
 
   return (
-    <View style={[styles.root, { padding: pad, paddingTop: insets.top + pad }]}>
-      <PageVelvet />
-      <View style={[styles.paper, { backgroundColor: p.parchment }]}>
-        <ScriptSheet teensyville={isTeensyville(teamCounts(list))}
-          mode="read"
-          {...head}
-          teams={teams}
-          jinxes={jinxes}
-          djinn={djinn}
-          rules={scriptRules(script)}
-          {...(unknown ? { notice: unknown } : {})}
-          counts={counts}
-          nightOrders={orders}
-          labels={words.labels}
-          onBack={onBack}
-          backLabel={t('common.back')}
-          actions={
-            <View style={styles.actions}>
-              {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.danger }]}>{t('scripts.saveFailed')}</Text> : null}
-              {onSave ? <Button label={t('scripts.saveShared')} accessibilityLabel={t('scripts.saveSharedLabel')} icon="add" onPress={onSave} variant="primary" surface="paper" /> : null}
-              {/* In the toolbar and not floating at the foot, where the next page has Open grimoire: a
-                  second tap landing there would open a board nobody dealt. */}
-              {onPlay ? <IconButton icon="play" label={t('common.newGame')} onPress={onPlay} surface="paper" /> : null}
-              {/* An edition's one way to edit is a copy, so it takes the pencil. */}
-              {onEdit ? <IconButton icon="edit" label={t('scripts.edit')} onPress={onEdit} surface="paper" />
-                : onCopy ? <IconButton icon="edit" label={t('scripts.editCopy')} onPress={onCopy} surface="paper" /> : null}
-              {onExport && isCustom(script) ? <IconButton icon="share" label={t('scripts.share')} onPress={() => setSharing(true)} surface="paper" /> : null}
-              {/* A phone has no hover to name a glyph, so the rarer actions go in a menu that
-                  writes them out. One alone stays a glyph. */}
-              {phone && more.length > 1 ? <>
-                <div ref={trigger}>
-                  <IconButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} surface="paper" />
-                </div>
-                <div ref={menu} popover="auto" aria-label={t('common.more')} className={menuClass} style={menuSurface(176)}>
-                  {more.map(item => <MenuItem key={item.icon} icon={item.icon} label={item.label} onPress={() => choose(item.onPress)} />)}
-                </div>
-              </> : more.map(item => <IconButton key={item.icon} icon={item.icon} label={item.label} onPress={item.onPress} surface="paper" />)}
-            </View>
-          }
-        />
-      </View>
+    <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
+      <ScriptSheet teensyville={isTeensyville(teamCounts(list))}
+        mode="read"
+        bottomInset={insets.bottom + space.xl}
+        {...head}
+        teams={teams}
+        jinxes={jinxes}
+        djinn={djinn}
+        rules={scriptRules(script)}
+        {...(unknown ? { notice: unknown } : {})}
+        counts={counts}
+        nightOrders={orders}
+        labels={words.labels}
+        onBack={onBack}
+        backLabel={t('common.back')}
+        actions={
+          <View style={styles.actions}>
+            {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.text }]}>{t('scripts.saveFailed')}</Text> : null}
+            {onSave ? <Button label={t('scripts.saveShared')} accessibilityLabel={t('scripts.saveSharedLabel')} icon="add" onPress={onSave} variant="primary" /> : null}
+            {/* In the toolbar and not floating at the foot, where the next page has Open grimoire: a
+                second tap landing there would open a board nobody dealt. */}
+            {onPlay ? <IconButton icon="newGame" label={t('common.newGame')} onPress={onPlay} /> : null}
+            {/* An edition's one way to edit is a copy, so it takes the pencil. */}
+            {onEdit ? <IconButton icon="edit" label={t('scripts.edit')} onPress={onEdit} />
+              : onCopy ? <IconButton icon="edit" label={t('scripts.editCopy')} onPress={onCopy} /> : null}
+            {onExport && isCustom(script) ? <IconButton icon="share" label={t('scripts.share')} onPress={() => setSharing(true)} /> : null}
+            {/* A phone has no hover to name a glyph, so the rarer actions go in a menu that
+                writes them out. One alone stays a glyph. */}
+            {phone && more.length > 1 ? <>
+              <div ref={trigger}>
+                <IconButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} />
+              </div>
+              <div ref={menu} popover="auto" aria-label={t('common.more')} className={menuClass} style={menuSurface(176)}>
+                {more.map(item => <MenuItem key={item.icon} icon={item.icon} label={item.label} onPress={() => choose(item.onPress)} />)}
+              </div>
+            </> : more.map(item => <IconButton key={item.icon} icon={item.icon} label={item.label} onPress={item.onPress} />)}
+          </View>
+        }
+      />
       {onExport && isCustom(script) ? <ShareScript visible={sharing} script={script} onClose={() => setSharing(false)} onExport={onExport} /> : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  // The setup page's paper cap, so the toolbar stays near the text on a wide window.
-  paper: { flex: 1, width: '100%', maxWidth: layout.contentMax, alignSelf: 'center', borderRadius: radius.tile, overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: palette.masthead },
   actions: { flexDirection: 'row', alignItems: 'center' },
   failed: { flexShrink: 1 },
 })

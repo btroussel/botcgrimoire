@@ -43,7 +43,6 @@ import { useTour } from '../../ui/useTour'
 // The Storyteller's corners hold controls; the spectator window has none but the plaque.
 const noControl = { width: 0, height: 0 }
 const noSeats: readonly SeatId[] = []
-const noOrnaments = [] as const
 // As on the Storyteller's board.
 const resultWidth = 560
 const voteHeight = 150
@@ -140,7 +139,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: palette.felt }]} accessibilityLabel={view.name}>
-        <Velvet colour={view.colour} ornaments={noOrnaments} />
+        <Velvet colour={view.colour} />
         <View ref={tableView} style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
           <View style={{ width: geometry.columnWidth, height }}>
             <View style={{ height: top }} />

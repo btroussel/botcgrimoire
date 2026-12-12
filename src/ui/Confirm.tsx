@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   passThrough: { pointerEvents: 'box-none' },
   inert: { pointerEvents: 'none' },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg },
-  card: { borderRadius: radius.dialog, padding: space.xl, gap: space.md, borderWidth: hairline, borderColor: palette.accent, boxShadow: shadows.sheet },
+  card: { borderRadius: radius.dialog, padding: space.xl, gap: space.md, borderWidth: hairline, borderColor: palette.parchmentShade, boxShadow: shadows.sheet },
   // The confirm takes the width the cancel leaves. Labels too long for one row, which some
   // languages have, put the confirm full width on top and the cancel centred under it.
   actions: { flexDirection: 'row', flexWrap: 'wrap-reverse', justifyContent: 'center', alignItems: 'center', gap: space.sm, marginTop: space.sm },

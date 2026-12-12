@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   panel: {
     flexShrink: 1,
     backgroundColor: palette.parchment, borderRadius: radius.sheet,
-    borderWidth: hairline, borderColor: palette.accent, boxShadow: shadows.sheet,
+    borderWidth: hairline, borderColor: palette.masthead, boxShadow: shadows.sheet,
     overflow: 'hidden',
   },
   hidden: { display: 'none' },

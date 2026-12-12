@@ -58,7 +58,7 @@ const TokenKeyCell = memo(function TokenKeyCell<K extends TokenKey>({ item, size
         selected={on} dim={blocked} disabled={blocked} surface="paper" onPress={() => onPress(item)}
         {...(hasLongPress ? { onLongPress: () => onLongPress(item) } : {})} />
       {/* Selection never relies on colour alone. */}
-      {on ? <View pointerEvents="none" aria-hidden style={[styles.check, { backgroundColor: p.ink, borderColor: p.accent }]}>
+      {on ? <View pointerEvents="none" aria-hidden style={[styles.check, { backgroundColor: p.wine, borderColor: p.parchment }]}>
         {count > 1 ? <Text style={[type.text.label, tabular, { color: p.parchment }]}>{count}</Text>
           : <Icon name="check" color={p.parchment} size={checkGlyph} />}
       </View> : null}

@@ -171,7 +171,7 @@ const NightOrder = ({ label, steps, own, position, name, team, token, reveal, on
           <View key={step.key} role="listitem">
             <StepRow step={step} label={t('scripts.wakeAfter', { name: step.label })} tabbable={step === anchor} onPress={() => onPosition(step.key)} />
             {step === anchor ? (
-              <View ref={here} style={[styles.here, { borderColor: palette.accent, backgroundColor: palette.paperPressed }]}>
+              <View ref={here} style={[styles.here, { borderColor: palette.wine, backgroundColor: palette.paperPressed }]}>
                 <View style={styles.icon}>{token}</View>
                 <View style={styles.grow}>
                   <Text style={[type.text.strong, { color: palette.teamOnPaper[team] }]} numberOfLines={1}>{name.trim() || t('scripts.newCharacter')}</Text>
@@ -227,8 +227,8 @@ const MomentStyles = () => <style href="grimoire-night-moments" precedence="defa
   .night-moment:hover { background-color: ${hoverWash.paper}; }
   .night-moment:active { opacity: ${motion.pressedOpacity}; }
   .night-moment:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; z-index: 1; }
-  .night-moment:has(input:checked) { background-color: ${palette.paperPressed}; box-shadow: inset 0 0 0 ${border}px ${palette.accent}; }
-  /* A radio's own mark, in ink: brass alone is too faint on vellum to say which card is chosen. */
+  .night-moment:has(input:checked) { background-color: ${palette.paperPressed}; box-shadow: inset 0 0 0 ${border}px ${palette.wine}; }
+  /* The selected card keeps a mark independent of its colour. */
   .night-moment-dot {
     position: relative; flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px;
     border: ${border}px solid ${palette.inkMuted};

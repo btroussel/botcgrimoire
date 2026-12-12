@@ -134,10 +134,9 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
     <Field label={t('scripts.nightInstruction')} value={value} maxLength={limits.instruction} multiline lines={2} onChange={onChange} />
 
   return (
-    <Screen title={t(initial ? 'scripts.editCharacter' : 'scripts.newCharacter')} onBack={back} backLabel={t('common.back')}>
+    <Screen surface="paper" title={t(initial ? 'scripts.editCharacter' : 'scripts.newCharacter')} onBack={back} backLabel={t('common.back')}>
       <EditorStyles />
-      <View style={[styles.paper, { padding: pad }]}>
-        <PaperTexture radius={radius.tile} />
+      <View style={styles.paper}>
         <div className="editor-frame">
           <div className="editor-form">
             <View style={styles.identity}>
@@ -256,8 +255,8 @@ const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
         <View style={[styles.centre, { transform: [{ translateY: -previewSize * 0.035 }] }]}>{art}</View>
         {name.trim() ? <PrintedName name={name.trim()} size={previewSize} color={palette.ink} /> : null}
       </TokenDisc>
-      <View style={[styles.badge, { backgroundColor: palette.accent }]}>
-        <Icon name="edit" color={palette.onAccent} size={18} />
+      <View style={[styles.badge, { backgroundColor: palette.wine }]}>
+        <Icon name="edit" color={palette.text} size={18} />
       </View>
     </Pressable>
   )
@@ -387,7 +386,7 @@ const EditorStyles = () => <style href="grimoire-character-editor" precedence="d
   .editor-team:hover, .editor-side:hover { background-color: ${hoverWash.paper}; }
   .editor-team:active, .editor-side:active { opacity: ${motion.pressedOpacity}; }
   .editor-team:has(input:focus-visible), .editor-side:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  .editor-team:has(input:checked), .editor-side:has(input:checked) { border-color: ${palette.accent}; background-color: ${palette.paperPressed}; }
+  .editor-team:has(input:checked), .editor-side:has(input:checked) { border-color: ${palette.wine}; background-color: ${palette.paperPressed}; }
   .editor-team-name {
     max-width: 100%; text-align: center;
     font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.strong.fontFamily};
@@ -406,7 +405,7 @@ const EditorStyles = () => <style href="grimoire-character-editor" precedence="d
     content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 10px; background-color: ${palette.inkMuted};
     transition: transform ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .editor-switch:checked { background-color: ${palette.ink}; border-color: ${palette.ink}; }
+  .editor-switch:checked { background-color: ${palette.wine}; border-color: ${palette.wine}; }
   .editor-switch:checked::before { transform: translateX(18px); background-color: ${palette.parchment}; }
   .editor-select:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .editor-switch:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
@@ -435,7 +434,7 @@ const selectStyle: CSSProperties = {
 }
 
 const styles = StyleSheet.create({
-  paper: { gap: space.xl, borderWidth: 1, borderRadius: radius.tile, backgroundColor: palette.parchment, borderColor: palette.parchmentShade },
+  paper: { gap: space.xl },
   identity: { gap: space.lg },
   teamGroup: { gap: space.xs },
   centred: { textAlign: 'center', maxWidth: previewSize + space.xl },
@@ -447,10 +446,9 @@ const styles = StyleSheet.create({
   bar: {
     position: 'sticky', bottom: 0, zIndex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: space.sm,
     paddingVertical: space.md, borderTopWidth: 1, borderColor: palette.parchmentShade, backgroundColor: palette.parchment,
-    borderBottomLeftRadius: radius.tile, borderBottomRightRadius: radius.tile,
   } as object,
   // Clipped on its own, so Save's floating reason can still rise above the bar.
-  barPaper: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', borderBottomLeftRadius: radius.tile, borderBottomRightRadius: radius.tile },
+  barPaper: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' },
   failed: { width: '100%', textAlign: 'right' },
   delete: { alignSelf: 'flex-start' },
   jinx: { gap: space.xs },

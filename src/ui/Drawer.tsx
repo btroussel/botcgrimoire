@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   frame: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end' },
   // The sheet's corners and brass edge on the side away from the foot.
-  paper: { overflow: 'hidden', backgroundColor: palette.parchment, borderColor: palette.accent, borderWidth: hairline, borderBottomWidth: 0,
+  paper: { overflow: 'hidden', backgroundColor: palette.parchment, borderColor: palette.masthead, borderWidth: hairline, borderBottomWidth: 0,
     borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, boxShadow: shadows.sheet },
   header: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.xs },
   title: { flex: 1, minWidth: 0 },

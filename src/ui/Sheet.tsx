@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   centre: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   paper: {
     flexShrink: 1, overflow: 'hidden', backgroundColor: palette.parchment,
-    borderRadius: radius.sheet, borderWidth: hairline, borderColor: palette.accent, boxShadow: shadows.sheet,
+    borderRadius: radius.sheet, borderWidth: hairline, borderColor: palette.masthead, boxShadow: shadows.sheet,
   },
   header: {
     flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs,

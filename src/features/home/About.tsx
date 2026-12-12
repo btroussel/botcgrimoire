@@ -32,7 +32,7 @@ export const About = memo(function About({ t, dialog }: AboutProps) {
     <dialog ref={dialog} className="home-about" aria-labelledby="home-about-title" onClick={(event) => { if (event.target === event.currentTarget) close() }}>
       <style href="grimoire-about" precedence="default">{aboutCss}</style>
       <View style={[styles.card, { borderColor: velvetPanel.borderColor }]}>
-        <Velvet colour={colour} frame={false} />
+        <Velvet colour={colour} />
         {/* First, so opening the card focuses it, as a sheet's header does; it sits over the picture
             on a dark disc, so it reads on any part of the board. */}
         <IconButton icon="close" label={t('common.close')} onPress={close} surface="felt" style={styles.close} />
@@ -47,7 +47,7 @@ export const About = memo(function About({ t, dialog }: AboutProps) {
             <View role="list" style={styles.list}>
               {features.map(([icon, key]) => (
                 <View key={key} role="listitem" style={styles.item}>
-                  <Icon name={icon} color={palette.accent} size={22} />
+                  <Icon name={icon} color={palette.text} size={22} />
                   <Text style={[type.text.body, styles.itemText]}>{t(`home.${key}`)}</Text>
                 </View>
               ))}
@@ -98,5 +98,5 @@ const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   itemText: { flex: 1, minWidth: 0, color: palette.text },
   footer: { gap: space.sm },
-  close: { position: 'absolute', top: space.sm, right: space.sm, zIndex: 1, borderRadius: touch / 2, borderColor: velvetPanel.borderColor, backgroundColor: '#100917e6' },
+  close: { position: 'absolute', top: space.sm, right: space.sm, zIndex: 1, borderRadius: touch / 2, borderColor: velvetPanel.borderColor, backgroundColor: palette.felt },
 })

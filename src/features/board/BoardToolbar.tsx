@@ -12,7 +12,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   readonly t: Translate
   readonly arranging: boolean
   // While the seats are arranged their controls take the corner: the turns, Back to the circle
-  // once a seat is laid out, and Done in brass, the one way out. Nothing sits on the ring.
+  // once a seat is laid out, and Done in cream, the one way out. Nothing sits on the ring.
   readonly arrange?: {
     readonly onTurn: ((direction: 'clockwise' | 'counterclockwise') => void) | undefined
     readonly onBackToCircle: (() => void) | undefined
@@ -53,7 +53,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
       </> : null}
       {arrange.onBackToCircle ? <EdgeButton icon="circle" label={t('board.backToCircle')} onPress={arrange.onBackToCircle} /> : null}
       {arrange.onTurn || arrange.onBackToCircle ? <View style={styles.rule} /> : null}
-      <EdgeButton icon="check" label={t('common.done')} onPress={arrange.onDone} brass />
+      <EdgeButton icon="check" label={t('common.done')} onPress={arrange.onDone} primary />
     </View> : <View style={styles.edge}>
       {over ? null : <div data-tour="show"><EdgeButton icon="show" label={t('board.show')} onPress={onShow} /></div>}
       <div ref={trigger}>
@@ -83,5 +83,5 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
 const styles = StyleSheet.create({
   rule: { width: hairline, alignSelf: 'stretch', marginVertical: space.xs, marginHorizontal: space.xxs, backgroundColor: palette.inkMuted },
   edge: { flexDirection: 'row', alignItems: 'center', padding: space.xxs, borderRadius: radius.control,
-    backgroundColor: palette.ink, borderWidth: hairline, borderColor: palette.inkMuted, boxShadow: shadows.lifted },
+    backgroundColor: palette.felt, borderWidth: hairline, borderColor: palette.line, boxShadow: shadows.lifted },
 })

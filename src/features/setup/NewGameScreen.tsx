@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import type { CharacterId, Script, ScriptId } from '../../content'
 import { editionAuthor, editions, gameText, scriptAuthor } from '../../content'
 import { editionArt } from '../../content/generated/art'
@@ -13,7 +13,8 @@ import { backOrHome } from '../../ui/homePath'
 import { preloadArt } from '../../ui/preloadArt'
 import { Screen } from '../../ui/Screen'
 import { ScriptListRow, listedLogo, scriptDetails } from '../../ui/ScriptListRow'
-import { palette, space, type } from '../../ui/theme'
+import { SectionTitle } from '../../ui/Section'
+import { space } from '../../ui/theme'
 import { SetupScriptSheet } from './SetupScriptSheet'
 import { chosenTokens, fillBag } from './draw'
 import { looseEvents, openingEvents, scriptLoose, tableNames, trimBag } from './setup'
@@ -85,29 +86,27 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
         onCount={next => { setCount(next); setBag(trimBag(bag, next)) }} onBag={setBag} onShow={show} onCreate={() => void open()} />
     </Enter>
   </Screen>
-  return <Screen title={t('setup.scriptStep')} onBack={back} backLabel={t('common.back')}>
+  return <Screen surface="village" title={t('setup.scriptStep')} onBack={back} backLabel={t('common.back')}>
     <Enter style={styles.sections}>
-      <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, { color: palette.muted }]}>{t('scripts.editions')}</Text>
-      <View style={styles.list}>
+      <SectionTitle label={t('scripts.editions')} />
+      <View>
         {editions.map(e => <ScriptListRow key={e.id} name={text.edition(e.id).name} logo={editionArt[e.id]}
           {...scriptDetails(editionAuthor, t('scripts.charactersCount', { count: scriptCharacterCount(e.id as ScriptId) }))}
           accessibilityLabel={text.edition(e.id).name} onPress={() => choose(e.id as ScriptId)} />)}
       </View>
-      <Text accessibilityRole="header" aria-level={2} style={[type.text.strong, styles.label, { color: palette.muted }]}>{t('scripts.yourScripts')}</Text>
-      {store.scripts.length > 0 ? <View style={styles.list}>
+      <SectionTitle label={t('scripts.yourScripts')} />
+      {store.scripts.length > 0 ? <View>
         {store.scripts.map(saved => <ScriptListRow key={saved.id} name={saved.script.name} logo={listedLogo(saved.script)}
           {...scriptDetails(scriptAuthor(saved.script), t('scripts.charactersCount', { count: scriptCharacterCount(saved.script) }))}
           accessibilityLabel={saved.script.name} onPress={() => choose(saved.script)} />)}
       </View> : null}
       {/* A script that is not here yet arrives through the library's import, whose sheet starts the game. */}
-      <Button label={t('scripts.import')} icon="script" onPress={() => router.push({ pathname: '/scripts', params: { import: '1' } })} />
+      <Button surface="paper" variant="primary" label={t('scripts.import')} icon="import" onPress={() => router.push({ pathname: '/scripts', params: { import: '1' } })} />
     </Enter>
   </Screen>
 }
 
 const styles = StyleSheet.create({
   // The library's spacing, so the same list reads the same in both places.
-  sections: { flex: 0, gap: space.lg },
-  list: { gap: space.md },
-  label: { marginTop: space.md },
+  sections: { flex: 0, gap: space.md },
 })

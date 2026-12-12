@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { open } from './app.mjs'
+import { stringsIn } from './locales.mjs'
 
 test.use({ serviceWorkers: 'block', viewport: { width: 412, height: 915 }, hasTouch: true })
 
@@ -85,6 +86,17 @@ test('on a phone on its side the catalogue has no half: a tap opens it full', as
   expect((await settled(page)).top).toBe(toolbar)
   await bar.press('ArrowDown')
   expect((await settled(page)).height).toBe(closed.height)
+})
+
+test('the French filters leave a character to tap in the half drawer on a small phone', async ({ page }) => {
+  const { common, scripts } = stringsIn('fr')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await open(page, '/fr')
+  await page.getByRole('button', { name: common.scripts, exact: true }).click()
+  await page.getByRole('button', { name: scripts.compose, exact: true }).click()
+  await page.getByRole('button', { name: scripts.addCharacters, exact: true }).click()
+  const first = page.locator('#script-character-picker').getByRole('checkbox').first()
+  await expect(first).toBeInViewport({ ratio: 0.5 })
 })
 
 test('on a 320 by 568 phone, ticking characters never moves the drawer off half', async ({ page }) => {

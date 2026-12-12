@@ -6,9 +6,7 @@ import type { BoardColour, Locale, Translate } from '../../content'
 import { focusStyle, isFocused } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
-import { PaperTexture } from '../../ui/PaperTexture'
 import { Picker } from '../../ui/Picker'
-import { usePhone } from '../../ui/breakpoint'
 import { Screen } from '../../ui/Screen'
 import { Section } from '../../ui/Section'
 import { focusRing, motion, palette, radius, space, type } from '../../ui/theme'
@@ -23,7 +21,6 @@ import { useSettings } from './useSettings'
 export const SettingsScreen = () => {
   const s = useSettings()
   const { t } = s
-  const phone = usePhone()
   const version = useBuildVersion()
   const languageName = s.localeOptions.find((o) => o.selected)?.name ?? ''
   // Home's feedback link opens this screen on its group, which sits below the fold on a phone.
@@ -32,10 +29,9 @@ export const SettingsScreen = () => {
     if (section === 'feedback') document.getElementById('settings-feedback')?.scrollIntoView({ block: 'start' })
   }, [section])
   return (
-    <Screen title={t('common.settings')} onBack={s.back} backLabel={t('common.back')}>
+    <Screen surface="village" title={t('common.settings')} onBack={s.back} backLabel={t('common.back')}>
       <SettingsStyles />
-      <View style={[styles.paper, { padding: phone ? space.lg : space.xl }]}>
-        <PaperTexture radius={radius.tile} />
+      <View style={styles.paper}>
         <Section label={t('common.language')}>
           <Languages t={t} options={s.localeOptions} onChange={s.setLocale} />
         </Section>
@@ -117,7 +113,7 @@ const Swatches = ({ label, options, onChange }: {
             <input type="radio" name={name} value={o.key} checked={o.selected} aria-label={o.name} onChange={() => onChange(o.key)} />
             <span className="settings-fabric">
               <Image source={velvetArt[o.key]} resizeMode="cover" style={styles.fabric} accessible={false} />
-              <span className="settings-check" aria-hidden="true"><Icon name="check" color={palette.onAccent} size={18} /></span>
+              <span className="settings-check" aria-hidden="true"><Icon name="check" color={palette.text} size={18} /></span>
             </span>
             <span className="settings-swatch-name">{o.name}</span>
           </label>
@@ -135,7 +131,7 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
   @container settings-swatches (min-width: 520px) { .settings-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .settings-swatch {
     position: relative; display: flex; flex-direction: column; min-width: 0; cursor: pointer;
-    border: 2px solid ${palette.inkMuted}; border-radius: ${radius.control}px; overflow: hidden;
+    border: 2px solid ${palette.parchmentShade}; border-radius: ${radius.control}px; overflow: hidden;
     -webkit-tap-highlight-color: transparent;
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease};
   }
@@ -143,7 +139,7 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
   .settings-swatch:hover { border-color: ${palette.ink}; }
   .settings-swatch:active { opacity: ${motion.pressedOpacity}; }
   .settings-swatch:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  .settings-swatch:has(input:checked) { border-color: ${palette.accent}; }
+  .settings-swatch:has(input:checked) { border-color: ${palette.wine}; }
   .settings-fabric { position: relative; display: block; height: 96px; overflow: hidden; }
   .settings-swatch-name {
     display: block; padding: ${space.xs}px ${space.sm}px; text-align: center; overflow-wrap: anywhere;
@@ -151,10 +147,10 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
     color: ${palette.ink};
     transition: background-color ${motion.duration.mark}ms ${motion.css.ease}, color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .settings-swatch:has(input:checked) .settings-swatch-name { background-color: ${palette.accent}; color: ${palette.onAccent}; }
+  .settings-swatch:has(input:checked) .settings-swatch-name { background-color: ${palette.wine}; color: ${palette.text}; }
   .settings-check {
     position: absolute; top: ${space.xs}px; right: ${space.xs}px; width: 28px; height: 28px; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center; background: ${palette.accent};
+    display: flex; align-items: center; justify-content: center; background: ${palette.wine};
     opacity: 0; transform: scale(0.8);
     transition: opacity ${motion.duration.mark}ms ${motion.css.ease}, transform ${motion.duration.mark}ms ${motion.css.ease};
   }
@@ -166,20 +162,14 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
 `}</style>
 
 const styles = StyleSheet.create({
-  paper: {
-    gap: space.xxl,
-    borderWidth: 1,
-    borderRadius: radius.tile,
-    backgroundColor: palette.parchment,
-    borderColor: palette.parchmentShade,
-  },
+  paper: { gap: space.xl },
   // Opened from Home, the group stops a little below the top instead of under its edge.
   feedback: { scrollMarginTop: space.lg } as object,
   // A close crop shows the weave instead of shrinking the whole board into a flat colour.
   fabric: { position: 'absolute', width: '300%', height: '300%', left: '-100%', top: '-100%' },
   languageRow: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 52, paddingHorizontal: space.md,
-    borderWidth: 2, borderColor: palette.inkMuted, borderRadius: radius.control,
+    borderWidth: 1, borderColor: palette.fieldEdge, borderRadius: radius.control,
   },
   languageName: { color: palette.ink },
 })

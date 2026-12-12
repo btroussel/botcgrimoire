@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
   list: { gap: space.sm },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   // A small brass diamond on the first line's middle.
-  bullet: { width: 6, height: 6, marginTop: 8, transform: [{ rotate: '45deg' }], backgroundColor: palette.accent, flexShrink: 0 },
+  bullet: { width: 6, height: 6, marginTop: 8, transform: [{ rotate: '45deg' }], backgroundColor: palette.wine, flexShrink: 0 },
   text: { flex: 1, minWidth: 0, color: palette.ink },
 })

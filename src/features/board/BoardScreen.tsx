@@ -87,10 +87,6 @@ const resultWidth = 560
 const votePanelHeight = 200
 const noSeats: readonly SeatId[] = []
 
-// Undo, the toolbar, the plaque and the bluffs hold the four corners of a live board. Replay has
-// no undo, so its corner keeps the ornament, and Exit replay stands where the toolbar was.
-const replayOrnaments = ['topLeft'] as const
-const noOrnaments = [] as const
 // A landscape board this tall has room for the bluff tray's title; a phone on its side does not.
 const tallBoard = 600
 // Docked actions take the foot from the bluffs and the plaque, which stay measured where they
@@ -382,7 +378,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
 
   if (b.missing) {
     return (
-      <Screen title={t('common.appName')} onBack={b.goHome} backLabel={t('common.back')}>
+      <Screen surface="paper" title={t('common.appName')} onBack={b.goHome} backLabel={t('common.back')}>
         <Empty message={t('board.missing')} actionLabel={t('common.home')} onAction={b.goHome} />
       </Screen>
     )
@@ -542,7 +538,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: p.felt }]} accessibilityLabel={scriptName(board.script, b.locale)}>
-        <Velvet colour={b.boardColour} ornaments={live ? noOrnaments : replayOrnaments} />
+        <Velvet colour={b.boardColour} />
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}
         </View>
@@ -654,8 +650,8 @@ const styles = StyleSheet.create({
   // Above the reference, so the first tap on a toolbar control acts while the paper is out.
   floatingToolbar: { position: 'absolute', zIndex: 6 },
   // The toolbar's frame around one control.
-  undo: { padding: space.xxs, borderRadius: radius.control, backgroundColor: palette.ink, borderWidth: hairline,
-    borderColor: palette.inkMuted, boxShadow: shadows.lifted },
+  undo: { padding: space.xxs, borderRadius: radius.control, backgroundColor: palette.felt, borderWidth: hairline,
+    borderColor: palette.line, boxShadow: shadows.lifted },
   row: { flexDirection: 'row' },
   column: { flex: 1, minWidth: 0 },
   ring: { alignItems: 'center' },

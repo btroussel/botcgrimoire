@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3190" height="158" viewBox="-1400 0 3190 158">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#310f1f"/>
+      <stop offset=".37" stop-color="#631d31"/>
+      <stop offset=".7" stop-color="#e26c55"/>
+      <stop offset="1" stop-color="#f79963"/>
+    </linearGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#f49467"/>
+      <stop offset="1" stop-color="#ffb572"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#36101f" stop-opacity=".55"/>
+      <stop offset=".51" stop-color="#431125" stop-opacity=".47"/>
+      <stop offset=".73" stop-color="#431125" stop-opacity="0"/>
+      <stop offset=".87" stop-color="#29101a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#29101a"/>
+    </linearGradient>
+    <pattern id="stars" width="217" height="137" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#ffc99d" stroke-linecap="round" d="M5 6h.1M7 64h.1M23 51h.1M33 8h.1M30 65h.1M48 23h.1M54 50h.1M71 72h.1M82 34h.1M91 66h.1M109 19h.1M121 61h.1M136 72h.1M160 33h.1M178 16h.1M168 56h.1M188 72h.1M191 9h.1M202 45h.1"/>
+    </pattern>
+    <path id="pine" d="M0-24l-3 10 2-1-4 9 2-2-3 8H6L3-8l2 2-4-9 2 1Z"/>
+    <pattern id="valley" width="525" height="90" patternUnits="userSpaceOnUse">
+      <path fill="#ac3e45" d="M0 26Q62 5 109 22T198 33T269 25Q313 9 357 25T434 23T525 26V90H0Z"/>
+      <path fill="#84283b" d="M0 30Q42 45 97 32T182 36T276 41Q337 25 392 36T471 31T525 30V90H0Z"/>
+      <path fill="#56172b" d="M0 43Q56 28 133 50T237 53Q300 29 389 46T525 43V90H0Z"/>
+      <g fill="#56172b">
+        <use href="#pine" x="16" y="46"/>
+        <use href="#pine" transform="translate(24 43) scale(.64)"/>
+        <use href="#pine" transform="translate(99 48) scale(.81)"/>
+        <use href="#pine" transform="translate(106 51) scale(.5)"/>
+        <use href="#pine" x="285" y="48"/>
+        <use href="#pine" transform="translate(278 51) scale(.51)"/>
+        <use href="#pine" transform="translate(367 47) scale(.67)"/>
+        <use href="#pine" x="377" y="48"/>
+        <use href="#pine" x="451" y="55"/>
+        <use href="#pine" transform="translate(443 57) scale(.62)"/>
+      </g>
+    </pattern>
+    <g id="cottage">
+      <path fill="#2a0f1c" d="M-19 1 0-23h15v-9h-1v-3h7v3h-1v9h5L39 0v30h-58Z"/>
+      <path fill="#411225" d="M-15 1 0-21 14 1v25h-29Z"/>
+      <path fill="#752137" d="M-20 1 0-24h25L0-21-16 1ZM1-19 17 1h-3Z"/>
+      <path fill="#f6975e" d="M-1-11 0-13 1-11v5h-2ZM-8 4h3v2h-3Zm0 3h3v5h-3Zm6-3h3v2h-3Zm0 3h3v5h-3Zm22-4h3v6h-3Z"/>
+      <path fill="#240e1a" d="M-15 1h30v1h-30ZM5 3h2v13H5Z"/>
+    </g>
+    <g id="lamp">
+      <circle cy="-10" r="8" fill="#ff9a61" opacity=".14"/>
+      <circle cy="-10" r="5" fill="#ffc16e" opacity=".19"/>
+      <path stroke="#451427" stroke-width="1.5" d="M0 0v-12"/>
+      <path fill="#441425" d="M-2-8l-1-5 3-3 3 3-1 5Z"/>
+      <path fill="#ffb365" d="M-1.6-12.5h3.2l-.4 3.5h-2.4Z"/>
+    </g>
+    <pattern id="bank" width="454" height="70" patternUnits="userSpaceOnUse">
+      <path fill="#2a0f1d" d="M0 27Q52 10 146 40T295 26Q344 9 394 26T454 27V70H0Z"/>
+      <path fill="#210d18" d="M0 36Q32 17 84 36T206 49Q255 52 309 39T393 32T454 36V70H0Z"/>
+      <g fill="#2a0f1d">
+        <use href="#pine" x="123" y="39"/>
+        <use href="#pine" x="267" y="39"/>
+        <use href="#pine" transform="translate(131 38) scale(.66)"/>
+        <use href="#pine" transform="translate(259 39) scale(.61)"/>
+        <use href="#pine" x="411" y="36"/>
+      </g>
+      <use href="#cottage" transform="translate(439 32) scale(-.84 .88)"/>
+    </pattern>
+  </defs>
+
+  <rect x="-1400" width="3190" height="158" fill="url(#sky)"/>
+  <rect x="-1400" width="3190" height="90" fill="url(#stars)" opacity=".6"/>
+  <circle cx="322" cy="96" r="29" fill="url(#moon)"/>
+  <path fill="#f9916b" opacity=".43" d="M-50 86 55 80 38 84 134 84 59 87ZM108 93 178 88 159 91 206 92ZM246 80 285 77 270 80 318 81Z"/>
+  <path fill="#ca5250" opacity=".6" d="M278 85 338 82 386 79 370 82 422 81 336 86 353 83Z"/>
+  <g transform="translate(0 76)">
+    <rect x="-1400" width="3190" height="82" fill="url(#valley)"/>
+  </g>
+  <!-- The river and the bridge -->
+  <path fill="#b84848" d="M118 114q78 9 156-2l14 36H104Z"/>
+  <path fill="#fc9164" d="m175 122 42-1-23 2Zm8 5 42-1-28 2Zm-19 5 31-2 17 1Zm24 5 19-3 16 1Z"/>
+  <path fill="#461327" fill-rule="evenodd" d="M95 120q99-37 200 0v25H95Zm67 13h66q0-24-33-24t-33 24Zm-44 0h38q0-20-19-20t-19 20Zm116 0h38q0-20-19-20t-19 20Z"/>
+  <path stroke="#c34d46" fill="none" stroke-width="1.2" d="M100 118q95-35 190 0"/>
+  <path stroke="#4d152a" fill="none" stroke-width="1.1" d="M101 116q94-35 188 0"/>
+  <path fill="none" stroke="#852c39" stroke-width="1" d="M161 128Q166 107 195 107T229 128M158 120l3-12h-4Zm74 0-3-12h4ZM176 105h6m25 0h6m-76 6h5m105 0h5"/>
+  <path fill="#a43d40" d="M192 104h6l-1 5h-4Z"/>
+  <use href="#lamp" x="159" y="104"/>
+  <use href="#lamp" x="231" y="104"/>
+  <path fill="#491427" d="M34 99l5-9 5-14 5 13 6 10h-2v36H35V99Z"/>
+  <path stroke="#421224" d="M44 71v14m-3-10h6M33 114h22"/>
+  <path fill="#ffb370" d="M38 110v-6l1-2 1 2v6Zm5 0v-6l1-2 1 2v6Zm5 0v-6l1-2 1 2v6Z"/>
+  <path fill="#7f2938" d="m37 97 6-16-2 16ZM34 99h20v1H34Z"/>
+  <g transform="translate(332 0)">
+    <path fill="#2b0d1d" d="M-10 136V89h-2l3-12 2 4 3-5 4-9 4 9 3 5 2-4 3 12h-2v47Z"/>
+    <path fill="#681d31" d="M-5 86 0 73l-2 13ZM-11 89h22v1h-22ZM-9 110H7v18H-9Z"/>
+    <path stroke="#2b0d1d" d="M0 63v10m-3-7h6M-12 88h24m-24 21h24"/>
+    <circle cx="-1" cy="99" r="8" fill="#ffbe73" stroke="#90313a"/>
+    <path fill="none" stroke="#451524" stroke-width="1.25" d="M6 99H4m-10 0h-2m7 5v2m0-14v7l-4-2"/>
+    <path fill="#ff985e" d="M-7 120v-6l1-2 1 2v6Zm5 0v-6l1-2 1 2v6Zm5 0v-6l1-2 1 2v6Z"/>
+  </g>
+  <g transform="translate(0 94)">
+    <rect x="-1400" y="1" width="3190" height="63" fill="url(#bank)"/>
+  </g>
+  <use href="#cottage" x="61" y="128"/>
+  <use href="#cottage" transform="translate(320 128) scale(-1 1)"/>
+  <use href="#cottage" transform="translate(371 126) scale(.83 .8)"/>
+  <rect x="-1400" width="3190" height="158" fill="url(#shade)"/>
+</svg>

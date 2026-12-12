@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   ink: { color: palette.ink },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.md, paddingVertical: space.sm,
-    borderWidth: 2, borderColor: palette.inkMuted, borderRadius: radius.control,
+    borderWidth: 1, borderColor: palette.fieldEdge, borderRadius: radius.control,
   },
   words: { flex: 1, minWidth: 0 },
   failed: { gap: space.xs },
