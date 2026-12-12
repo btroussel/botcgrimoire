@@ -26,41 +26,27 @@ export const screenAxes = (x: number, y: number, angleDegrees: number): readonly
   return [x * Math.cos(angle) + dy * Math.sin(angle), -x * Math.sin(angle) + dy * Math.cos(angle)]
 }
 
-export const canShake = () => typeof DeviceMotionEvent !== 'undefined' && navigator.maxTouchPoints > 0
-
-// Only the switch may prompt. Some browsers expose the API without a working sensor,
-// so wait for an actual reading before suggesting the gesture to players.
+// On iPhone the permission request needs the Start tap. The draw never waits for the answer.
 export const askForShakes = async (): Promise<boolean> => {
-  if (!canShake()) return false
-  const request = (DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> }).requestPermission
+  if (typeof DeviceMotionEvent === 'undefined' || !navigator.maxTouchPoints) return false
+  const request = (DeviceMotionEvent as unknown as { requestPermission?: () => Promise<PermissionState> }).requestPermission
   try {
-    if (request && await request.call(DeviceMotionEvent) !== 'granted') return false
+    // Chromium can return 'prompt'. The browser still controls whether readings arrive.
+    return !request || await request.call(DeviceMotionEvent) !== 'denied'
   } catch { return false }
-  return new Promise(resolve => {
-    const finish = (available: boolean) => {
-      clearTimeout(timeout)
-      window.removeEventListener('devicemotion', check)
-      resolve(available)
-    }
-    const check = (event: DeviceMotionEvent) => {
-      const { acceleration: a, accelerationIncludingGravity: g } = event
-      if ((a?.x != null && a.y != null) || (g?.x != null && g.y != null)) finish(true)
-    }
-    const timeout = setTimeout(() => finish(false), 1500)
-    window.addEventListener('devicemotion', check)
-  })
 }
 
-// Calls back with the phone's acceleration on the page's axes, while `active` and visible.
-export const useShake = (active: boolean, onShake: (ax: number, ay: number, az: number) => void) => {
+// A browser may expose the API without a sensor. Show the hint on the first real reading,
+// which may itself be a shake.
+export const useShake = (onReading: (() => void) | undefined, onShake: (ax: number, ay: number, az: number) => void) => {
   const handler = useRef(onShake)
   useEffect(() => { handler.current = onShake })
   useEffect(() => {
-    if (!active || typeof window === 'undefined') return
+    if (!onReading || typeof window === 'undefined') return
     // Some Android browsers give only the reading with gravity: a slow average stands in for it.
     const gravity = { x: 0, y: 0, z: 0, ready: false }
     const deadzoneSquared = deadzone * deadzone
-    let listening = false
+    let listening = false, received = false
     const listen = (event: DeviceMotionEvent) => {
       let x: number, y: number, z: number
       const bare = event.acceleration, whole = event.accelerationIncludingGravity
@@ -71,6 +57,7 @@ export const useShake = (active: boolean, onShake: (ax: number, ay: number, az: 
         gravity.z += ((whole.z ?? 0) - gravity.z) * 0.1
         x = whole.x - gravity.x; y = whole.y - gravity.y; z = (whole.z ?? 0) - gravity.z
       } else return
+      if (!received) { received = true; onReading() }
       // Rotation preserves magnitude, so readings under the deadzone skip orientation and trig.
       if (x * x + y * y + z * z < deadzoneSquared) return
       const [ax, ay] = screenAxes(x, y, screen.orientation?.angle ?? 0)
@@ -97,5 +84,5 @@ export const useShake = (active: boolean, onShake: (ax: number, ay: number, az: 
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', sync)
       detach()
     }
-  }, [active])
+  }, [onReading])
 }

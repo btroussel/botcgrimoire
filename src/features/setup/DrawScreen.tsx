@@ -11,20 +11,19 @@ import { listed } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
 import { useReducedMotion } from '../../ui/motion'
 import { Screen } from '../../ui/Screen'
-import { Switch } from '../../ui/Switch'
 import { palette, type } from '../../ui/theme'
 import { useWakeLock } from '../../ui/wakeLock'
 import { discoveryName } from './discovery'
 import { Handoff, Player } from './DiscoveryScreen'
 import { bagContents, dealDraw, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
-import { askForShakes, canShake } from './shake'
+import { askForShakes } from './shake'
 
 export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly cursor: string }) => {
   const store = useStore()
   const router = useRouter()
   const focused = useIsFocused()
   const reduced = useReducedMotion()
-  const [shakes, setShakes] = useState<'off' | 'checking' | 'on' | 'unavailable'>('off')
+  const [shake, setShake] = useState(false)
   const [missing, setMissing] = useState(false)
   const [returning, setReturning] = useState(false)
   const open = store.session?.game.id === id
@@ -59,16 +58,10 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
     <Handoff key="ready" tokens={count}>
       <Text accessibilityRole="header" style={[type.display.page, styles.center, { color: palette.text }]}>{t('setup.discoveryReady')}</Text>
       <Text style={[type.text.body, styles.center, { color: palette.text }]}>{t('setup.drawIntro')}</Text>
-      {count > 1 && !reduced && canShake() && (shakes === 'unavailable' ?
-        <Text accessibilityRole="alert" style={[type.text.small, styles.center, { color: palette.muted }]}>{t('setup.shakeUnavailable')}</Text> :
-        <Switch surface="felt" label={t('setup.drawShake')} checked={shakes === 'on' || shakes === 'checking'}
-          disabled={shakes === 'checking'} onChange={enabled => {
-            if (!enabled) { setShakes('off'); return }
-            setShakes('checking')
-            void askForShakes().then(ok => setShakes(ok ? 'on' : 'unavailable'))
-          }} />)}
-      <Button label={t('setup.discoveryStart', { name: permitted.board.seats.find(seat => seat.id === first)?.name ?? '' })}
-        variant="primary" icon="players" onPress={() => router.setParams({ draw: first })} />
+      <Button label={t('setup.drawStart')} variant="primary" onPress={() => {
+        if (count > 1 && !reduced) void askForShakes().then(setShake)
+        router.setParams({ draw: first })
+      }} />
     </Handoff>
   </Screen>
 
@@ -100,7 +93,7 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
   </Screen>
 
   return <Player key={`${player.id}:${locale}`} player={player} title={t('setup.draw')} t={t}
-    bag={{ shake: shakes === 'on', free: player.free, nextName: permitted.board.seats.find(s => s.id === player.next)?.name, onTake: at => {
+    bag={{ shake, free: player.free, nextName: permitted.board.seats.find(s => s.id === player.next)?.name, onTake: at => {
       const next = takeToken(permitted.board, permitted.draw, player.id, at)
       if (next) store.setDraw(next)
       return !!next

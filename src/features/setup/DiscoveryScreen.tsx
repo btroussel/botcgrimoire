@@ -102,7 +102,7 @@ const aboveName = 180
 
 export const Handoff = ({ children, tokens }: { readonly children: ReactNode; readonly tokens?: number }) => {
   const { wide, width, height } = useWide()
-  const bagSize = wide ? Math.min(height - 104, width * 0.4) : Math.min(width - 48, height - (tokens ? 370 : 340), 380)
+  const bagSize = wide ? Math.min(height - 104, width * 0.4) : Math.min(width - 48, height - 340, 380)
   return <Enter>
     <View style={[styles.scene, wide && styles.wideScene, !!tokens && height < 680 && styles.compact]}>
       {tokens !== undefined ? <BagPreview size={Math.max(136, bagSize)} count={tokens} />
@@ -153,6 +153,8 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   const [settled, setSettled] = useState(false)
   const [drawn, setDrawn] = useState<{ readonly at: number; readonly from: Lift }>()
   const [pulling, setPulling] = useState(false)
+  const [hasMotion, setHasMotion] = useState(false)
+  const onMotion = useCallback(() => setHasMotion(true), [])
   const reduced = useReducedMotion()
   const turning = useRef(false)
   const input = useRef<TextInputInstance>(null)
@@ -256,7 +258,7 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
       <View style={[styles.scene, wide && styles.wideScene, bag && height < 660 && styles.compact]}>
         {bag && !wide ? name : null}
         <View style={{ width: room, height: room, alignItems: 'center', justifyContent: 'center' }}>
-          {bag && (choosing || drawn) ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} shake={bag.shake}
+          {bag && (choosing || drawn) ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} onMotion={bag.shake ? onMotion : undefined}
             {...(drawn ? { taken: drawn.at } : {})} /> : null}
           {!choosing ? <Pressable ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
             disabled={revealed} onPress={reveal} style={state => [{ borderRadius: size / 2 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
@@ -278,8 +280,8 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
                     <Text style={[type.text.strong, { color: palette.accent }]}>{t('setup.drawRelease')}</Text>
                   </TurnAction>
                 </div>
-                {bag.shake && !reduced && bag.free.filter(Boolean).length + (face ? 1 : 0) > 1 ?
-                  <TurnAction visible={choosing && !pulling}>
+                {!reduced && bag.free.filter(Boolean).length + (face ? 1 : 0) > 1 ?
+                  <TurnAction visible={choosing && !pulling && hasMotion}>
                     <Text style={[type.text.small, styles.center, { color: palette.muted }]}>{t('setup.drawShakeHint')}</Text>
                   </TurnAction> : null}
               </View>

@@ -23,63 +23,78 @@ const prepareDraw = async (page, players = 5) => {
 
 const startDraw = async (page, players) => {
   await prepareDraw(page, players)
-  await button(page, 'Start with Seat 1').click()
+  await button(page, 'Start').click()
 }
 
-test('starting the draw never asks for motion access by default', async ({ page }) => {
+const shake = page => page.evaluate(() => {
+  window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z: 15 } }))
+})
+const shakeHint = page => page.getByText('Shake the phone to mix the tokens.')
+
+test('Start opens the bag and the first shake mixes it without drawing a token', async ({ page }) => {
   await prepareDraw(page)
-  const before = (await storedGame(page)).draw
-  await expect(page.getByRole('switch', { name: 'Shake to mix' })).not.toBeChecked()
+  const draw = (await storedGame(page)).draw
+  await expect(page.getByRole('switch')).toHaveCount(0)
   await page.evaluate(() => {
     window.prompts = 0
     DeviceMotionEvent.requestPermission = async () => { window.prompts++; return 'granted' }
   })
-  await button(page, 'Start with Seat 1').tap()
+  await button(page, 'Start').tap()
   await expect(faceDown(page)).toHaveCount(5)
   await expect(button(page, 'Mix tokens')).toHaveCount(0)
-  expect(await page.evaluate(() => window.prompts)).toBe(0)
-  expect((await storedGame(page)).draw).toEqual(before)
-})
+  expect(await page.evaluate(() => window.prompts)).toBe(1)
+  await expect(shakeHint(page)).toBeHidden()
 
-test('only an opted-in shake mixes the pile and no token is drawn by motion', async ({ page }) => {
-  await prepareDraw(page)
-  await page.evaluate(() => { DeviceMotionEvent.requestPermission = async () => 'granted' })
-  const motion = page.getByRole('switch', { name: 'Shake to mix' })
-  const shake = z => page.evaluate(z => {
-    window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z } }))
-  }, z)
-  await motion.tap()
-  await expect(motion).toBeChecked()
-  await shake(0)
-  await expect(motion).toBeEnabled()
-  await button(page, 'Start with Seat 1').tap()
-  await expect(page.getByText('Shake the phone to mix the tokens.')).toBeVisible()
-  await expect(faceDown(page)).toHaveCount(5)
   const positions = () => faceDown(page).evaluateAll(tokens => tokens.map(el => el.style.transform))
   const before = await positions()
-  const draw = (await storedGame(page)).draw
-  await shake(15)
+  await shake(page)
+  await expect(shakeHint(page)).toBeVisible()
   await expect.poll(positions).not.toEqual(before)
   expect((await storedGame(page)).draw).toEqual(draw)
   await expect(page.getByRole('img')).toHaveCount(0)
   await faceDown(page).first().tap()
+  await button(page, 'Hide and pass to Seat 2').tap()
+  await expect(faceDown(page)).toHaveCount(4)
+  await shake(page)
+  await expect(shakeHint(page)).toBeVisible()
+  expect(await page.evaluate(() => window.prompts)).toBe(1)
+})
+
+test('a browser reporting prompt can still deliver motion readings', async ({ page }) => {
+  await prepareDraw(page)
+  await page.evaluate(() => { DeviceMotionEvent.requestPermission = async () => 'prompt' })
+  await button(page, 'Start').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  await expect(shakeHint(page)).toBeHidden()
+  await shake(page)
+  await expect(shakeHint(page)).toBeVisible()
+})
+
+test('the draw opens even before motion access is answered and works after a refusal', async ({ page }) => {
+  await prepareDraw(page)
+  await page.evaluate(() => {
+    DeviceMotionEvent.requestPermission = () => new Promise(resolve => { window.deny = () => resolve('denied') })
+  })
+  await button(page, 'Start').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  await page.evaluate(() => window.deny())
+  await shake(page)
+  await expect(shakeHint(page)).toBeHidden()
+  await faceDown(page).first().tap()
   await expect(button(page, 'Hide and pass to Seat 2')).toBeVisible()
 })
 
-test('reduced motion skips the option and denying access still allows a draw', async ({ page }) => {
+test('reduced motion skips the motion request', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await prepareDraw(page)
-  const motion = page.getByRole('switch', { name: 'Shake to mix' })
-  await expect(motion).toHaveCount(0)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.evaluate(() => { DeviceMotionEvent.requestPermission = async () => 'denied' })
-  await motion.tap()
-  await expect(page.getByText('Motion sensing is unavailable.')).toBeVisible()
-  await button(page, 'Start with Seat 1').tap()
+  await page.evaluate(() => {
+    window.prompts = 0
+    DeviceMotionEvent.requestPermission = async () => { window.prompts++; return 'granted' }
+  })
+  await button(page, 'Start').tap()
   await expect(faceDown(page)).toHaveCount(5)
-  await expect(page.getByText('Shake the phone to mix the tokens.')).toHaveCount(0)
-  await faceDown(page).first().tap()
-  await expect(button(page, 'Hide and pass to Seat 2')).toBeVisible()
+  expect(await page.evaluate(() => window.prompts)).toBe(0)
+  await expect(shakeHint(page)).toBeHidden()
 })
 
 test('each player takes a token from the open bag, and the Storyteller deals what they drew', async ({ page }) => {
@@ -233,7 +248,7 @@ test('the Storyteller chooses the Townsfolk the Drunk sees with the characters, 
   await expect(button(page, 'Drunk sees: Monk')).toHaveCount(0)
 
   await button(page, 'Let players draw').click()
-  await button(page, 'Start with Seat 1').click()
+  await button(page, 'Start').click()
   const seen = []
   for (let player = 1; player <= 3; player++) {
     await faceDown(page).first().click()
@@ -258,7 +273,7 @@ test.describe('on a tablet', () => {
     await button(page, 'Shuffle characters').click()
     await button(page, 'Open grimoire').click()
     await button(page, 'Let players draw').click()
-    await button(page, 'Start with Seat 1').click()
+    await button(page, 'Start').click()
     const name = page.getByRole('textbox', { name: 'Player name', exact: true })
     // The turn slides in, so the field is measured once its CSS animation has come to rest.
     await name.evaluate((el) => Promise.all(

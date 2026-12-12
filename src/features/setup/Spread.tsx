@@ -27,7 +27,7 @@ export interface SpreadProps {
   readonly t: Translate
   readonly onTake: (at: number, from: Lift) => void
   readonly onPull: (ready: boolean) => void
-  readonly shake: boolean
+  readonly onMotion: (() => void) | undefined
 }
 
 export const Spread = (props: SpreadProps) => {

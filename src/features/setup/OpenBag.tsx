@@ -47,7 +47,7 @@ const discCss = `
 .draw-disc[data-held="out"] > div { scale: 1.18; box-shadow: 0 15px 20px #12040aba; }
 `
 
-export const OpenBag = ({ room, free, taken, t, onTake, onPull, shake }: SpreadProps) => {
+export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: SpreadProps) => {
   const scale = room / reference
   const [pile] = useState(() => {
     const places = free.flatMap((open, at) => open ? [at] : [])
@@ -111,7 +111,7 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, shake }: SpreadP
   }, [scale, leaving])
 
   const routeFocused = useIsFocused()
-  useShake(shake && routeFocused && !leaving && places.length > 1, (ax, ay, az) => {
+  useShake(routeFocused && !leaving && places.length > 1 ? onMotion : undefined, (ax, ay, az) => {
     const push = shakePush(ax, ay, az)
     if (!push || press.current) return
     const l = loop.current, now = performance.now()
