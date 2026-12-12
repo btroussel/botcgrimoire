@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import type { Locale, Translate } from '../../content'
 import { focusStyle, isFocused, isHovered } from '../../ui/Button'
@@ -9,7 +9,7 @@ import { Icon } from '../../ui/icons'
 import { Picker } from '../../ui/Picker'
 import { Screen } from '../../ui/Screen'
 import { Section } from '../../ui/Section'
-import { hoverWash, palette, radius, space, type } from '../../ui/theme'
+import { font, hoverWash, palette, radius, space, touch } from '../../ui/theme'
 import { AboutSection } from './AboutSection'
 import { BoardAppearance } from './BoardAppearance'
 import { useBuildVersion } from './feedback'
@@ -29,28 +29,27 @@ export const SettingsScreen = () => {
     if (section === 'feedback') document.getElementById('settings-feedback')?.scrollIntoView({ block: 'start' })
   }, [section])
   return (
-    <Screen surface="village" title={t('common.settings')} onBack={s.back} backLabel={t('common.back')}>
-      <View style={styles.paper}>
-        <Section label={t('common.language')}>
-          <Languages t={t} options={s.localeOptions} onChange={s.setLocale} />
-        </Section>
-
-        <BoardAppearance settings={s} />
-
-        <View id="settings-feedback" style={styles.feedback}>
-          <Section label={t('common.feedback')}>
-            <FeedbackSection t={t} locale={s.locale} languageName={languageName} version={version} />
-          </Section>
-        </View>
-
-        <Section label={t('common.usageCounts')}>
-          <UsageSection t={t} on={s.usage} onChange={s.setUsage} />
-        </Section>
-
+    <Screen surface="paper" title={t('common.settings')} onBack={s.back} backLabel={t('common.back')} contentMax={960}
+      right={<Languages t={t} options={s.localeOptions} onChange={s.setLocale} />}>
+      <style href="settings-layout" precedence="default">{css}</style>
+      <div className="settings-page">
+        <div className="settings-columns">
+          <BoardAppearance settings={s} />
+          <View style={styles.secondary}>
+            <View id="settings-feedback" style={styles.feedback}>
+              <Section label={t('common.feedback')}>
+                <FeedbackSection t={t} locale={s.locale} languageName={languageName} version={version} />
+              </Section>
+            </View>
+            <Section label={t('common.usageCounts')}>
+              <UsageSection t={t} on={s.usage} onChange={s.setUsage} />
+            </Section>
+          </View>
+        </div>
         <Section label={t('common.about')}>
           <AboutSection t={t} version={version} />
         </Section>
-      </View>
+      </div>
     </Screen>
   )
 }
@@ -64,8 +63,7 @@ const withCode = (name: string, locale: Locale, options: SettingsView['localeOpt
   return name.endsWith(')') ? `${name.slice(0, -1)}, ${code})` : `${name} (${code})`
 }
 
-// One row names the chosen language. The whole list would crowd the page, so it opens in the
-// shared picker as one short line per language: its own name and its code.
+// The current language stays within reach even if the rest of the page is unfamiliar.
 const Languages = ({ t, options, onChange }: {
   readonly t: Translate
   readonly options: SettingsView['localeOptions']
@@ -78,12 +76,11 @@ const Languages = ({ t, options, onChange }: {
     <>
       <Pressable accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={`${t('common.language')}, ${current?.name ?? ''}`}
         onPress={() => setOpen(true)}
-        style={(state) => [styles.languageRow, isHovered(state) && { backgroundColor: hoverWash.paper },
-          state.pressed && { backgroundColor: palette.paperPressed },
-          focusStyle(palette, isFocused(state) && focusVisible, 'paper')]}>
-        <Icon name="letters" color={palette.wine} size={24} />
-        <span lang={current?.locale} style={{ flex: 1, minWidth: 0, display: 'block', textAlign: 'start' }}><Text style={[type.text.strong, styles.languageName]}>{current?.name}</Text></span>
-        <Icon name="chevronRight" color={palette.wine} size={19} />
+        style={(state) => [styles.languageRow, (isHovered(state) || state.pressed) && { backgroundColor: hoverWash.felt },
+          focusStyle(palette, isFocused(state) && focusVisible)]}>
+        <span className="settings-letters"><Icon name="letters" color={palette.text} size={22} /></span>
+        <span className="settings-language" lang={current?.locale}>{current?.name}</span>
+        <Icon name="chevronDown" color={palette.text} size={16} />
       </Pressable>
       <Picker visible={open} title={t('common.language')} onClose={() => setOpen(false)} closeLabel={t('common.close')}
         rows={options.map((o) => ({ id: o.locale, name: withCode(o.name, o.locale, options), lang: o.locale }))}
@@ -98,12 +95,35 @@ const Languages = ({ t, options, onChange }: {
 }
 
 const styles = StyleSheet.create({
-  paper: { gap: space.xl },
+  secondary: { gap: space.lg, minWidth: 0 },
   // Opened from Home, the group stops a little below the top instead of under its edge.
   feedback: { scrollMarginTop: space.lg } as object,
   languageRow: {
-    flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.md, paddingVertical: space.sm,
-    borderWidth: 1, borderColor: palette.fieldEdge, borderRadius: radius.control,
+    flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: touch,
+    paddingHorizontal: space.xs, borderRadius: radius.control,
   },
-  languageName: { color: palette.ink },
 })
+
+const css = `
+.settings-letters { margin-right: ${space.xs}px; }
+.settings-language {
+  max-width: min(40vw, 240px); color: ${palette.text}; font: 15px/18px ${font.body.bold};
+  text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+}
+@media (max-width: 359px) {
+  .settings-letters { display: none; }
+  .settings-language { font-size: 14px; }
+}
+.settings-page { container-type: inline-size; display: grid; gap: ${space.xl}px; }
+.settings-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: ${space.md}px; }
+.settings-page > .settings-columns { row-gap: ${space.xl}px; }
+.settings-page .grimoire-switch { border: 0; min-height: ${touch}px; padding: 0; }
+.settings-contact {
+  display: flex; flex-wrap: wrap; column-gap: ${space.lg}px; justify-content: space-between;
+  font: 14px/18px ${font.body.regular};
+}
+.settings-contact .grimoire-link { display: flex; align-items: center; min-height: ${touch}px; color: ${palette.wine}; }
+@container (min-width: 680px) {
+  .settings-columns { grid-template-columns: 1.1fr 1fr; gap: ${space.xxxl}px; align-items: start; }
+}
+`

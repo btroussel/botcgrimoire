@@ -191,15 +191,17 @@ phone.
 
 ## Settings
 
-The panorama shows the selected background in the current grimoire colour. A swipe, either arrow
-or a diamond changes the background. The four colours stay available with every background.
-Velvet stays still. Choosing it leaves the motion preference for the illustrated scenes intact.
+The language picker stays beside the page title as the page scrolls. The board preview takes
+the place of the village here. It shows the chosen background in the current grimoire colour.
+A swipe, either arrow or a diamond changes the background. The four colours stay available
+with every background. Velvet shows three fixed sample tokens so the preview never reveals
+the roles in a game. It stays still and leaves the motion preference for illustrated scenes intact.
 
-Group headings sit one level below the page title for screen readers, and links in About are
-underlined. Feedback is one row drawn like Language's, with copying the address and the bug form as
-links under it, so it stands no taller than the groups a Storyteller comes here for. Usage counts
-is a switch row with a short label, and one sentence in the body ink rather than a grey caption,
-since it is what the person is agreeing to.
+On wide screens Feedback and Usage counts sit beside the preview and its controls. Feedback
+opens the mail app. Copying the address and opening the bug form have separate touch targets
+below it. The Usage counts switch has a short label and one sentence in the body ink, since
+it is what the person is agreeing to. Group headings sit one level below the page title for
+screen readers, and links in About are underlined.
 [App](app.md#attribution) owns what About says.
 
 ## Setup

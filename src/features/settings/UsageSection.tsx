@@ -18,6 +18,6 @@ export const UsageSection = ({ t, on, onChange }: {
 )
 
 const styles = StyleSheet.create({
-  body: { gap: space.md },
+  body: { gap: space.xs },
   ink: { color: palette.ink },
 })

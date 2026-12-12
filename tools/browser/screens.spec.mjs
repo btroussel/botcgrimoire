@@ -12,7 +12,9 @@ test('the background preview cycles through the scenes and keeps the lamps and d
   const motion = page.getByRole('switch', { name: 'Animate the background' })
   const next = page.getByRole('button', { name: 'Next background' })
   const previous = page.getByRole('button', { name: 'Previous background' })
-  await next.click()
+  // A swipe starting on the sample tokens still reaches the panorama.
+  const preview = page.locator('.settings-art')
+  await preview.dragTo(preview, { targetPosition: { x: 48, y: 72 } })
   await expect(page.getByRole('radio', { name: 'Rooftops' })).toBeChecked()
   await next.click()
   await expect(page.getByRole('radio', { name: 'Woodland' })).toBeChecked()
@@ -33,6 +35,18 @@ test('the background preview cycles through the scenes and keeps the lamps and d
   await expect(rays).toHaveCSS('animation-name', 'none')
   await previous.click()
   await expect(lamps.first()).toHaveCSS('animation-name', 'none')
+})
+
+test('a narrow phone fits a long Settings title and keeps Language in reach down the page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 590 })
+  await open(page, '/nb-no')
+  await open(page, '/settings')
+  const title = page.getByRole('heading', { name: 'Innstillinger', exact: true })
+  await expect(title).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  expect(await title.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+  await page.getByRole('heading', { name: 'Om', exact: true }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Språk, Norsk bokmål', exact: true })).toBeInViewport()
 })
 
 test('only the village in view moves, and reduced motion keeps it still', async ({ page }) => {

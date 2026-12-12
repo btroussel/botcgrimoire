@@ -14,8 +14,7 @@ import { bugReport, contactAddress, feedbackMail, thisDevice } from './feedback'
 const subscribeNothing = () => () => {}
 const useLive = () => useSyncExternalStore(subscribeNothing, () => true, () => false)
 
-// One row like Language's, so the group is no taller than the others: the email is what most
-// people want, and the two other ways to reach us are links under it.
+// Email comes first. Copy and the bug form each keep their own touch target.
 export const FeedbackSection = ({ t, locale, languageName, version }: {
   readonly t: Translate
   readonly locale: Locale
@@ -46,7 +45,7 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
     }
   }
   return (
-    <View style={styles.body}>
+    <View>
       <Pressable accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} onPress={send}
         style={(state) => [styles.row, isHovered(state) && { backgroundColor: hoverWash.paper },
           state.pressed && { backgroundColor: palette.paperPressed },
@@ -58,12 +57,11 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
         </View>
         <Icon name="chevronRight" color={palette.wine} size={19} />
       </Pressable>
-      <Text style={[type.text.small, styles.muted]}>
+      <div className="settings-contact">
         <TextLink onPress={copy} surface="paper">{t(copied === 'yes' ? 'common.addressCopied' : 'common.copyAddress')}</TextLink>
-        {' · '}
         <TextLink href={device ? bugReport(device, languageName) : bugReport()} external surface="paper"
           onFollow={() => countUse('settings.feedbackGithub')}>{t('common.feedbackGithub')}</TextLink>
-      </Text>
+      </div>
       {copied === 'failed' ? (
         <View accessibilityRole="alert" style={styles.failed}>
           <Text style={[type.text.small, styles.muted]}>{t('common.copyAddressFailed')}</Text>
@@ -75,12 +73,11 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space.md },
   muted: { color: palette.inkMuted },
   ink: { color: palette.ink },
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.md, paddingVertical: space.sm,
-    borderWidth: 1, borderColor: palette.fieldEdge, borderRadius: radius.control,
+    flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52,
+    paddingVertical: space.xs, borderRadius: radius.control,
   },
   words: { flex: 1, minWidth: 0 },
   failed: { gap: space.xs },
