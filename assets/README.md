@@ -1,8 +1,8 @@
 # BotC Grimoire: assets
 
-Everything the app bundles, so a game never fetches, plus a few sources it's built from: the script
-schema, upstream's English translation and the logo drawings stay out of the bundle. Upstream files
-keep their published names unless a line says otherwise.
+The app bundles the art and data it needs at the table. The script schema, upstream's English
+translation and the logo drawings are build inputs. Upstream files keep their published names
+unless a line says otherwise.
 
 - [upstream.json](upstream.json): the ref and pinned commit of each upstream repository, and the
   game translations taken. `node tools/sync-upstream.mjs` writes it
@@ -19,7 +19,7 @@ keep their published names unless a line says otherwise.
 
 ## Art
 
-Official art from The Pandemonium Institute:
+### Official art from The Pandemonium Institute
 
 - [art/characters](art/characters): character icons from botc-release `resources/characters/`, one
   folder per edition, with good (`_g`) and evil (`_e`) tints where upstream draws them. `generic/`
@@ -31,20 +31,23 @@ Official art from The Pandemonium Institute:
   `resources/community/`, converted to WebP by hand. The sync skips it.
 - [art/generic](art/generic): the night sheet markers (dusk, dawn, Minion info, Demon info), taken
   by hand from the official Blood on the Clocktower website. The sync skips them.
-- [../public/share.jpg](../public/share.jpg): the sharing image, a screenshot of a Trouble Brewing
-  board in the app, so it shows official character art.
-- [../public/search.jpg](../public/search.jpg): the search result thumbnail, the same board
-  imported as a saved game and captured at 800 by 800 points at 1.5x with the night sheet closed.
 
-Our own:
+### Original art
 
 - [art/tokens](art/tokens): token backgrounds, night, setup and count markers, and the back every
   role shares, `character_back.webp`, an original crescent engraving on the parchment disc.
-- [art/village](art/village): original SVG panoramas for Home and the page headers.
-- [../public/board](../public/board) holds the original board scenes. They need a fluid SVG viewport
-  so the sky can widen without stretching the clock or trees. Metro requires fixed image dimensions,
-  so the browser loads these drawings directly. The offline cache includes the scenes, the hanging
-  lantern and the dial's rotating rays.
+- [art/village](art/village) holds the two panoramas Metro bundles. Home shows
+  [the clocktower](art/village/clocktower.svg) and page headers use
+  [the rooftops](art/village/rooftops.svg).
+- [public/board](../public/board) holds the board illustrations. Rooftops uses
+  [its own skyline](../public/board/roofs.svg), Woodland pairs [trees](../public/board/woodland.svg)
+  with [lanterns](../public/board/lantern.svg) and Moon dial layers the
+  [clock](../public/board/dial.svg) and [rays](../public/board/rays.svg) over
+  [damask](../public/board/damask.svg). The sky needs to widen without stretching the drawings.
+  Metro requires fixed image dimensions, so the browser loads these SVGs directly. The offline
+  cache includes every layer.
+- [public/print](../public/print) adapts the village and board illustrations to A4 headers,
+  frames, reference sheets and illustrated backs. The preview uses the same SVGs offline.
 - [art/paper](art/paper) contains the original SVG grain tiled over the paper and ink of the
   navigation pages, scripts and controls. The board keeps its AI-generated warm vellum texture.
 - [art/velvet](art/velvet): AI-generated burgundy, forest, midnight and plum fabric textures, each
@@ -52,23 +55,36 @@ Our own:
 - [art/velvet/bag.webp](art/velvet/bag.webp) and [art/velvet/drawstring.webp](art/velvet/drawstring.webp)
   form the draw bag. The shaded folds use grain from the burgundy velvet. The braided cord is a
   separate drawing so it stays gold in every colour.
-- [art/logo](art/logo): the SVG sources of our "Les petites flèches" logo.
-- [../public/icons](../public/icons): the app icons drawn from that logo, see [Icons](#icons).
+- [art/logo](art/logo) holds the two SVG drawings of "Le beffroi".
+- [public/icons](../public/icons) contains the [icons](#icons) drawn from that logo.
+
+## Cover and board previews
+
+These captures of the app include [official character art](../README.md#licensing). Use a
+fictional game for both board images. Keep the game, player count and night in sync with
+`home.boardAlt`, the description used by About and link previews in every language.
+
+| Image | Where it appears | How to capture it |
+| --- | --- | --- |
+| [cover.jpg](../docs/cover.jpg) | Repository README only | Home's village, tokens and title, without the prompt or What's new. Keep it in `docs/` so it stays out of the offline download. |
+| [share.jpg](../public/share.jpg) | README, About on Home and link previews | Trouble Brewing, ten players on Night 2, Moon dial in Burgundy. Open Other nights with In play selected. Capture at 1320 by 693 and export at 1200 by 630. |
+| [search.jpg](../public/search.jpg) | Search results | Close the night sheet and capture the same game at 800 by 800. Export at 1200 by 1200 so the whole circle fits. |
+
+Wait for the fonts and tokens to load and capture at double resolution before reducing the
+images. Check that the phase and timer leave the last night step visible.
+[Search and sharing](../docs/app.md#search-and-sharing) explains the two formats.
 
 ## Icons
 
-The app icon is our "Les petites flèches" grimoire: a vellum book on burgundy velvet, its cover cut
-away to a clock at ten to midnight. The PNGs sit in `public/icons/` because browsers load them
-directly. The source is [les-petites-fleches.svg](art/logo/les-petites-fleches.svg), drawn with the
-bundled vellum and velvet. The favicon comes from a flat redraw with thicker hands,
-[les-petites-fleches-favicon.svg](art/logo/les-petites-fleches-favicon.svg), since the fine dial
-blurs below 48 pixels. Change both together. After a change to either, or to the burgundy velvet
-or the vellum, run `node tools/build-icons.mjs` and `npm run build`.
+[Le beffroi](art/logo/beffroi.svg) shows the village clocktower against the full moon.
+The [favicon](art/logo/beffroi-favicon.svg) has thicker hands and fewer rooftops so the clock
+stays legible at 16 pixels. Keep the two drawings in sync. After changing either, run
+`node tools/build-icons.mjs` and `npm run build`. Browsers load the PNGs from `public/icons/`.
 
 - `icon-192.png`, `icon-512.png`: the usual PWA icons. Search results use the 192 one
   ([App](../docs/app.md#search-and-sharing)).
-- `icon-maskable-512.png`: the book fits the central safe circle, whose radius is 40% of the width,
-  and the velvet fills the square for the launcher to cut its own shape.
+- `icon-maskable-512.png` includes the extra sky outside the usual crop. The spire and windows
+  fit inside the central safe circle, whose radius is 40% of the width.
 - `apple-touch-icon.png`: 180px, without rounded corners baked in.
 - `favicon.png`: 48px. Expo turns it into the 16, 32 and 48px `favicon.ico` through `web.favicon`
   in `app.json`.

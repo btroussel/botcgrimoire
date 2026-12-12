@@ -1,29 +1,33 @@
-# BotC Grimoire
+# ![BotC Grimoire](docs/cover.jpg)
 
-A digital grimoire for [Blood on the Clocktower](https://bloodontheclocktower.com) Storytellers.
-Seats, character tokens, reminders and the night order, all on one phone or tablet.
+BotC Grimoire is a digital grimoire for
+[Blood on the Clocktower](https://bloodontheclocktower.com) Storytellers. Keep the seating circle,
+character tokens, reminders and night order on one phone or tablet. You resolve abilities,
+decide who dies and call the winner. The app records your choices.
 
-Open it at [botcgrimoire.com](https://botcgrimoire.com). It runs in the browser, installs like an
-app and works offline.
+Open [botcgrimoire.com](https://botcgrimoire.com) in your browser or
+[install it for offline play](#playing-offline). You don't need an account.
 
-![The board of a ten-player Trouble Brewing game on its second night](public/share.jpg)
-
-It's a grimoire, not a robot Storyteller. You run the game and the app keeps the board tidy: it
-never resolves abilities, picks targets, works out information or decides who wins.
-
-Unofficial, free and non-commercial fan project. Not affiliated with or endorsed by
+This free, non-commercial fan project is unofficial. It is not affiliated with or endorsed by
 The Pandemonium Institute.
 
-## What you can do
+## At the table
+
+![Night 2 of Trouble Brewing with ten players around the Moon dial and the night order open on the right](public/share.jpg)
+
+For the board shown here, choose Moon dial and Burgundy in [Settings](https://botcgrimoire.com/settings).
+You can also play on Velvet, Rooftops or Woodland. Each background comes in four colours.
+You can turn off the animation without changing the picture.
 
 - Run any edition or custom script, homebrew characters included, with up to twenty seats.
-- Pass the phone round so each player draws a token, or deal them at random.
+- Pass the phone around so each player can shake the bag and draw a token, or deal at random.
 - Track characters, alignment, deaths, ghost votes, reminders and notes, plus Fabled, Loric and
   the Demon's bluffs.
-- Keep the character list and both night orders next to the board.
+- Open either night order beside the board. Tap a player's name to find their seat.
 - Show a player an info card, their token or a written note.
-- Record nominations and votes, then replay any game.
-- Write, import, share and print your own scripts.
+- Time the discussion, record nominations and count votes. Replay the game from History.
+- With a connection, share the town so players can follow along on their own screens.
+- Write, save, import, share and print your own scripts.
 
 It's available in English, French, German, Spanish (Spain and Latin America), Catalan, Polish,
 Swedish, Finnish, Norwegian Bokmål, Hungarian, Russian, Japanese, Korean, Simplified Chinese and
@@ -31,9 +35,9 @@ Thai.
 
 ## Playing offline
 
-Open the site once and leave it open for a minute so the offline copy can download. Then install
-it: use your browser's install button, or on iPhone and iPad, Safari's Share menu and Add to Home
-Screen. From then on you need no connection and no account.
+Open the site once and leave it open for a minute so the offline copy can download. Use your
+browser's install button or, on iPhone and iPad, choose Add to Home Screen from Safari's Share
+menu. You can then run a whole game offline, including the illustrated backgrounds.
 
 Updates arrive on their own when you're online, and your saved games stay. They live in your
 browser, so clearing the site's data clears them too. The app sends anonymous usage counts, never
@@ -69,18 +73,21 @@ is built.
 | Folder | What's in it |
 | --- | --- |
 | `src/` | The app itself |
-| `assets/` | Game data and art, bundled so the app works offline |
-| `public/` | Icons and other files served as they are |
+| [`assets/`](assets/README.md) | Game data, fonts, token art, village panoramas and icon sources |
+| `public/` | Board illustrations, app icons and images for search and sharing |
 | `docs/` | How the app works and why |
 | `tools/` | Build and maintenance scripts, listed in [tools/README.md](tools/README.md) |
 
 ## Data and art
 
-Character data, translations and art come from The Pandemonium Institute's public
+Character data, game translations and character art come from The Pandemonium Institute's public
 [botc-release](https://github.com/ThePandemoniumInstitute/botc-release) and
 [botc-translations](https://github.com/ThePandemoniumInstitute/botc-translations) repositories,
 bundled so a game never needs the internet. For rules and rulings, the
 [official wiki](https://wiki.bloodontheclocktower.com) is the reference.
+
+The village, the illustrated boards and the grimoire icon are original to this project.
+[The UI guide](docs/ui.md#the-look) explains how they fit together.
 
 ## Licensing
 
@@ -91,7 +98,7 @@ MIT license doesn't cover them. That material lives in:
 - `assets/data/raw/` and `assets/schema/`
 - `assets/art/characters/`, `assets/art/editions/`, `assets/art/community/` and `assets/art/generic/`
 - `src/content/generated/nightText.ts`
-- `public/share.jpg` and `public/search.jpg`, screenshots showing official art
+- The character art in `docs/cover.jpg`, `public/share.jpg` and `public/search.jpg`
 
 Game text quoted in `src/content/locales/*/night.json` is theirs too, and
 [assets/README.md](assets/README.md) lists where every file comes from. TPI shares this material for

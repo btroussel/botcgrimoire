@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#840d27"/>
+      <stop offset=".62" stop-color="#f33c33"/>
+      <stop offset="1" stop-color="#ff864a"/>
+    </linearGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#fff5ce"/>
+      <stop offset="1" stop-color="#ff9a51"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" fill="url(#sky)"/>
+  <circle cx="24" cy="27.5" r="20" fill="url(#moon)"/>
+  <path fill="#fff3bb" d="M8 6L9 8L11 9L9 10L8 12L7 10L5 9L7 8ZM38 4L39 6L41 7L39 8L38 10L37 8L35 7L37 6Z"/>
+  <path fill="#290e1b" d="M6 19L9 20L13 17L9 22Z"/>
+  <path fill="#290e1b" d="M24 1Q22 12 18 18L16 13L12 23H14V48H34V23H36L32 13L30 18Q26 12 24 1Z"/>
+  <path fill="#fc7c42" d="M13 22H35L32 23H16ZM23 20V17L24 15L25 17V20Z"/>
+  <circle cx="24" cy="31.5" r="7.5" fill="#fff1ba"/>
+  <path d="M19.5 29L24 31.5V26" stroke="#290e1b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <path fill="#6d1025" d="M0 30L3 28L14 41V48H34V41L45 28L48 30V48H0Z"/>
+  <path fill="#290e1b" d="M0 40L8 32L14 41V48H34V41L40 32L48 40V48H0Z"/>
+  <path fill="#ffb964" d="M18 45V42L19.5 40L21 42V45ZM22.5 45V42L24 40L25.5 42V45ZM27 45V42L28.5 40L30 42V45Z"/>
+</svg>

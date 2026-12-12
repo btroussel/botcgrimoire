@@ -108,8 +108,8 @@ export const HomeScreen = () => {
             {home.current ? newGame : null}
             <View>
               {join ? <NavItem icon="village" title={t('town.joinTitle')} hint={t('town.joinHint')} onPress={home.joinTown} compact={compact} dense={cramped} divided dialog /> : null}
-              <NavItem icon="script" title={t('common.scripts')} hint={t('common.scriptsHint')} onPress={home.openScripts} compact={compact} dense={cramped} divided />
-              <NavItem icon="history" title={t('common.history')} onPress={home.openHistory} compact={compact} dense={cramped} divided />
+              <NavItem icon="scroll" title={t('common.scripts')} hint={t('common.scriptsHint')} onPress={home.openScripts} compact={compact} dense={cramped} divided />
+              <NavItem icon="archive" title={t('common.history')} onPress={home.openHistory} compact={compact} dense={cramped} divided />
               <NavItem icon="settings" title={t('common.settings')} onPress={home.openSettings} compact={compact} dense={cramped} />
             </View>
             {/* A first visit can read what the app is from the badge's row, so Home grows no taller. */}

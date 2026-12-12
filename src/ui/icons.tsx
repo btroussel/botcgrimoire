@@ -15,7 +15,12 @@ export type IconName =
   | 'chevronRight'
   | 'chevronDown'
   | 'chevronUp'
+  | 'archive'
   | 'history'
+  | 'timer'
+  | 'alignment'
+  | 'tokens'
+  | 'endVote'
   | 'undo'
   | 'addSeat'
   | 'circle'
@@ -24,6 +29,7 @@ export type IconName =
   | 'swap'
   | 'show'
   | 'screen'
+  | 'scroll'
   | 'script'
   | 'order'
   | 'share'
@@ -93,11 +99,19 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   filter: { d: ['M3 4.5h18l-7 8v6l-4 2v-8Z'] },
   search: { d: ['M15.5 15.5 20 20'], circle: [10.5, 10.5, 6] },
   check: { d: ['M5 12.5l4.5 4.5L19 7'] },
-  settings: { d: ['M2.5 5h3M11 5h10.5M2.5 12H13M18.5 12h3M2.5 19H8M13.5 19h8', 'M5.5 5l2.75-2.75L11 5 8.25 7.75ZM13 12l2.75-2.75L18.5 12l-2.75 2.75ZM8 19l2.75-2.75L13.5 19l-2.75 2.75Z'] },
+  settings: { d: [
+    'M2.5 5.25H5.4M10.2 5.25H21.5M2.5 12H13.8M18.6 12H21.5M2.5 18.75H5.4M10.2 18.75H21.5',
+    'M5.4 5.25a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0 M13.8 12a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0 M5.4 18.75a2.4 2.4 0 1 0 4.8 0 2.4 2.4 0 1 0-4.8 0',
+  ] },
   chevronRight: { d: ['M9 5l7 7-7 7'] },
   chevronDown: { d: ['M5 9l7 7 7-7'] },
   chevronUp: { d: ['M5 15l7-7 7 7'] },
-  history: { d: ['M4 2.5h16M4 21.5h16M6 3q0 5.5 5 9-5 3.5-5 9M18 3q0 5.5-5 9 5 3.5 5 9', 'M10 7.5h4L12 10ZM8 21l4-4 4 4M12 14v.1'] },
+  archive: { d: ['M2.3 10H21.7L20.65 19.5Q20.5 21 18.95 21H5.05Q3.5 21 3.35 19.5Z M4.1 9.9V6.35H19.9V9.9 M6.1 6.3V2.9H17.9V6.3 M9 14.4H15'] },
+  history: { d: ['M3.5 9A9 9 0 1 1 3.5 15M3.5 4V9H8.5', 'M12 7v5l3.5 2'] },
+  timer: { circle: [12, 13.5, 8], d: ['M9 2h6M12 2v3M18 8l2-2', 'M12 13.5l3-4'] },
+  alignment: { circle: [12, 12, 9], d: ['M12 3a9 9 0 0 1 0 18Z'] },
+  tokens: { circle: [9, 14, 7], d: ['M8.6 7A7 7 0 1 1 16 16.9'] },
+  endVote: { d: ['M4 6l6 6-6 6', 'M11 6l6 6-6 6', 'M21 5v14'] },
   // An arrow that turns back on itself.
   undo: { d: ['M9 14 4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'] },
   // A seat ring with a plus for the gap.
@@ -113,8 +127,12 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   show: { d: ['M2.5 12c2.5-4.5 5.7-6.5 9.5-6.5s7 2 9.5 6.5c-2.5 4.5-5.7 6.5-9.5 6.5S5 16.5 2.5 12z'], circle: [12, 12, 2.75] },
   // A screen on its stand, the one a room watches.
   screen: { d: ['M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M12 16v4', 'M8 20h8'] },
+  scroll: { d: [
+    'M6 16.25V5.25A2.75 2.75 0 0 1 8.75 2.5H19 A2.75 2.75 0 0 0 16.25 5.25V18.75A2.75 2.75 0 0 1 13.5 21.5H5.25A2.75 2.75 0 0 1 2.5 18.75V16.25H10.75V18.75A2.75 2.75 0 0 0 13.5 21.5',
+    'M19 2.5A2.75 2.75 0 0 1 21.75 5.25V7.25H16.25 M9.2 7.7H13.05M9.2 11.5H12.35',
+  ] },
   script: { d: ['M3 21Q10 11 16 7M7 16Q6 10 10 6q4-3.5 11-4-.5 4-2 7l-4 1.5 2.5.7Q14 15.5 7 16ZM11.5 21H21'] },
-  village: { d: ['M2 21h20M8 21V8M16 21V8M7 8l5-6 5 6ZM2 15l3-4 3 2.5M16 13.5l3-2.5 3 4M3.5 13.5V21M20.5 13.5V21M10.5 21v-3a1.5 1.5 0 0 1 3 0v3M5.75 16v1M18.25 16v1'], circle: [12, 12, 1.9] },
+  village: { d: ['M4.3 21H21.8 M5.25 9.7Q5.25 5.6 12.8 2Q20.35 5.6 20.35 9.7V21 M9.3 9Q10 7.5 12.8 6.5Q16.6 8.5 16.6 11V21 M2 14.5H12M8.6 11.1 12 14.5 8.6 17.9'] },
   resume: { d: ['M3.5 9A9 9 0 1 1 3.5 15M3.5 4V9H8.5M10 7.5l6.5 4.5-6.5 4.5Z'] },
   import: { d: ['M12 3v12M7.5 10.5 12 15l4.5-4.5M4 15v5h16v-5'] },
   // A deep crescent with two clear tips stays recognisable at toolbar size.
@@ -159,7 +177,7 @@ export const Icon = memo(function Icon({ name, color, size = 24, strokeWidth = 1
     <svg width={size} height={size} viewBox="0 0 24 24" fill={name === 'play' ? color : 'none'} aria-hidden style={svgStyle}
       stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {g.d.map((d) => (
-        <path key={d} d={d} />
+        <path key={d} d={d} fill={name === 'alignment' ? color : undefined} />
       ))}
       {g.circle ? <circle cx={g.circle[0]} cy={g.circle[1]} r={g.circle[2]} /> : null}
     </svg>
