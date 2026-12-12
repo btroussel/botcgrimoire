@@ -103,6 +103,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "Tots els tipus tenen el nombre habitual",
   "removedCharacters": "Heu eliminat {names}",
+  "search": "Cerca",
+  "filters": "Filtres",
   "searchCharacters": "Cerca personatges",
   "clearSearch": "Esborra la cerca",
   "filterTeam": "Tipus de personatge",

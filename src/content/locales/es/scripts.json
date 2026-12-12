@@ -103,6 +103,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "Cada tipo tiene su cantidad habitual",
   "removedCharacters": "Has quitado {names}",
+  "search": "Buscar",
+  "filters": "Filtros",
   "searchCharacters": "Buscar personajes",
   "clearSearch": "Borrar búsqueda",
   "filterTeam": "Tipo de personaje",

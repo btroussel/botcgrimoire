@@ -103,6 +103,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "Minden típusból megvan a szokásos szám",
   "removedCharacters": "{names} eltávolítva",
+  "search": "Keresés",
+  "filters": "Szűrők",
   "searchCharacters": "Karakter keresése",
   "clearSearch": "Keresés törlése",
   "filterTeam": "Karaktertípus",

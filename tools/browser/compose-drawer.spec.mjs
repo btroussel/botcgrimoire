@@ -18,13 +18,12 @@ const settled = async page => {
   }
 }
 
-// The list opens at its top: scrolled to the start, its first character clear of the pinned search
-// and filters above it.
+// The first result sits just below the compact bar, with no row hidden under it.
 const listAtTop = async page => {
   const picker = page.locator('#script-character-picker')
   const first = picker.getByRole('checkbox').first()
-  const filters = await picker.getByRole('combobox', { name: 'Character type', exact: true }).evaluate(element => element.getBoundingClientRect().bottom)
-  expect(await first.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(filters)
+  const bottom = await picker.locator('#script-catalogue-head').evaluate(element => element.getBoundingClientRect().bottom)
+  expect(await first.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bottom)
   return first
 }
 
@@ -108,13 +107,14 @@ test('the phone catalogue rests at the foot and reaches every stop by tap and by
   await page.keyboard.press('Escape')
   expect((await settled(page)).height).toBe(closed.height)
   // While closed, nothing under the bar takes focus.
-  await expect(search).not.toBeFocused()
-  expect(await search.evaluate(element => element.closest('[inert]') !== null)).toBe(true)
+  await expect(bar).toBeFocused()
+  await expect(search).toBeHidden()
+  await expect(drawer(page).locator('[inert] [role="checkbox"]').first()).toBeAttached()
 
   // A band's add control opens the list on its team, at that team's top.
   await page.getByRole('button', { name: 'Add Minions', exact: true }).click()
   await settled(page)
-  await expect(page.getByRole('combobox', { name: 'Character type', exact: true })).toHaveValue('minion')
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toHaveAccessibleDescription(/Minions/)
   await expect(await listAtTop(page)).toHaveAccessibleName('Add Mezepheles')
 })
 
@@ -132,7 +132,7 @@ test('on a phone on its side the catalogue has no half: a tap opens it full', as
   expect((await settled(page)).height).toBe(closed.height)
 })
 
-test('the French filters leave a character to tap in the half drawer on a small phone', async ({ page }) => {
+test('a short phone has two complete rows under the French search, even with the keyboard up', async ({ page }) => {
   const { common, scripts } = stringsIn('fr')
   await page.setViewportSize({ width: 320, height: 568 })
   await open(page, '/fr')
@@ -140,8 +140,45 @@ test('the French filters leave a character to tap in the half drawer on a small 
   await page.getByRole('button', { name: scripts.compose, exact: true }).click()
   await expect(page.getByRole('button', { name: scripts.saveScript, exact: true })).toHaveText(common.save)
   await expect(page.getByRole('button', { name: scripts.addCharacters, exact: true })).toHaveAttribute('aria-expanded', 'true')
-  const first = page.locator('#script-character-picker').getByRole('checkbox').first()
-  await expect(first).toBeInViewport({ ratio: 0.5 })
+  const picker = page.locator('#script-character-picker')
+  const rows = picker.getByRole('checkbox')
+  await expect(rows.nth(1)).toBeInViewport({ ratio: 1 })
+  const field = picker.getByRole('textbox', { name: scripts.searchCharacters })
+  await field.fill('nuit')
+  await page.setViewportSize({ width: 320, height: 330 })
+  await expect(rows.nth(1)).toBeInViewport({ ratio: 1 })
+  await expect(picker.getByRole('combobox')).toHaveCount(0)
+  await expect(picker.getByRole('button', { name: common.done })).toBeInViewport()
+  await field.press('ArrowDown')
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue('nuit')
+})
+
+test('filters tuck away after a choice and Escape closes the filters before the catalogue', async ({ page }) => {
+  await open(page, '/scripts')
+  await page.getByRole('button', { name: 'Compose a script', exact: true }).click()
+  const filter = drawer(page).getByRole('button', { name: 'Filters', exact: true })
+  const team = drawer(page).getByRole('combobox', { name: 'Character type', exact: true })
+  await expect(filter).toHaveAttribute('aria-expanded', 'false')
+  await filter.click()
+  await team.selectOption('minion')
+  await expect(filter).toHaveAccessibleDescription('Minions 0/4')
+  await expect(team).not.toBeVisible()
+  await filter.click()
+  await drawer(page).getByRole('combobox', { name: 'Edition', exact: true }).selectOption('tb')
+  await expect(filter).toHaveAccessibleDescription('Minions 0/4 · Trouble Brewing')
+  await expect(filter).toHaveText('2')
+  await expect(drawer(page).getByRole('checkbox', { name: 'Add Poisoner', exact: true })).toBeVisible()
+  await expect(drawer(page).getByRole('checkbox', { name: 'Add Chef', exact: true })).toHaveCount(0)
+  await filter.click()
+  await team.focus()
+  await page.keyboard.press('Escape')
+  await expect(filter).toBeFocused()
+  await expect(team).not.toBeVisible()
+  await filter.click()
+  await drawer(page).getByRole('button', { name: 'Clear filters' }).click()
+  await expect(filter).toHaveText('')
+  await expect(await listAtTop(page)).toHaveAccessibleName('Add Steward')
 })
 
 test('on a 320 by 568 phone, ticking characters never moves the drawer off half', async ({ page }) => {
@@ -149,7 +186,7 @@ test('on a 320 by 568 phone, ticking characters never moves the drawer off half'
   await editCopy(page)
   await page.getByRole('button', { name: 'Add characters', exact: true }).click()
   const half = await settled(page)
-  // Unticking changes what the bar's line says, and so how it wraps; the stop stays.
+  // The number still missing changes with every tap. The bar should stay put.
   const picker = page.locator('#script-character-picker')
   for (const name of ['Remove Butler', 'Remove Poisoner', 'Add Butler']) {
     await picker.getByRole('checkbox', { name, exact: true }).click()

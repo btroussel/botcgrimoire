@@ -101,6 +101,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "すべての種類が通常の数に達しています",
   "removedCharacters": "{names}を外しました",
+  "search": "検索",
+  "filters": "絞り込み",
   "searchCharacters": "キャラクターを検索",
   "clearSearch": "検索をクリア",
   "filterTeam": "キャラクターの種類",

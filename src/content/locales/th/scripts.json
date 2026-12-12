@@ -101,6 +101,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "ทุกประเภทครบตามจำนวนปกติ",
   "removedCharacters": "นำ {names} ออกแล้ว",
+  "search": "ค้นหา",
+  "filters": "ตัวกรอง",
   "searchCharacters": "ค้นหาตัวละคร",
   "clearSearch": "ล้างการค้นหา",
   "filterTeam": "ประเภทตัวละคร",

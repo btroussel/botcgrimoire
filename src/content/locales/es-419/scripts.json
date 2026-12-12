@@ -103,6 +103,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "Cada tipo tiene su cantidad habitual",
   "removedCharacters": "Quitaste {names}",
+  "search": "Buscar",
+  "filters": "Filtros",
   "searchCharacters": "Buscar roles",
   "clearSearch": "Borrar búsqueda",
   "filterTeam": "Tipo de rol",

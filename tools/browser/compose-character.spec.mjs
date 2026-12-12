@@ -64,6 +64,7 @@ test('an empty draft shows every team without scrolling, and a search that finds
 
   // A band's add control opens the catalogue on its team, whose menu says what the script has of it.
   await page.getByRole('button', { name: 'Add Minions', exact: true }).click()
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
   const teamMenu = page.getByRole('combobox', { name: 'Character type', exact: true })
   await expect(teamMenu).toHaveValue('minion')
   await expect(teamMenu.locator('option:checked')).toHaveText('Minions, 0 of 4')

@@ -103,6 +103,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "Hver type har sitt vanlige antall",
   "removedCharacters": "{names} fjernet",
+  "search": "Søk",
+  "filters": "Filtre",
   "searchCharacters": "Søk etter roller",
   "clearSearch": "Tøm søket",
   "filterTeam": "Rolletype",

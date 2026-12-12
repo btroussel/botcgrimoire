@@ -538,29 +538,26 @@ A blank script opens with the catalogue alongside, or at half height on a phone 
 both. Leave the name field and search unfocused so the keyboard stays down. A copy, an edit,
 a resumed draft or a window too short for half height starts with the catalogue closed.
 
-On a phone the catalogue is a drawer at the foot of the sheet, since a full-screen catalogue hid the
-script being built. Closed, it is a bar that says what the script still lacks, a team word and the
-number missing, so no language needs a plural for it. That line is the bar's point, so it wraps
-rather than being cut off, and the bar is measured. It rests on three stops. Half leaves the
-sheet readable above it with no scrim. Its counts sit by the add buttons, so the missing numbers
-leave the bar at half height but stay in its accessible description. A character added there
-scrolls into view on the sheet and is washed for a moment, so each tap is seen to land. Half
-the window must hold the bar, the search, the filters and a catalogue row. A shorter window,
-such as a phone on its side, has no half. The drawer is closed or full. The bar as it measures never decides it, since a tick wraps or unwraps
-its line and the drawer would leap between stops under the finger; a tick changes only the bar's
-own height, and the list under it scrolls to keep its rows in place. Full stops under the toolbar so
-Back and Save stay in reach; a search takes it, as the keyboard would cover half, and it ends above
-the keyboard so every match stays reachable. Its head drags it, and it settles on the nearest stop
-the release speed carries it to; a drag the browser cancels goes back where it began. Dragging is
-never needed: a tap on the bar opens half, a second moves between half and full, the arrow keys
-step stops, and Done or Escape closes it, giving focus back to what opened it. While closed,
-nothing under the bar takes focus. The sheet's foot scrolls clear of the drawer where it rests, so
-it never covers a row. A window wide enough keeps the catalogue beside the sheet, opened from one
-control floating at the foot.
+On a phone the catalogue rests at the foot of the sheet. Closed, the bar names each team
+and the number it still needs. Let the line wrap and measure the bar. That line remains the
+toggle's accessible description when open. At half height the sheet above keeps its taps,
+with no scrim. Adding a character scrolls it into view on the sheet and marks it briefly.
+Half height is available where the window can fit the grip, search and two typical rows.
+Only the window decides, so a change of count never moves the drawer between stops.
 
-The catalogue filters by team and edition. The team menu carries each team's count, since at
-full height it covers the sheet that shows them. Writing a new character waits at the end of the
-list and where a search found nothing, which opens the editor on the name searched for.
+Full height stops under the toolbar so Back and Save stay in reach. Focusing search opens
+it to that height and the list ends above the keyboard. Only the grip and toggle drag, so a
+finger can still select text. The drawer settles on the nearest stop the release speed carries
+it to. A cancelled drag returns to the previous stop. A tap opens the bar, then the chevron
+and arrow keys move between stops. Done or Escape closes the drawer and returns focus to the
+opener. While closed, nothing below the bar takes focus. The sheet's last row scrolls clear of
+the drawer. Wide windows keep the catalogue beside the sheet.
+
+Search, Filters and Done share one row on a phone. The team and edition menus open on request,
+then fold away after a choice or on Escape. The filter button shows how many filters apply and
+the empty search shows their names. Both menus stay visible beside the script on a wide screen.
+The team menu carries each team's count. Writing a new character waits at the end of the list
+and where a search found nothing, which opens the editor on the name searched for.
 
 A script is listed the same way wherever it is listed, its author then its character count, so
 the list to play from and the library read as one list.

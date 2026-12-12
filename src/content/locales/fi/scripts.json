@@ -103,6 +103,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "Jokaisella tyypillä on tavallinen määränsä",
   "removedCharacters": "Poistettu: {names}",
+  "search": "Etsi",
+  "filters": "Suodattimet",
   "searchCharacters": "Etsi hahmoja",
   "clearSearch": "Tyhjennä haku",
   "filterTeam": "Hahmotyyppi",

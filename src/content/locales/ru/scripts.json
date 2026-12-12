@@ -107,6 +107,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "У каждого типа обычное число",
   "removedCharacters": "Убрано: {names}",
+  "search": "Поиск",
+  "filters": "Фильтры",
   "searchCharacters": "Поиск ролей",
   "clearSearch": "Очистить поиск",
   "filterTeam": "Тип роли",

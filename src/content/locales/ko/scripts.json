@@ -101,6 +101,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "모든 유형이 기본 수를 채웠습니다",
   "removedCharacters": "{names} 제거됨",
+  "search": "검색",
+  "filters": "필터",
   "searchCharacters": "캐릭터 검색",
   "clearSearch": "검색어 지우기",
   "filterTeam": "캐릭터 유형",

@@ -103,6 +103,8 @@
   "shortTeam": "{team} {n}",
   "allFull": "Chaque type a son nombre habituel",
   "removedCharacters": "Vous avez retiré {names}",
+  "search": "Rechercher",
+  "filters": "Filtres",
   "searchCharacters": "Rechercher un rôle",
   "clearSearch": "Effacer la recherche",
   "filterTeam": "Type de rôle",

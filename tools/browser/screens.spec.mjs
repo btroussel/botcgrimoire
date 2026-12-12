@@ -27,7 +27,7 @@ test('only the village in view moves, and reduced motion keeps it still', async 
 test('a direct load on a wide window draws the wide layout', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await open(page, '/scripts')
-  const logo = page.getByRole('button', { name: 'Open Trouble Brewing', exact: true }).locator(':scope > div > div').first()
+  const logo = page.getByRole('button', { name: 'Open Trouble Brewing', exact: true }).locator('img')
   await expect.poll(async () => (await logo.boundingBox())?.width).toBe(112)
 })
 

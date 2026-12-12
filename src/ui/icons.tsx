@@ -9,6 +9,7 @@ export type IconName =
   | 'add'
   | 'minus'
   | 'search'
+  | 'filter'
   | 'check'
   | 'settings'
   | 'chevronRight'
@@ -87,6 +88,7 @@ const glyphs: Readonly<Record<IconName, { readonly d: readonly string[]; readonl
   setup: { d: ['M9 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M3 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M15 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0'] },
   info: { circle: [12, 12, 9.5], d: ['M10 11h2v6m-2 0h4', 'M12 7v.25'] },
   sun: { circle: [12, 12, 4], d: ['M12 2v2', 'M12 20v2', 'M2 12h2', 'M20 12h2', 'M5 5l1.5 1.5', 'M17.5 17.5 19 19', 'M5 19l1.5-1.5', 'M17.5 6.5 19 5'] },
+  filter: { d: ['M3 4.5h18l-7 8v6l-4 2v-8Z'] },
   search: { d: ['M15.5 15.5 20 20'], circle: [10.5, 10.5, 6] },
   check: { d: ['M5 12.5l4.5 4.5L19 7'] },
   settings: { d: ['M2.5 5h3M11 5h10.5M2.5 12H13M18.5 12h3M2.5 19H8M13.5 19h8', 'M5.5 5l2.75-2.75L11 5 8.25 7.75ZM13 12l2.75-2.75L18.5 12l-2.75 2.75ZM8 19l2.75-2.75L13.5 19l-2.75 2.75Z'] },
