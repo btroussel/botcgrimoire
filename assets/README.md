@@ -49,6 +49,9 @@ Our own:
   navigation pages, scripts and controls. The board keeps its AI-generated warm vellum texture.
 - [art/velvet](art/velvet): AI-generated burgundy, forest, midnight and plum fabric textures, each
   cropped to cover the board or page. These WebPs are the only copies, so they are the sources.
+- [art/velvet/bag.webp](art/velvet/bag.webp) and [art/velvet/drawstring.webp](art/velvet/drawstring.webp)
+  form the draw bag. The shaded folds use grain from the burgundy velvet. The braided cord is a
+  separate drawing so it stays gold in every colour.
 - [art/logo](art/logo): the SVG sources of our "Les petites flèches" logo.
 - [../public/icons](../public/icons): the app icons drawn from that logo, see [Icons](#icons).
 

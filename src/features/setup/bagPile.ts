@@ -7,8 +7,11 @@
 // sleeps until something touches it. A disc changes layer only while it is visibly lifted
 // (dragged, tossed or picked by keyboard), so nothing sinks out of sight or pops back up.
 
+// The mouth's radius as a fraction of the square reserved for the whole bag.
+export const mouthShare = 0.39
+
 // Overlap allowed between two resting discs, and between a dragged disc and the rest.
-const allow = 0.32
+const allow = 0.37
 const allowDrag = 0.2
 const slide = 0.05
 const damp = 0.88
@@ -50,7 +53,7 @@ export interface Pile {
 
 // The last few tokens have more room. Leave the centre of each one clear to press.
 export const bagToken = (radius: number, count: number): number =>
-  radius * Math.min(0.62, 2 * Math.sqrt(1.08 / (count + 1)))
+  radius * Math.min(0.64, Math.sqrt(5 / (count + 1)))
 
 const pair = (a: Disc, b: Disc) => Math.min(a.at, b.at) * 1000 + Math.max(a.at, b.at)
 const top = (pile: Pile) => pile.discs.reduce((m, d) => Math.max(m, d.z), 0)

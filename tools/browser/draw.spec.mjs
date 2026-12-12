@@ -123,6 +123,7 @@ test('a player can stir, put a token back or pull it out, and only the one relea
   const session = await context.newCDPSession(page)
   const touch = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
   const ready = page.getByText('Release to reveal your character.', { exact: true })
+  const cloth = page.locator('canvas').first()
   const token = button(page, 'Take face-down token 3')
   const pull = async () => {
     await token.tap({ trial: true })
@@ -130,6 +131,7 @@ test('a player can stir, put a token back or pull it out, and only the one relea
     await touch('touchStart', { x: box.x + box.width / 2, y: box.y + box.height / 2 })
     await touch('touchMove', { x: 195, y: 210 })
     await expect(ready).toBeVisible()
+    await expect(cloth).toBeVisible()
     await expect(page.getByRole('img')).toHaveCount(0)
   }
 
@@ -141,6 +143,7 @@ test('a player can stir, put a token back or pull it out, and only the one relea
   await pull()
   await touch('touchCancel')
   await expect(ready).toBeHidden()
+  await expect(cloth).toBeHidden()
   await expect(faceDown(page)).toHaveCount(5)
 
   await pull()

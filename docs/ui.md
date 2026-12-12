@@ -225,9 +225,10 @@ a role readable. The board is unmounted during discovery, not just covered.
 The draw is the same turn with a bag of face-down tokens first. Nothing on the bag names a character
 or an alignment, and a token's place in the bag says nothing, since the bag is shuffled when it is
 filled. Twenty tokens stay big enough to tap. A drag takes the token under the finger only on
-release past the rim. Sliding it back inside or cancelling leaves it face down. The hint says
-when to release and keeps its space so the rim stays still. Once the token turns, the pass
-button names the next player.
+release past the rim. The velvet stretches slightly where the token crosses the rim, but the
+release boundary stays fixed. Sliding back inside or cancelling lets the cloth settle and leaves
+the token face down. The hint says when to release and keeps its space so the bag stays in place.
+Once the token turns, the pass button names the next player.
 
 Start asks for motion access on phones that require it when there is more than one token.
 The draw opens without waiting for permission. The hint appears after a sensor reading.

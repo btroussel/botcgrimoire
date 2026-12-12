@@ -5,8 +5,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 
 import { focusRing, motion, palette } from '../../ui/theme'
-import { BagCloth, mouthShare } from './BagCloth'
-import { bagToken, dragTo, grab, joltPile, letGo, lift, mixPile, openPile, posePile, stepPile, stir } from './bagPile'
+import { BagCloth } from './BagCloth'
+import type { Tug } from './BagCloth'
+import { bagToken, dragTo, grab, joltPile, letGo, lift, mixPile, mouthShare, openPile, posePile, stepPile, stir } from './bagPile'
 import type { Disc } from './bagPile'
 import { mixAbove, shakePush, useShake } from './shake'
 import type { SpreadProps } from './Spread'
@@ -34,6 +35,11 @@ const discCss = `
 .draw-disc {
   position: absolute; top: 0; left: 0; border: 0; padding: 0; border-radius: 50%;
   background: none; cursor: grab; outline: none; -webkit-tap-highlight-color: transparent;
+  pointer-events: none;
+}
+/* WebKit hits the corners of a tilted button. Clip just its touch surface so the shadow stays whole. */
+.draw-disc::before {
+  content: ""; position: absolute; inset: 0; clip-path: circle(50%); pointer-events: auto;
 }
 .draw-disc:focus-visible { outline: ${focusRing.width}px solid ${palette.accent}; outline-offset: ${focusRing.offset}px; }
 .draw-disc > div {
@@ -56,6 +62,7 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
   // Keep the tab order even as the pile changes layers.
   const [places] = useState(() => [...pile.discs])
   const sway = useRef<HTMLDivElement>(null)
+  const tug = useRef<Tug>(null)
   const discs = useRef(new Map<number, HTMLButtonElement>())
   const press = useRef<Press | undefined>(undefined)
   const loop = useRef({ frame: 0, last: 0, swayX: 0, swayY: 0, vx: 0, vy: 0, mixed: -Infinity })
@@ -75,7 +82,7 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
         perspective(${D * 6}px) ${tilt} scale(${height}) rotate(${d.turn}deg)`
       el.style.zIndex = String(held ? 100 : d.z)
       const shade = el.lastElementChild as HTMLElement
-      shade.style.opacity = String(held ? 0 : Math.min(0.32, pose.cover * 0.43))
+      shade.style.opacity = String(held ? 0 : Math.min(0.3, 0.03 + pose.cover * 0.27))
     }
     const l = loop.current
     if (sway.current) sway.current.style.transform = `translate(${l.swayX}px, ${l.swayY}px)`
@@ -93,7 +100,9 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
       l.swayX = Math.max(-10, Math.min(10, l.swayX + l.vx)); l.swayY = Math.max(-10, Math.min(10, l.swayY + l.vy))
     }
     const swaying = Math.abs(l.swayX) + Math.abs(l.swayY) + Math.abs(l.vx) + Math.abs(l.vy) > 0.05
-    if (!pile.asleep || swaying) l.frame = requestAnimationFrame(frame)
+    const held = press.current?.moved && pile.drag
+    const flexing = held ? tug.current?.(held.x / R, held.y / R) : tug.current?.(0, 0)
+    if (!pile.asleep || swaying || flexing) l.frame = requestAnimationFrame(frame)
     else l.last = l.frame = l.swayX = l.swayY = l.vx = l.vy = 0
     paint()
   }
@@ -201,7 +210,7 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
 
   return <div ref={sway} style={{ position: 'absolute', inset: 0 }}>
     <style href="draw-disc" precedence="default">{discCss}</style>
-    <BagCloth size={room} />
+    <BagCloth size={room} tug={tug} />
     <div onPointerDown={down} onPointerMove={move} onPointerUp={up}
       onLostPointerCapture={event => { if (press.current?.id === event.pointerId) cancel() }}
       onPointerCancel={event => { if (press.current?.id === event.pointerId) cancel() }}

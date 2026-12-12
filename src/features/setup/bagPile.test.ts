@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { bagToken, dragTo, grab, joltPile, letGo, mixPile, openPile, stepPile, wakePile } from './bagPile'
+import { bagToken, dragTo, grab, joltPile, letGo, mixPile, mouthShare, openPile, stepPile, wakePile } from './bagPile'
 import type { Pile } from './bagPile'
 import { screenAxes, shakePush } from './shake'
 
@@ -31,8 +31,8 @@ describe('the open bag', () => {
   })
 
   test('twenty tokens stay large enough to tap', () => {
-    expect(bagToken(288 * 0.42, 20)).toBeGreaterThan(54)
-    expect(bagToken(270 * 0.42, 20)).toBeGreaterThan(51)
+    expect(bagToken(288 * mouthShare, 20)).toBeGreaterThan(54)
+    expect(bagToken(270 * mouthShare, 20)).toBeGreaterThan(51)
   })
 
   test('a heap left alone never creeps, even when woken', () => {
