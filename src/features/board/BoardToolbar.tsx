@@ -67,7 +67,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         {onReveal ? item({ icon: 'show', label: t('board.revealAll'), action: onReveal, disabled: revealed }) : null}
       </> : <>
         {item({ icon: 'addSeat', label: t('board.arrangeSeats'), action: onArrange, disabled: arrangeDisabled, armed: arranging })}
-        {item({ icon: 'add', label: t('board.looseTitle'), action: onLoose, disabled: looseDisabled })}
+        {item({ icon: 'tokens', label: t('board.looseTitle'), action: onLoose, disabled: looseDisabled })}
         {item({ icon: 'history', label: t('common.history'), action: onHistory, disabled: historyDisabled })}
         {/* Opened once a game, so it stays out of the edge. */}
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}

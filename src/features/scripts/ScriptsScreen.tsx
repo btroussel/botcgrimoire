@@ -8,7 +8,7 @@ import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import type { CustomScript, Homebrew, Script } from '../../content'
+import type { CustomScript, Homebrew, Script, UiKey } from '../../content'
 import { editionAuthor, gameText, isCustom, scriptAuthor } from '../../content'
 import type { SavedScript } from '../../store'
 import { countUse, sameScriptFile, useStore } from '../../store'
@@ -58,7 +58,7 @@ const forgetLink = () => {
   }
 }
 
-const unreadWords: Readonly<Record<Unread, string>> = {
+const unreadWords: Readonly<Record<Unread, UiKey>> = {
   none: 'scripts.linkEmpty', broken: 'scripts.linkBroken', gone: 'scripts.linkGone', offline: 'scripts.linkOffline', failed: 'scripts.linkFailed',
 }
 

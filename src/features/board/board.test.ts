@@ -1,6 +1,6 @@
 import { addLoose, exile, game, grant, info, kill, nominate, nominateStoryteller, revive, token } from '../../engine/testing/board'
 import { asEventId, isNote } from '../../engine'
-import { boardView, looseChoices, sameSeat } from './board'
+import { boardView, lifeAtDusk, looseChoices, sameSeat } from './board'
 
 const table = () =>
   game()
@@ -33,6 +33,14 @@ describe('the board view', () => {
     const { g, log, id } = table().night(1, [kill('Eve')]).day([kill('Dan')]).night(2, [kill('Ann'), kill('Cat'), revive('Cat')]).build()
     expect(boardView(g, log, 'en').diedTonight).toEqual([id('Ann')])
     expect(boardView({ ...g, clock: { ...g.clock, phase: 'day' } }, log, 'en').diedTonight).toEqual([])
+  })
+  test('night edits reuse the same life and votes, but a different history gets its own snapshot', () => {
+    const { g, log, id } = table().night(1, [kill('Ann')]).build()
+    const life = lifeAtDusk(g, log.slice(0, -1))
+    expect(life?.get(id('Ann'))).toEqual({ alive: true, ghostVote: true })
+    expect(lifeAtDusk(g, log)).toBe(life)
+    const changed = log.map((event, i) => i === 0 ? { ...event } : event)
+    expect(lifeAtDusk(g, changed)).not.toBe(life)
   })
   test('the view keeps notes and reminders without touching the saved board', () => {
     const { g, log, id } = table().night(1, [

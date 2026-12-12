@@ -8,7 +8,7 @@ export interface DayTimer {
   readonly nominationPaused: boolean
 }
 
-export type DayTimerAction = 'start' | 'pause' | 'reset' | 'addTime' | 'subtractTime'
+export type DayTimerAction = 'start' | 'pause' | 'reset' | 'lastCall' | 'addTime' | 'subtractTime'
 
 const shortest = 15_000
 const longest = 3_600_000
@@ -40,6 +40,12 @@ export const changeDayTimer = (timer: DayTimer, action: DayTimerAction, now: num
     case 'start': {
       const remainingMs = remainingDayTime(timer, now)
       return remainingMs > 0 ? { ...timer, remainingMs, deadline: now + remainingMs, nominationPaused: false } : timer
+    }
+    // A last call runs even if a nomination paused the timer at zero. Reset keeps its full duration.
+    case 'lastCall': {
+      if (remainingDayTime(timer, now) > 0) return timer
+      const remainingMs = dayTimerStep(0, 'add')
+      return { ...timer, remainingMs, deadline: now + remainingMs, nominationPaused: false }
     }
     case 'pause': return pauseDayTimer(timer, now)
     case 'reset': return { ...pauseDayTimer(timer, now), remainingMs: timer.durationMs }

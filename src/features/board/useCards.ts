@@ -1,7 +1,7 @@
 // What brings a card up, and what the blank card offers. Manual cards ask only for content they
 // display, and opening one never writes to the game log.
 import { asCharacterId, scriptCards } from '../../content'
-import type { CharacterId } from '../../content'
+import type { CharacterId, UiKey } from '../../content'
 import type { SeatId } from '../../engine'
 import { countInGame } from '../../store'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
@@ -11,7 +11,7 @@ import { phrases, seatCard } from './show'
 import { useEdits } from './useEdits'
 
 // Each official card's name, sentence case, which is also its words.
-const cardNameKey: Readonly<Record<SeatCard | Phrase, string>> = {
+const cardNameKey: Readonly<Record<SeatCard | Phrase, UiKey>> = {
   youAre: 'board.youAre',
   thisPlayerIs: 'board.cardThisPlayerIs',
   selectedYou: 'board.cardSelectedYou',
@@ -57,7 +57,7 @@ export const useCardOffers = (savedBluffs: readonly CharacterId[], onBluffs: () 
   const printed = (ids: readonly CharacterId[]) => ids.map((id) => ({ id, name: e.name(id) }))
   const answer = (label: string, written = label): CardPreset => ({ label, official: true, note: { words: written, characters: [] } })
   const answers = [
-    ['board.cardYes', 'board.cardNo'].map((key) => answer(e.t(key), e.t(key).toLocaleUpperCase(e.locale))),
+    (['board.cardYes', 'board.cardNo'] as const).map((key) => answer(e.t(key), e.t(key).toLocaleUpperCase(e.locale))),
     counts.map((count) => answer(count)),
   ]
   const presets = [

@@ -5,8 +5,8 @@ import type { Device } from './feedback'
 import { bugReport, feedbackMail } from './feedback'
 
 const phone: Device = { version: '64d1dcc', locale: 'fr', installed: true, width: 390, height: 844, browser: 'Safari 18, iOS' }
-const fr = (key: string, values?: Parameters<typeof t>[2]) => t('fr', key, values)
-const en = (key: string, values?: Parameters<typeof t>[2]) => t('en', key, values)
+const fr = t.bind(null, 'fr')
+const en = t.bind(null, 'en')
 
 const mail = (link: string) => {
   const url = new URL(link)

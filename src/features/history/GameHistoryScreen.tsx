@@ -1,20 +1,21 @@
 import { useFocusEffect, useIsFocused, useRouter } from 'expo-router'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Text } from 'react-native'
 
 import type { SavedGame } from '../../store'
 import { useStore } from '../../store'
 import { backOrHome } from '../../ui/homePath'
 import { pickTextFile } from '../../store/browser'
-import { describeGame } from '../../store/gameSummary'
 import type { GameRow } from '../../store/gameSummary'
 import { Button } from '../../ui/Button'
 import { Empty } from '../../ui/Empty'
+import { Icon } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { Screen } from '../../ui/Screen'
 import { SectionTitle } from '../../ui/Section'
 import { palette, type } from '../../ui/theme'
 import { gamePath, GameHistoryRow, rowId } from './GameHistoryRow'
+import { gameMatches, searchableGames } from './historyFilters'
 import { HistoryStyles } from './HistoryStyles'
 import { useLaunch } from './useLaunch'
 
@@ -29,6 +30,9 @@ export const GameHistoryScreen = () => {
   const focused = useIsFocused()
   const reduced = useReducedMotion()
   const { settings, t } = store
+  const [query, setQuery] = useState('')
+  const searchId = useId()
+  const search = useRef<HTMLInputElement>(null)
 
   // The row to bring into view once it exists: the game just imported.
   const reveal = useRef<string>(undefined)
@@ -43,8 +47,9 @@ export const GameHistoryScreen = () => {
   // While the list sits behind the live board, freeze its input instead of re-reducing logs.
   const [shownGames, setShownGames] = useState(store.games)
   if (focused && shownGames !== store.games) setShownGames(store.games)
-  const groups = useMemo(() => {
-    const rows = shownGames.map((game) => ({ game, row: describeGame(game, t, settings.locale) }))
+  const entries = useMemo(() => searchableGames(shownGames, settings.locale, t), [shownGames, t, settings.locale])
+  const { groups, count } = useMemo(() => {
+    const rows = entries.filter(gameMatches(query))
     const running = rows.filter(({ row }) => !row.over)
     const finished = rows.filter(({ row }) => row.over).sort((a, b) => b.game.createdAt - a.game.createdAt)
     const out: Group[] = running.length > 0 ? [{ label: t('history.inProgress'), rows: running }] : []
@@ -56,8 +61,8 @@ export const GameHistoryScreen = () => {
       }
       month.rows.push(entry)
     }
-    return out
-  }, [shownGames, t, settings.locale])
+    return { groups: out, count: rows.length }
+  }, [entries, query, t])
 
   useEffect(() => {
     const row = reveal.current && document.getElementById(rowId(reveal.current))
@@ -80,6 +85,7 @@ export const GameHistoryScreen = () => {
       if (text === undefined) return
       setImporting(true)
       reveal.current = await store.importGame(text)
+      setQuery('')
     } catch { setImportFailed(true) } finally { setImporting(false) }
   }
 
@@ -88,7 +94,7 @@ export const GameHistoryScreen = () => {
     router.push(gamePath(id))
   }, [router])
 
-  const count = store.games.length
+  const hasGames = entries.length > 0
   const importButton = (
     <Button label={t('history.import')} accessibilityLabel={t('history.importGame')} variant="text"
       disabled={!store.ready || importing} onPress={() => void importGame()} />
@@ -98,9 +104,27 @@ export const GameHistoryScreen = () => {
     <Screen surface="village" title={t('common.history')} onBack={() => backOrHome(router, settings.locale)} backLabel={t('common.back')}
       right={importButton}>
       <HistoryStyles />
-      {store.ready && count > 0 ? <p className="history-count">{t('history.savedGames', { count })}</p> : null}
+      {store.ready && hasGames ? (
+        <div className="history-search">
+          <div className="history-search-label">
+            <label htmlFor={searchId}>{t('history.searchGames')}</label>
+            <span role="status">{count ? t('history.savedGames', { count }) : t('history.noGamesFound')}</span>
+          </div>
+          <div className="history-search-field">
+            <Icon name="search" size={20} color={palette.inkMuted} />
+            <input id={searchId} ref={search} type="search" value={query} autoComplete="off" spellCheck={false}
+              onChange={event => setQuery(event.target.value)} />
+            {query ? (
+              <button type="button" className="history-clear" aria-label={t('scripts.clearSearch')} title={t('scripts.clearSearch')}
+                onClick={() => { setQuery(''); search.current?.focus() }}>
+                <Icon name="close" size={20} color={palette.wine} />
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       {importFailed ? <Text accessibilityRole="alert" style={[type.text.body, { color: palette.danger }]}>{t('history.importFailed')}</Text> : null}
-      {store.ready ? count > 0 ? (
+      {store.ready ? hasGames ? (
         <div className="history-list">
           {groups.map((group) => (
             <section key={group.label} className="history-group" aria-label={group.label}>

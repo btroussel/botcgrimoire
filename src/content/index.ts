@@ -4,7 +4,7 @@ import { expandReminders } from './reminders'
 import type { Character, CharacterId, Jinx } from './types'
 import { rawJinxes, rawNightsheet, rawRoles } from './upstream'
 
-export type { Locale, Translate, Values } from './i18n'
+export type { Locale, Translate, UiKey, Values } from './i18n'
 export { appNames, homeLocalePayload, homeLocaleScriptId, isDefaultSeat, isLocaleLoaded, loadLocale, localeNames, locales, seatName, t } from './i18n'
 export { gameText, scriptName } from './gameText'
 export { boardColours, boardScenes } from './appearance'

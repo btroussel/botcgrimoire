@@ -21,6 +21,7 @@
     "one": "Exili: {of}, {count} vot",
     "other": "Exili: {of}, {count} vots"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Afegeix {seconds} segons",
   "timerFinished": "S’ha acabat el temps",
   "timerPause": "Posa en pausa",
@@ -31,6 +32,7 @@
   "timerSummary": "Debat: {time}",
   "noHand": "Sense mà",
   "handUp": "Mà alçada",
+  "undoBlock": "Desfés el canvi al patíbul",
   "endVote": "Acaba la votació",
   "asked": "Vota ara",
   "votesToExecute": {

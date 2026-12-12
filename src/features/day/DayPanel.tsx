@@ -139,7 +139,7 @@ export const DayPanel = () => {
       if (!result) appendAll(confirmNomination(board, log, current))
       closeVoting()
     }
-    // The cross ends the count where it stands, as the nominee's own answer would: the seats not
+    // End vote closes the count where it stands, as the nominee's own answer would: the seats not
     // reached keep their hands down and the result comes up, so Undo opens the count again.
     const keys: VoteKeys = asked ? { kind: 'count', asked: name(asked), onAnswer: up => appendAll(countEdits(board, log, current, asked, up)),
       onEnd: () => appendAll(confirmNomination(board, log, current)) }

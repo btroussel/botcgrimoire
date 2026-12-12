@@ -1,4 +1,5 @@
 {
+  "findSeat": "หาที่นั่งของ {name} บนกระดาน",
   "referenceFilter": "ตัวละครที่แสดง",
   "referenceInPlay": "ถูกเล่น",
   "referenceAll": "ทั้งหมด",

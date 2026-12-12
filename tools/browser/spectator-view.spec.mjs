@@ -94,8 +94,9 @@ test('the town in a second window follows the game, hides every character, and s
   // The discussion timer the Storyteller starts counts down on the spectators' screen too.
   await expect(spectators.getByRole('timer')).toHaveCount(0)
   await button(page, 'Day 1').click()
-  await button(page, 'Start').click()
+  await button(page.getByRole('dialog'), 'Start').click()
   await expect(spectators.getByRole('timer')).toBeVisible()
+  await expect(button(spectators, 'Pause')).toHaveCount(0)
   await page.keyboard.press('Escape')
 
   await seat(page, 0).click()

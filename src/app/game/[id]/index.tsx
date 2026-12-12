@@ -20,7 +20,8 @@ const panels = {
   day: <Suspense fallback={null}><DayPanel /></Suspense>,
   over: null,
 }
-const timer = <Suspense fallback={null}><DayTimerSummary /></Suspense>
+const timer = <Suspense fallback={null}><DayTimerSummary interactive /></Suspense>
+const spectatorTimer = <Suspense fallback={null}><DayTimerSummary /></Suspense>
 const LazyGameLog = (props: ComponentProps<typeof GameLogType>) => (
   <Suspense fallback={null}><GameLog {...props} /></Suspense>
 )
@@ -48,13 +49,13 @@ export default function GameRoute() {
   // parameter names whose view it is: `spectator`, or `player3` for the player in the third seat.
   const player = /^player([1-9]\d?)$/.exec(view ?? '')?.[1]
   if (view === 'spectator' || player) {
-    return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={timer} {...(player ? { player: Number(player) } : {})} /></Suspense>
+    return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={spectatorTimer} {...(player ? { player: Number(player) } : {})} /></Suspense>
   }
   if (discovery) return <Suspense fallback={null}><DiscoveryScreen key={id} id={id} cursor={discovery} /></Suspense>
   if (draw) return <Suspense fallback={null}><DrawScreen key={id} id={id} cursor={draw} /></Suspense>
   return (
     <Suspense fallback={null}>
-      <BoardScreen key={id} id={id} replay={replay === '1'} openSetup={openSetup} deal={dealing} panels={panels} timer={timer} History={LazyGameLog} />
+      <BoardScreen key={id} id={id} replay={replay === 'history' ? 'history' : replay === '1'} openSetup={openSetup} deal={dealing} panels={panels} timer={timer} History={LazyGameLog} />
     </Suspense>
   )
 }

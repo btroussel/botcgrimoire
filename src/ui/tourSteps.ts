@@ -16,7 +16,7 @@ interface StepSpec {
   readonly pointer: boolean // the words differ with a mouse, which has hover and no long press
 }
 
-export const tourSteps: Readonly<Record<TourStep, StepSpec>> = {
+export const tourSteps = {
   holdToken: { target: 'disc', since: '2026-12-05', pointer: true },
   dragReminder: { target: 'chip', since: '2026-11-20', pointer: true },
   tabs: { target: 'tabs', since: '2026-11-20', pointer: false },
@@ -29,7 +29,9 @@ export const tourSteps: Readonly<Record<TourStep, StepSpec>> = {
   townShow: { target: 'show', since: '2026-12-06', pointer: false },
   drawerWider: { target: 'openTab', since: '2026-11-20', pointer: true },
   bagCopy: { target: 'sheetRow', since: '2026-11-20', pointer: false },
-}
+} as const satisfies Record<TourStep, StepSpec>
+
+export type PointerStep = { [K in TourStep]: typeof tourSteps[K]['pointer'] extends true ? K : never }[TourStep]
 
 // The board's own tour, in the order it walks, and the one that waits for Arrange the seats, which
 // is all the help that screen gives: it carries no line saying how.

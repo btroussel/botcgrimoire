@@ -5,6 +5,7 @@ import {
   localeLoaders,
   localeNames,
   locales as registered,
+  type English,
   type UiBundle,
 } from './generated/locales'
 import { initialUi } from './generated/locales-initial'
@@ -71,7 +72,8 @@ export const bundles: Readonly<Record<Locale, UiBundle>> = loadedUi as Readonly<
 export type Values = Readonly<Record<string, string | number>>
 
 // The translator a screen receives, already bound to its locale.
-export type Translate = (key: string, values?: Values) => string
+export type UiKey = { [Area in keyof English]: `${Area}.${keyof English[Area] & string}` }[keyof English]
+export type Translate = (key: UiKey, values?: Values) => string
 
 const fill = (s: string, values: Values) =>
   s.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m))
@@ -89,7 +91,7 @@ const pluralRule = (locale: Locale): Intl.PluralRules => {
 
 // A key is `area.name`. A plural reads `count` from the values. A key missing in the locale
 // falls back to English, and a key missing there too is returned as is so the gap is visible.
-export const t = (locale: Locale, key: string, values: Values = {}): string => {
+export const t = (locale: Locale, key: UiKey, values: Values = {}): string => {
   const dot = key.indexOf('.')
   if (dot === -1) return key
   const area = key.slice(0, dot)

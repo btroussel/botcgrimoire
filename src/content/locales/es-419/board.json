@@ -1,4 +1,5 @@
 {
+  "findSeat": "Localizar a {name} en el tablero",
   "referenceFilter": "Roles mostrados",
   "referenceInPlay": "En juego",
   "referenceAll": "Todos",

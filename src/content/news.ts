@@ -1,13 +1,13 @@
 // What's new: each line of locales/<tag>/news.json is one change a player or Storyteller would
 // notice, keyed `date.kind.name`, newest date first. The key carries the date and the kind, so
 // adding a line to the file is the whole entry; the English file sets the order.
-import { englishUi } from './generated/locales'
+import { englishUi, type English } from './generated/locales'
 
 export const newsKinds = ['new', 'better', 'fix'] as const
 export type NewsKind = (typeof newsKinds)[number]
 
 export interface NewsItem {
-  readonly key: string // for t(), as `news.${key}`
+  readonly key: keyof English['news'] // for t(), as `news.${key}`
   readonly kind: NewsKind
 }
 
@@ -21,7 +21,7 @@ export const newsKey = /^(\d{4}-\d{2}-\d{2})\.(new|better|fix)\.[a-zA-Z][a-zA-Z0
 const kindOrder = (kind: NewsKind) => newsKinds.indexOf(kind)
 
 // Within a day, new things first, then improvements, then fixes, each in the file's order.
-export const news: readonly NewsRelease[] = Object.keys(englishUi.news ?? {}).reduce<NewsRelease[]>((releases, key) => {
+export const news: readonly NewsRelease[] = (Object.keys(englishUi.news ?? {}) as NewsItem['key'][]).reduce<NewsRelease[]>((releases, key) => {
   const match = newsKey.exec(key)
   if (!match) return releases
   const date = match[1] ?? ''

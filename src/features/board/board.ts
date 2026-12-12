@@ -90,38 +90,29 @@ const grantView = (grant: Grant, g: Grimoire): GrantView => ({
   ...(grant.source === 'storyteller' || grant.source === 'self' ? {} : { from: g.seats.find((s) => s.id === grant.source)?.name ?? grant.source }),
 })
 
-interface DuskSnapshot {
-  readonly script: Script
-  readonly index: number
-  readonly prev: Event | undefined
-  readonly alive: ReadonlySet<SeatId>
+type Life = Pick<Seat, 'alive' | 'ghostVote'>
+
+// The public view and the dawn announcement need the same life and votes. Later edits
+// share the immutable prefix through dusk. A replay with a different prefix must not.
+const duskLife = new WeakMap<Event, { script: Script; prefix: readonly Event[]; life: ReadonlyMap<SeatId, Life> }>()
+
+export const lifeAtDusk = (g: Grimoire, log: readonly Event[]): ReadonlyMap<SeatId, Life> | undefined => {
+  if (g.clock.phase !== 'night') return undefined
+  const dusk = log.findLastIndex(e => e.kind === 'phase' && e.to === 'night')
+  if (dusk < 0) return undefined
+  const event = log[dusk]!
+  const cached = duskLife.get(event)
+  if (cached && cached.script === g.script && cached.prefix.length === dusk + 1 &&
+    cached.prefix.every((e, i) => e === log[i])) return cached.life
+  const prefix = log.slice(0, dusk + 1)
+  const life = new Map(reduce(g.script, prefix).seats.map(({ id, alive, ghostVote }) => [id, { alive, ghostVote }]))
+  duskLife.set(event, { script: g.script, prefix, life })
+  return life
 }
 
-// Cached by the dusk phase event object so night edits do not re-reduce the entire prefix log.
-const duskAliveCache = new WeakMap<Event, DuskSnapshot>()
-
-// What the Storyteller announces at dawn: whoever was alive when the night began and is dead now,
-// so a death taken back during the night is not announced and the day's execution never is.
 const diedTonight = (g: Grimoire, log: readonly Event[]): readonly SeatId[] => {
-  if (g.clock.phase !== 'night') return []
-  const dusk = log.findLastIndex(e => e.kind === 'phase' && e.to === 'night')
-  if (dusk < 0) return []
-  const duskEvent = log[dusk]!
-  const prev = dusk > 0 ? log[dusk - 1] : undefined
-  let cached = duskAliveCache.get(duskEvent)
-  if (!cached || cached.script !== g.script || cached.index !== dusk || cached.prev !== prev) {
-    const before = reduce(g.script, log.slice(0, dusk + 1))
-    cached = {
-      script: g.script,
-      index: dusk,
-      prev,
-      alive: new Set(before.seats.filter(b => b.alive).map(b => b.id)),
-    }
-    duskAliveCache.set(duskEvent, cached)
-  }
-  const dead: SeatId[] = []
-  for (const s of g.seats) if (!s.alive && cached.alive.has(s.id)) dead.push(s.id)
-  return dead
+  const life = lifeAtDusk(g, log)
+  return life ? g.seats.filter(s => !s.alive && life.get(s.id)?.alive).map(s => s.id) : []
 }
 
 // The bluffs come from the log unless the caller has followed them already.

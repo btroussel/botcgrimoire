@@ -5,12 +5,12 @@ import { memo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { news, newsKinds } from '../../content'
-import type { Locale, NewsKind, Translate } from '../../content'
+import type { Locale, NewsKind, Translate, UiKey } from '../../content'
 import { Section } from '../../ui/Section'
 import { Sheet } from '../../ui/Sheet'
 import { palette, space, type } from '../../ui/theme'
 
-const kindLabel: Readonly<Record<NewsKind, string>> = { new: 'home.newsNew', better: 'home.newsBetter', fix: 'home.newsFix' }
+const kindLabel: Readonly<Record<NewsKind, UiKey>> = { new: 'home.newsNew', better: 'home.newsBetter', fix: 'home.newsFix' }
 
 // The day as the language writes it. Read in UTC, so the date never slips a day west of Greenwich.
 export const newsDate = (date: string, locale: Locale) =>

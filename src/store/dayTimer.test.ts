@@ -111,6 +111,14 @@ test('under a minute the steps are 15 seconds, and from a minute up they are 30'
   expect(remainingDayTime(lastCall.game.dayTimer!, 410_000)).toBe(5_000)
 })
 
+test('a last call starts at zero, even after a nomination, and leaves Reset alone', () => {
+  const full = { ...defaultDayTimer(10), durationMs: 3_600_000, remainingMs: 0, nominationPaused: true }
+  const extended = changeDayTimer(full, 'lastCall', 1000)
+  expect(extended).toMatchObject({ remainingMs: 15_000, deadline: 16_000, nominationPaused: false })
+  expect(changeDayTimer(extended, 'lastCall', 2000)).toBe(extended)
+  expect(changeDayTimer(extended, 'reset', 2000).remainingMs).toBe(full.durationMs)
+})
+
 test('expiry cannot become negative or alter the log and reset makes it usable again', () => {
   const session = running()
   expect(remainingDayTime(session.game.dayTimer!, 400_000)).toBe(0)

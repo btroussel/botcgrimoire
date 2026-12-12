@@ -1,4 +1,5 @@
 {
+  "findSeat": "盤上で{name}の席を探す",
   "referenceFilter": "表示するキャラクター",
   "referenceInPlay": "プレイ中",
   "referenceAll": "すべて",

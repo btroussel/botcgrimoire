@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
-import type { CharacterId, Script } from '../../content'
+import type { CharacterId, Script, UiKey } from '../../content'
 import { editionAuthor, isLoose, scriptAuthor, scriptName, scriptRules } from '../../content'
 import { useStore } from '../../store'
 import { djinnText, jinxesAmong, listed, sheetGroups, sheetLabels, teamLabels, unknownNotice } from '../../store/scriptSheet'
@@ -19,7 +19,7 @@ import { bagDisguises } from './draw'
 import { randomBag } from './randomBag'
 import { dealTarget, scriptLoose, seatedCharacters, showsCopies } from './setup'
 
-const setupNotes: Readonly<Record<string, string>> = {
+const setupNotes: Readonly<Record<string, UiKey>> = {
   drunk: 'setup.prepareDrunk',
   lunatic: 'setup.prepareLunatic',
   marionette: 'setup.prepareMarionette',

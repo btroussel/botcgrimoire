@@ -3,8 +3,8 @@ import { elapsedClockStart, elapsedPlayTime, gameClock, gameTiming, isGameOver, 
 import { deserialize, newGame, serialize } from './saved'
 import { append, appendAll, openSession, redo, undo } from './session'
 
-const en = (key: string, values?: Parameters<typeof t>[2]) => t('en', key, values)
-const fr = (key: string, values?: Parameters<typeof t>[2]) => t('fr', key, values)
+const en = t.bind(null, 'en')
+const fr = t.bind(null, 'fr')
 const createdAt = Date.UTC(2026, 8, 5, 12)
 const start = () => append(openSession(newGame('tb', createdAt, 'storyteller')), { kind: 'phase', to: 'night', night: 1 }, createdAt + 600_000)
 

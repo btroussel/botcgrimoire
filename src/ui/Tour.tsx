@@ -9,7 +9,7 @@ import { Appear } from './Appear'
 import { Button } from './Button'
 import { PaperTexture } from './PaperTexture'
 import { hairline, palette, radius, scrim, shadows, space, type } from './theme'
-import type { TourStep, TourTarget } from './tourSteps'
+import type { PointerStep, TourStep, TourTarget } from './tourSteps'
 import { isNewTo, tourSteps } from './tourSteps'
 
 // How far the light reaches past its control, the card's widest, and its gap from the light.
@@ -66,8 +66,9 @@ const lightOf = (target: TourTarget, box: Box): Box & { readonly radius: number 
 }
 
 const textKeys = (step: TourStep, mouse: boolean) => {
-  const name = `${step[0]!.toUpperCase()}${step.slice(1)}${tourSteps[step].pointer && mouse ? 'Mouse' : ''}`
-  return { title: `board.tour${name}Title`, body: `board.tour${name}Body` }
+  const base = `${step[0]!.toUpperCase()}${step.slice(1)}` as Capitalize<TourStep>
+  const name = tourSteps[step].pointer && mouse ? `${base as Capitalize<PointerStep>}Mouse` as const : base
+  return { title: `board.tour${name}Title`, body: `board.tour${name}Body` } as const
 }
 
 export interface TourProps {

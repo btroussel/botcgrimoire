@@ -21,6 +21,7 @@
     "one": "Exil : {of}, {count} vote",
     "other": "Exil : {of}, {count} votes"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Ajouter {seconds} secondes",
   "timerFinished": "Temps écoulé",
   "timerPause": "Pause",
@@ -31,6 +32,7 @@
   "timerSummary": "Discussion : {time}",
   "noHand": "Pas de main",
   "handUp": "Main levée",
+  "undoBlock": "Annuler la mise au billot",
   "endVote": "Terminer le vote",
   "asked": "Vote maintenant",
   "votesToExecute": {

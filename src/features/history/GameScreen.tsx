@@ -12,10 +12,11 @@ import { Confirm } from '../../ui/Confirm'
 import { listedLogo } from '../../ui/ScriptListRow'
 import { Screen } from '../../ui/Screen'
 import { palette, space, type } from '../../ui/theme'
-import { GameChronicle } from './GameChronicle'
+import { GameChronicle, useChapterFilters } from './GameChronicle'
 import { HistoryStyles } from './HistoryStyles'
 import { PlayerRoster } from './PlayerRoster'
 import { useLaunch } from './useLaunch'
+import { VoteTable } from './VoteTable'
 
 // One saved game on a page of its own: how it stands or ended, who played what, then its days
 // and nights. The list stays a list, and this page is the only thing to scroll, so a long game
@@ -42,6 +43,8 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
     [gameLog, gameScript, locale],
   )
   const chronicle = useMemo(() => (gameLog && gameScript ? chronicleOf(gameLog, gameScript) : undefined), [gameLog, gameScript])
+
+  const filters = useChapterFilters(chronicle?.chapters ?? [], locale)
 
   // A page that opens takes keyboard and screen reader focus with it, off the row left behind.
   const page = useRef<HTMLElement>(null)
@@ -92,8 +95,9 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
         {failedId === game.id ? <p role="alert" className="history-failed">{t('history.openFailed')}</p> : null}
 
         <PlayerRoster seats={board.seats} bluffs={bluffsOf(board, game.log)} loose={board.loose}
-          stories={chronicle.players} setup={chronicle.setup} locale={locale} t={t} />
-        <GameChronicle chapters={chronicle.chapters} locale={locale} t={t}
+          stories={chronicle.players} setup={chronicle.setup} locale={locale} t={t} entries={filters.players} onShowPlayer={filters.showPlayer} />
+        <VoteTable chapters={chronicle.chapters} players={filters.players} locale={locale} t={t} />
+        <GameChronicle chapters={chronicle.chapters} filters={filters} locale={locale} t={t} onReplay={phase => launch(game, true, phase)}
           {...(row.over ? { ending: { label: row.phase, ...(stateColor ? { color: stateColor } : {}) } } : {})} />
 
         <div className="history-game-footer">

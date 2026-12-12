@@ -15,9 +15,9 @@ import { font, hairline, motion, palette, radius, scrim, shadows, space, touch, 
 // on Home, right behind the card. Search engines read the exported page and never press a button,
 // so the card is a native dialog that keeps its text in the page while closed. Text no visitor
 // could open at all would be hidden text, which they penalize.
-const features: readonly (readonly [IconName, string])[] = [
+const features = [
   ['script', 'featureScripts'], ['setup', 'featureDraw'], ['order', 'featureNight'], ['vote', 'featureVotes'],
-]
+] as const satisfies readonly (readonly [IconName, string])[]
 
 interface AboutProps {
   readonly t: Translate

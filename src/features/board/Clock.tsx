@@ -86,30 +86,33 @@ export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', al
   // it takes the brass of the thing to tap next, and a chevron points to where its window opens,
   // since a phone has no hover to reveal that a status reading is also a button.
   return (
-    <View style={[boardBlock, styles.block, { width, backgroundColor: p.felt, opacity: pressed ? motion.pressedOpacity : 1 }, onPress ? { borderColor: p.muted } : null]}>
-      <View style={styles.row}>
-        {/* A new phase fades in, so the change the Storyteller just made is seen to happen. */}
-        <Appear key={phase} from={1} style={[styles.row, styles.phase]}>
-          {width >= 140 ? <Icon name={phaseIcon} size={16} color={p.muted} /> : null}
-          <Text style={[type.display.title, styles.reading, { color: p.text }]} numberOfLines={1} accessibilityLabel={phase}>{phase}</Text>
-        </Appear>
-        {!stacked ? elapsedText : null}
+    <View style={[boardBlock, styles.block, { width, backgroundColor: p.felt }, onPress ? { borderColor: p.muted } : null]}>
+      <View style={[styles.status, timer && onPress ? styles.compact : null, pressed && { opacity: motion.pressedOpacity }]}>
+        <View style={styles.row}>
+          {/* A new phase fades in, so the change the Storyteller just made is seen to happen. */}
+          <Appear key={phase} from={1} style={[styles.row, styles.phase]}>
+            {width >= 140 ? <Icon name={phaseIcon} size={16} color={p.muted} /> : null}
+            <Text style={[type.display.title, styles.reading, { color: p.text }]} numberOfLines={1} accessibilityLabel={phase}>{phase}</Text>
+          </Appear>
+          {!stacked ? elapsedText : null}
+        </View>
+        {stacked ? elapsedText : null}
+        {/* The chevron ends the players row, which has room to spare, leaving the phase row its
+            width for Night 10 and longer translations. */}
+        {aliveLabel ? <View style={[styles.row, timer && onPress ? null : styles.alive]}>
+          <Icon name="players" size={14} color={p.muted} />
+          <Text style={[type.text.small, styles.aliveText, tabular, { color: p.text }]}>{aliveLabel}</Text>
+          {chevron}
+        </View> : null}
+        {/* A button's children are hidden from assistive technology, so the readings stay beside it
+            and the press surface lies over them. */}
+        {onPress ? <Pressable accessibilityRole="button" accessibilityLabel={phase} aria-expanded={expanded}
+          onPress={onPress} onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
+          style={state => [styles.press, isHovered(state) || expanded ? { backgroundColor: hoverWash.felt } : null,
+            focusStyle(p, isFocused(state) && focusVisible)]} /> : null}
+        {!onPress ? timer : null}
       </View>
-      {stacked ? elapsedText : null}
-      {/* The chevron ends the players row, which has room to spare, leaving the phase row its
-          width for Night 10 and longer translations. */}
-      {aliveLabel ? <View style={[styles.row, styles.alive, { borderTopColor: boardBlock.borderColor }]}>
-        <Icon name="players" size={14} color={p.muted} />
-        <Text style={[type.text.small, styles.aliveText, tabular, { color: p.text }]}>{aliveLabel}</Text>
-        {chevron}
-      </View> : null}
-      {timer}
-      {/* A button's children are hidden from assistive technology, so the readings stay beside it
-          and the press surface lies over them. */}
-      {onPress ? <Pressable accessibilityRole="button" accessibilityLabel={phase} aria-expanded={expanded}
-        onPress={onPress} onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
-        style={state => [styles.press, isHovered(state) || expanded ? { backgroundColor: hoverWash.felt } : null,
-          focusStyle(p, isFocused(state) && focusVisible)]} /> : null}
+      {onPress ? timer : null}
     </View>
   )
 })
@@ -120,12 +123,14 @@ const besideReading = (phase: string, width: number): boolean =>
   widthAtOnePoint(phase, String(type.display.title.fontFamily)) * styles.reading.fontSize * slack <= width - 70
 
 const styles = StyleSheet.create({
-  block: { alignSelf: 'flex-end', padding: space.sm },
+  block: { alignSelf: 'flex-end' },
+  status: { padding: space.sm },
+  compact: { paddingVertical: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   phase: { flex: 1, minWidth: 0 },
   reading: { flex: 1, fontSize: 20, lineHeight: 23 },
   elapsed: { fontSize: 12, flexShrink: 0 },
-  alive: { borderTopWidth: 1, paddingTop: space.xs, marginTop: space.xs },
+  alive: { borderTopColor: boardBlock.borderColor, borderTopWidth: 1, paddingTop: space.xs, marginTop: space.xs },
   aliveText: { flex: 1, fontSize: 12 },
   press: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: boardBlock.borderRadius },
 })

@@ -1,9 +1,7 @@
-import { useMemo } from 'react'
-
 import { useStore } from '../../store'
 import type { Chapter } from '../../store/chronicle'
 import { Sheet } from '../../ui/Sheet'
-import { Chapters } from './GameChronicle'
+import { LiveChapters } from './GameChronicle'
 import { HistoryStyles } from './HistoryStyles'
 
 // The running game's days and nights in a window over the board, so a look at who voted or when
@@ -15,12 +13,11 @@ export const GameLog = ({ visible, chapters, onClose }: {
   readonly onClose: () => void
 }) => {
   const { t, settings } = useStore()
-  const latestFirst = useMemo(() => [...chapters].reverse(), [chapters])
   return (
     <Sheet visible={visible} title={t('common.history')} onClose={onClose} closeLabel={t('common.close')}>
       <HistoryStyles />
       <div className="history-log">
-        <Chapters chapters={latestFirst} locale={settings.locale} t={t} />
+        <LiveChapters chapters={chapters} locale={settings.locale} t={t} />
       </div>
     </Sheet>
   )

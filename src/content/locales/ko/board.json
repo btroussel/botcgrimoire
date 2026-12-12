@@ -1,4 +1,5 @@
 {
+  "findSeat": "보드에서 {name} 자리 찾기",
   "referenceFilter": "표시할 캐릭터",
   "referenceInPlay": "참여 중",
   "referenceAll": "전체",
