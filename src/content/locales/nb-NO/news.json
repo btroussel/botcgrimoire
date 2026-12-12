@@ -1,4 +1,12 @@
 {
+  "2026-12-12.new.printPreview": "Forhåndsvis manuset før utskrift. Velg en ramme og legg spillerhjelp eller ditt eget bilde på baksiden.",
+  "2026-12-12.new.replayControls": "I Historikk kan du sammenligne avstemninger eller trykke på en spiller for å se hva som skjedde med dem. Start avspillingen fra en dag eller natt og sett den på pause når du vil.",
+  "2026-12-12.new.historyFilters": "Finn et spill i Historikk etter manuskript, spiller eller dato. Filtrer dager og netter etter spiller eller type hendelse, også underveis i spillet.",
+  "2026-12-12.better.discussionTimer": "Trykk på tidtakeren på brettet for å starte, pause eller fortsette diskusjonen. Når tiden er ute, gir et trykk 15 sekunder til.",
+  "2026-12-12.new.findSeat": "Trykk på et navn i nattrekkefølgen for å finne plassen. Hold musepekeren over en rolle for å markere spillerne som har den.",
+  "2026-12-12.better.voter": "Ved stemmetallet ser du hvem som skal stemme. Dobbeltpilen avslutter avstemningen tidlig.",
+  "2026-12-12.fix.backup": "Når du importerer en sikkerhetskopi, beholdes endringer fra andre vinduer. Et skadet spillernavn blokkerer ikke lenger historikken.",
+  "2026-12-12.fix.usageTabs": "Hvis du slår av bruksstatistikk, forblir den av når du endrer en innstilling i en annen fane.",
   "2026-12-12.better.scriptDraft": "Du kan lagre et manuskript uten roller.",
   "2026-12-12.better.drawBag": "Spillerne kan riste telefonen for å blande brikkene og så trykke på en brikke eller dra den ut av posen.",
   "2026-12-12.better.nominations": "En pekende hånd viser hvem som nominerte, og en silhuett viser hvem som ble nominert. I liggende visning flyttes avstemningen under brikkene hvis det er trangt.",

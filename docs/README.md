@@ -10,7 +10,8 @@ the reference for those.
 | [Engine](engine.md) | The events a game is made of and how the board is rebuilt from them | An edit or how the board is computed |
 | [Store](store.md) | Saving games, scripts and drafts, migrations, recovery, undo and replay | Saved data, undo or replay |
 | [App](app.md) | What the Storyteller can do, screen by screen, and offline use | A feature |
-| [UI](ui.md) | Layout, controls, focus and phones | How something looks or responds |
+| [UI](ui.md) | Art direction, layout, controls, motion and focus | How something looks or responds |
+| [Assets](../assets/README.md) | Sources, credits, icon builds and board captures | The artwork, README cover or site previews |
 | [CI](ci.md) | The checks, what they miss, and the deploy | The checks or the workflow |
 | [Admin](admin.md) | Usage counts in the Worker, their rows and queries, and the private stats page behind Access | `worker/usage.ts`, `worker/admin/`, or what the app counts |
 

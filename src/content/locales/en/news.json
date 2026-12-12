@@ -1,4 +1,12 @@
 {
+  "2026-12-12.new.printPreview": "In Scripts, preview your printout, choose a border and put a player aid or your own illustration on the back.",
+  "2026-12-12.new.replayControls": "In History, compare votes or tap a player to see their log. Start a replay from any listed day or night, then play or pause it.",
+  "2026-12-12.new.historyFilters": "In History, find a game by script, player or date. Filter its days and nights by player or event, even during play.",
+  "2026-12-12.better.discussionTimer": "Tap the timer on the board to start, pause or resume discussion. At zero, tap again for 15 more seconds.",
+  "2026-12-12.new.findSeat": "Tap a player’s name in the night order to find their seat. With a mouse, hover over a row to highlight its players.",
+  "2026-12-12.better.voter": "The count shows whose vote comes next. The double arrow ends the vote early.",
+  "2026-12-12.fix.backup": "Importing a backup keeps changes made in another window. A damaged player name in a backup no longer blocks History.",
+  "2026-12-12.fix.usageTabs": "Changing a setting in another tab keeps usage counts off if you turned them off.",
   "2026-12-12.better.scriptDraft": "Save a script before adding any characters.",
   "2026-12-12.better.drawBag": "Players can shake the phone to mix the tokens, then tap a token or pull it out of the bag to see their character.",
   "2026-12-12.better.nominations": "A pointing hand marks who nominated and a silhouette marks the nominee. In landscape, the vote moves below the seats if it would cover a player.",

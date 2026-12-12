@@ -1,4 +1,12 @@
 {
+  "2026-12-12.new.printPreview": "In der Druckvorschau für Skripte wählst du einen Rahmen und eine Spielhilfe oder dein eigenes Bild für die Rückseite.",
+  "2026-12-12.new.replayControls": "Vergleiche im Verlauf die Abstimmungen oder tippe auf einen Spieler für dessen Einträge. Starte das Replay bei einem Tag oder einer Nacht und pausiere es jederzeit.",
+  "2026-12-12.new.historyFilters": "Suche im Verlauf nach Skript, Spieler oder Datum. Filtere Tage und Nächte nach Spieler oder Ereignis, auch während der Partie.",
+  "2026-12-12.better.discussionTimer": "Tippe auf den Timer, um die Diskussion zu starten, anzuhalten oder fortzusetzen. Bei null gibt dir ein Tipp weitere 15 Sekunden.",
+  "2026-12-12.new.findSeat": "Tippe in der Nachtreihenfolge auf einen Namen, um den Platz zu finden. Mit der Maus über einer Rolle siehst du die zugehörigen Plätze.",
+  "2026-12-12.better.voter": "Beim Zählen siehst du, wer gerade abstimmt. Der Doppelpfeil beendet die Abstimmung vorzeitig.",
+  "2026-12-12.fix.backup": "Beim Import bleiben Änderungen aus anderen Fenstern erhalten. Ein beschädigter Spielername in der Sicherung blockiert den Verlauf nicht mehr.",
+  "2026-12-12.fix.usageTabs": "Wenn du die Nutzungszahlen deaktivierst, bleiben sie auch bei Änderungen in einem anderen Tab aus.",
   "2026-12-12.better.scriptDraft": "Du kannst ein Skript ohne Charaktere speichern.",
   "2026-12-12.better.drawBag": "Spieler können das Handy zum Mischen schütteln und dann ein Plättchen antippen oder herausziehen.",
   "2026-12-12.better.nominations": "Eine Hand zeigt, wer nominiert hat, eine Silhouette, wer nominiert wurde. Im Querformat rückt die Abstimmungsleiste bei Platzmangel unter die Plättchen.",
