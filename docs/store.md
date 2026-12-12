@@ -44,12 +44,14 @@ permanent, with no trash.
 A write of a game, the settings or a list commits its own transaction, right after its last
 request. Left alone, the browser commits only once the page has heard that the request succeeded,
 and a page being reloaded or closed is gone before then, which would drop a change made in its
-last moments. A write that reads before it writes, a game's or a list's, still needs the page
+last moments. A write that reads first, including a settings change, still needs the page
 there for the read's answer, so for those the commit saves only the last step.
 [Recorded time](#recorded-time) says how play time gets past that.
 
 History imports a game file through the same migrations and checks as a load. It keeps its id
-unless this device holds a different game under it, in which case both are kept.
+unless this device holds a different game under it, in which case both are kept. Checking that id
+and saving the import share one transaction, so an edit in another window cannot land between
+them. A migration or cleanup found at startup rechecks the stored game before changing it.
 
 Windows of the app on one device share the database, and each writes a game whole. A window
 holding an older copy would put it back over newer edits at its next write, a play-time checkpoint
@@ -118,7 +120,9 @@ you look back, and every screen reads that one board from the React context in `
 The discussion timer is not an action. Every day has one with nothing to add: until it is
 started or adjusted it is not saved, and reads 30 seconds for each living player. It is set by
 the half minute, and by 15 seconds while under a minute is left, for a last call, from 15 seconds
-to an hour. A phase change removes a saved one, and undoing that change does not bring it back. [App](app.md#saved-games-and-replay) owns where the controls are.
+to an hour. At zero the Storyteller can start another 15 seconds even on an hour timer. Reset
+still restores the chosen duration. A phase change removes a saved timer, and undoing that
+change does not bring it back. [App](app.md#day) owns where the controls are.
 
 ## Recorded time
 
@@ -137,9 +141,12 @@ counts the hours the app was closed. Play time counts from creation, setup inclu
 
 ## Custom scripts and settings
 
-Settings hold the language, the board colour, the usage counts' switch and which steps of the
-board's tour were shown ([UI](ui.md#the-tour)), apart from any game.
-The switch is saved only once the person flips it; until then it follows the browser
+Settings hold the language, the grimoire colour, the board background and its motion, the print
+style, border and back, the usage counts switch and which steps of the board's tour were shown
+([UI](ui.md#the-tour)), apart from any game. Without a saved background the board keeps its plain velvet.
+Each window writes just the preferences it changed, merged with the stored ones in a single
+transaction. Changing the colour in a window left open cannot turn usage counts back on.
+The usage switch is saved only once the person flips it. Until then it follows the browser
 ([App](app.md#usage-counts)). The first render uses
 English, or the language of a language's own Home ([App](app.md#search-and-sharing)), so it matches
 the static export. After that the store applies the language [App](app.md#language) picks and

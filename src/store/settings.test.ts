@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { BoardColour, Locale } from '../content'
-import { boardColours } from '../content'
+import type { BoardColour, BoardScene, Locale } from '../content'
+import { boardColours, boardScenes } from '../content'
 
 import { defaultSettings, usageOn, withDefaults } from './settings'
 
@@ -73,8 +73,25 @@ it.each(boardColours)('restores the saved %s velvet', (boardColour) => {
   expect(withDefaults({ boardColour }).boardColour).toBe(boardColour)
 })
 
+it('keeps only the print choices the preview still offers', () => {
+  const saved = { printStyle: 'dial', printBorder: 'fine', printBack: 'cover' } as const
+  expect(withDefaults(saved)).toMatchObject(saved)
+  expect(withDefaults({ ...saved, printStyle: 'unknown' as typeof saved.printStyle })).not.toHaveProperty('printStyle')
+})
+
 it('uses burgundy for an unsupported saved colour', () => {
   expect(withDefaults({ boardColour: 'unknown' as BoardColour }).boardColour).toBe('burgundy')
+})
+
+it.each(boardScenes)('keeps the %s background and motion choice independently of colour', (boardScene) => {
+  const saved = { boardColour: 'forest', boardScene, boardMotion: false } as const
+  expect(withDefaults(saved)).toMatchObject(saved)
+})
+
+it('drops unknown backgrounds and malformed motion settings', () => {
+  const settings = withDefaults({ boardScene: 'unknown' as BoardScene, boardMotion: 'off' as unknown as boolean })
+  expect(settings).not.toHaveProperty('boardScene')
+  expect(settings).not.toHaveProperty('boardMotion')
 })
 
 describe('usage counts', () => {

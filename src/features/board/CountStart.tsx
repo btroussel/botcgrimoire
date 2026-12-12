@@ -1,20 +1,19 @@
-import { palette } from '../../ui/theme'
-import type { Size } from '../../ui/theme'
+import { palette, seatMetrics } from '../../ui/theme'
+import type { SeatPosition } from './ring'
+import { countMarker } from './ringLayout'
+import type { RingGeometry } from './ringLayout'
 
-// The one mark a count draws on the board: a brass chevron in the gap after the nominee, pointing
-// the way the count goes. The numbered hands say how far it has come, so nothing else is drawn,
-// and nothing moves on its own.
-export const CountStart = ({ band, at, size, label }: {
-  readonly band: Size
-  readonly at: { readonly x: number; readonly y: number; readonly angle: number }
-  readonly size: number // the tokens' diameter, which the chevron scales with
+// The compass needle stays after the nominee. The numbered hands show how far the count has gone.
+export const CountStart = ({ geometry, at, label }: {
+  readonly geometry: RingGeometry
+  readonly at: SeatPosition
   readonly label: string
 }) => {
-  const half = Math.max(8, size * 0.16)
-  return <svg width={band.width} height={band.height} role="img" aria-label={label}
+  const { x, y, radius } = countMarker(at, geometry, seatMetrics)
+  return <svg width={geometry.band.width} height={geometry.band.height} role="img" aria-label={label}
     style={{ position: 'absolute', pointerEvents: 'none', overflow: 'visible' }}>
-    <path d={`M ${-half * 0.6} ${-half} L ${half * 0.7} 0 L ${-half * 0.6} ${half} L ${-half * 0.15} 0 Z`}
-      fill={palette.accent} stroke={palette.ink} strokeWidth={1.5} strokeLinejoin="round"
-      transform={`translate(${at.x} ${at.y}) rotate(${at.angle})`} />
+    <path transform={`translate(${x} ${y}) rotate(${at.angle}) scale(${radius / 12})`}
+      d="M-6.6-8.1 10.4-.5q1 .5 0 1L-6.6 8.1q-1 .4-.6-.6L-3.3 0-7.2-7.5q-.4-1 .6-.6ZM-4-5.3-1 0H7.2ZM-11 0-8-3-5.5 0-8 3Z"
+      fill={palette.accent} fillRule="evenodd" stroke={palette.ink} strokeWidth={1.6} strokeLinejoin="round" paintOrder="stroke" />
   </svg>
 }

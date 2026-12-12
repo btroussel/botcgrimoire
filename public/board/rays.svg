@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-64 -64 128 128">
+  <defs>
+    <g id="rays">
+      <path d="M0-39 1.6-48 0-63-1.6-48ZM0 39 1.6 48 0 63-1.6 48Z"/>
+      <path fill="none" stroke="currentColor" stroke-width=".8" d="M0-37v-19M0 37v19" transform="rotate(7.5)"/>
+    </g>
+    <g id="sun">
+      <use href="#rays"/><use href="#rays" transform="rotate(15)"/><use href="#rays" transform="rotate(30)"/>
+      <use href="#rays" transform="rotate(45)"/><use href="#rays" transform="rotate(60)"/><use href="#rays" transform="rotate(75)"/>
+    </g>
+    <g id="crown" fill="currentColor">
+      <use href="#sun"/><use href="#sun" transform="rotate(90)"/>
+    </g>
+  </defs>
+  <use href="#crown" color="#210c17" opacity=".64" y="1"/>
+  <use href="#crown" color="#faae73" opacity=".4"/>
+</svg>

@@ -115,5 +115,6 @@ export interface ScriptSheetProps {
   readonly editLabel?: (name: string) => string
   readonly onBack?: () => void
   readonly backLabel?: string
+  readonly toolbarTitle?: string // compose: the task above the editable script name
   readonly actions?: ReactNode // the header's right: print, share
 }

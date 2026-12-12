@@ -1,5 +1,5 @@
-import { seatPositions } from './ring'
-import { centreBoxes, fitRing, fitRingAroundControls, gapMarkerSize, nameHeightAt } from './ringLayout'
+import { countStartOnRing, seatPositions } from './ring'
+import { centreBoxes, countMarker, fitRing, fitRingAroundControls, gapMarkerSize, nameHeightAt, voteBadgeSize } from './ringLayout'
 
 const metrics = { maximum: 104, minimum: 44, nameOverhang: 8, nameGap: 2, nameHeight: 14, padding: 12, gap: 4 }
 
@@ -178,6 +178,26 @@ describe('the ring\'s free centre', () => {
 })
 
 describe('gap markers', () => {
+  test('the start of the vote clears names, tokens and vote numbers on a crowded phone', () => {
+    for (const count of [7, 12, 15, 20]) {
+      const geometry = fitRing({ width: 280, height: 454 }, count, metrics)
+      const { band, size, positions, rx, ry } = geometry
+      for (let i = 0; i < count; i++) {
+        const gap = countStartOnRing(band, rx, ry, count, i)!
+        const { x, y, radius } = countMarker(gap, geometry, metrics)
+        const corner = (size - voteBadgeSize) / 2
+        for (const p of positions) {
+          expect(Math.hypot(x - p.x, y - p.y)).toBeGreaterThanOrEqual(size / 2 + radius)
+          expect(Math.hypot(x - (p.x + corner), y - (p.y - corner))).toBeGreaterThanOrEqual(voteBadgeSize / 2 + radius)
+          const top = p.y + size / 2 + metrics.nameGap
+          const dx = Math.max(0, Math.abs(x - p.x) - size / 2 - metrics.nameOverhang)
+          const dy = Math.max(0, top - y, y - top - metrics.nameHeight)
+          expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(radius)
+        }
+      }
+    }
+  })
+
   // Each marker halfway between two seats, as the ring draws it: 36 points at most, 20 at least,
   // clear of a 5 point brass ring around each token.
   const markers = (width: number, height: number, count: number) => {

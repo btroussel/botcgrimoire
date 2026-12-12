@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <path id="star" d="M0-5Q.5-.55 3.8 0Q.5.55 0 5Q-.5.55-3.8 0Q-.5-.55 0-5Z"/>
+    <pattern id="stars" width="397" height="311" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#ffd199" stroke-linecap="round">
+        <path opacity=".6" stroke-width=".92" d="M21 25h.1M55 8h.1M88 51h.1M99 23h.1M140 47h.1M117 36h.1M111 165h.1M192 116h.1M213 40h.1M306 79h.1M341 22h.1M355 68h.1M285 49h.1M177 38h.1M255 161h.1M152 159h.1M48 147h.1M9 233h.1M51 279h.1M327 259h.1M165 290h.1M192 187h.1M222 196h.1M270 243h.1M244 206h.1M132 256h.1M84 223h.1M367 144h.1M35 119h.1M132 107h.1M83 183h.1M172 156h.1M273 306h.1M30 90h.1M117 92h.1M241 137h.1M204 292h.1M329 277h.1M9 179h.1M309 149h.1M361 204h.1M372 264h.1"/>
+        <path stroke-width="1.6" d="M31 242h.1M104 207h.1M15 152h.1M240 36h.1M185 84h.1M339 189h.1M267 114h.1M103 60h.1M178 233h.1M204 303h.1M382 99h.1M298 268h.1M261 260h.1M171 148h.1"/>
+      </g>
+      <g fill="#ffc791" opacity=".8">
+        <use href="#star" transform="translate(60 97) scale(.66)"/>
+        <use href="#star" transform="translate(311 188) scale(.52)"/>
+        <use href="#star" transform="translate(224 79) scale(.75)"/>
+        <use href="#star" transform="translate(143 249) scale(.53)"/>
+      </g>
+    </pattern>
+    <linearGradient id="night" x1=".2" y1="0" x2=".28" y2="1">
+      <stop stop-color="#49142b"/>
+      <stop offset=".18" stop-color="#772539"/>
+      <stop offset=".47" stop-color="#4c182e"/>
+      <stop offset=".75" stop-color="#39152d"/>
+      <stop offset="1" stop-color="#200e21"/>
+    </linearGradient>
+    <linearGradient id="val" x2="0" y2="1">
+      <stop stop-color="#7c2941" stop-opacity="0"/>
+      <stop offset=".47" stop-color="#b9434c" stop-opacity=".52"/>
+      <stop offset=".71" stop-color="#db6649" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#993848" stop-opacity=".3"/>
+    </linearGradient>
+    <g id="leaves">
+      <path d="M0 0Q9-3 17 2Q12 6 0 0ZM-4-1Q-1-8 9-10Q6-4-4-1ZM-2 1Q3 1 7 11Q1 8-2 1ZM-8-3Q-12-9-6-15Q-4-8-8-3ZM-9-1Q-9 4-5 9Q-12 5-9-1Z"/>
+    </g>
+    <g id="branch">
+      <path d="M0 0Q34 7 64-12L85-12 65-10Q58-4 42-1L74 17 49 6 59 20 44 5 31 1 0 5Z"/>
+      <use href="#leaves" transform="translate(71 -12) scale(.71) rotate(-23)"/>
+      <use href="#leaves" transform="translate(62 10) scale(.81) rotate(34)"/>
+      <use href="#leaves" transform="translate(34 -2) scale(.76) rotate(-53)"/>
+    </g>
+    <g id="oak">
+      <path d="M-30-10H182L132 9 112 6 85 17 56 33 32 68 19 115 10 184 18 261 7 329 12 429 6 473 19 580 29 641 20 766 11 911V1450H-30Z"/>
+      <path d="M5 186 14 114 28 90 40 62 57 55 73 37 103 30 134 8 108 32 123 31 155 48 124 35 103 36 83 42 100 48 115 79 97 52 76 45 63 58 61 86 55 97 58 63 44 69 36 96 24 115 9 200Z"/>
+      <path d="M5 130 25 98 29 74 40 56 69 31 129 16 150 0H120L78 15 50 21 9 57ZM-7 290 19 216 27 199 31 159 32 200 47 175 66 166 48 179 40 194 43 219 38 201 16 234 12 280ZM8 486 21 456 23 420 41 393 58 389 43 396 28 425 39 414 46 417 34 420 25 435 24 460 15 489 24 544 6 529Z"/>
+      <use href="#branch" transform="translate(17 60) rotate(-37)"/>
+      <use href="#branch" transform="translate(64 20) rotate(14)"/>
+      <use href="#branch" transform="translate(122 5) rotate(9) scale(.8)"/>
+      <use href="#branch" transform="translate(11 22) rotate(40) scale(1.3)"/>
+      <use href="#leaves" transform="translate(23 104) rotate(85)"/>
+      <use href="#leaves" transform="translate(66 53) rotate(60)"/>
+      <use href="#leaves" transform="translate(86 42) rotate(-7) scale(.8)"/>
+      <use href="#leaves" transform="translate(27 212) rotate(47)"/>
+      <use href="#leaves" transform="translate(44 62) rotate(25)"/>
+      <use href="#leaves" transform="translate(40 396) rotate(-75) scale(.88)"/>
+      <use href="#leaves" transform="translate(25 448) rotate(8) scale(.91)"/>
+      <path d="M8 131 15 110 16 125 10 143ZM9 238 17 226 13 244 9 259ZM5 289 9 316 5 360ZM40 45 51 35 48 41 39 49ZM3 418 11 444 9 450Z" fill="#601f2c" opacity=".8"/>
+    </g>
+    <path id="fir" d="M0-97-2-83-6-76-3-77-8-66-3-68-8-61-12-59-5-59-12-49-16-47-11-47-14-43-4-48-11-39-17-35-9-36-14-31-5-35-13-24-21-19-14-20-17-17-5-22-12-12-24-6-18-6-23-1-2-9-2 4H2V-9L20-2 16-6 24-5 12-14 6-22 16-17 14-21 20-20 11-29 5-36 17-31 13-36 19-35 9-42 5-49 14-44 10-49 15-48 8-56 5-60 12-58 5-66 3-69 9-66 3-78 6-75Z"/>
+    <g id="wood">
+      <use href="#fir" transform="translate(2 0) scale(.58 .66)"/>
+      <use href="#fir" transform="translate(14 4) scale(.61 .87)"/>
+      <use href="#fir" transform="translate(28 2) scale(.45 .58)"/>
+      <use href="#fir" transform="translate(40 5) scale(.7 1.15)"/>
+      <use href="#fir" transform="translate(56 4) scale(.73 .8)"/>
+      <use href="#fir" transform="translate(64 3) scale(.39 .61)"/>
+    </g>
+    <pattern id="hill" width="614" height="180" patternUnits="userSpaceOnUse">
+      <path d="M0 28Q45 21 98 39T186 65Q238 63 303 38T434 57T526 51Q578 33 614 28V180H0Z" fill="#69203c"/>
+      <path d="M0 51Q70 58 104 73T198 86Q288 70 325 67T463 63T614 51V180H0Z" fill="#451831"/>
+      <g fill="#451831">
+        <use href="#wood" transform="translate(22 57) scale(.48 .33)"/>
+        <use href="#wood" transform="translate(98 81) scale(.86 .44)"/>
+        <use href="#wood" transform="translate(263 80) scale(.66 .48)"/>
+        <use href="#wood" transform="translate(305 73) scale(.72 .26)"/>
+        <use href="#wood" transform="translate(381 71) scale(.93 .37)"/>
+        <use href="#wood" transform="translate(482 68) scale(.53 .35)"/>
+      </g>
+      <path d="M0 66Q123 103 185 104T346 88Q423 107 521 84T614 66V180H0Z" fill="#2c1029"/>
+      <g fill="#2c1029">
+        <use href="#wood" transform="translate(55 90) scale(.89 .68)"/>
+        <use href="#wood" transform="translate(113 103) scale(.74 .38)"/>
+        <use href="#wood" transform="translate(224 106) scale(.82 .42)"/>
+        <use href="#wood" transform="translate(280 101) scale(1 .52)"/>
+        <use href="#wood" transform="translate(369 98) scale(.91 .67)"/>
+        <use href="#wood" transform="translate(515 93) scale(.9 .48)"/>
+      </g>
+    </pattern>
+    <g id="bank" fill="#190c1c">
+      <use href="#fir" transform="translate(7 143) scale(1.8 2.92)"/>
+      <use href="#fir" transform="translate(34 144) scale(1.32 2.32)"/>
+      <use href="#fir" transform="translate(57 149) scale(1.14 1.77)"/>
+      <use href="#fir" transform="translate(84 151) scale(1.1 1.57)"/>
+      <use href="#wood" transform="translate(93 153) scale(1 1.23)"/>
+      <path d="M0 25Q59 99 117 115L181 150H0Z"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#night)"/>
+  <rect width="100%" height="80%" fill="url(#stars)" opacity=".35"/>
+  <svg width="100%" height="100%" viewBox="0 0 390 800" overflow="visible" preserveAspectRatio="xMinYMin meet">
+    <g fill="#280e21" opacity=".54">
+      <use href="#oak" transform="translate(-2 -15) scale(1.47 .86)"/>
+      <use href="#branch" transform="translate(47 39) rotate(-5) scale(1.1)"/>
+    </g>
+    <use href="#oak" fill="#1e0e1c"/>
+  </svg>
+  <svg width="100%" height="100%" viewBox="0 0 390 800" overflow="visible" preserveAspectRatio="xMaxYMin meet">
+    <g transform="translate(390 0) scale(-1 1)">
+      <g fill="#310f22" opacity=".64">
+        <use href="#oak" transform="translate(10 -10) scale(1.63 1.26)"/>
+      </g>
+      <use href="#oak" transform="scale(1.18 .94)" fill="#1d0c1b"/>
+    </g>
+  </svg>
+  <svg width="100%" height="40%" y="60%" viewBox="0 -140 390 330" overflow="visible" preserveAspectRatio="xMidYMax meet">
+    <rect x="-2000" y="-135" width="4400" height="291" fill="url(#val)"/>
+    <path d="M-257 1Q-123-22 11-13T179 21Q234 18 309 0T521-18L747 77H-196Z" fill="#88304a" opacity=".66"/>
+    <path fill="#f88567" opacity=".24" d="M-163-62-44-67 106-59 32-63ZM102-24l48-7 69 3-52 3ZM201-58l42-4-9 3 114 1-41 4ZM42-7l104-5 92 5-60-2-29 2Z"/>
+    <rect x="-2000" y="4" width="4400" height="174" fill="url(#hill)"/>
+    <path d="M-2000 116H-492Q-402 76-290 106T-126 112Q21 61 98 101T283 109Q339 67 514 103T703 103H2400V200H-2000Z" fill="#1b0b1d"/>
+  </svg>
+  <svg width="100%" height="40%" y="60%" viewBox="0 -140 390 330" overflow="visible" preserveAspectRatio="xMinYMax meet">
+    <use href="#bank"/>
+  </svg>
+  <svg width="100%" height="40%" y="60%" viewBox="0 -140 390 330" overflow="visible" preserveAspectRatio="xMaxYMax meet">
+    <use href="#bank" transform="translate(390 9) scale(-1.16 .92)"/>
+  </svg>
+</svg>

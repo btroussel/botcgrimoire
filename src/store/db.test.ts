@@ -9,6 +9,7 @@ import {
   getGame,
   getSettings,
   putSettings,
+  updateUsage,
   importGame,
   listGames,
   loadInitial,
@@ -182,6 +183,60 @@ describe('import', () => {
     expect(await getGame(id)).toEqual({ ...other, id })
   })
 
+  test('importing a backup cannot undo a concurrent edit that succeeded', async () => {
+    const start = newGame('tb', 1)
+    await putGame(start)
+    const next = edited(start, ['chef'], 2)
+    const [, write] = await Promise.all([importGame(serialize(start)), putGameOn(next, start)])
+    expect(write.written).toBe(true)
+    expect(await getGame(start.id)).toEqual(next)
+  })
+
+  test('two different files imported together under one id both survive', async () => {
+    const start = newGame('tb', 1)
+    const next = edited(start, ['chef'], 2)
+    const ids = await Promise.all([start, next].map(game => importGame(serialize(game))))
+    expect(new Set(ids).size).toBe(2)
+    expect((await listGames()).map(game => game.log)).toEqual([next.log, start.log])
+  })
+
+  test('an aborted import leaves the existing copy intact and can be retried', async () => {
+    const start = newGame('tb', 1)
+    await putGame(start)
+    const backup = serialize(edited(start, ['chef'], 2))
+    const commit = vi.spyOn(IDBTransaction.prototype, 'commit').mockImplementationOnce(function (this: IDBTransaction) {
+      this.abort()
+    })
+    try {
+      await expect(importGame(backup)).rejects.toBeDefined()
+    } finally {
+      commit.mockRestore()
+    }
+    expect(await listGames()).toEqual([start])
+    expect(await importGame(backup)).not.toBe(start.id)
+  })
+
+  test.each([
+    { kind: 'renameSeat', seat: 's1', manual: true },
+    { kind: 'renameSeat', seat: 's1', name: 7 },
+    { kind: 'addSeat', seat: 's1' },
+    { kind: 'placeToken', seat: 's1', token: null },
+    { kind: 'info', to: ['s1'], told: { kind: 'characters' } },
+    { kind: 'grant', seat: 's1', source: 'self' },
+    { kind: 'addLoose' },
+    { kind: 'phase', to: 'unknown' },
+    { kind: 'unknown' },
+  ])('refuses a broken $kind before it can reach History', async event => {
+    const game = { ...newGame('tb', 1), log: [{ id: 0, audience: 'storyteller', ...event }] }
+    await expect(importGame(JSON.stringify(game))).rejects.toThrow(InvalidSavedGame)
+    // An earlier build may already have saved the bad row. Keep the rest readable.
+    await putGame(game as unknown as SavedGame)
+    const healthy = newGame('tb', 2)
+    await putGame(healthy)
+    expect((await loadInitial(3)).games).toEqual([healthy])
+    await expect(getGame(game.id)).rejects.toThrow(InvalidSavedGame)
+  })
+
   test('a bad file is refused and writes nothing', async () => {
     await expect(importGame('nonsense')).rejects.toThrow(InvalidSavedGame)
     expect(await listGames()).toEqual([])
@@ -208,7 +263,22 @@ test('loadInitial reads settings, games and drafts in one pass and purges expire
   expect(initial.settings).toEqual({ locale: 'fr', boardColour: 'forest' })
   expect(initial.games.map((g) => g.id)).toEqual([active.id])
   expect(await getDrafts()).toEqual({ script: { draft: 's' }, character: { draft: 'c' } })
-  // Allow background expired deletion transaction to complete.
-  await new Promise((r) => setTimeout(r, 20))
   expect(await getGame(expired.id)).toBeUndefined()
+})
+
+test('a late first visit cannot replace the language picked in another window', async () => {
+  await putSettings({ usage: false })
+  await putSettings({ locale: 'fr' }, { ifLocale: undefined })
+  await putSettings({ locale: 'en' }, { ifLocale: undefined })
+  expect(await getSettings()).toEqual({ locale: 'fr', usage: false })
+})
+
+test('another window changing its language keeps the opt-out and other preferences', async () => {
+  await putSettings({ locale: 'en', boardColour: 'forest' })
+  await putSettings({ usage: false })
+  await Promise.all([putSettings({ locale: 'fr' }), putSettings({ boardMotion: false })])
+  expect(await getSettings()).toEqual({ locale: 'fr', boardColour: 'forest', usage: false, boardMotion: false })
+  expect(await updateUsage(() => 'counted')).toBeUndefined()
+  await putSettings({ usage: true })
+  expect(await updateUsage(() => 'counted')).toBe('counted')
 })

@@ -135,7 +135,30 @@ describe('the chronicle of a game', () => {
       .night(1, [token('Ann', 'poisoner/Poisoned', 'Dan')])
       .build()
     const herring = asEventId(b.log.findIndex(p => p.kind === 'placeToken'))
-    expect([...chronicleOf(b.log, 'tb').setup]).toEqual([herring])
+    const { setup } = chronicleOf(b.log, 'tb')
+    expect([...setup.keys()]).toEqual([b.id('Cat')])
+    expect(setup.get(b.id('Cat'))?.[0]?.placedBy).toBe(herring)
+  })
+
+  test('a note keeps its wording at the deal and at the end of each phase that changed it', () => {
+    const edit = (note: string): Step => (_, { log }) =>
+      ({ kind: 'setNote', placedBy: asEventId(log.findIndex(e => e.kind === 'placeToken')), note })
+    const b = table().add(token('storyteller', 'note/', 'Dan', 'First'))
+      .night(1, [edit('Second'), edit('Third')]).day([edit('Third')])
+      .night(2, [edit('Fourth')]).day([edit('Fifth'), removeToken('Dan', 'note/')]).build()
+    const { setup, chapters } = chronicleOf(b.log, 'tb')
+    expect(setup.get(b.id('Dan'))?.[0]?.note).toBe('First')
+    expect(chapters.map(c => [c.phase, c.night, ...c.reminders.map(r => r.token.note)]))
+      .toEqual([['night', 1, 'Third'], ['night', 2, 'Fourth']])
+    expect(hasRecordedHistory(b.log, 'tb')).toBe(true)
+  })
+
+  test('the original phase time survives repeated phase edits, and older logs stay undated', () => {
+    const b = table().night(1, [kill('Dan')]).day().day([revive('Dan')]).build()
+    const timed = b.log.map(event => ({ ...event, recordedAt: 1000 * event.id }))
+    const starts = timed.filter(e => e.kind === 'phase')
+    expect(chronicleOf(timed, 'tb').chapters.map(c => c.startedAt)).toEqual(starts.slice(0, 2).map(e => e.recordedAt))
+    expect(chronicleOf(b.log, 'tb').chapters.map(c => c.startedAt)).toEqual([undefined, undefined])
   })
 
   test('hasRecordedHistory matches whether chronicleOf produces any chapter', () => {
@@ -143,6 +166,7 @@ describe('the chronicle of a game', () => {
       table().build(),
       table().add(kill('Cat', 'storyteller')).build(),
       table().night(1).day().build(),
+      table().night(1, [id => ({ kind: 'renameSeat', seat: id('Cat'), name: 'Cathy' })]).build(),
       table().night(1, [token('Ann', 'poisoner/Poisoned', 'Cat'), removeToken('Cat', 'poisoner/Poisoned')]).build(),
       table().night(1).day([mark(null), nominate('Cat', 'Dan'), cancel]).build(),
       table().night(1, [token('Ann', 'poisoner/Poisoned', 'Dan')]).build(),

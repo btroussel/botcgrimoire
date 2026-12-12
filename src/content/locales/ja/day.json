@@ -18,6 +18,7 @@
   "manualExile": {
     "other": "追放：{of}、{count}票"
   },
+  "timerStep": "{step}秒",
   "timerAddSeconds": "{seconds}秒追加",
   "timerFinished": "時間切れ",
   "timerPause": "一時停止",
@@ -28,6 +29,7 @@
   "timerSummary": "議論：{time}",
   "noHand": "挙手なし",
   "handUp": "挙手",
+  "undoBlock": "処刑候補の変更を取り消す",
   "endVote": "投票を終える",
   "asked": "投票中",
   "votesToExecute": {

@@ -21,6 +21,7 @@
     "one": "Exilio: {of}, {count} voto",
     "other": "Exilio: {of}, {count} votos"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Añadir {seconds} segundos",
   "timerFinished": "Se acabó el tiempo",
   "timerPause": "Pausa",
@@ -31,6 +32,7 @@
   "timerSummary": "Debate: {time}",
   "noHand": "Sin mano",
   "handUp": "Mano alzada",
+  "undoBlock": "Deshacer el cambio de patíbulo",
   "endVote": "Terminar la votación",
   "asked": "Vota ahora",
   "votesToExecute": {

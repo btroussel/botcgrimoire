@@ -21,6 +21,7 @@
     "one": "Verbannung: {of}, {count} Stimme",
     "other": "Verbannung: {of}, {count} Stimmen"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "{seconds} Sekunden hinzufügen",
   "timerFinished": "Die Zeit ist um",
   "timerPause": "Pause",
@@ -31,6 +32,7 @@
   "timerSummary": "Diskussion: {time}",
   "noHand": "Keine Hand",
   "handUp": "Hand oben",
+  "undoBlock": "Richtblock zurücksetzen",
   "endVote": "Abstimmung beenden",
   "asked": "Stimmt jetzt ab",
   "votesToExecute": {

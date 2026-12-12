@@ -45,6 +45,7 @@ test('hands are numbered clockwise from the seat after the nominee, the nominee 
   expect(votingOrder(seats, 'c', ['c', 'a', 'd', 'e'])).toEqual(['d', 'e', 'a', 'c'])
   expect(votingOrder(seats, 'storyteller', ['e', 'a'])).toEqual(['a', 'e'])
   expect(votingOrder(seats, 'c', ['gone', 'b'])).toEqual(['b'])
+  expect(votingOrder(seats, 'c', ['a', 'd', 'd'])).toEqual(['d', 'd', 'a'])
 })
 
 test('the count has come as far as the furthest seat answered, whichever way it answered', () => {

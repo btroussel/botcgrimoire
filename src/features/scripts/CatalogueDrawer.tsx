@@ -21,6 +21,7 @@ interface Props {
   readonly bottomInset: number // the safe area under the bar
   readonly label: string
   readonly head: ReactNode
+  readonly controls: ReactNode
   readonly children: ReactNode
 }
 
@@ -28,7 +29,7 @@ interface Props {
 const flickPause = 80
 const dragFrom = 5
 
-export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomInset, label, head, children }: Props) => {
+export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomInset, label, head, controls, children }: Props) => {
   const reduced = useReducedMotion()
   const [height] = useState(() => new Animated.Value(heightOf(stop, heights)))
   const current = useRef(heightOf(stop, heights))
@@ -151,13 +152,21 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
 
   return (
     <Animated.View role="region" aria-label={label} style={[styles.drawer, { height, paddingBottom: bottomInset, borderTopColor: palette.parchmentShade }]}>
-      <PaperTexture />
-      <div id="script-catalogue-head" {...handlers} style={{ touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', flexShrink: 0 }}>
-        <View onLayout={event => onHeadHeight(event.nativeEvent.layout.height)}>
+      <PaperTexture page />
+      <View id="script-catalogue-head" onLayout={event => onHeadHeight(event.nativeEvent.layout.height)}>
+        {/* Only the grip and toggle drag. The field keeps its caret, arrow keys and text selection. */}
+        <div {...handlers} style={dragSurface}>
           <View style={[styles.grabber, { backgroundColor: palette.parchmentShade }]} />
-          {head}
+        </div>
+        <View style={styles.bar}>
+          <div {...handlers} style={{ ...dragSurface, flex: stop === 'closed' ? 1 : 'none' }}>
+            {head}
+          </div>
+          {stop !== 'closed' && (
+            <div style={{ display: 'flex', flex: 1, minWidth: 0, alignItems: 'center' }}>{controls}</div>
+          )}
         </View>
-      </div>
+      </View>
       <div inert={stop === 'closed'} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, position: 'relative' }}>
         {children}
       </div>
@@ -165,10 +174,13 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
   )
 }
 
+const dragSurface = { display: 'flex', flexDirection: 'column', minWidth: 0, touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none' } as const
+
 const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, paddingBottom: space.xs },
   drawer: {
     position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden', backgroundColor: palette.parchment,
     borderTopWidth: hairline, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, boxShadow: shadows.sheet,
   },
-  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginTop: space.sm, marginBottom: space.xxs },
+  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginVertical: space.xs + space.xxs },
 })

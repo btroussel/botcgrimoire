@@ -195,7 +195,7 @@ export const sheetLabels = (t: Translate) => ({
   footnote: t('scripts.footnote'),
   jinxes: t('scripts.jinxes'),
   rules: t('scripts.rules'),
-  credit: t('common.ownership'),
+  credit: t('scripts.printCredit'),
 })
 
 export interface TeamCount {

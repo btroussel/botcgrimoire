@@ -3,9 +3,9 @@
 // wakes and its one jinx. A changed draft is kept on the device until it is saved or discarded,
 // and leaving it in the app asks first. Saving hands the record back; the screen that opened the
 // editor decides where it goes.
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import type { Alignment, Homebrew, Team } from '../../content'
 import { teamSide } from '../../content'
@@ -14,7 +14,8 @@ import { mintCharacterId, useStore } from '../../store'
 import { pickFile } from '../../store/browser'
 import type { Listed } from '../../store/scriptSheet'
 import { sheetTeams, teamLabels } from '../../store/scriptSheet'
-import { usePhone } from '../../ui/breakpoint'
+import { Art } from '../../ui/Art'
+import { usePhone, useWindowWidth } from '../../ui/breakpoint'
 import { Button, focusStyle, isFocused } from '../../ui/Button'
 import { CharacterIcon, useEvilCopies } from '../../ui/CharacterIcon'
 import { Confirm } from '../../ui/Confirm'
@@ -22,14 +23,13 @@ import { evilCopy } from '../../ui/evilTint'
 import { Field } from '../../ui/Field'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
-import { PaperTexture } from '../../ui/PaperTexture'
 import { Screen } from '../../ui/Screen'
-import { Section } from '../../ui/Section'
 import { PrintedName } from '../../ui/Token'
 import { TokenDisc } from '../../ui/TokenDisc'
-import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
+import { border, focusRing, gutter, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
-import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, sameCharacterDraft, shownImage, teamWords } from './character'
+import { characterOf, characterProblem, draftOfCharacter, imageForTeam, imageOf, imagesOf, limits, nightSteps, placeOf, sameCharacterDraft, scriptSteps, shownImage, teamWords, wakeOrdinal, withHomebrew } from './character'
+import { CharacterDetail, CharacterPreview } from './CharacterDetails'
 import { composeRoster, recordsOf } from './compose'
 import { keepCharacter, useKept } from './drafts'
 import { iconFromFile } from './image'
@@ -39,6 +39,8 @@ import { ReminderTokens } from './ReminderTokens'
 export interface CharacterEditorProps {
   readonly initial?: Homebrew // editing a saved one; a new character otherwise
   readonly resume?: CharacterDraft // the kept draft to go on with, changed from initial
+  readonly defaultTeam?: Team
+  readonly onDirtyChange?: (changed: boolean) => void
   readonly script?: readonly string[] // the ids on the script it is written for, whose night order it is placed in
   readonly homebrew?: readonly Homebrew[] // that script's homebrew characters, in its order, which it can wake after
   readonly onBack: () => void
@@ -46,14 +48,17 @@ export interface CharacterEditorProps {
   readonly onDelete?: () => void
 }
 
-const previewSize = 148
-
-export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onSave, onDelete }: CharacterEditorProps) => {
+export const CharacterEditor = ({ initial, resume, defaultTeam, onDirtyChange, script, homebrew, onBack, onSave, onDelete }: CharacterEditorProps) => {
   const store = useStore()
   const { t } = store
   const locale = store.settings.locale
-  const pad = usePhone() ? space.lg : space.xl
-  const start = useMemo(() => draftOfCharacter(initial, homebrew), [initial, homebrew])
+  const pad = usePhone() ? gutter.phone : gutter.tablet
+  const width = useWindowWidth()
+  const [preview, setPreview] = useState(false)
+  const start = useMemo(() => ({
+    ...draftOfCharacter(initial, homebrew),
+    ...(!initial && defaultTeam ? { team: defaultTeam } : {}),
+  }), [initial, homebrew, defaultTeam])
   const [draft, setDraft] = useState<CharacterDraft>(resume ?? start)
   const [leaving, setLeaving] = useState(false)
   const [imageError, setImageError] = useState(false)
@@ -78,6 +83,7 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
 
   const problem = characterProblem(draft)
   const changed = !sameCharacterDraft(draft, start)
+  useEffect(() => onDirtyChange?.(changed), [changed, onDirtyChange])
   useKept(keepCharacter, useMemo(() => (changed ? { draft, ...(initial ? { initial } : {}) } : undefined), [changed, draft, initial]))
   const back = () => (changed ? setLeaving(true) : onBack())
   // Saved, the kept draft goes; failed, it stays, and so does the editor, saying so.
@@ -133,96 +139,119 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
   const instruction = (value: string, onChange: (text: string) => void) =>
     <Field label={t('scripts.nightInstruction')} value={value} maxLength={limits.instruction} multiline lines={2} onChange={onChange} />
 
-  return (
-    <Screen title={t(initial ? 'scripts.editCharacter' : 'scripts.newCharacter')} onBack={back} backLabel={t('common.back')}>
-      <EditorStyles />
-      <View style={[styles.paper, { padding: pad }]}>
-        <PaperTexture radius={radius.tile} />
-        <div className="editor-frame">
-          <div className="editor-form">
-            <View style={styles.identity}>
-              <div className="editor-head">
-                <div className="editor-preview">
-                  <TokenPreview name={draft.name} art={art(previewSize * 0.64, flipped)} disabled={reading}
-                    label={flipped ? t(flipped === 'good' ? 'scripts.chooseGoodImage' : 'scripts.chooseEvilImage') : t(image ? 'scripts.changeImage' : 'scripts.chooseImage')}
-                    onPress={() => void chooseImage()}
-                    markers={[
-                      ...(draft.firstNight !== undefined ? ['firstnight'] : []),
-                      ...(draft.otherNight !== undefined ? ['othernight'] : []),
-                      ...(draft.setup ? ['setup'] : []),
-                      ...(reminders > 0 ? [`count_${Math.min(7, reminders)}`] : []),
-                    ]} />
-                  {own !== undefined && otherSide !== undefined && images.main !== undefined ? (
-                    <SideChoice label={t('scripts.imageSide')} sides={[own, otherSide]} value={flipped ?? own} words={{ good: t('board.good'), evil: t('board.evil') }}
-                      art={(side) => art(sideIcon, side === own ? undefined : side)} onChange={(side) => setFlippedShown(side !== own)} />
-                  ) : null}
-                  {flipped === undefined && draft.image !== undefined
-                    ? <Button label={t(images.flipped ? 'scripts.removeImages' : 'scripts.removeImage')} onPress={() => { setFlippedShown(false); set({ image: undefined }) }} variant="text" surface="paper" />
-                    : null}
-                  {flipped !== undefined && images.flipped !== undefined
-                    ? <Button label={t('scripts.useSameImage')} onPress={() => set({ image: images.main })} variant="text" surface="paper" />
-                    : null}
-                  {flipped !== undefined && images.flipped === undefined
-                    ? <Text style={[type.text.small, styles.centred, { color: palette.inkMuted }]}>{t(tinted ? 'scripts.tintedImageHint' : 'scripts.sameImageHint')}</Text>
-                    : null}
-                  {imageError ? <Text accessibilityRole="alert" style={[type.text.small, styles.centred, { color: palette.danger }]}>{t('scripts.imageUnreadable')}</Text> : null}
-                </div>
-                <View style={styles.identity}>
-                  <Field label={t('scripts.characterName')} value={draft.name} maxLength={limits.name} onChange={(name) => set({ name })} />
-                  <Field label={t('scripts.characterAbility')} value={draft.ability} maxLength={limits.ability} multiline lines={2} onChange={(ability) => set({ ability })} />
-                </View>
-              </div>
-              <TeamChoice label={t('scripts.filterTeam')} value={draft.team} words={teamWords(t)}
-                onChange={(team) => setDraft((d) => ({ ...d, team, image: imageForTeam(d.image, d.team, team) }))} />
-              <label className="editor-toggle">
-                <span style={toggleLabel}>{t('scripts.setupFlag')}</span>
-                <input type="checkbox" role="switch" className="editor-switch" checked={draft.setup} onChange={(event) => set({ setup: event.target.checked })} />
-              </label>
-            </View>
+  const marks = [
+    ...(draft.firstNight !== undefined ? ['firstnight'] : []),
+    ...(draft.otherNight !== undefined ? ['othernight'] : []),
+    ...(draft.setup ? ['setup'] : []),
+    ...(reminders > 0 ? [`count_${Math.min(7, reminders)}`] : []),
+  ]
+  const token = (size: number, side?: Alignment) => (
+    <TokenPreview size={size} name={draft.name} art={art(size * 0.64, side)} markers={marks} />
+  )
+  const previewSize = width < 360 ? 108 : width < 540 ? 128 : 148
+  const imageLabel = flipped ? t(flipped === 'good' ? 'scripts.chooseGoodImage' : 'scripts.chooseEvilImage') : t(image ? 'scripts.changeImage' : 'scripts.chooseImage')
+  const changeTeam = (team: Team) => {
+    setFlippedShown(false)
+    setDraft((d) => ({ ...d, team, image: imageForTeam(d.image, d.team, team) }))
+  }
+  const place = (night: 'first' | 'other', position: string | undefined) => {
+    if (position === undefined) return t('scripts.doesNotWake')
+    const steps = withHomebrew(night === 'first' ? first : other, night, homebrew ?? [], initial?.id)
+    const previous = placeOf(onScript ? scriptSteps(steps, onScript) : steps, wakeOrdinal(steps, position), position)
+    return t('scripts.momentAfter', { after: previous?.label ?? position })
+  }
+  const firstPlace = place('first', draft.firstNight)
+  const otherPlace = place('other', draft.otherNight)
+  const partner = jinxable.find(c => c.id === draft.jinxWith)?.name ?? draft.jinxWith ?? t('scripts.noJinx')
 
-            <Section label={t('scripts.characterReminders')}>
-              <ReminderTokens reminders={draft.reminders} art={art} onChange={(list) => set({ reminders: list })}
+  return (
+    <Screen surface="paper" scroll={false} title={t(preview ? 'scripts.preview' : initial ? 'scripts.editCharacter' : 'scripts.newCharacter')}
+      onBack={preview ? () => setPreview(false) : back} backLabel={t('common.back')}
+      right={<Button icon={preview ? 'edit' : 'show'} label={t(preview ? 'scripts.edit' : 'scripts.preview')} variant="text" onPress={() => setPreview(!preview)} />}>
+      <EditorStyles />
+      <View style={styles.fill}>
+        {preview && (
+          <ScrollView style={styles.fill} contentContainerStyle={{ padding: pad }}>
+            <CharacterPreview draft={draft} token={token(184)} art={art} first={firstPlace} other={otherPlace} partner={partner} />
+          </ScrollView>
+        )}
+        <ScrollView style={[styles.fill, preview && styles.hidden]} contentContainerStyle={{ padding: pad }} keyboardShouldPersistTaps="handled">
+          <div className="editor-form">
+            <div className="editor-head">
+              <ImageButton label={imageLabel} disabled={reading} onPress={() => void chooseImage()}>
+                {token(previewSize, flipped)}
+              </ImageButton>
+              <View style={styles.identity}>
+                <Field label={t('scripts.characterName')} value={draft.name} maxLength={limits.name} onChange={(name) => set({ name })} />
+                <TeamChoice label={t('scripts.filterTeam')} value={draft.team} words={teamWords(t)} onChange={changeTeam} />
+              </View>
+            </div>
+            {(draft.image !== undefined || imageError) && (
+              <div className="editor-images">
+                {own !== undefined && otherSide !== undefined && images.main !== undefined ? (
+                  <SideChoice label={t('scripts.imageSide')} sides={[own, otherSide]} value={flipped ?? own} words={{ good: t('board.good'), evil: t('board.evil') }}
+                    art={(side) => art(sideIcon, side === own ? undefined : side)} onChange={(side) => setFlippedShown(side !== own)} />
+                ) : null}
+                {flipped === undefined && draft.image !== undefined
+                  ? <Button label={t(images.flipped ? 'scripts.removeImages' : 'scripts.removeImage')} onPress={() => { setFlippedShown(false); set({ image: undefined }) }} variant="text" surface="paper" />
+                  : null}
+                {flipped !== undefined && images.flipped !== undefined
+                  ? <Button label={t('scripts.useSameImage')} onPress={() => set({ image: images.main })} variant="text" surface="paper" />
+                  : null}
+                {flipped !== undefined && images.flipped === undefined
+                  ? <Text style={[type.text.small, styles.centred, { color: palette.inkMuted }]}>{t(tinted ? 'scripts.tintedImageHint' : 'scripts.sameImageHint')}</Text>
+                  : null}
+                {imageError ? <Text accessibilityRole="alert" style={[type.text.small, styles.centred, { color: palette.danger }]}>{t('scripts.imageUnreadable')}</Text> : null}
+              </div>
+            )}
+            <Field label={t('scripts.characterAbility')} value={draft.ability} maxLength={limits.ability} multiline lines={3} onChange={(ability) => set({ ability })} />
+            <label className="editor-toggle">
+              <span style={toggleLabel}>{t('scripts.setupFlag')}</span>
+              <input type="checkbox" role="switch" className="editor-switch" checked={draft.setup} onChange={(event) => set({ setup: event.target.checked })} />
+            </label>
+            <div className="editor-details">
+              <ReminderTokens title={t('scripts.characterReminders')} reminders={draft.reminders} art={art} onChange={(list) => set({ reminders: list })}
                 words={{
                   add: t('scripts.addReminder'),
                   text: (n) => t('scripts.reminderText', { n }),
                   remove: (name) => t('scripts.removeReminder', { name }),
                   placeholder: t('scripts.reminderPlaceholder'),
                 }} />
-            </Section>
-
-            <Section label={t('scripts.firstNight')}>
-              <NightPlacement label={t('scripts.firstNight')} night="first" steps={first} {...placing} position={draft.firstNight}
-                name={draft.name} team={draft.team} token={art(32)} onPosition={(firstNight) => set({ firstNight })}>
-                {instruction(draft.firstNightReminder, (firstNightReminder) => set({ firstNightReminder }))}
-              </NightPlacement>
-            </Section>
-            <Section label={t('scripts.otherNights')}>
-              <NightPlacement label={t('scripts.otherNights')} night="other" steps={other} {...placing} position={draft.otherNight}
-                name={draft.name} team={draft.team} token={art(32)} onPosition={(otherNight) => set({ otherNight })}>
-                {instruction(draft.otherNightReminder, (otherNightReminder) => set({ otherNightReminder }))}
-              </NightPlacement>
-            </Section>
-            <Section label={t('scripts.characterJinx')}>
-              <JinxChoice label={t('scripts.jinxWith')} none={t('scripts.noJinx')} hint={t('scripts.jinxHint')} teams={teamLabels(t)}
-                value={draft.jinxWith} choices={jinxable} onChange={(jinxWith) => set({ jinxWith })} />
-              {draft.jinxWith !== undefined
-                ? <Field label={t('scripts.jinxReason')} value={draft.jinxReason} maxLength={limits.jinx} multiline lines={2} onChange={(jinxReason) => set({ jinxReason })} />
-                : null}
-            </Section>
+              <CharacterDetail kind="first" title={t('scripts.firstNight')} summary={firstPlace}>
+                <NightPlacement label={t('scripts.firstNight')} night="first" steps={first} {...placing} position={draft.firstNight}
+                  name={draft.name} team={draft.team} token={art(32)} onPosition={(firstNight) => set({ firstNight })}>
+                  {instruction(draft.firstNightReminder, (firstNightReminder) => set({ firstNightReminder }))}
+                </NightPlacement>
+              </CharacterDetail>
+              <CharacterDetail kind="other" title={t('scripts.otherNights')} summary={otherPlace}>
+                <NightPlacement label={t('scripts.otherNights')} night="other" steps={other} {...placing} position={draft.otherNight}
+                  name={draft.name} team={draft.team} token={art(32)} onPosition={(otherNight) => set({ otherNight })}>
+                  {instruction(draft.otherNightReminder, (otherNightReminder) => set({ otherNightReminder }))}
+                </NightPlacement>
+              </CharacterDetail>
+              {(jinxable.length > 0 || draft.jinxWith !== undefined) && (
+                <CharacterDetail kind="jinx" title={t('scripts.characterJinx')} summary={problem === 'jinxReasonNeeded' ? t('scripts.jinxReasonNeeded') : partner}>
+                  <JinxChoice label={t('scripts.jinxWith')} none={t('scripts.noJinx')} hint={t('scripts.jinxHint')} teams={teamLabels(t)}
+                    value={draft.jinxWith} choices={jinxable} onChange={(jinxWith) => set({ jinxWith })} />
+                  {draft.jinxWith !== undefined
+                    ? <Field label={t('scripts.jinxReason')} value={draft.jinxReason} maxLength={limits.jinx} multiline lines={2} onChange={(jinxReason) => set({ jinxReason })} />
+                    : null}
+                </CharacterDetail>
+              )}
+            </div>
             {onDelete ? <Button label={t('scripts.deleteCharacterConfirm')} icon="trash" onPress={onDelete} variant="dangerText" surface="paper" style={styles.delete} /> : null}
           </div>
-        </div>
+        </ScrollView>
 
-        {/* Save stays in reach however far down the night order the Storyteller has scrolled.
-            Delete waits at the end of the form, out of the way of the action taken every time. */}
-        <View style={[styles.bar, { marginHorizontal: -pad, marginBottom: -pad, paddingHorizontal: pad }]}>
-          <View style={styles.barPaper}><PaperTexture /></View>
+        {/* Give Save its own space so a field above the keyboard scrolls clear of the whole button,
+            even when the label wraps. Delete stays at the end of the form. */}
+        <View style={[styles.bar, { paddingHorizontal: pad }]}>
           {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: palette.danger }]}>{t('scripts.characterSaveFailed')}</Text> : null}
-          <Button label={t('scripts.saveCharacter')} onPress={save} variant="primary" surface="paper" disabled={problem !== undefined || saving}
+          <Button label={t(script && !initial ? 'scripts.saveAndAdd' : 'scripts.saveCharacter')} icon="check" onPress={save} variant="primary" surface="paper" disabled={problem !== undefined || saving || reading}
             {...(problem ? { hintOnPress: t(`scripts.${problem}`) } : {})} />
         </View>
       </View>
-      <Confirm
+      <Confirm page
         visible={leaving}
         title={t('scripts.discardTitle')}
         message={t('scripts.discardCharacterMessage')}
@@ -236,12 +265,23 @@ export const CharacterEditor = ({ initial, resume, script, homebrew, onBack, onS
   )
 }
 
-// The token as the board will draw it, from the draft rather than a saved record. Tapping it
-// chooses the image; the brass badge says so.
-const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
+// The token as the board will draw it, using the draft. The pencil marks where to choose its image.
+const TokenPreview = ({ size, name, art, markers }: {
+  readonly size: number
   readonly name: string
   readonly art: ReactNode
   readonly markers: readonly string[]
+}) => (
+  <TokenDisc size={size}>
+    {tokenArt.character_bg ? <Art source={tokenArt.character_bg} fit="cover" /> : null}
+    {markers.map(marker => tokenArt[marker] ? <Art key={marker} source={tokenArt[marker]} style={{ position: 'absolute', inset: 0 }} /> : null)}
+    <View style={[styles.centre, { transform: [{ translateY: -size * 0.035 }] }]}>{art}</View>
+    {name.trim() ? <PrintedName name={name.trim()} size={size} color={palette.ink} /> : null}
+  </TokenDisc>
+)
+
+const ImageButton = ({ children, label, disabled, onPress }: {
+  readonly children: ReactNode
   readonly label: string
   readonly disabled: boolean
   readonly onPress: () => void
@@ -249,51 +289,35 @@ const TokenPreview = ({ name, art, markers, label, disabled, onPress }: {
   const focusVisible = useFocusVisible()
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
-      style={(state) => [{ borderRadius: previewSize / 2 }, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-      <TokenDisc size={previewSize}>
-        {tokenArt.character_bg ? <img src={tokenArt.character_bg.uri} alt="" draggable={false} width={previewSize} height={previewSize} style={fillImage} /> : null}
-        {markers.map((marker) => <Image key={marker} source={tokenArt[marker]} style={StyleSheet.absoluteFill} resizeMode="contain" accessible={false} />)}
-        <View style={[styles.centre, { transform: [{ translateY: -previewSize * 0.035 }] }]}>{art}</View>
-        {name.trim() ? <PrintedName name={name.trim()} size={previewSize} color={palette.ink} /> : null}
-      </TokenDisc>
-      <View style={[styles.badge, { backgroundColor: palette.accent }]}>
-        <Icon name="edit" color={palette.onAccent} size={18} />
+      style={(state) => [styles.disc, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+      {children}
+      <View style={[styles.badge, { backgroundColor: palette.wine }]}>
+        <Icon name="edit" color={palette.text} size={18} />
       </View>
     </Pressable>
   )
 }
 
-// The seven sheet teams as tiles, each with its team's icon beside its word in the printed colour,
-// one touch target tall: a choice made once should not take a third of a phone's screen. A word
-// too long for its tile drops under the icon, and its row grows with it. Native radios give one
-// tab stop and arrow-key selection; each lies unseen over its whole tile, so a tap on the icon
-// lands on the radio itself. A narrow panel sets them three, then two and two, and a wide one
-// four over three, the teams that take a seat first; every row is full, so a team never wraps
-// alone onto a line of its own.
+const ChoiceMark = () => <span className="editor-check"><Icon name="check" color={palette.text} size={16} /></span>
+
 const TeamChoice = ({ label, value, words, onChange }: {
   readonly label: string
   readonly value: Team
   readonly words: Readonly<Record<Team, string>>
   readonly onChange: (team: Team) => void
-}) => {
-  const name = useId()
-  return (
-    <View style={styles.teamGroup}>
-      <Text style={[type.text.small, { color: palette.inkMuted }]}>{label}</Text>
-      <div className="editor-teams" role="radiogroup" aria-label={label}>
-        {sheetTeams.map((team) => (
-          <label key={team} className="editor-team">
-            <input type="radio" name={name} value={team} checked={team === value} aria-label={words[team]} onChange={() => onChange(team)} />
-            <CharacterIcon id="" team={team} size={teamIcon} />
-            <span className="editor-team-name" style={{ color: palette.teamOnPaper[team] }}>{words[team]}</span>
-          </label>
-        ))}
-      </div>
-    </View>
-  )
-}
-
-const teamIcon = 20
+}) => (
+  <View style={styles.teamGroup}>
+    <Text style={[type.text.small, { color: palette.inkMuted }]}>{label}</Text>
+    <div className="editor-type">
+      <CharacterIcon id="" team={value} size={24} />
+      <Text style={[type.text.strong, styles.chosen, { color: palette.teamOnPaper[value] }]}>{words[value]}</Text>
+      <Icon name="chevronDown" size={18} color={palette.inkMuted} />
+      <select aria-label={label} value={value} onChange={event => onChange(event.target.value as Team)}>
+        {sheetTeams.map(team => <option key={team} value={team}>{words[team]}</option>)}
+      </select>
+    </div>
+  </View>
+)
 
 // Which side the token preview shows, the team's own first, each tile with that side's art. The
 // choice decides which image a tap on the token replaces. Native radios, as for the teams.
@@ -313,6 +337,7 @@ const SideChoice = ({ label, sides, value, words, art, onChange }: {
           <input type="radio" name={name} value={side} checked={side === value} aria-label={words[side]} onChange={() => onChange(side)} />
           {art(side)}
           <span className="editor-team-name" style={{ color: side === 'good' ? palette.goodOnPaper : palette.evilOnPaper }}>{words[side]}</span>
+          {side === value ? <ChoiceMark /> : null}
         </label>
       ))}
     </div>
@@ -357,45 +382,55 @@ const JinxChoice = ({ label, none, hint, teams, value, choices, onChange }: {
 
 const jinxIcon = 32
 
-// Once the panel is 600 points wide the token stands beside the name and ability, about their
-// height, and the teams run four over three; a narrower one centres the token above everything. A
-// container query decides before paint, by the panel's width rather than the window's. Every
-// element here is positioned like the views around it, or the paper texture paints over it.
 const EditorStyles = () => <style href="grimoire-character-editor" precedence="default">{`
-  .editor-frame { position: relative; container: character-editor / inline-size; }
-  .editor-form { position: relative; display: flex; flex-direction: column; gap: ${space.xxl}px; min-width: 0; }
-  .editor-head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: ${space.lg}px; }
-  .editor-preview { position: relative; display: flex; flex-direction: column; align-items: center; gap: ${space.xs}px; }
-  .editor-teams { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: ${space.sm}px; }
-  .editor-team {
-    position: relative; grid-column: span 2; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center;
-    gap: 0 ${space.xs}px; min-height: ${touch}px; box-sizing: border-box; padding: ${space.xs}px ${space.xxs}px; cursor: pointer;
-    border: ${border}px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
-    -webkit-tap-highlight-color: transparent;
-    transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
+  .editor-form { position: relative; container: character-editor / inline-size; display: flex; flex-direction: column; min-width: 0; gap: ${space.md}px; }
+  .editor-head > :first-child { justify-self: center; }
+  .editor-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: ${space.lg}px; }
+  .editor-images { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: ${space.sm}px; }
+  .editor-type {
+    position: relative; display: flex; align-items: center; gap: ${space.sm}px; min-height: ${touch}px;
+    border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px; background-color: ${palette.paperInset};
+    padding: 0 ${space.md}px; box-sizing: border-box;
   }
-  .editor-team:nth-child(n+4) { grid-column: span 3; }
-  .editor-sides { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${space.xs}px; width: ${previewSize}px; }
+  .editor-type select { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .editor-details { position: relative; border-bottom: 1px solid ${palette.parchmentShade}; }
+  .editor-detail { position: relative; border-top: 1px solid ${palette.parchmentShade}; }
+  .editor-line {
+    display: flex; align-items: center; justify-content: space-between; gap: ${space.sm}px; width: 100%;
+    border: 0; background: transparent; padding: ${space.md}px 0; min-height: ${touch + space.md}px;
+    color: ${palette.inkMuted}; font: 14px/18px ${type.text.small.fontFamily}; text-align: left;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere;
+  }
+  .editor-line-words { display: flex; flex: 1; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 ${space.sm}px; min-width: 0; }
+  .editor-line-words > span { margin-left: auto; }
+  .editor-line:hover, .editor-type:hover { background-color: ${hoverWash.paper}; }
+  .editor-line:focus-visible, .editor-type:has(select:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
+  .editor-sides { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: ${space.sm}px; width: min(212px, 100%); }
   .editor-side {
-    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: ${space.xxs}px; min-height: ${touch}px; padding: ${space.xs}px; cursor: pointer;
-    border: ${border}px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
+    position: relative; display: flex; align-items: center; justify-content: center;
+    gap: ${space.xxs}px ${space.xs}px; min-height: ${touch}px; box-sizing: border-box; padding: ${space.xs}px; cursor: pointer;
+    border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px;
     -webkit-tap-highlight-color: transparent;
     transition: border-color ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .editor-team input, .editor-side input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-  .editor-team:hover, .editor-side:hover { background-color: ${hoverWash.paper}; }
-  .editor-team:active, .editor-side:active { opacity: ${motion.pressedOpacity}; }
-  .editor-team:has(input:focus-visible), .editor-side:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  .editor-team:has(input:checked), .editor-side:has(input:checked) { border-color: ${palette.accent}; background-color: ${palette.paperPressed}; }
+  .editor-side { flex-direction: column; }
+  .editor-side input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  .editor-side:hover { background-color: ${hoverWash.paper}; }
+  .editor-side:active { opacity: ${motion.pressedOpacity}; }
+  .editor-side:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
+  .editor-side:has(input:checked) {
+    border-color: ${palette.wine}; box-shadow: inset 0 0 0 1px ${palette.wine}; background-color: ${palette.paperPressed};
+  }
+  .editor-check {
+    position: absolute; top: -${space.xs}px; right: -${space.xs}px; display: flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%; background-color: ${palette.wine}; pointer-events: none;
+  }
   .editor-team-name {
-    max-width: 100%; text-align: center;
+    max-width: 100%; text-align: center; overflow-wrap: anywhere; hyphens: auto;
     font: ${type.text.small.fontSize}px/${type.text.small.lineHeight}px ${type.text.strong.fontFamily};
   }
   .editor-toggle {
-    position: relative; display: flex; align-items: center; gap: ${space.md}px; min-height: ${touch + space.sm}px;
-    padding: ${space.xs}px ${space.md}px; cursor: pointer; border-radius: ${radius.control}px;
-    background-color: ${palette.paperInset}; border: 1px solid ${palette.parchmentShade};
+    position: relative; display: flex; align-items: center; gap: ${space.md}px; min-height: ${touch}px; cursor: pointer;
   }
   .editor-switch {
     appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 46px; height: 28px; margin: 0; cursor: pointer;
@@ -406,23 +441,25 @@ const EditorStyles = () => <style href="grimoire-character-editor" precedence="d
     content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 10px; background-color: ${palette.inkMuted};
     transition: transform ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .editor-switch:checked { background-color: ${palette.ink}; border-color: ${palette.ink}; }
+  .editor-switch:checked { background-color: ${palette.wine}; border-color: ${palette.wine}; }
   .editor-switch:checked::before { transform: translateX(18px); background-color: ${palette.parchment}; }
   .editor-select:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .editor-switch:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
-  /* After the narrow rules, which it overrides. */
-  @container character-editor (min-width: 600px) {
-    .editor-head { grid-template-columns: ${previewSize}px minmax(0, 1fr); gap: ${space.xl}px; }
-    .editor-teams { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .editor-team, .editor-team:nth-child(n+4) { grid-column: span 3; }
-    .editor-team:nth-child(n+5) { grid-column: span 4; }
+  @container character-editor (max-width: 320px) {
+    .editor-head { gap: ${space.md}px; }
+    .editor-type { padding: 0 ${space.sm}px; gap: ${space.xs}px; }
+  }
+  @container character-editor (max-width: 260px) {
+    .editor-head { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container character-editor (min-width: 520px) {
+    .editor-head { gap: ${space.xl}px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .editor-team, .editor-side, .editor-switch, .editor-switch::before { transition: none; }
+    .editor-side, .editor-switch, .editor-switch::before { transition: none; }
   }
 `}</style>
 
-const fillImage: CSSProperties = { display: 'block', width: '100%', height: '100%', objectFit: 'cover' }
 // A DOM span reads a bare line height as a multiple of the font size, so the measure gets its unit.
 const toggleLabel: CSSProperties = {
   flex: 1, minWidth: 0, fontFamily: type.text.body.fontFamily, fontSize: type.text.body.fontSize, lineHeight: `${type.text.body.lineHeight}px`, color: palette.ink,
@@ -430,29 +467,24 @@ const toggleLabel: CSSProperties = {
 
 const selectStyle: CSSProperties = {
   position: 'relative', flex: 1, minWidth: 0, minHeight: touch, padding: `0 ${space.md}px`, cursor: 'pointer',
-  borderRadius: radius.control, border: `1px solid ${palette.parchmentShade}`, backgroundColor: palette.paperInset, color: palette.ink,
+  borderRadius: radius.control, border: `1px solid ${palette.fieldEdge}`, backgroundColor: palette.paperInset, color: palette.ink,
   fontFamily: type.text.body.fontFamily, fontSize: type.text.body.fontSize,
 }
 
 const styles = StyleSheet.create({
-  paper: { gap: space.xl, borderWidth: 1, borderRadius: radius.tile, backgroundColor: palette.parchment, borderColor: palette.parchmentShade },
-  identity: { gap: space.lg },
+  fill: { flex: 1, minHeight: 0 },
+  hidden: { display: 'none' },
+  identity: { gap: space.sm },
+  disc: { alignSelf: 'center', borderRadius: '50%' },
   teamGroup: { gap: space.xs },
-  centred: { textAlign: 'center', maxWidth: previewSize + space.xl },
+  chosen: { flex: 1, minWidth: 0 },
+  centred: { textAlign: 'center', maxWidth: 250 },
   centre: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   // Above the rim's printed name, which runs along the lower edge.
   badge: { position: 'absolute', right: space.xs, top: space.xs, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  // Its own vellum, so the fields scrolling beneath it cannot show through. The web draws sticky;
-  // the types lack it.
-  bar: {
-    position: 'sticky', bottom: 0, zIndex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: space.sm,
-    paddingVertical: space.md, borderTopWidth: 1, borderColor: palette.parchmentShade, backgroundColor: palette.parchment,
-    borderBottomLeftRadius: radius.tile, borderBottomRightRadius: radius.tile,
-  } as object,
-  // Clipped on its own, so Save's floating reason can still rise above the bar.
-  barPaper: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', borderBottomLeftRadius: radius.tile, borderBottomRightRadius: radius.tile },
-  failed: { width: '100%', textAlign: 'right' },
-  delete: { alignSelf: 'flex-start' },
+  bar: { gap: space.xs, paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: palette.parchmentShade },
+  failed: { textAlign: 'center' },
+  delete: { alignSelf: 'flex-start', maxWidth: '100%' },
   jinx: { gap: space.xs },
   jinxRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 })

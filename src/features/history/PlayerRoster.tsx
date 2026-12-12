@@ -1,8 +1,8 @@
 import type { CharacterId, Locale, Translate } from '../../content'
 import { gameText, isEmptySeat } from '../../content'
-import type { EventId, Grimoire, Seat, SeatId } from '../../engine'
+import type { Grimoire, SeatId, TokenInstance } from '../../engine'
 import { isNote } from '../../engine'
-import type { PlayerStory } from '../../store/chronicle'
+import type { Chronicle, PlayerStory } from '../../store/chronicle'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { Icon } from '../../ui/icons'
 import { palette } from '../../ui/theme'
@@ -14,7 +14,9 @@ interface Props {
   readonly bluffs: readonly CharacterId[]
   readonly loose: readonly CharacterId[]
   readonly stories: ReadonlyMap<SeatId, PlayerStory>
-  readonly setup: ReadonlySet<EventId>
+  readonly setup: Chronicle['setup']
+  readonly entries: readonly { readonly id: SeatId; readonly text: string }[]
+  readonly onShowPlayer: (id: SeatId) => void
   readonly locale: Locale
   readonly t: Translate
 }
@@ -22,9 +24,8 @@ interface Props {
 // The marks dealt with the character, beside it: a Drunk sits as the Townsfolk they believe in,
 // under Is The Drunk. A reminder placed in play is told by the night or day that placed it, so
 // it stays out of here and a row never grows a line that reads as the next player's.
-const SetupMarks = ({ seat, setup, locale, t }: { readonly seat: Seat; readonly setup: ReadonlySet<EventId>; readonly locale: Locale; readonly t: Translate }) => {
+const SetupMarks = ({ tokens, locale, t }: { readonly tokens: readonly TokenInstance[]; readonly locale: Locale; readonly t: Translate }) => {
   const text = gameText(locale)
-  const tokens = seat.tokens.filter((token) => setup.has(token.placedBy))
   if (tokens.length === 0) return null
   return (
     <ul className="history-reminders" aria-label={t('scripts.characterReminders')}>
@@ -68,7 +69,7 @@ const Spare = ({ title, characters, alignment, locale }: { readonly title: strin
 // Who played what: one row a player, the same four things in the same places. The token, the
 // name, the character, and at the end of the name's line when they died. A death is a skull and
 // its phase in ink, and the living carry no label, so nothing is told by red against green.
-export const PlayerRoster = ({ seats, bluffs, loose, stories, setup, locale, t }: Props) => {
+export const PlayerRoster = ({ seats, bluffs, loose, stories, setup, entries, onShowPlayer, locale, t }: Props) => {
   const text = gameText(locale)
   const sides = (['good', 'evil'] as const).map((alignment) => ({
     alignment,
@@ -95,6 +96,8 @@ export const PlayerRoster = ({ seats, bluffs, loose, stories, setup, locale, t }
               <ul className="history-players">
                 {players.map((seat) => {
                   const story = stories.get(seat.id)
+                  const entry = entries.find(p => p.id === seat.id)
+                  const label = entry && t('history.playerHistory', { name: entry.text })
                   const when = diedIn(story)
                   return (
                     <li key={seat.id} className="history-player">
@@ -113,12 +116,17 @@ export const PlayerRoster = ({ seats, bluffs, loose, stories, setup, locale, t }
                         </div>
                         <div className="history-player-role">
                           <span>{characterName(seat.character)}</span>
-                          <SetupMarks seat={seat} setup={setup} locale={locale} t={t} />
+                          <SetupMarks tokens={setup.get(seat.id) ?? []} locale={locale} t={t} />
                         </div>
                         {seat.shown ? <span className="history-player-fact">{t('history.believes', { character: characterName(seat.shown) })}</span> : null}
                         {story?.startedAs ? <span className="history-player-fact">{t('history.startedAs', { character: characterName(story.startedAs) })}</span> : null}
                         {story?.startedOn ? <span className="history-player-fact">{t(story.startedOn === 'good' ? 'history.startedGood' : 'history.startedEvil')}</span> : null}
                       </div>
+                      {label ? (
+                        <button className="history-player-link" type="button" title={label} aria-label={label} onClick={() => onShowPlayer(seat.id)}>
+                          <Icon name="history" size={18} color={palette.wine} />
+                        </button>
+                      ) : null}
                     </li>
                   )
                 })}

@@ -27,6 +27,7 @@
     "many": "Изгнание: {of}, {count} голосов",
     "other": "Изгнание: {of}, {count} голоса"
   },
+  "timerStep": "{step} с",
   "timerAddSeconds": "Добавить {seconds} секунд",
   "timerFinished": "Время вышло",
   "timerPause": "Пауза",
@@ -37,6 +38,7 @@
   "timerSummary": "Обсуждение: {time}",
   "noHand": "Нет руки",
   "handUp": "Рука поднята",
+  "undoBlock": "Отменить смену на плахе",
   "endVote": "Завершить голосование",
   "asked": "Голосует сейчас",
   "votesToExecute": {

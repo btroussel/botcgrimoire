@@ -1,6 +1,5 @@
 // A control at least the touch target tall. Its fill depends on the surface it
-// sits on: primary on felt is parchment, primary on paper is ink filled with cream.
-// A leading icon gets its own compartment. Disabled takes the
+// sits on: cream on felt, burgundy on paper. Disabled takes the
 // explanation line its feature supplies, so a control that refuses says why.
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -9,11 +8,11 @@ import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-nat
 import { useFocusVisible } from './focus'
 import { Icon } from './icons'
 import type { IconName } from './icons'
-import { PaperTexture } from './PaperTexture'
+import { InkTexture } from './InkTexture'
 import type { Palette } from './theme'
 import { border, focusRing, hoverWash, motion, palette, radius, shadows, space, touch, type } from './theme'
 
-export type ButtonVariant = 'primary' | 'brass' | 'secondary' | 'text' | 'danger' | 'dangerText'
+export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'danger' | 'dangerText'
 export type Surface = 'felt' | 'paper'
 
 export interface ButtonProps {
@@ -47,19 +46,16 @@ const lookOf = (p: Palette, variant: ButtonVariant, surface: Surface, tone?: 'go
         return { background, color: p.text, borderColor: background }
       }
       return paper
-        ? { background: p.ink, color: p.parchment, borderColor: p.ink }
-        : { background: p.parchment, color: p.ink, borderColor: p.parchment }
-    // The one thing to tap next, where the step it ends is the whole screen's point.
-    case 'brass':
-      return { background: p.accent, color: p.onAccent, borderColor: p.accent }
+        ? { background: p.wine, color: p.text, borderColor: p.wine }
+        : { background: p.parchment, color: p.wine, borderColor: p.parchment }
     case 'danger':
       return { background: p.danger, color: p.onDanger, borderColor: p.danger }
     case 'secondary':
       return paper
-        ? { background: 'transparent', color: p.ink, borderColor: p.parchmentShade }
+        ? { background: 'transparent', color: p.wine, borderColor: p.fieldEdge }
         : { background: 'transparent', color: p.text, borderColor: p.muted }
     case 'text':
-      return { background: 'transparent', color: paper ? p.ink : p.text, borderColor: 'transparent' }
+      return { background: 'transparent', color: paper ? p.wine : p.text, borderColor: 'transparent' }
     case 'dangerText':
       return { background: 'transparent', color: p.danger, borderColor: 'transparent' }
   }
@@ -95,9 +91,14 @@ export const Button = ({
   style,
 }: ButtonProps) => {
   const p = palette
-  const look = lookOf(p, variant, surface, tone)
-  const ticket = variant !== 'text' && variant !== 'dangerText'
-  const filled = variant === 'primary' || variant === 'brass' || variant === 'danger'
+  // A blocked save still explains itself on press. Keep its words legible and leave
+  // the button unfilled until there is something that can be saved.
+  const blocked = disabled && hintOnPress !== undefined
+  const look = blocked
+    ? { background: 'transparent', borderColor: surface === 'paper' ? p.fieldEdge : `${p.muted}88`, color: surface === 'paper' ? p.inkMuted : p.muted }
+    : lookOf(p, variant, surface, tone)
+  const outlined = variant !== 'text' && variant !== 'dangerText'
+  const filled = !blocked && (variant === 'primary' || variant === 'danger')
   const focusVisible = useFocusVisible()
   const [hintAttempt, setHintAttempt] = useState(0)
   useEffect(() => {
@@ -122,17 +123,17 @@ export const Button = ({
         style={(state) => [
           styles.base,
           { backgroundColor: look.background, borderColor: look.borderColor },
-          ticket ? styles.ticket : null,
-          ticket && icon ? styles.withIcon : null,
+          outlined && styles.outlined,
+          icon && { paddingHorizontal: space.md },
           filled ? { boxShadow: state.pressed ? shadows.ticketPressed : shadows.ticket } : null,
-          isHovered(state) && !disabled ? ticket ? { outlineStyle: 'solid', outlineWidth: 2, outlineColor: p.accent, outlineOffset: 1 } : { backgroundColor: hoverWash[surface] } : null,
+          isHovered(state) && !disabled ? filled ? { opacity: 0.88 } : { backgroundColor: hoverWash[surface] } : null,
           isFocused(state) && focusVisible ? focusStyle(p, true, surface) : null,
-          { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 },
+          disabled && !blocked ? { opacity: motion.disabledOpacity } : state.pressed && { opacity: motion.pressedOpacity },
         ]}
       >
-        {variant === 'primary' ? <PaperTexture radius={radius.control} opacity={surface === 'paper' ? 0.07 : 1} /> : null}
-        {icon ? <View style={ticket ? [styles.iconCompartment, { borderRightColor: look.color + '40' }] : null}><Icon name={icon} color={look.color} /></View> : null}
-        <Text style={[type.text.strong, { color: look.color, flexShrink: 1 }, ticket && icon ? styles.ticketLabel : { textAlign: 'center' }]}>
+        {filled && variant === 'primary' && <InkTexture radius={radius.control - 1} stamp={surface === 'paper' && !tone} />}
+        {icon ? <Icon name={icon} color={look.color} size={22} /> : null}
+        <Text style={[type.text.strong, { color: look.color, flexShrink: 1, textAlign: 'center' }]}>
           {label}
         </Text>
       </Pressable>
@@ -165,7 +166,7 @@ export interface IconButtonProps {
 export const IconButton = ({ icon, label, onPress, surface = 'felt', quiet, disabled, style }: IconButtonProps) => {
   const p = palette
   const focusVisible = useFocusVisible()
-  const color = surface === 'paper' ? (quiet ? p.inkMuted : p.ink) : p.text
+  const color = surface === 'paper' ? (quiet ? p.inkMuted : p.wine) : p.text
   return (
     <div title={label} style={{ display: 'contents' }}>
       <Pressable
@@ -191,11 +192,7 @@ export const IconButton = ({ icon, label, onPress, surface = 'felt', quiet, disa
 const quietGlyph = 18
 
 const styles = StyleSheet.create({
-  ticket: { borderRadius: radius.control, borderWidth: 1, overflow: 'hidden' },
-  withIcon: { paddingVertical: 0, paddingLeft: 0, paddingRight: space.md, justifyContent: 'flex-start', gap: space.md },
-  iconCompartment: { width: touch, alignSelf: 'stretch', minHeight: touch, borderRightWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  // A stretched button centres its label in the space beside the icon, as it does without one.
-  ticketLabel: { paddingVertical: space.sm, flexGrow: 1, textAlign: 'center' },
+  outlined: { borderWidth: 1 },
   base: {
     outlineWidth: 0,
     minHeight: touch,

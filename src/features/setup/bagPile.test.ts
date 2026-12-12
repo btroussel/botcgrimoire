@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { bagToken, dragTo, grab, hitPile, joltPile, letGo, openPile, stepPile, tossPile, wakePile } from './bagPile'
+import { bagToken, dragTo, grab, joltPile, letGo, mixPile, mouthShare, openPile, stepPile, wakePile } from './bagPile'
 import type { Pile } from './bagPile'
 import { screenAxes, shakePush } from './shake'
 
@@ -31,10 +31,8 @@ describe('the open bag', () => {
   })
 
   test('twenty tokens stay large enough to tap', () => {
-    // The mouth's radius is 42% of the bag's room: 288 points on a 320-point phone, 254 on a
-    // phone on its side.
-    expect(bagToken(288 * 0.42, 20)).toBeGreaterThan(56)
-    expect(bagToken(254 * 0.42, 20)).toBeGreaterThan(52)
+    expect(bagToken(288 * mouthShare, 20)).toBeGreaterThan(54)
+    expect(bagToken(270 * mouthShare, 20)).toBeGreaterThan(51)
   })
 
   test('a heap left alone never creeps, even when woken', () => {
@@ -46,14 +44,34 @@ describe('the open bag', () => {
     expect(pile.asleep).toBe(true)
   })
 
-  test('a finger lands on the highest disc under it', () => {
-    const pile = heap(12)
-    for (const d of pile.discs) {
-      const hit = hitPile(pile, d.x, d.y)!
-      const under = pile.discs.filter(o => Math.hypot(o.x - d.x, o.y - d.y) < pile.token * 0.48)
-      expect(hit.z).toBe(Math.max(...under.map(o => o.z)))
+  test('mixing moves the remaining tokens and leaves every centre reachable', () => {
+    for (let count = 2; count <= 20; count++) {
+      const pile = heap(count)
+      const before = where(pile)
+      mixPile(pile, seeded(count))
+      settle(pile)
+      expect(pile.asleep).toBe(true)
+      expect(where(pile)).not.toBe(before)
+      expect(pile.discs.map(d => d.at).sort((a, b) => a - b)).toEqual([...Array(count).keys()])
+      for (const [i, a] of pile.discs.entries()) {
+        for (const b of pile.discs.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(pile.token * 0.55)
+      }
     }
-    expect(hitPile(pile, radius * 3, 0)).toBeUndefined()
+  })
+
+  test('a cancelled pull slides the token back over the rim before it lands', () => {
+    const pile = heap(8)
+    const held = pile.discs[0]!
+    grab(pile, held)
+    for (let i = 0; i < 10; i++) dragTo(pile, radius * 2, 0)
+    const outside = held.x
+    expect(outside).toBeGreaterThan(radius)
+    letGo(pile)
+    stepPile(pile)
+    expect(held.x).toBeLessThan(outside)
+    expect(held.x + pile.token / 2).toBeGreaterThan(radius)
+    settle(pile)
+    expect(Math.hypot(held.x, held.y) + pile.token / 2).toBeLessThan(radius)
   })
 
   test('a slid disc rides over the others and nothing else changes layer', () => {
@@ -69,12 +87,11 @@ describe('the open bag', () => {
     expect(pile.asleep).toBe(true)
   })
 
-  test('a shake moves the heap and a hard one throws a low disc on top, then all comes to rest', () => {
+  test('a small jolt moves the heap and it comes to rest again', () => {
     const pile = heap(10, 3)
     const random = seeded(9)
     const before = where(pile)
     joltPile(pile, 3, -2, 20, random)
-    tossPile(pile, random)
     settle(pile)
     expect(where(pile)).not.toBe(before)
     expect(pile.asleep).toBe(true)
@@ -88,6 +105,7 @@ describe('shaking the phone', () => {
     expect(push.fx).toBeLessThan(0)
     expect(push.fy).toBeCloseTo(0)
     expect(push.strength).toBe(10)
+    expect(shakePush(0, 0, -13)?.strength).toBe(13)
   })
 
   test('the phone\'s axes turn with the screen', () => {

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="154" viewBox="-77 -77 154 154">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffbf77" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#ff8153" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#ff794a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ff9957" stop-opacity=".85"/>
+      <stop offset=".19" stop-color="#ff7141" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#f84531" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amber" x2="0" y2="1">
+      <stop stop-color="#b73535"/>
+      <stop offset=".56" stop-color="#f48442"/>
+      <stop offset="1" stop-color="#ffd075"/>
+    </linearGradient>
+  </defs>
+  <circle r="77" fill="url(#light)" opacity=".67"/>
+  <circle r="31" fill="url(#halo)" opacity=".52"/>
+  <g fill="#200c1c">
+    <circle cy="-24" r="3" stroke="#1b0c1a" stroke-width="1.8" fill="none"/>
+    <path d="M-14-10Q-4-15-3-21H3Q4-15 14-10L10-8 7 11 9 13Q3 16 0 24Q-2 17-9 13L-7 11-10-8Z"/>
+    <path d="M-11-9H11M-8 12H8M-5-19H5" fill="none" stroke="#8f3130" stroke-width="1.45"/>
+    <path d="M-7.9-7.5H-5L-3.5 9H-5.7ZM-3.6-7.5H3.6L2 9H-2ZM5-7.5H7.9L5.7 9H3.5Z" fill="url(#amber)"/>
+    <path d="M0-2Q4 7 0 9Q-3 7 0-2Z" fill="#ffea9f"/>
+    <circle cy="17" r=".9" fill="#c75339"/>
+    <path d="M-2-18-6-12H-4ZM0-18-1.6-12H.5Z" fill="#652032"/>
+  </g>
+</svg>

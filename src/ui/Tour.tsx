@@ -9,7 +9,7 @@ import { Appear } from './Appear'
 import { Button } from './Button'
 import { PaperTexture } from './PaperTexture'
 import { hairline, palette, radius, scrim, shadows, space, type } from './theme'
-import type { TourStep, TourTarget } from './tourSteps'
+import type { PointerStep, TourStep, TourTarget } from './tourSteps'
 import { isNewTo, tourSteps } from './tourSteps'
 
 // How far the light reaches past its control, the card's widest, and its gap from the light.
@@ -66,8 +66,9 @@ const lightOf = (target: TourTarget, box: Box): Box & { readonly radius: number 
 }
 
 const textKeys = (step: TourStep, mouse: boolean) => {
-  const name = `${step[0]!.toUpperCase()}${step.slice(1)}${tourSteps[step].pointer && mouse ? 'Mouse' : ''}`
-  return { title: `board.tour${name}Title`, body: `board.tour${name}Body` }
+  const base = `${step[0]!.toUpperCase()}${step.slice(1)}` as Capitalize<TourStep>
+  const name = tourSteps[step].pointer && mouse ? `${base as Capitalize<PointerStep>}Mouse` as const : base
+  return { title: `board.tour${name}Title`, body: `board.tour${name}Body` } as const
 }
 
 export interface TourProps {
@@ -144,7 +145,7 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
         </Appear>
         <View style={styles.actions}>
           {single ? null : <View style={styles.skip}><Button label={t('board.tourSkip')} onPress={end} variant="text" surface="paper" /></View>}
-          <Button label={t(last ? 'board.tourDone' : 'board.tourNext')} onPress={next} variant="brass" surface="paper" />
+          <Button label={t(last ? 'board.tourDone' : 'board.tourNext')} onPress={next} variant="primary" surface="paper" />
         </View>
       </View>
     </Modal>
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   clip: { overflow: 'hidden' },
   card: { position: 'absolute', borderRadius: radius.dialog, padding: space.lg, paddingBottom: space.md, gap: space.xs,
-    backgroundColor: palette.parchment, borderWidth: hairline, borderColor: palette.accent, boxShadow: shadows.sheet },
+    backgroundColor: palette.parchment, borderWidth: hairline, borderColor: palette.parchmentShade, boxShadow: shadows.sheet },
   pointer: { position: 'absolute', width: arrow, height: arrow, backgroundColor: palette.parchment, transform: [{ rotate: '45deg' }] },
   heading: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   title: { flex: 1 },

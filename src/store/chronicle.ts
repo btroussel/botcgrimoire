@@ -23,10 +23,11 @@ export interface Hand {
 
 export type Fact =
   | { readonly kind: 'dies' | 'revives' | 'becomes' | 'turns' | 'joins' | 'leaves' | 'executed' | 'exiled' | 'onBlock'; readonly player: Player }
-  | { readonly kind: 'nomination'; readonly by: Side; readonly of: Side; readonly hands: readonly Hand[]; readonly count: number; readonly exile?: true }
+  | { readonly kind: 'renamed'; readonly player: Player; readonly was: string }
+  | { readonly kind: 'nomination'; readonly opened: EventId; readonly by: Side; readonly of: Side; readonly hands: readonly Hand[]; readonly count: number; readonly exile?: true }
   | { readonly kind: 'swap'; readonly player: Player; readonly other: Player } // two players traded characters in one action
 
-// A reminder or note put on a player during a phase and still there when the phase ended. One
+// A reminder or note placed or edited during a phase and still there when the phase ended. One
 // taken off again in the same phase was a slip or a move, so it leaves no trace, and taking an
 // older one off is not told: the phase that placed it is where a Storyteller looks for it.
 export interface Reminded {
@@ -35,6 +36,8 @@ export interface Reminded {
 }
 
 export interface Chapter {
+  readonly opened: EventId
+  readonly startedAt: number | undefined
   readonly phase: 'night' | 'day'
   readonly night: number
   readonly facts: readonly Fact[]
@@ -57,9 +60,8 @@ export interface PlayerStory {
 export interface Chronicle {
   readonly chapters: readonly Chapter[] // the nights and days with something recorded, in order
   readonly players: ReadonlyMap<SeatId, PlayerStory>
-  // The reminders and notes placed before the first night, by the edit that placed them: Is The
-  // Drunk, a Red Herring. They describe the deal, where a later one belongs to its night or day.
-  readonly setup: ReadonlySet<EventId>
+  // Keep the deal as it stood. A note rewritten on day two keeps its original wording here.
+  readonly setup: ReadonlyMap<SeatId, readonly TokenInstance[]>
 }
 
 // A day's nominations and its block are settled when the day ends, so a cancelled nomination
@@ -77,16 +79,15 @@ const sideOf = (g: Grimoire, id: SeatId | 'storyteller'): Side | undefined => {
 }
 
 export const chronicleOf = (log: readonly Event[], script: Script): Chronicle => {
-  const chapters: { readonly phase: 'night' | 'day'; readonly night: number; drafts: Draft[]; readonly placed: EventId[]; reminders: Reminded[] }[] = []
+  const chapters: (Omit<Chapter, 'facts' | 'reminders'> & { drafts: Draft[]; readonly touched: Set<EventId>; reminders: Reminded[] })[] = []
   let chapter: (typeof chapters)[number] | undefined
   let board = emptyGrimoire(script)
-  let playing = false // from the first night or day on
+  let deal: readonly Seat[] | undefined
   const first = new Map<SeatId, Seat>() // each seat as it first held a character in play
   const meet = (g: Grimoire) => {
     for (const seat of g.seats) if (!first.has(seat.id) && !isEmptySeat(seat.character)) first.set(seat.id, seat)
   }
   const died = new Map<SeatId, Moment>()
-  const setup = new Set<EventId>()
   // The last change of character told, so the second half of a swap joins it on one line.
   let changed: { readonly batch: EventId; readonly draft: number; readonly from: CharacterId; readonly player: Player } | undefined
 
@@ -108,7 +109,7 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
         const hand = d.hands.get(id) ?? (seat && { player: playerOf(seat), ghost: false })
         return hand ? [hand] : []
       })
-      return [{ kind: 'nomination', by: d.by, of: d.of, hands, count: nomination.weight, ...(d.exile ? { exile: true as const } : {}) }]
+      return [{ kind: 'nomination', opened: d.opened, by: d.by, of: d.of, hands, count: nomination.weight, ...(d.exile ? { exile: true as const } : {}) }]
     })
     // An older day put its leader on the block from the votes alone, with no marker edit.
     if (blocked && lastMark === -1) settled.splice(lastNomination + 1, 0, { kind: 'onBlock', player: playerOf(blocked) })
@@ -117,7 +118,7 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
 
   const settleReminders = (g: Grimoire) => {
     if (!chapter) return
-    chapter.reminders = chapter.placed.flatMap((id): Reminded[] => {
+    chapter.reminders = [...chapter.touched].flatMap((id): Reminded[] => {
       for (const seat of g.seats) {
         const token = seat.tokens.find(t => t.placedBy === id)
         if (token) return [{ player: playerOf(seat), token }]
@@ -139,12 +140,14 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
       if (event.kind === 'phase' && after.clock.phase === before.clock.phase && after.clock.night === before.clock.night) continue
       settleDay(before)
       settleReminders(before)
-      if (!playing && before.clock.phase === 'setup' && after.clock.phase !== 'setup') {
-        playing = true
+      if (!deal && before.clock.phase === 'setup' && after.clock.phase !== 'setup') {
+        deal = before.seats
         meet(after)
       }
       const { phase, night } = after.clock
-      chapter = phase === 'night' || phase === 'day' ? { phase, night, drafts: [], placed: [], reminders: [] } : undefined
+      chapter = phase === 'night' || phase === 'day'
+        ? { opened: event.id, startedAt: event.recordedAt, phase, night, drafts: [], touched: new Set(), reminders: [] }
+        : undefined
       if (chapter) chapters.push(chapter)
       continue
     }
@@ -154,6 +157,7 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
         if (!was) {
           record({ kind: 'joins', player: playerOf(seat) })
         } else if (was !== seat) {
+          if (was.name !== seat.name) record({ kind: 'renamed', player: playerOf(seat), was: was.name })
           if (was.alive && !seat.alive) {
             died.set(seat.id, { phase: before.clock.phase, night: before.clock.night })
             record({ kind: 'dies', player: playerOf(was) })
@@ -178,28 +182,10 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
         }
       }
       for (const seat of before.seats) if (!seatById(after, seat.id)) record({ kind: 'leaves', player: playerOf(seat) })
-      if (playing) meet(after)
-      if (chapter || !playing) {
-        let tokensChanged = false
-        for (const seat of after.seats) {
-          const was = seatById(before, seat.id)
-          if (seat.tokens.length > 0 && seat.tokens !== was?.tokens) {
-            tokensChanged = true
-            break
-          }
-        }
-        if (tokensChanged) {
-          const had = new Set<EventId>()
-          for (const seat of before.seats) for (const token of seat.tokens) had.add(token.placedBy)
-          for (const seat of after.seats) {
-            for (const token of seat.tokens) {
-              if (had.has(token.placedBy)) continue
-              if (chapter) chapter.placed.push(token.placedBy)
-              else setup.add(token.placedBy)
-            }
-          }
-        }
-      }
+      if (deal) meet(after)
+      // Rewriting a note keeps its placement id. Tell only the last wording in each phase.
+      if (event.kind === 'placeToken') chapter?.touched.add(event.id)
+      if (event.kind === 'setNote') chapter?.touched.add(event.placedBy)
     }
     switch (event.kind) {
       case 'nominate': {
@@ -243,12 +229,12 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
     }
   }
   return {
-    chapters: chapters.flatMap(({ phase, night, drafts, reminders }) => {
+    chapters: chapters.flatMap(({ drafts, touched: _touched, ...chapter }) => {
       const facts = drafts.filter((d): d is Fact => d.kind !== 'nominated' && d.kind !== 'marked')
-      return facts.length || reminders.length ? [{ phase, night, facts, reminders }] : []
+      return facts.length || chapter.reminders.length ? [{ ...chapter, facts }] : []
     }),
     players,
-    setup,
+    setup: new Map((deal ?? board.seats).filter(s => s.tokens.length).map(s => [s.id, s.tokens])),
   }
 }
 
@@ -276,7 +262,9 @@ export const hasRecordedHistory = (log: readonly Event[], script: Script): boole
       case 'revive':
       case 'setCharacter':
       case 'setAlignment':
+      case 'renameSeat':
       case 'placeToken':
+      case 'setNote':
       case 'nominate':
       case 'markForExecution':
       case 'execute':

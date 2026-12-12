@@ -13,7 +13,7 @@ export const NotFoundScreen = () => {
   const router = useRouter()
   const home = () => router.replace(homePath(store.settings.locale))
   return (
-    <Screen title={t('common.notFoundTitle')} onBack={home} backLabel={t('common.home')}>
+    <Screen surface="village" title={t('common.notFoundTitle')} onBack={home} backLabel={t('common.home')}>
       <Empty message={t('common.notFound')} actionLabel={t('common.home')} onAction={home} />
     </Screen>
   )

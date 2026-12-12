@@ -1,28 +1,20 @@
-import { Fragment } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import { Image } from 'react-native'
 
-import type { CharacterId, Locale, Translate, Values } from '../../content'
+import type { CharacterId, Locale, Translate, UiKey, Values } from '../../content'
 import { gameText, isEmptySeat, seatName } from '../../content'
 import { genericArt } from '../../content/generated/art'
+import type { EventId, SeatId } from '../../engine'
 import { isNote } from '../../engine'
 import type { Chapter, Fact, Hand, Player, Reminded, Side } from '../../store/chronicle'
 import { CharacterIcon } from '../../ui/CharacterIcon'
-import { Icon } from '../../ui/icons'
+import { Icon, NominationArrow } from '../../ui/icons'
 import { palette } from '../../ui/theme'
+import type { Category, Told } from './historyFilters'
+import { categories, filterChapters, playerOptions } from './historyFilters'
 import { railMarker, voteToken } from './HistoryStyles'
 
 type Nomination = Extract<Fact, { kind: 'nomination' }>
-// What a line tells: a recorded fact, or an execution and the death recorded right after it,
-// which are one thing to a reader. An execution that kills nobody keeps its own line.
-type Told = Fact | { readonly kind: 'executedDies'; readonly player: Player }
-
-const told = (facts: readonly Fact[]): readonly Told[] => facts.flatMap((fact, i): Told[] => {
-  const before = facts[i - 1]
-  const after = facts[i + 1]
-  if (fact.kind === 'dies' && before?.kind === 'executed' && before.player.id === fact.player.id) return []
-  if (fact.kind === 'executed' && after?.kind === 'dies' && after.player.id === fact.player.id) return [{ kind: 'executedDies', player: fact.player }]
-  return [fact]
-})
 
 interface Line {
   readonly text: string
@@ -61,7 +53,7 @@ const runs = (text: string, strong: readonly string[]): readonly { readonly s: s
 const lineOf = (fact: Exclude<Told, Nomination>, locale: Locale, t: Translate): Line => {
   const name = (player: Player) => seatName(locale, player.name)
   const role = (player: Player) => gameText(locale).role(player.character).name
-  const about = (key: string, player: Player, values: Values = {}): Line =>
+  const about = (key: UiKey, player: Player, values: Values = {}): Line =>
     ({ text: t(key, { name: name(player), ...values }), names: [name(player)], icon: player })
   switch (fact.kind) {
     case 'dies':
@@ -79,6 +71,10 @@ const lineOf = (fact: Exclude<Told, Nomination>, locale: Locale, t: Translate): 
       return isEmptySeat(fact.player.character) ? about('history.addSeatEmpty', fact.player) : about('history.addSeat', fact.player, { character: role(fact.player) })
     case 'leaves':
       return about('history.removeSeat', fact.player)
+    case 'renamed': {
+      const was = seatName(locale, fact.was)
+      return { ...about('history.renamed', fact.player, { was }), names: [was, name(fact.player)] }
+    }
     case 'executed':
       return about('history.execute', fact.player)
     case 'executedDies':
@@ -105,7 +101,7 @@ const HandToken = ({ hand: { player, ghost }, size }: { readonly hand: Hand; rea
 // the line, so a narrow column shows fewer of them and never a clipped one; the tally says how
 // many there were. The voters' names open under the line on a tap, so a day of many votes stays
 // a short list. A vote with no recorded hand has nothing to open.
-const Vote = ({ fact, locale, t }: { readonly fact: Nomination; readonly locale: Locale; readonly t: Translate }) => {
+const Vote = ({ fact, selected, locale, t }: { readonly fact: Nomination; readonly selected: SeatId | undefined; readonly locale: Locale; readonly t: Translate }) => {
   const side = (s: Side) => (s === 'storyteller' ? t('board.storyteller') : seatName(locale, s.name))
   const by = side(fact.by)
   const of = side(fact.of)
@@ -115,7 +111,7 @@ const Vote = ({ fact, locale, t }: { readonly fact: Nomination; readonly locale:
   const line = (
     <>
       <span className="history-vote-names">
-        {fact.exile ? <Bold text={t('day.exileOf', { of })} names={[of]} /> : <><strong>{by}</strong>{' → '}<strong>{of}</strong></>}
+        {fact.exile ? <Bold text={t('day.exileOf', { of })} names={[of]} /> : <><strong>{by}</strong> <NominationArrow color={palette.wine} /> <strong>{of}</strong></>}
       </span>
       <span className="history-vote-tokens" aria-hidden="true">
         {fact.hands.map(hand => <HandToken key={hand.player.id} hand={hand} size={voteToken} />)}
@@ -125,12 +121,12 @@ const Vote = ({ fact, locale, t }: { readonly fact: Nomination; readonly locale:
   )
   if (fact.hands.length === 0) return <div className="history-vote history-vote-line" role="group" aria-label={said}>{line}</div>
   return (
-    <details className="history-vote">
+    <details className="history-vote" open={fact.hands.some(h => h.player.id === selected)}>
       <summary className="history-vote-line" aria-label={said}>
         {line}
         <span className="history-vote-chevron" aria-hidden="true"><Icon name="chevronDown" size={16} color={palette.inkMuted} /></span>
       </summary>
-      <Hands hands={fact.hands} locale={locale} t={t} />
+      <Hands hands={fact.hands} selected={selected} locale={locale} t={t} />
     </details>
   )
 }
@@ -138,14 +134,14 @@ const Vote = ({ fact, locale, t }: { readonly fact: Nomination; readonly locale:
 // The voters as the tokens they held, in columns, so a long vote is a small table, not a
 // paragraph. A hand raised while dead is greyed under a skull, as a dead player is on the board,
 // and says so to a screen reader.
-const Hands = ({ hands, locale, t }: { readonly hands: readonly Hand[]; readonly locale: Locale; readonly t: Translate }) => (
+const Hands = ({ hands, selected, locale, t }: { readonly hands: readonly Hand[]; readonly selected: SeatId | undefined; readonly locale: Locale; readonly t: Translate }) => (
   <ul className="history-hands">
     {hands.map((hand) => {
       const { player, ghost } = hand
       const name = seatName(locale, player.name)
       const said = ghost ? t('history.voterGhost', { name }) : name
       return (
-        <li key={player.id} className="history-hand" title={said}>
+        <li key={player.id} className="history-hand" data-selected={player.id === selected} title={said}>
           <HandToken hand={hand} size={18} />
           <span className="history-hand-name" aria-hidden={ghost}>{name}</span>
           {ghost ? <>
@@ -191,57 +187,132 @@ const markerArt = { night: genericArt['dusk'], day: genericArt['dawn'] } as cons
 
 interface Props {
   readonly chapters: readonly Chapter[]
+  readonly filters: ReturnType<typeof useChapterFilters>
+  readonly onReplay?: (phase: EventId) => void
   // How a finished game ended, as the last line of its story: the winner, in its colour.
   readonly ending?: { readonly label: string; readonly color?: string }
   readonly locale: Locale
   readonly t: Translate
 }
 
-export const GameChronicle = ({ chapters, ending, locale, t }: Props) => {
-  if (chapters.length === 0) return null
+export const GameChronicle = (props: Props) => {
+  if (props.chapters.length === 0) return null
   return (
-    <section className="history-chronicle" aria-label={t('history.chronicle')}>
-      <h2 className="history-section-title">{t('history.chronicle')}</h2>
-      <Chapters chapters={chapters} locale={locale} t={t} {...(ending ? { ending } : {})} />
+    <section className="history-chronicle" aria-label={props.t('history.chronicle')}>
+      <h2 className="history-section-title">{props.t('history.chronicle')}</h2>
+      <Chapters {...props} />
     </section>
   )
 }
 
-export const Chapters = ({ chapters, ending, locale, t }: Props) => (
-  <div className="history-chapters">
-    {chapters.map((chapter, i) => (
-      <section key={i} className="history-chapter">
-        <h3 className="history-chapter-title">
-          {markerArt[chapter.phase] !== undefined ? <Image source={markerArt[chapter.phase]} style={{ width: railMarker, height: railMarker }} accessible={false} /> : null}
-          {t(`board.${chapter.phase}`, { n: chapter.night })}
-        </h3>
-        <Reminders reminders={chapter.reminders} locale={locale} t={t} />
-        <ul className="history-facts">
-          {told(chapter.facts).map((fact, j) => {
-            if (fact.kind === 'nomination') return <li key={j} className="history-fact" data-vote><Vote fact={fact} locale={locale} t={t} /></li>
-            const line = lineOf(fact, locale, t)
-            return (
-              <li key={j} className="history-fact">
-                <span className="history-fact-icon" aria-hidden="true">
-                  {typeof line.icon === 'string' ? <Icon name={line.icon} size={20} color={palette.inkMuted} />
-                    : isEmptySeat(line.icon.character) ? <Icon name="player" size={20} color={palette.inkMuted} />
-                      : <CharacterIcon id={line.icon.character} size={22} tint={line.icon.alignment} lazy />}
-                </span>
-                <span className="history-fact-text"><Bold text={line.text} names={line.names} /></span>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-    ))}
-    {/* The rail stops on the result, so the story says who won where it ends. */}
-    {ending ? (
-      <section className="history-chapter history-ending">
-        <h3 className="history-chapter-title" style={ending.color ? { color: ending.color } : undefined}>
-          <span className="history-flag" aria-hidden="true"><Icon name="flag" size={16} color={palette.parchment} /></span>
-          {ending.label}
-        </h3>
-      </section>
-    ) : null}
-  </div>
-)
+// Keep the board's filters inside its window so each visit starts with the whole journal.
+export const LiveChapters = (props: Pick<Props, 'chapters' | 'locale' | 't'>) => {
+  const filters = useChapterFilters(props.chapters, props.locale)
+  return <Chapters {...props} filters={filters} latestFirst />
+}
+
+export const useChapterFilters = (chapters: readonly Chapter[], locale: Locale) => {
+  const [player, setPlayer] = useState('')
+  const [category, setCategory] = useState<Category>('allEvents')
+  const firstFilter = useRef<HTMLSelectElement>(null)
+  const players = useMemo(() => playerOptions(chapters, locale), [chapters, locale])
+  const selected = players.find(p => p.id === player)
+  const showPlayer = (id: SeatId) => {
+    setPlayer(id)
+    setCategory('allEvents')
+    firstFilter.current?.focus({ preventScroll: true })
+    firstFilter.current?.scrollIntoView({ block: 'center' })
+  }
+  return { players, selected, category, setPlayer, setCategory, firstFilter, showPlayer }
+}
+
+const Chapters = ({ chapters, filters, ending, locale, t, latestFirst, onReplay }: Props & { readonly latestFirst?: boolean }) => {
+  const { players, selected, category, setPlayer, setCategory, firstFilter } = filters
+  const filtered = selected !== undefined || category !== 'allEvents'
+  const shown = useMemo(() => {
+    const matches = filterChapters(chapters, selected?.id, category)
+    return latestFirst ? matches.reverse() : matches
+  }, [chapters, selected, category, latestFirst])
+  const time = useMemo(() => new Intl.DateTimeFormat(locale, { timeStyle: 'short' }), [locale])
+
+  return (
+    <>
+      <div className="history-filters" role="group" aria-label={t('scripts.filters')}>
+        <label className="history-filter" data-active={!!selected}>
+          <span aria-hidden="true">{selected?.text ?? t('history.allPlayers')}</span>
+          <Icon name="chevronDown" size={16} color={palette.wine} />
+          <select ref={firstFilter} aria-label={t('history.players')} value={selected?.id ?? ''} onChange={event => setPlayer(event.target.value)}>
+            <option value="">{t('history.allPlayers')}</option>
+            {players.map(p => <option key={p.id} value={p.id}>{p.text}</option>)}
+          </select>
+        </label>
+        <label className="history-filter" data-active={category !== 'allEvents'}>
+          <span aria-hidden="true">{t(`history.${category}`)}</span>
+          <Icon name="chevronDown" size={16} color={palette.wine} />
+          <select aria-label={t('history.eventType')} value={category} onChange={event => setCategory(event.target.value as Category)}>
+            {categories.map(kind => <option key={kind} value={kind}>{t(`history.${kind}`)}</option>)}
+          </select>
+        </label>
+        {filtered ? (
+          <button type="button" className="history-clear" aria-label={t('scripts.clearFilters')} title={t('scripts.clearFilters')}
+            onClick={() => { setPlayer(''); setCategory('allEvents'); firstFilter.current?.focus() }}>
+            <Icon name="close" size={20} color={palette.wine} />
+          </button>
+        ) : null}
+      </div>
+      {shown.length === 0 ? <p role="status" className="history-muted">{t('history.noEvents')}</p> : null}
+      <div className="history-chapters">
+        {shown.map((chapter) => (
+          <section key={chapter.opened} className="history-chapter">
+            <div className="history-phase">
+              <h3 className="history-chapter-title">
+                {markerArt[chapter.phase] !== undefined ? <Image source={markerArt[chapter.phase]} style={{ width: railMarker, height: railMarker }} accessible={false} /> : null}
+                {t(`board.${chapter.phase}`, { n: chapter.night })}
+              </h3>
+              {chapter.startedAt !== undefined && Number.isFinite(new Date(chapter.startedAt).getTime()) ? (
+                <time dateTime={new Date(chapter.startedAt).toISOString()}>{time.format(chapter.startedAt)}</time>
+              ) : null}
+              {onReplay ? (
+                <button type="button" className="history-replay-phase" onClick={() => onReplay(chapter.opened)}
+                  aria-label={t('history.replayPhase', { phase: t(`board.${chapter.phase}`, { n: chapter.night }) })}>
+                  <Icon name="resume" size={18} color={palette.wine} />
+                  {t('history.replay')}
+                </button>
+              ) : null}
+            </div>
+            <Reminders reminders={chapter.reminders} locale={locale} t={t} />
+            <ul className="history-facts">
+              {chapter.facts.map((fact, j) => {
+                if (fact.kind === 'nomination') return (
+                  <li key={`vote-${fact.opened}`} className="history-fact" data-vote>
+                    <Vote key={selected?.id} fact={fact} selected={selected?.id} locale={locale} t={t} />
+                  </li>
+                )
+                const line = lineOf(fact, locale, t)
+                return (
+                  <li key={j} className="history-fact">
+                    <span className="history-fact-icon" aria-hidden="true">
+                      {typeof line.icon === 'string' ? <Icon name={line.icon} size={20} color={palette.inkMuted} />
+                        : isEmptySeat(line.icon.character) ? <Icon name="player" size={20} color={palette.inkMuted} />
+                          : <CharacterIcon id={line.icon.character} size={22} tint={line.icon.alignment} lazy />}
+                    </span>
+                    <span className="history-fact-text"><Bold text={line.text} names={line.names} /></span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
+        {/* The rail stops on the result, so the story says who won where it ends. */}
+        {ending && !filtered ? (
+          <section className="history-chapter history-ending">
+            <h3 className="history-chapter-title" style={ending.color ? { color: ending.color } : undefined}>
+              <span className="history-flag" aria-hidden="true"><Icon name="flag" size={16} color={palette.parchment} /></span>
+              {ending.label}
+            </h3>
+          </section>
+        ) : null}
+      </div>
+    </>
+  )
+}

@@ -128,22 +128,24 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
       document.removeEventListener('keydown', escape)
     }
   }, [onClose])
-  const actions: readonly { label: string; icon: IconName; run: () => void }[] = [
+  type Action = { label: string; icon: IconName; run: () => void }
+  const actions: Action[] = [
     // First: You are, the card shown to every player on the first night, is then three taps.
     ...(onShowCard ? [{ label: t('board.show'), icon: 'show' as const, run: () => setCards(true) }] : []),
-    // The action a Storyteller repeats most, and the only way to it on touch.
     ...(onReminder ? [{ label: t('board.addReminder'), icon: 'add' as const, run: onReminder }] : []),
     // By day the next most repeated, and the only way to a nomination.
     ...(onNominate ? [{ label: t('board.nominate'), icon: 'nominate' as const, run: onNominate }] : []),
+    ...(onCallExile ? [{ label: t('board.callExile'), icon: 'nominate' as const, run: onCallExile }] : []),
+  ]
+  const edits: Action[] = [
     ...(onCharacter ? [{ label: t('board.changeCharacter'), icon: 'character' as const, run: onCharacter }] : []),
-    ...(onAlignment ? [{ label: t(alignment === 'good' ? 'board.makeEvil' : 'board.makeGood'), icon: 'shuffle' as const, run: onAlignment }] : []),
+    ...(onAlignment ? [{ label: t(alignment === 'good' ? 'board.makeEvil' : 'board.makeGood'), icon: 'alignment' as const, run: onAlignment }] : []),
     ...(onSwapCharacters ? [{ label: t('board.swapCharacters'), icon: 'swap' as const, run: onSwapCharacters }] : []),
     ...(onMove ? [{ label: t('board.moveSeat'), icon: 'players' as const, run: onMove }] : []),
     ...(onLife ? [{ label: t(dead ? 'board.markAlive' : 'board.markDead'), icon: dead ? 'sun' as const : 'skull' as const, run: onLife }] : []),
     ...(dead && onGhostVote ? [{ label: t(ghostVote ? 'board.spendGhostVote' : 'board.restoreGhostVote'), icon: 'vote' as const, run: onGhostVote }] : []),
-    ...(onCallExile ? [{ label: t('board.callExile'), icon: 'nominate' as const, run: onCallExile }] : []),
   ]
-  const row = (item: { label: string; icon: IconName; run: () => void }) =>
+  const row = (item: Action) =>
     <MenuItem key={item.label} icon={item.icon} label={item.label} onPress={item.run} />
 
   return <div ref={menu} role="group" aria-label={name} data-layer data-seat-menu className={menuClass} style={{ ...menuFrame, position: 'absolute', width,
@@ -172,7 +174,9 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
           <Text numberOfLines={1} style={[type.text.strong, styles.heading]}>{name}</Text>
           <Icon name="edit" size={16} color={palette.parchmentShade} />
         </Pressable>}
-      {actions.map(item => row(item))}
+      {actions.map(row)}
+      {actions.length && edits.length ? <View style={menuStyles.rule} /> : null}
+      {edits.map(row)}
       {/* Removal sits apart from the toggles above it, since it asks before it acts. */}
       {onRemove ? <>
         <View style={menuStyles.rule} />

@@ -21,6 +21,7 @@
     "one": "Forvisning: {of}, {count} stemme",
     "other": "Forvisning: {of}, {count} stemmer"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Legg til {seconds} sekunder",
   "timerFinished": "Tiden er ute",
   "timerPause": "Pause",
@@ -31,6 +32,7 @@
   "timerSummary": "Diskusjon: {time}",
   "noHand": "Ingen hånd",
   "handUp": "Hånd opp",
+  "undoBlock": "Angre bytte på skafottet",
   "endVote": "Avslutt avstemningen",
   "asked": "Stemmer nå",
   "votesToExecute": {

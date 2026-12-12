@@ -9,18 +9,21 @@ import type { GameId } from '../../store'
 import { useStore } from '../../store'
 import { listed } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
+import { useReducedMotion } from '../../ui/motion'
 import { Screen } from '../../ui/Screen'
 import { palette, type } from '../../ui/theme'
 import { useWakeLock } from '../../ui/wakeLock'
 import { discoveryName } from './discovery'
 import { Handoff, Player } from './DiscoveryScreen'
-import { dealDraw, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
+import { bagContents, dealDraw, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
 import { askForShakes } from './shake'
 
 export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly cursor: string }) => {
   const store = useStore()
   const router = useRouter()
   const focused = useIsFocused()
+  const reduced = useReducedMotion()
+  const [shake, setShake] = useState(false)
   const [missing, setMissing] = useState(false)
   const [returning, setReturning] = useState(false)
   const open = store.session?.game.id === id
@@ -50,19 +53,22 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
   }
 
   // Only the Storyteller holds the device here, so this is the one screen with a way straight back.
+  const count = permitted && cursor === 'ready' ? bagContents(permitted.board, permitted.draw).faceDown.length : 0
   if (permitted && cursor === 'ready' && first) return <Screen {...header} onBack={leave} backLabel={t('setup.discoveryBack')}>
-    <Handoff key="ready">
-      <Text accessibilityRole="header" style={[type.display.title, styles.center, { color: palette.text }]}>{t('setup.discoveryReady')}</Text>
+    <Handoff key="ready" tokens={count}>
+      <Text accessibilityRole="header" style={[type.display.page, styles.center, { color: palette.text }]}>{t('setup.discoveryReady')}</Text>
       <Text style={[type.text.body, styles.center, { color: palette.text }]}>{t('setup.drawIntro')}</Text>
-      <Button label={t('setup.discoveryStart', { name: permitted.board.seats.find(seat => seat.id === first)?.name ?? '' })}
-        variant="primary" onPress={() => { askForShakes(); router.setParams({ draw: first }) }} />
+      <Button label={t('setup.drawStart')} variant="primary" onPress={() => {
+        if (count > 1 && !reduced) void askForShakes().then(setShake)
+        router.setParams({ draw: first })
+      }} />
     </Handoff>
   </Screen>
 
   // A player may still hold the device, so the board opens only from a button that warns them.
   if (permitted && (cursor === 'done' || (cursor === 'ready' && !first))) return <Screen {...header}>
-    <Handoff key="done">
-      <Text accessibilityRole="header" style={[type.display.title, styles.center, { color: palette.text }]}>{t(short ? 'setup.drawEmptied' : 'setup.drawComplete')}</Text>
+    <Handoff key="done" tokens={0}>
+      <Text accessibilityRole="header" style={[type.display.page, styles.center, { color: palette.text }]}>{t(short ? 'setup.drawEmptied' : 'setup.drawComplete')}</Text>
       <Text style={[type.text.body, styles.center, { color: palette.text }]}>{short ? `${t('setup.drawDealHelp')} ${t('setup.drawEmptySeats')}` : t('setup.drawDealHelp')}</Text>
       <Button label={t('setup.drawDeal')} onPress={deal} variant="primary" />
     </Handoff>
@@ -87,7 +93,7 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
   </Screen>
 
   return <Player key={`${player.id}:${locale}`} player={player} title={t('setup.draw')} t={t}
-    bag={{ free: player.free, onTake: at => {
+    bag={{ shake, free: player.free, nextName: permitted.board.seats.find(s => s.id === player.next)?.name, onTake: at => {
       const next = takeToken(permitted.board, permitted.draw, player.id, at)
       if (next) store.setDraw(next)
       return !!next

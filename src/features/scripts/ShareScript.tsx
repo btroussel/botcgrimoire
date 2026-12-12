@@ -5,7 +5,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
-import type { CustomScript } from '../../content'
+import type { CustomScript, UiKey } from '../../content'
 import { scriptFile } from '../../content'
 import { countUse, serializeScript, useStore } from '../../store'
 import { isWeb } from '../../store/browser'
@@ -29,7 +29,7 @@ export interface ShareScriptProps {
 
 const canShare = isWeb && typeof navigator.share === 'function'
 
-const failureWords: Readonly<Record<ShareFailure, string>> = {
+const failureWords: Readonly<Record<ShareFailure, UiKey>> = {
   offline: 'scripts.shortOffline', tooLarge: 'scripts.shortTooLarge', busy: 'scripts.shortBusy', refused: 'scripts.shortRefused',
 }
 
@@ -160,7 +160,7 @@ export const ShareScript = ({ visible, script, onClose, onExport }: ShareScriptP
   </>
 
   return (
-    <Sheet visible={visible} title={t('scripts.shareTitle')} onClose={close} closeLabel={t('common.close')}>
+    <Sheet page visible={visible} title={t('scripts.shareTitle')} onClose={close} closeLabel={t('common.close')}>
       {linkBlock}
       <View style={[styles.rule, { borderTopColor: p.inkMuted }]} />
       {canShareFile ? <Button label={t('scripts.shareFile')} icon="share" onPress={shareFile} surface="paper" /> : null}

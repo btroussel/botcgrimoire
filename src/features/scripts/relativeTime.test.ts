@@ -1,7 +1,7 @@
 import { t } from '../../content'
 import { nextRelativeTick, relativeTime } from './relativeTime'
 
-const en = (key: string, values?: Parameters<typeof t>[2]) => t('en', key, values)
+const en = t.bind(null, 'en')
 const now = Date.UTC(2026, 8, 5, 21, 0, 0)
 
 describe('relative time', () => {

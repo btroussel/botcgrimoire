@@ -27,6 +27,7 @@
     "many": "Wygnanie: {of}, {count} głosów",
     "other": "Wygnanie: {of}, {count} głosu"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Dodaj {seconds} sekund",
   "timerFinished": "Czas minął",
   "timerPause": "Pauza",
@@ -37,6 +38,7 @@
   "timerSummary": "Dyskusja: {time}",
   "noHand": "Bez ręki",
   "handUp": "Ręka w górze",
+  "undoBlock": "Cofnij zmianę na szafocie",
   "endVote": "Zakończ głosowanie",
   "asked": "Głosuje teraz",
   "votesToExecute": {

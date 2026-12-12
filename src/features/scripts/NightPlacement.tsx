@@ -17,6 +17,7 @@ import { useStore } from '../../store'
 import { Button, focusStyle, IconButton, isFocused, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { domElement, useFocusVisible } from '../../ui/focus'
+import { Icon } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { nightMarkerArt } from '../../ui/scriptSheet/Reference'
 import { border, focusRing, hoverWash, motion, palette, radius, space, touch, type } from '../../ui/theme'
@@ -91,9 +92,9 @@ const Moment = ({ group, checked, title, detail, onPick }: {
   return (
     <label className="night-moment">
       <input type="radio" name={group} checked={checked} aria-label={title} {...(detail ? { 'aria-describedby': id } : {})} onChange={onPick} />
-      <span className="night-moment-dot" />
+      <span className="night-moment-dot">{checked ? <Icon name="check" color={palette.text} size={16} /> : null}</span>
       <span className="night-moment-text">
-        <span style={titleStyle}>{title}</span>
+        <span>{title}</span>
         {detail ? <span id={id} className="night-moment-detail" style={detailStyle}>{detail}</span> : null}
       </span>
     </label>
@@ -125,7 +126,7 @@ const NightOrder = ({ label, steps, own, position, name, team, token, reveal, on
   const box = useRef<HTMLDivElement>(null)
   const here = useRef<ViewInstance>(null)
 
-  // Opened by its button, the column comes into view: it opens under the Save bar.
+  // The column replaces its button and can extend well below the visible part of the form.
   useEffect(() => {
     if (reveal) frame.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
     // Only when it opens.
@@ -158,8 +159,8 @@ const NightOrder = ({ label, steps, own, position, name, team, token, reveal, on
   return (
     <div ref={frame} style={frameStyle}>
       <View style={styles.head}>
-        <Text style={[type.text.small, styles.grow, { color: palette.inkMuted }]}>{t('scripts.wakeHint')}</Text>
-        <select aria-label={t('scripts.filterEdition')} value={edition} onChange={(event) => setEdition(event.target.value)} style={selectStyle}>
+        <Text style={[type.text.small, styles.hint]}>{t('scripts.wakeHint')}</Text>
+        <select className="night-filter" aria-label={t('scripts.filterEdition')} value={edition} onChange={(event) => setEdition(event.target.value)} style={selectStyle}>
           {own ? <option value="script">{t('scripts.thisScript')}</option> : null}
           <option value="all">{t('scripts.allEditions')}</option>
           {editions.map((e) => <option key={e.id} value={e.id}>{gameText(settings.locale).edition(e.id).name}</option>)}
@@ -171,7 +172,7 @@ const NightOrder = ({ label, steps, own, position, name, team, token, reveal, on
           <View key={step.key} role="listitem">
             <StepRow step={step} label={t('scripts.wakeAfter', { name: step.label })} tabbable={step === anchor} onPress={() => onPosition(step.key)} />
             {step === anchor ? (
-              <View ref={here} style={[styles.here, { borderColor: palette.accent, backgroundColor: palette.paperPressed }]}>
+              <View ref={here} style={[styles.here, { borderColor: palette.wine, backgroundColor: palette.paperPressed }]}>
                 <View style={styles.icon}>{token}</View>
                 <View style={styles.grow}>
                   <Text style={[type.text.strong, { color: palette.teamOnPaper[team] }]} numberOfLines={1}>{name.trim() || t('scripts.newCharacter')}</Text>
@@ -204,70 +205,60 @@ const StepRow = ({ step, label, tabbable, onPress }: {
       style={(state) => [styles.step, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), isHovered(state) ? { backgroundColor: hoverWash.paper } : null,
         { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       <View style={styles.icon}>{art}</View>
-      <Text style={[step.marker ? type.text.small : type.text.body, { color: step.marker ? palette.inkMuted : palette.ink }]} numberOfLines={1}>{step.label}</Text>
+      <Text style={[styles.grow, step.marker ? type.text.small : type.text.body, { color: step.marker ? palette.inkMuted : palette.ink }]}>{step.label}</Text>
     </Pressable>
   )
 }
 
-// The moments stack in night order inside one frame, so they read as the night does and as one
-// choice, each a touch target tall. Every element is positioned like the views around it, or the
-// paper texture paints over it.
+// The moments read in night order, with the two neighbouring steps under the chosen one.
 const MomentStyles = () => <style href="grimoire-night-moments" precedence="default">{`
-  .night-moments { position: relative; display: flex; flex-direction: column; border: 1px solid ${palette.parchmentShade}; border-radius: ${radius.control}px; }
+  .night-moments { position: relative; display: flex; flex-direction: column; }
   .night-moment {
     position: relative; display: flex; align-items: center; gap: ${space.md}px; min-height: ${touch}px; box-sizing: border-box;
-    padding: ${space.xs}px ${space.md}px; cursor: pointer;
+    padding: ${space.sm}px ${space.md}px; cursor: pointer;
+    font: ${type.text.body.fontSize}px/${type.text.body.lineHeight}px ${type.text.body.fontFamily}; color: ${palette.ink};
     -webkit-tap-highlight-color: transparent;
     transition: background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
   .night-moment + .night-moment { border-top: 1px solid ${palette.parchmentShade}; }
-  .night-moment:first-child { border-radius: ${radius.control - 1}px ${radius.control - 1}px 0 0; }
-  .night-moment:last-child { border-radius: 0 0 ${radius.control - 1}px ${radius.control - 1}px; }
   .night-moment input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
   .night-moment:hover { background-color: ${hoverWash.paper}; }
   .night-moment:active { opacity: ${motion.pressedOpacity}; }
-  .night-moment:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; z-index: 1; }
-  .night-moment:has(input:checked) { background-color: ${palette.paperPressed}; box-shadow: inset 0 0 0 ${border}px ${palette.accent}; }
-  /* A radio's own mark, in ink: brass alone is too faint on vellum to say which card is chosen. */
+  .night-filter:focus-visible, .night-moment:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; z-index: 1; }
+  .night-moment:has(input:checked) { background-color: ${palette.paperPressed}; color: ${palette.wine}; font-family: ${type.text.strong.fontFamily}; }
   .night-moment-dot {
-    position: relative; flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px;
-    border: ${border}px solid ${palette.inkMuted};
+    flex: none; display: flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: ${border}px solid ${palette.inkMuted};
   }
-  .night-moment:has(input:checked) .night-moment-dot { border-color: ${palette.ink}; }
-  .night-moment:has(input:checked) .night-moment-dot::after {
-    content: ''; position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 5px; background-color: ${palette.ink};
-  }
-  .night-moment-text { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .night-moment:has(input:checked) .night-moment-dot { border-color: ${palette.wine}; background-color: ${palette.wine}; }
+  .night-moment-text { position: relative; display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
   .night-moment-detail { display: none; }
   .night-moment:has(input:checked) .night-moment-detail { display: block; }
   @media (prefers-reduced-motion: reduce) { .night-moment { transition: none; } }
 `}</style>
 
-// A DOM span reads a bare line height as a multiple of the font size, so each measure gets its unit.
-const titleStyle: CSSProperties = {
-  fontFamily: type.text.strong.fontFamily, fontSize: type.text.strong.fontSize, lineHeight: `${type.text.strong.lineHeight}px`, color: palette.ink,
-}
 const detailStyle: CSSProperties = {
   fontFamily: type.text.small.fontFamily, fontSize: type.text.small.fontSize, lineHeight: `${type.text.small.lineHeight}px`, color: palette.inkMuted,
 }
-// Clear of the sticky Save bar when it scrolls into view.
-const frameStyle: CSSProperties = { position: 'relative', display: 'flex', flexDirection: 'column', gap: space.sm, scrollMarginBottom: touch * 2 + space.lg }
-// Positioned like the views around it, or the paper texture paints over it.
+const frameStyle: CSSProperties = { position: 'relative', display: 'flex', flexDirection: 'column', gap: space.sm, scrollMarginBlock: space.sm }
+// Leave space to scroll the form outside the list on a phone turned sideways.
 const listStyle: CSSProperties = {
-  position: 'relative', maxHeight: 280, overflowY: 'auto', overscrollBehavior: 'contain',
-  border: `${border}px solid ${palette.parchmentShade}`, borderRadius: radius.control, backgroundColor: palette.paperInset, padding: space.xs,
+  position: 'relative', maxHeight: 'min(45dvh, 280px)', overflowY: 'auto', overscrollBehavior: 'contain',
+  border: `1px solid ${palette.fieldEdge}`, borderRadius: radius.control, backgroundColor: palette.paperInset, padding: space.xs,
 }
 const selectStyle: CSSProperties = {
-  position: 'relative', backgroundColor: 'transparent', color: palette.ink, border: `1px solid ${palette.parchmentShade}`,
-  borderRadius: radius.control, fontFamily: type.text.small.fontFamily, fontSize: type.text.small.fontSize, minHeight: touch, padding: space.xs, maxWidth: 180,
+  position: 'relative', flex: '1 1 190px', minWidth: 0, minHeight: touch, padding: `0 ${space.md}px`, cursor: 'pointer',
+  borderRadius: radius.control, border: `1px solid ${palette.fieldEdge}`, backgroundColor: palette.paperInset, color: palette.ink,
+  fontFamily: type.text.body.fontFamily, fontSize: type.text.body.fontSize,
 }
 
 const styles = StyleSheet.create({
   group: { gap: space.sm },
-  start: { alignSelf: 'flex-start' },
+  start: { alignSelf: 'flex-start', maxWidth: '100%' },
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
+  hint: { flexGrow: 1, flexShrink: 1, flexBasis: 210, minWidth: 0, color: palette.inkMuted },
   grow: { flex: 1, minWidth: 0 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, paddingHorizontal: space.sm, borderRadius: radius.control },
+  step: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.control },
   icon: { width: icon, height: icon, alignItems: 'center', justifyContent: 'center' },
   markerArt: { width: icon * 0.8, height: icon * 0.8 },
   here: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginVertical: space.xs, paddingLeft: space.sm, borderWidth: 2, borderRadius: radius.control },

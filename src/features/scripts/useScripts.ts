@@ -4,7 +4,7 @@
 // compose.ts; this hook only calls the store and translates.
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
-import type { CustomScript, Homebrew, Locale, NightMarker, ScriptId } from '../../content'
+import type { CustomScript, Homebrew, Locale, NightMarker, ScriptId, Translate } from '../../content'
 import { editions, gameText } from '../../content'
 import type { SavedCharacter, SavedScript, SavedScriptId } from '../../store'
 import { countUse, mintScriptId, serializeScript, useStore } from '../../store'
@@ -43,7 +43,7 @@ export interface CharacterRow {
 
 export interface Scripts {
   readonly locale: Locale
-  readonly t: (key: string, values?: Readonly<Record<string, string | number>>) => string
+  readonly t: Translate
   readonly editions: readonly EditionRow[]
   readonly custom: readonly CustomRow[]
   readonly save: (draft: Draft) => Promise<SavedScript>

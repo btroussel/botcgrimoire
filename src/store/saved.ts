@@ -1,7 +1,7 @@
 // SavedGame, its version, and the migrations between versions (docs/store.md). The log is the
 // game; everything around it is what is needed to open the log again with the same meaning.
 import type { Script } from '../content'
-import { contentPin } from '../content'
+import { contentPin, editions } from '../content'
 import type { Event, SeatId } from '../engine'
 import { isBoardEdit, randomId } from '../engine'
 import type { DayTimer } from './dayTimer'
@@ -150,6 +150,12 @@ const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
 // A share of the board, so never outside it.
 const isPlace = (x: unknown): boolean =>
   isRecord(x) && typeof x.x === 'number' && x.x >= 0 && x.x <= 1 && typeof x.y === 'number' && x.y >= 0 && x.y <= 1
+const id = (value: unknown) => typeof value === 'string' && value !== ''
+const ids = (value: unknown) => Array.isArray(value) && value.every(id)
+const timestamp = (value: unknown) => typeof value === 'number' && Number.isFinite(new Date(value).getTime())
+const side = (value: unknown) => value === 'good' || value === 'evil'
+const historicKinds = new Set(['choice', 'prepareInfo', 'dayAction', 'resolveDecision'])
+const phases = new Set(['setup', 'night', 'day', 'over'])
 const checklistStatuses = new Set(['done', 'skipped', 'pending'])
 const nightMarkers = new Set(['dusk', 'minionInfo', 'demonInfo', 'dawn', 'step'])
 
@@ -163,17 +169,40 @@ const validate = (raw: Record<string, unknown>): SavedGame => {
   if (raw.version !== SAVED_VERSION) fail(`version ${String(raw.version)} is not ${SAVED_VERSION}`)
   if (raw.mode !== 'storyteller' && raw.mode !== 'free') fail('mode')
   if (typeof raw.id !== 'string' || raw.id === '') fail('id')
-  if (typeof raw.createdAt !== 'number' || typeof raw.updatedAt !== 'number') fail('timestamps')
+  if (!timestamp(raw.createdAt) || !timestamp(raw.updatedAt)) fail('timestamps')
   if (!isRecord(raw.content) || typeof raw.content.release !== 'string' || typeof raw.content.translations !== 'string') fail('content pin')
   const script = raw.script
   const custom = isRecord(script) && script.kind === 'custom' && typeof script.name === 'string' && Array.isArray(script.items)
-  if (!(typeof script === 'string' || custom)) fail('script')
+    && script.items.every((item: unknown) => typeof item === 'string' || (isRecord(item) && id(item.id)))
+  if (!(editions.some(edition => edition.id === script) || custom)) fail('script')
   const log: unknown = raw.log
   if (!Array.isArray(log)) fail('log')
   log.forEach((e: unknown, i) => {
     if (!isRecord(e) || typeof e.kind !== 'string' || e.id !== i) fail(`event ${i}`)
-    if (e.manual !== undefined && (e.manual !== true ||
-      !isBoardEdit(e as { readonly kind: string }))) fail(`event ${i} manual edit`)
+    const edit = isBoardEdit({ kind: e.kind })
+    if (!edit && !historicKinds.has(e.kind)) fail(`event ${i} kind`)
+    if (e.manual !== undefined && (e.manual !== true || !edit)) fail(`event ${i} manual edit`)
+    if (e.kind === 'addSeat' && (!id(e.seat) || typeof e.name !== 'string' || !Number.isInteger(e.at) ||
+      !id(e.character) || !side(e.alignment))) fail(`event ${i} seat`)
+    if (e.kind === 'renameSeat' && (!id(e.seat) || typeof e.name !== 'string')) fail(`event ${i} name`)
+    if ((e.kind === 'removeSeat' || e.kind === 'kill' || e.kind === 'revive' || e.kind === 'exile') && !id(e.seat)) fail(`event ${i} seat`)
+    if (e.kind === 'execute' && e.seat !== undefined && !id(e.seat)) fail(`event ${i} execution`)
+    if (e.kind === 'wake' && (!id(e.seat) || !Number.isFinite(e.step))) fail(`event ${i} wake`)
+    if ((e.kind === 'addLoose' || e.kind === 'removeLoose') && !id(e.character)) fail(`event ${i} loose character`)
+    if (e.kind === 'grant' && (!id(e.seat) || !id(e.of) || !id(e.source))) fail(`event ${i} grant`)
+    if (e.kind === 'revoke' && !Number.isInteger(e.grantedBy)) fail(`event ${i} revoke`)
+    if (e.kind === 'removeToken' && !Number.isInteger(e.placedBy)) fail(`event ${i} reminder removal`)
+    // The replay reads old Demon bluffs from showings, even in a game without setBluffs.
+    if (e.kind === 'info' && (!ids(e.to) || !isRecord(e.told) || !id(e.told.kind) ||
+      (e.told.kind === 'characters' && !ids(e.told.characters)))) fail(`event ${i} showing`)
+    if (e.kind === 'phase' && (typeof e.to !== 'string' || !phases.has(e.to) ||
+      (e.night !== undefined && !Number.isInteger(e.night)))) fail(`event ${i} phase`)
+    if (e.kind === 'setCharacter' && (!id(e.seat) || !id(e.to) || (e.alignment !== undefined && !side(e.alignment)))) fail(`event ${i} character`)
+    if (e.kind === 'setShown' && (!id(e.seat) || (e.to !== undefined && !id(e.to)))) fail(`event ${i} shown character`)
+    if (e.kind === 'setAlignment' && (!id(e.seat) || !side(e.to))) fail(`event ${i} alignment`)
+    if (e.kind === 'nominate' && (!id(e.by) || !id(e.of))) fail(`event ${i} nomination`)
+    if (e.kind === 'vote' && (!id(e.seat) || !Number.isInteger(e.nomination) || !Number.isFinite(e.weight))) fail(`event ${i} vote`)
+    if (e.kind === 'override' && typeof e.note !== 'string') fail(`event ${i} override`)
     if (e.kind === 'setGhostVote' && (typeof e.seat !== 'string' || !e.seat || typeof e.available !== 'boolean')) fail(`event ${i} ghost vote`)
     if (e.kind === 'markForExecution' && e.seat !== null && (typeof e.seat !== 'string' || !e.seat || e.seat === 'storyteller')) fail(`event ${i} execution marker`)
     if (e.kind === 'cancelNomination' && (!Number.isInteger(e.nomination) || Number(e.nomination) < 0 || Number(e.nomination) >= i || !isRecord(log[Number(e.nomination)]) || log[Number(e.nomination)].kind !== 'nominate')) fail(`event ${i} nomination cancellation`)
@@ -208,7 +237,9 @@ const validate = (raw: Record<string, unknown>): SavedGame => {
     }
     if (e.kind === 'setNote' && (!Number.isInteger(e.placedBy) || Number(e.placedBy) < 0 || Number(e.placedBy) >= i ||
       typeof e.note !== 'string' || e.note.trim() === '')) fail(`event ${i} note`)
-    if (e.kind === 'placeToken' && (typeof e.seat !== 'string' || e.seat === '' || e.seat === 'storyteller')) fail(`event ${i} reminder seat`)
+    if (e.kind === 'placeToken' && (!id(e.seat) || e.seat === 'storyteller' || !Array.isArray(e.token) ||
+      e.token.length !== 2 || !e.token.every(part => typeof part === 'string') ||
+      (e.note !== undefined && typeof e.note !== 'string'))) fail(`event ${i} reminder`)
     if (e.recordedAt !== undefined &&
       (typeof e.recordedAt !== 'number' || !Number.isFinite(e.recordedAt) || e.recordedAt < 0)) fail(`event ${i} timestamp`)
   })

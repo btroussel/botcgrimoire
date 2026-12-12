@@ -130,6 +130,10 @@ test('exported HTML exposes every language\'s Home to search and excludes workin
     assert.match(head, new RegExp(`rel="canonical" href="${url}"`), file)
     assert.match(head, new RegExp(`property="og:url" content="${url}"`), file)
     assert.match(head, /<title[^>]*>[^<|]+ \| [^<]*Blood on the Clocktower[^<]*<\/title>/, file)
+    const boardAlt = html.match(/<img(?=[^>]*src="\/share\.jpg")[^>]*alt="([^"]+)"/)?.[1]
+    assert.ok(boardAlt, file)
+    assert.equal(head.match(/property="og:image:alt" content="([^"]+)"/)?.[1], boardAlt, file)
+    assert.equal(head.match(/name="twitter:image:alt" content="([^"]+)"/)?.[1], boardAlt, file)
     homes.set(url, {
       lang: html.match(/<html lang="([^"]+)"/)?.[1],
       alternates: [...head.matchAll(/rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map(([, hreflang, href]) => `${hreflang} ${href}`).sort(),
@@ -137,7 +141,6 @@ test('exported HTML exposes every language\'s Home to search and excludes workin
       thumbnail: head.includes(`"@type":"WebPage","url":"${url}","primaryImageOfPage":"${site}/search.jpg"`),
       // The window a first visit opens: closed, its text stays in the page for search engines.
       reading: html.match(/<dialog(?![^>]*\bopen\b)[^>]*>[\s\S]*?<h2[^>]*>([^<]+)<\/h2>/)?.[1],
-      board: /<img(?=[^>]*src="\/share\.jpg")(?=[^>]*alt="[^"]+")[^>]*>/.test(html),
     })
   }
   // Every Home lists the same alternates, one per Home plus the root as the default, and each
@@ -151,7 +154,7 @@ test('exported HTML exposes every language\'s Home to search and excludes workin
     assert.ok(page.alternates.some(a => a.endsWith(` ${url}`)), url)
     assert.equal(page.siteName, url === `${site}/`, url)
     assert.ok(page.thumbnail, url)
-    assert.ok(page.reading && page.board, url)
+    assert.ok(page.reading, url)
   }
   // Each Home reads in its own language, Spain's Spanish and the Latin American one included.
   assert.equal(new Set([...homes.values()].map(page => page.reading)).size, homes.size)
@@ -266,6 +269,7 @@ test('every exported asset is cached before installation succeeds', async () => 
   const shell = [...w.storage.entries()].find(([name]) => name.startsWith('botc-grimoire-') && name !== 'botc-grimoire-old' && name !== 'botc-grimoire-assets')[1]
   const assets = w.storage.get('botc-grimoire-assets')
   assert.ok(shell.has('/index.html'))
+  for (const drawing of ['roofs', 'woodland', 'lantern', 'damask', 'dial', 'rays']) assert.ok(shell.has(`/board/${drawing}.svg`))
   assert.ok([...assets.keys()].some((key) => key.endsWith('.woff2')))
   assert.ok([...assets.keys()].some((key) => key.endsWith('.webp')))
   assert.ok([...assets.keys()].some((key) => key.endsWith('.js')))

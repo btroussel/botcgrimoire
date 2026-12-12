@@ -1,60 +1,185 @@
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { open, storedGame } from './app.mjs'
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' })
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const faceDown = page => page.getByRole('button', { name: /^Take face-down token \d+$/ })
-// The heap overlaps, and a tap takes the highest token under the finger. A player taps a token they
-// can see on top, so this finds one whose middle no other token covers. Its middle can be off screen
-// while the turn slides in, hence the poll.
-const topToken = async page => {
-  let top
-  await expect.poll(async () => {
-    for (const token of await faceDown(page).all()) {
-      const shown = await token.evaluate(el => {
-        const box = el.getBoundingClientRect()
-        return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
-      })
-      if (shown) { top = token; return true }
-    }
-    return false
-  }).toBe(true)
-  return top
-}
 
-test('each player takes a token from the open bag, and the Storyteller deals what they drew', async ({ page }) => {
+const prepareDraw = async (page, players = 5) => {
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
   const count = page.getByText(/^\d+ players?$/).first()
-  for (let now; (now = Number((await count.textContent()).match(/\d+/)[0])) !== 5;) {
-    await button(page, now < 5 ? 'More players' : 'Fewer players').click()
+  for (let now; (now = Number((await count.textContent()).match(/\d+/)[0])) !== players;) {
+    await button(page, now < players ? 'More players' : 'Fewer players').click()
   }
   await button(page, 'Shuffle characters').click()
   await button(page, 'Open grimoire').click()
   // The board opens empty, on the setup window that deals the bag.
-  await expect(page.getByText('0 of 5 characters assigned', { exact: true })).toBeVisible()
+  await expect(page.getByText(`0 of ${players} characters assigned`, { exact: true })).toBeVisible()
   await button(page, 'Let players draw').click()
-  await button(page, 'Start with Seat 1').click()
+}
 
+const startDraw = async (page, players) => {
+  await prepareDraw(page, players)
+  await button(page, 'Start').click()
+}
+
+const shake = page => page.evaluate(() => {
+  window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z: 15 } }))
+})
+const shakeHint = page => page.getByText('Shake the phone to mix the tokens.')
+
+test('Start opens the bag and the first shake mixes it without drawing a token', async ({ page }) => {
+  await prepareDraw(page)
+  const draw = (await storedGame(page)).draw
+  await expect(page.getByRole('switch')).toHaveCount(0)
+  await page.evaluate(() => {
+    window.prompts = 0
+    DeviceMotionEvent.requestPermission = async () => { window.prompts++; return 'granted' }
+  })
+  await button(page, 'Start').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  await expect(button(page, 'Mix tokens')).toHaveCount(0)
+  expect(await page.evaluate(() => window.prompts)).toBe(1)
+  await expect(shakeHint(page)).toBeHidden()
+
+  const positions = () => faceDown(page).evaluateAll(tokens => tokens.map(el => el.style.transform))
+  const before = await positions()
+  await shake(page)
+  await expect(shakeHint(page)).toBeVisible()
+  await expect.poll(positions).not.toEqual(before)
+  expect((await storedGame(page)).draw).toEqual(draw)
+  await expect(page.getByRole('img')).toHaveCount(0)
+  await faceDown(page).first().tap()
+  await button(page, 'Hide and pass to Seat 2').tap()
+  await expect(faceDown(page)).toHaveCount(4)
+  await shake(page)
+  await expect(shakeHint(page)).toBeVisible()
+  expect(await page.evaluate(() => window.prompts)).toBe(1)
+})
+
+test('a browser reporting prompt can still deliver motion readings', async ({ page }) => {
+  await prepareDraw(page)
+  await page.evaluate(() => { DeviceMotionEvent.requestPermission = async () => 'prompt' })
+  await button(page, 'Start').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  await expect(shakeHint(page)).toBeHidden()
+  await shake(page)
+  await expect(shakeHint(page)).toBeVisible()
+})
+
+test('the draw opens even before motion access is answered and works after a refusal', async ({ page }) => {
+  await prepareDraw(page)
+  await page.evaluate(() => {
+    DeviceMotionEvent.requestPermission = () => new Promise(resolve => { window.deny = () => resolve('denied') })
+  })
+  await button(page, 'Start').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  await page.evaluate(() => window.deny())
+  await shake(page)
+  await expect(shakeHint(page)).toBeHidden()
+  await faceDown(page).first().tap()
+  await expect(button(page, 'Hide and pass to Seat 2')).toBeVisible()
+})
+
+test('reduced motion skips the motion request', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await prepareDraw(page)
+  await page.evaluate(() => {
+    window.prompts = 0
+    DeviceMotionEvent.requestPermission = async () => { window.prompts++; return 'granted' }
+  })
+  await button(page, 'Start').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  expect(await page.evaluate(() => window.prompts)).toBe(0)
+  await expect(shakeHint(page)).toBeHidden()
+})
+
+test('each player takes a token from the open bag, and the Storyteller deals what they drew', async ({ page }) => {
+  await startDraw(page)
   for (let player = 1; player <= 5; player++) {
     await expect(page.getByText(`${player} of 5`, { exact: true })).toBeVisible()
     // A token taken by an earlier player is gone from the bag.
     await expect(faceDown(page)).toHaveCount(6 - player)
     // The turn says how to take a token, until one is taken.
-    const hint = page.getByText('Tap a token to take it.', { exact: true })
+    const hint = page.getByText('Tap a token or drag it out of the bag.', { exact: true })
     await expect(hint).toBeVisible()
-    await (await topToken(page)).click()
+    await faceDown(page).first().tap()
     await expect(faceDown(page)).toHaveCount(0)
     await expect(hint).toBeHidden()
-    await button(page, player < 5 ? 'Hide and pass to next player' : 'Hide and finish').click()
+    await button(page, player < 5 ? `Hide and pass to Seat ${player + 1}` : 'Hide and finish').click()
   }
 
   await expect(page.getByText('Everyone has drawn a token.', { exact: true })).toBeVisible()
   await button(page, 'Deal the tokens').click()
   await button(page, 'Setup').click()
   await expect(page.getByText('5 of 5 characters assigned', { exact: true })).toBeVisible()
+})
+
+test('a player can stir, put a token back or pull it out, and only the one released outside is theirs', async ({ page, context }) => {
+  await startDraw(page)
+  const session = await context.newCDPSession(page)
+  const touch = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
+  const ready = page.getByText('Release to reveal your character.', { exact: true })
+  const cloth = page.locator('canvas').first()
+  const token = button(page, 'Take face-down token 3')
+  const pull = async () => {
+    // Focus lifts this token above its neighbours before Chromium picks a touch target.
+    await token.focus()
+    await token.tap({ trial: true })
+    const box = await token.boundingBox()
+    await touch('touchStart', { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+    await touch('touchMove', { x: 195, y: 210 })
+    await expect(token).toHaveAttribute('data-held', 'out')
+    await expect(ready).toBeVisible()
+    await expect(cloth).toBeVisible()
+    await expect(page.getByRole('img')).toHaveCount(0)
+  }
+
+  await pull()
+  await touch('touchMove', { x: 195, y: 420 })
+  await expect(ready).toBeHidden()
+  await touch('touchEnd')
+  await expect(faceDown(page)).toHaveCount(5)
+  await pull()
+  await touch('touchCancel')
+  await expect(ready).toBeHidden()
+  await expect(cloth).toBeHidden()
+  await expect(faceDown(page)).toHaveCount(5)
+
+  await pull()
+  await touch('touchEnd')
+  const pass = button(page, 'Hide and pass to Seat 2')
+  await expect(pass).toBeVisible()
+  await expect.poll(async () => (await storedGame(page)).draw.tokens.map(t => !!t.seat)).toEqual([false, false, true, false, false])
+  // Chromium can drop a simulated tap after the CDP drag sequence. The shake test
+  // covers a touch handoff without mixing the two input methods.
+  await pass.click()
+  await expect(faceDown(page)).toHaveCount(4)
+  await expect(token).toHaveCount(0)
+  await expect(page.getByRole('img')).toHaveCount(0)
+})
+
+test('a full bag keeps every token reachable on a small phone, including with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await startDraw(page, 20)
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion })
+    await expect(faceDown(page)).toHaveCount(20)
+    await expect.poll(() => faceDown(page).evaluateAll(tokens => tokens.every(el => {
+      const box = el.getBoundingClientRect()
+      return el.offsetWidth >= 44 && el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+    }))).toBe(true)
+  }
+  await expect(page.getByText('Tap a token to take it.', { exact: true })).toBeVisible()
+  await expect(button(page, 'Mix tokens')).toHaveCount(0)
+  await faceDown(page).first().press('Enter')
+  await expect(button(page, 'Hide and pass to Seat 2')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('img')).toHaveCount(0)
+  await expect(faceDown(page)).toHaveCount(0)
 })
 
 test('the bag is filled from the token keys, a long press puts a character in twice, and a tap outside keeps what was saved', async ({ page }) => {
@@ -131,13 +256,13 @@ test('the Storyteller chooses the Townsfolk the Drunk sees with the characters, 
   await expect(button(page, 'Drunk sees: Monk')).toHaveCount(0)
 
   await button(page, 'Let players draw').click()
-  await button(page, 'Start with Seat 1').click()
+  await button(page, 'Start').click()
   const seen = []
   for (let player = 1; player <= 3; player++) {
-    await (await topToken(page)).click()
-    await expect(button(page, player < 3 ? 'Hide and pass to next player' : 'Hide and finish')).toBeEnabled()
+    await faceDown(page).first().click()
+    await expect(button(page, player < 3 ? `Hide and pass to Seat ${player + 1}` : 'Hide and finish')).toBeEnabled()
     seen.push((await page.getByRole('img', { name: /^(Monk|Imp|Chef|Drunk)\./ }).getAttribute('aria-label')).split('.')[0])
-    await button(page, player < 3 ? 'Hide and pass to next player' : 'Hide and finish').click()
+    await button(page, player < 3 ? `Hide and pass to Seat ${player + 1}` : 'Hide and finish').click()
   }
   expect(seen.sort()).toEqual(['Chef', 'Imp', 'Monk'])
 
@@ -156,7 +281,7 @@ test.describe('on a tablet', () => {
     await button(page, 'Shuffle characters').click()
     await button(page, 'Open grimoire').click()
     await button(page, 'Let players draw').click()
-    await button(page, 'Start with Seat 1').click()
+    await button(page, 'Start').click()
     const name = page.getByRole('textbox', { name: 'Player name', exact: true })
     // The turn slides in, so the field is measured once its CSS animation has come to rest.
     await name.evaluate((el) => Promise.all(

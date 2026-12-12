@@ -58,7 +58,7 @@ export const CodeField = ({ label, value, onChange, length, onSubmit, autoFocus,
   return <View style={[styles.field, codeStyles.field, felt ? codeStyles.felt : null, focusStyle(palette, focused && focusVisible, surface)]}>
     {/* No maximum on the input: a code pasted with spaces or a dash is cut by the caller, once cleaned. */}
     <TextInput value={value} onChangeText={onChange} accessibilityLabel={label} autoFocus={autoFocus}
-      placeholder={'·'.repeat(length)} placeholderTextColor={felt ? '#a89f8c80' : '#66533f66'}
+      placeholder={'·'.repeat(length)} placeholderTextColor={felt ? palette.muted : palette.inkMuted}
       {...(onSubmit ? { onSubmitEditing: onSubmit } : {})} autoCapitalize="characters" autoCorrect={false}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       style={[styles.input, codeStyles.input, tabular, { color: felt ? palette.text : palette.ink }]} />
@@ -67,7 +67,7 @@ export const CodeField = ({ label, value, onChange, length, onSubmit, autoFocus,
 
 const codeStyles = StyleSheet.create({
   field: { minHeight: 72, paddingHorizontal: space.sm },
-  felt: { backgroundColor: '#10091799', borderColor: '#ac874e65' },
+  felt: { backgroundColor: palette.feltRaised, borderColor: palette.muted },
   // The spacing after the last letter is matched on the left, so the code sits in the middle.
   input: { fontFamily: font.body.bold, fontSize: 36, lineHeight: 44, letterSpacing: 8, paddingLeft: 8, textAlign: 'center', minHeight: 72 },
 })
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   wrap: { gap: space.xs, minWidth: 0 },
   labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   label: { flex: 1, minWidth: 0 },
-  field: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingHorizontal: space.md, borderRadius: radius.control, backgroundColor: palette.paperInset, borderWidth: 1, borderColor: palette.parchmentShade },
+  field: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingHorizontal: space.md, borderRadius: radius.control, backgroundColor: palette.paperInset, borderWidth: 1, borderColor: palette.fieldEdge },
   tall: { alignItems: 'flex-start', paddingVertical: space.sm },
   // The browser's own ring on a focused input has style auto, which ignores a zero width, so the
   // style is set too and only the field's ring shows.

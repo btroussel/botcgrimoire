@@ -2,13 +2,15 @@ import { memo } from 'react'
 
 import type { ArtSource } from './Art'
 import { artUri } from './Art'
+import { grain } from './InkTexture'
 
 const vellum: ArtSource = require('../../assets/art/paper/warm-vellum.webp')
 
-// Keep the material at the same scale on a button and a full page. Stretching it would
-// turn the fibres into broad streaks on tall readers. The static import also bundles it offline,
-// and CSS tiling shares one decoded texture across every paper surface on the screen.
-export const PaperTexture = memo(function PaperTexture({ radius = 0, opacity = 1 }: { readonly radius?: number; readonly opacity?: number }) {
+// The page darkens near the two cut edges. The board keeps its original vellum.
+const paper = `${grain},
+  linear-gradient(90deg, #e4cba9, #f3e2c7 14%, #f8ecd5 54%, #f3e2c7 85%, #e5cead)`
+
+export const PaperTexture = memo(function PaperTexture({ radius = 0, page = false }: { readonly radius?: number; readonly page?: boolean }) {
   const uri = typeof vellum === 'string' ? vellum : artUri(vellum)
   return (
     <div
@@ -20,10 +22,10 @@ export const PaperTexture = memo(function PaperTexture({ radius = 0, opacity = 1
         borderRadius: radius,
         overflow: 'hidden',
         pointerEvents: 'none',
-        opacity,
-        backgroundImage: uri ? `url("${uri}")` : undefined,
-        backgroundRepeat: 'repeat',
-        backgroundSize: '440px 440px',
+        opacity: page ? 1 : 0.39,
+        backgroundImage: page ? paper : uri ? `url("${uri}")` : undefined,
+        backgroundPosition: page ? 'center top' : undefined,
+        backgroundSize: page ? 'auto, var(--paper-width, 100%) 100%' : '440px 440px',
       }}
     />
   )

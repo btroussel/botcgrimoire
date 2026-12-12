@@ -2,6 +2,10 @@
 // whole runtime's types, which would clash with the DOM types the app compiles against.
 // worker/tsconfig.json compiles the relay with them; the app never sees them.
 
+// Binary imports under the Data rule in wrangler.jsonc.
+declare module '*.woff2' { const bytes: ArrayBuffer; export default bytes }
+declare module '*.svg' { const bytes: ArrayBuffer; export default bytes }
+
 interface WebSocket {
   serializeAttachment(value: unknown): void
   deserializeAttachment(): unknown

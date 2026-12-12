@@ -10,6 +10,7 @@ import { PaperTexture } from './PaperTexture'
 import { hairline, layout, palette, radius, scrim, shadows, space, type } from './theme'
 
 export interface ConfirmProps {
+  readonly page?: boolean
   readonly visible: boolean
 
   readonly title: string
@@ -21,7 +22,7 @@ export interface ConfirmProps {
   readonly danger?: boolean // wax on the confirm; ink when the thing is merely final, not destructive
 }
 
-export const Confirm = ({ visible, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, danger }: ConfirmProps) => {
+export const Confirm = ({ page = false, visible, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, danger }: ConfirmProps) => {
   const p = palette
   const { width } = useWindowDimensions()
   const { mounted, windowRef, surface, backdrop } = usePresence(visible)
@@ -41,7 +42,7 @@ export const Confirm = ({ visible, title, message, confirmLabel, cancelLabel, on
           accessibilityViewIsModal
           style={[styles.card, { width: Math.min(layout.dialogWidth, width - 2 * space.lg), backgroundColor: p.parchment }]}
         >
-          <PaperTexture radius={radius.dialog} />
+          <PaperTexture page={page} radius={radius.dialog} />
           <Text style={[type.display.title, { color: p.ink }]}>{title}</Text>
           <Text style={[type.text.body, { color: p.ink }]}>{message}</Text>
           <View style={styles.actions}>
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
   passThrough: { pointerEvents: 'box-none' },
   inert: { pointerEvents: 'none' },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg },
-  card: { borderRadius: radius.dialog, padding: space.xl, gap: space.md, borderWidth: hairline, borderColor: palette.accent, boxShadow: shadows.sheet },
+  card: { borderRadius: radius.dialog, padding: space.xl, gap: space.md, borderWidth: hairline, borderColor: palette.parchmentShade, boxShadow: shadows.sheet },
   // The confirm takes the width the cancel leaves. Labels too long for one row, which some
   // languages have, put the confirm full width on top and the cancel centred under it.
   actions: { flexDirection: 'row', flexWrap: 'wrap-reverse', justifyContent: 'center', alignItems: 'center', gap: space.sm, marginTop: space.sm },

@@ -9,8 +9,8 @@
 // began.
 import { character, isEmptySeat } from '../../content'
 import type { Event, EventId, Grimoire, SeatId } from '../../engine'
-import { exileThreshold, nominationThresholds, playerIdentity, reduce, today, votingOrder } from '../../engine'
-import type { SeatView } from './board'
+import { exileThreshold, nominationThresholds, playerIdentity, today, votingOrder } from '../../engine'
+import { lifeAtDusk, type SeatView } from './board'
 
 // The facts every seat shows, face up or not. A face-down seat draws no side, so the one it
 // carries here is a filler that says nothing.
@@ -44,10 +44,9 @@ const faceUp = (seat: SeatView): SeatView => ({
 // By night, each seat's life and ghost vote as they were at dusk: a seat added since keeps its own.
 // Start the day is when the Storyteller reads the deaths out, so that is when they show here.
 export const announcedLife = (g: Grimoire, log: readonly Event[]): ReadonlyMap<SeatId, { readonly alive: boolean; readonly ghostVote: boolean }> => {
-  const dusk = g.clock.phase === 'night' ? log.findLastIndex(e => e.kind === 'phase' && e.to === 'night') : -1
-  const board = dusk < 0 ? g : reduce(g.script, log.slice(0, dusk + 1))
+  const life = lifeAtDusk(g, log)
   return new Map(g.seats.map(seat => {
-    const then = board.seats.find(each => each.id === seat.id) ?? seat
+    const then = life?.get(seat.id) ?? seat
     return [seat.id, { alive: then.alive, ghostVote: then.ghostVote }]
   }))
 }
@@ -122,7 +121,7 @@ export const openVote = (g: Grimoire, ballot: EventId | undefined): PublicVote |
     by: nomination.by,
     of: nomination.of,
     exile: nomination.exile === true,
-    hands: votingOrder(g.seats.map(seat => seat.id), nomination.of, nomination.votes) as readonly SeatId[],
+    hands: votingOrder(g.seats.map(seat => seat.id), nomination.of, nomination.votes),
     count: nomination.weight,
     needed: nomination.exile ? exileThreshold(g) : nominationThresholds(g, nomination.opened).execute,
   }

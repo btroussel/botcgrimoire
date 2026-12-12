@@ -52,7 +52,7 @@ export const ImportScript = ({ visible, onClose, onFile, onLink }: ImportScriptP
   }
 
   if (scanning) return (
-    <Sheet visible={visible} title={t('scripts.scanQr')} onClose={close} closeLabel={t('common.close')}
+    <Sheet page visible={visible} title={t('scripts.scanQr')} onClose={close} closeLabel={t('common.close')}
       onBack={() => setScanning(false)} backLabel={t('common.back')}>
       <Suspense fallback={null}>
         <QrScanner
@@ -69,7 +69,7 @@ export const ImportScript = ({ visible, onClose, onFile, onLink }: ImportScriptP
   )
 
   return (
-    <Sheet visible={visible} title={t('scripts.import')} onClose={close} closeLabel={t('common.close')}>
+    <Sheet page visible={visible} title={t('scripts.import')} onClose={close} closeLabel={t('common.close')}>
       <Field label={t('scripts.linkLabel')} value={link} onChange={(text) => { setLink(text); setErrors([]) }} />
       <Button label={t('scripts.openLink')} icon="link" variant="primary" surface="paper"
         disabled={link.trim() === '' || opening} onPress={() => void open(link, 'scripts.importLink')} />

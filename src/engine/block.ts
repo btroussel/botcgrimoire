@@ -32,11 +32,14 @@ export const onTheBlock = (g: Grimoire): SeatId | undefined => {
   return g.seats.find(seat => seat.id === nominee)?.id
 }
 
-// The recorded hands in the order the count reaches them: clockwise from the seat after the
-// nominee, whose own hand closes the round. The Storyteller, who sits at no seat when an Atheist
-// is nominated, starts the count at the first seat. A hand taken back drops out and the rest close up.
-export const votingOrder = (seats: readonly string[], nominee: string, votes: readonly string[]): readonly string[] => {
-  const start = seats.indexOf(nominee)
-  const along = (seat: string) => (seats.indexOf(seat) - start + seats.length - 1) % seats.length
-  return votes.filter(seat => seats.includes(seat)).sort((a, b) => along(a) - along(b))
+// Count clockwise, nominee last. The Storyteller has no seat, so the count starts at the first.
+export const countOrder = <Seat extends string>(seats: readonly Seat[], nominee: string): readonly Seat[] => {
+  const start = seats.findIndex(seat => seat === nominee) + 1
+  return [...seats.slice(start), ...seats.slice(0, start)]
+}
+
+// Order the recorded hands so repeated entries in a saved vote keep their places.
+export const votingOrder = <Seat extends string>(seats: readonly Seat[], nominee: string, votes: readonly Seat[]): readonly Seat[] => {
+  const order = countOrder(seats, nominee)
+  return votes.filter(seat => order.includes(seat)).sort((a, b) => order.indexOf(a) - order.indexOf(b))
 }

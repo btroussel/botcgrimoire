@@ -12,10 +12,11 @@ import { Confirm } from '../../ui/Confirm'
 import { listedLogo } from '../../ui/ScriptListRow'
 import { Screen } from '../../ui/Screen'
 import { palette, space, type } from '../../ui/theme'
-import { GameChronicle } from './GameChronicle'
+import { GameChronicle, useChapterFilters } from './GameChronicle'
 import { HistoryStyles } from './HistoryStyles'
 import { PlayerRoster } from './PlayerRoster'
 import { useLaunch } from './useLaunch'
+import { VoteTable } from './VoteTable'
 
 // One saved game on a page of its own: how it stands or ended, who played what, then its days
 // and nights. The list stays a list, and this page is the only thing to scroll, so a long game
@@ -43,6 +44,8 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
   )
   const chronicle = useMemo(() => (gameLog && gameScript ? chronicleOf(gameLog, gameScript) : undefined), [gameLog, gameScript])
 
+  const filters = useChapterFilters(chronicle?.chapters ?? [], locale)
+
   // A page that opens takes keyboard and screen reader focus with it, off the row left behind.
   const page = useRef<HTMLElement>(null)
   const found = game !== undefined
@@ -54,8 +57,8 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
 
   if (!game || !row || !board || !chronicle) {
     return (
-      <Screen title={t('common.history')} onBack={back} backLabel={t('common.back')}>
-        {store.ready ? <Text accessibilityRole="alert" style={[type.text.body, { color: palette.text }]}>{t('history.missing')}</Text> : null}
+      <Screen surface="village" title={t('common.history')} onBack={back} backLabel={t('common.back')}>
+        {store.ready ? <Text accessibilityRole="alert" style={[type.text.body, { color: palette.ink }]}>{t('history.missing')}</Text> : null}
       </Screen>
     )
   }
@@ -80,21 +83,21 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
         {canResume || canReplay ? (
           <div className="history-actions">
             {canReplay ? (
-              <Button label={t('history.replay')} accessibilityLabel={t('history.replayGame', { name: row.name })}
-                {...(canResume ? {} : { icon: 'history' as const })}
-                variant={canResume ? 'secondary' : 'primary'} surface="paper" disabled={busy} onPress={() => launch(game, true)} style={styles.action} />
+              <Button label={t('history.replay')} accessibilityLabel={t('history.replayGame', { name: row.name })} icon="resume"
+                variant={canResume ? 'secondary' : 'primary'} surface="paper" disabled={busy} onPress={() => launch(game, true)} />
             ) : null}
             {canResume ? (
               <Button label={t('history.resume')} accessibilityLabel={t('history.resumeGame', { name: row.name })} icon="play"
-                variant="primary" surface="paper" disabled={busy} onPress={() => launch(game, false)} style={styles.action} />
+                variant="primary" surface="paper" disabled={busy} onPress={() => launch(game, false)} />
             ) : null}
           </div>
         ) : null}
         {failedId === game.id ? <p role="alert" className="history-failed">{t('history.openFailed')}</p> : null}
 
         <PlayerRoster seats={board.seats} bluffs={bluffsOf(board, game.log)} loose={board.loose}
-          stories={chronicle.players} setup={chronicle.setup} locale={locale} t={t} />
-        <GameChronicle chapters={chronicle.chapters} locale={locale} t={t}
+          stories={chronicle.players} setup={chronicle.setup} locale={locale} t={t} entries={filters.players} onShowPlayer={filters.showPlayer} />
+        <VoteTable chapters={chronicle.chapters} players={filters.players} locale={locale} t={t} />
+        <GameChronicle chapters={chronicle.chapters} filters={filters} locale={locale} t={t} onReplay={phase => launch(game, true, phase)}
           {...(row.over ? { ending: { label: row.phase, ...(stateColor ? { color: stateColor } : {}) } } : {})} />
 
         <div className="history-game-footer">
@@ -102,7 +105,7 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
             variant="dangerText" surface="paper" onPress={() => setConfirming(true)} style={styles.delete} />
         </div>
       </article>
-      <Confirm visible={confirming}
+      <Confirm page visible={confirming}
         title={t('common.deleteGameTitle')} message={t('common.deleteGameMessage')}
         confirmLabel={t('common.deleteGameConfirm')} cancelLabel={t('common.cancel')}
         onConfirm={() => {
@@ -116,8 +119,6 @@ export const GameScreen = ({ id }: { readonly id: string }) => {
 }
 
 const styles = StyleSheet.create({
-  // Replay and Resume share the row evenly, however long their translations run.
-  action: { flexGrow: 1, flexBasis: 0 },
   // A text button pads its label; pull it out so the word lines up with the page's edge.
   delete: { marginRight: -space.lg },
 })

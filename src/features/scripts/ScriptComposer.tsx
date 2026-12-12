@@ -17,21 +17,19 @@ import { editionArt } from '../../content/generated/art'
 import { useStore } from '../../store'
 import { pickFile } from '../../store/browser'
 import { isTeensyville, composeTarget, djinnText, jinxesAmong, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
-import { usePhone } from '../../ui/breakpoint'
 import { Button } from '../../ui/Button'
 import { Confirm } from '../../ui/Confirm'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { ScriptSheet } from '../../ui/ScriptSheet'
-import { PageVelvet } from '../../ui/Velvet'
 import { useViewport } from '../../ui/Viewport'
-import { gutter, layout, palette, radius, shadows, space, touch, type } from '../../ui/theme'
+import { palette, radius, shadows, space, touch, type } from '../../ui/theme'
 import type { CharacterDraft } from './character'
 import { CharacterEditor } from './CharacterEditor'
 import { ScriptCharacterPicker } from './ScriptCharacterPicker'
 import type { Draft } from './compose'
-import { composeRoster, draftIds, draftNeedsBootlegger, draftProblem, fileOf, maxName, maxRules, orderIds, recordsOf, restoreIds, toggleId } from './compose'
+import { composeRoster, draftIds, draftNeedsBootlegger, fileOf, maxName, maxRules, orderIds, recordsOf, restoreIds, toggleId } from './compose'
 import type { Stop } from './drawerStops'
-import { fitStop, stopHeights } from './drawerStops'
+import { stopHeights } from './drawerStops'
 import { draftOfCharacter, limits } from './character'
 import type { KeptCharacter } from './drafts'
 import { keepScript, useKept } from './drafts'
@@ -54,14 +52,14 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const viewport = useViewport()
   const { width } = viewport
   const wide = width >= 800
-  const pad = usePhone() ? gutter.phone : gutter.tablet
   const words = useSheetWords()
   const defaultName = t('scripts.defaultName')
   const [draft, setDraft] = useState<Draft>(() => resume ?? { ...initial, name: initial.name.trim() || defaultName })
-  const [asked, setStop] = useState<Stop>('closed')
+  // Only a blank start opens the catalogue. A copy, an edit or a returning writer sees the sheet.
+  const [asked, setStop] = useState<Stop>(() =>
+    !resume && !resumeCharacter && initial.id === undefined && initial.ids.length === 0 ? 'half' : 'closed')
   const [leaving, setLeaving] = useState(false)
   const [team, setTeam] = useState<Team | 'all'>('all')
-  const openPicker = useCallback((team: Team | 'all') => { setTeam(team); setStop((s) => (s === 'closed' ? 'half' : s)) }, [])
   // The phone drawer lies over the sheet's own frame, measured, so the picker keeps one place in
   // the tree and its search and edition survive a change of layout. Full ends under the toolbar,
   // and closed is the bar as it measures, its line wrapped in a long language.
@@ -69,14 +67,22 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const [toolbar, setToolbar] = useState(touch)
   const [bar, setBar] = useState(barEstimate)
   const heights = useMemo(() => stopHeights(frame?.height ?? 0, toolbar, bar, insets.bottom), [frame?.height, toolbar, bar, insets.bottom])
-  // Half asked for on a window with no room for it, such as a phone on its side, opens full.
-  const stop = wide ? asked : fitStop(asked, heights)
+  // When the keyboard leaves room for only one pane, keep the one being used. Remember
+  // it across blur so the first tap on a search result still lands as the keyboard retreats.
+  const [shortStop, setShortStop] = useState<'closed' | 'full'>('closed')
+  const room = wide || heights.half !== undefined
+  const stop = asked === 'half' && !room ? shortStop : asked
+  const openPicker = useCallback((team: Team | 'all') => {
+    setTeam(team)
+    setStop(room ? 'half' : 'full')
+  }, [room])
   const picking = stop !== 'closed'
   // The character editor: blank for a new character, or on the record of one already on the draft.
   const [writing, setWriting] = useState<{ readonly initial?: Homebrew; readonly resume?: CharacterDraft } | undefined>(
     () => resumeCharacter && { resume: resumeCharacter.draft, ...(resumeCharacter.initial ? { initial: resumeCharacter.initial } : {}) },
   )
-  const closeWriter = () => setWriting(undefined)
+  const [writerChanged, setWriterChanged] = useState(false)
+  const closeWriter = () => { setWriting(undefined); setWriterChanged(false) }
   const keepWritten = (character: Homebrew) => saveCharacter(character).then(() => {
     const id = character.id as CharacterId
     setDraft((d) => (d.ids.includes(id) ? d : { ...d, ids: [...d.ids, id] }))
@@ -118,7 +124,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   // here can wake after.
   const onSheet = useMemo(() => orderIds(shown, records).flatMap((id) => records.get(id) ?? []), [shown, records])
   // A new character, under the name the catalogue was searched for when nothing matched it.
-  const openCreator = useCallback((name?: string) => setWriting(name ? { resume: { ...draftOfCharacter(undefined, onSheet), name: name.slice(0, limits.name) } } : {}), [onSheet])
+  const openCreator = useCallback((name?: string) => setWriting(name ? {
+    resume: { ...draftOfCharacter(), team: team === 'all' ? 'townsfolk' : team, name: name.slice(0, limits.name) },
+  } : {}), [team])
   const shownSet = useMemo(() => new Set(shown), [shown])
   const chosen = useMemo(() => roster.filter((c) => shownSet.has(c.id)), [roster, shownSet])
   const counts = useMemo(() => teamCounts(chosen), [chosen])
@@ -141,14 +149,15 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const conjunction = useMemo(() => new Intl.ListFormat(locale, { type: 'conjunction' }), [locale])
 
   const namedDraft = { ...draft, name: draft.name.trim() || defaultName }
-  const problem = draftProblem(namedDraft)
   const changed = namedDraft.name !== (initial.name.trim() || defaultName)
     || draft.author.trim() !== initial.author.trim()
     || draft.logo !== initial.logo
     || draft.ids.length !== initial.ids.length
     || draft.ids.some((id) => !initial.ids.includes(id))
     || (draft.rules ?? []).join('\n') !== (initial.rules ?? []).join('\n')
-  useKept(keepScript, useMemo(() => (changed ? { draft, initial } : undefined), [changed, draft, initial]))
+  // Even the very first character needs its script back after a reload.
+  const keepDraft = changed || writerChanged
+  useKept(keepScript, useMemo(() => (keepDraft ? { draft, initial } : undefined), [keepDraft, draft, initial]))
   // A draft with no saved script behind it, a new one or a copy, has something to save from the start.
   const unsaved = changed || initial.id === undefined
   const back = () => (changed ? setLeaving(true) : onBack())
@@ -224,9 +233,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
     prev && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height ? prev : next), [])
 
   return (
-    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, padding: pad, paddingTop: insets.top + pad }]}>
-      <PageVelvet />
-      <View style={styles.sheet} onLayout={event => updateFrame(event.nativeEvent.layout)}>
+    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top,
+      paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }]}>
+      <View style={styles.sheet} onFocus={() => setShortStop('closed')} onLayout={event => updateFrame(event.nativeEvent.layout)}>
         <ScriptSheet teensyville={isTeensyville(counts)}
           mode="compose"
           {...(draft.logo ? { logo: { uri: draft.logo } } : editionArt.custom !== undefined ? { logo: editionArt.custom } : {})}
@@ -267,17 +276,18 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           editLabel={name => t('scripts.editCharacterNamed', { name })}
           onBack={back}
           backLabel={t('common.back')}
+          {...(!saveFailed ? { toolbarTitle: t('scripts.compose') } : {})}
           actions={
             <View style={styles.actions}>
-              {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.danger }]}>{t('scripts.saveFailed')}</Text> : null}
+              {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.text }]}>{t('scripts.saveFailed')}</Text> : null}
               {/* An outline while there is nothing to save, so the ink one means there is. */}
               <Button
-                label={t('scripts.saveScript')}
+                label={t('common.save')}
+                accessibilityLabel={t('scripts.saveScript')}
                 onPress={save}
                 variant={unsaved ? 'primary' : 'secondary'}
-                surface="paper"
-                disabled={problem !== undefined || saving}
-                {...(problem ? { hintOnPress: t(`scripts.${problem}`), hintBelow: true } : {})}
+                surface="felt"
+                disabled={saving}
               />
             </View>
           }
@@ -287,8 +297,8 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
         {!wide || picking ? null : (
           <View id="script-sheet-footer" pointerEvents="box-none" style={[styles.footer, { bottom: space.lg + insets.bottom }]}>
             <View style={{ backgroundColor: p.parchment, borderRadius: radius.control }}>
-              <PaperTexture radius={radius.control} />
-              <Button label={t('scripts.addCharacters')} icon="add" onPress={() => openPicker('all')} surface="paper" />
+              <PaperTexture page radius={radius.control} />
+              <Button label={t('scripts.addCharacters')} icon="add" variant="primary" onPress={() => openPicker('all')} surface="paper" />
             </View>
           </View>
         )}
@@ -306,7 +316,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           ) : null}
         </View>
       </View>
-      <View pointerEvents="box-none" style={wide ? picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker
+      <View pointerEvents="box-none" onFocus={() => setShortStop('full')} style={wide ? picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker
         : [styles.drawerFrame, frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height } : styles.closedPicker]}>
         {wide || frame ? (
           <ScriptCharacterPicker stop={stop} onStop={setStop} wide={wide} heights={heights} onBarHeight={setBar} roster={roster} selected={shown} counts={counts} target={target} team={team} onTeamChange={setTeam} onToggle={toggle} onCreate={openCreator} />
@@ -322,12 +332,14 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
             {...(writing.resume ? { resume: writing.resume } : {})}
             script={shown}
             homebrew={onSheet}
+            {...(team !== 'all' ? { defaultTeam: team } : {})}
+            onDirtyChange={setWriterChanged}
             onBack={closeWriter}
             onSave={keepWritten}
           />
         </Modal>
       ) : null}
-      <Confirm
+      <Confirm page
         visible={leaving}
         title={t('scripts.discardTitle')}
         message={t('scripts.discardMessage')}
@@ -347,18 +359,15 @@ const barEstimate = touch + space.xl + space.xs
 const undoFor = 5000
 
 const styles = StyleSheet.create({
-  // The draft keeps the reader's paper cap, centred with the catalogue beside it when open.
-  root: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
-  sheet: { flex: 1, minWidth: 0, maxWidth: layout.contentMax, borderRadius: radius.tile, overflow: 'hidden' },
-  picker: { width: 360, borderLeftWidth: 1, borderRadius: radius.tile, overflow: 'hidden', marginLeft: space.md },
+  root: { flex: 1, flexDirection: 'row', backgroundColor: palette.masthead },
+  sheet: { flex: 1, minWidth: 0, overflow: 'hidden' },
+  picker: { width: 380, borderLeftWidth: 1, overflow: 'hidden' },
   closedPicker: { width: 0 },
-  // Over the sheet, clipped to its corners; only the drawer in it takes taps.
-  drawerFrame: { position: 'absolute', borderRadius: radius.tile, overflow: 'hidden' },
+  drawerFrame: { position: 'absolute', overflow: 'hidden' },
   undo: { position: 'absolute', left: space.sm, right: space.sm },
   undoLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch, paddingLeft: space.lg, paddingRight: space.xs, borderRadius: radius.control, boxShadow: shadows.lifted },
   grow: { flex: 1, minWidth: 0 },
   footer: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  // Save stands inside the toolbar, clear of the paper's rounded corner.
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, minWidth: 0, paddingTop: space.sm, paddingBottom: space.xs, paddingRight: space.xs },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1, minWidth: 0, paddingRight: space.xs },
   failed: { flexShrink: 1 },
 })

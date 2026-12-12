@@ -47,7 +47,8 @@ export interface BoardBinding {
 
 const noChapters: readonly Chapter[] = []
 
-export const useBoard = (raw: string, replay = false, wantChapters = true): BoardBinding => {
+export const useBoard = (raw: string, replayFrom: boolean | 'history' = false, wantChapters = true): BoardBinding => {
+  const replay = !!replayFrom
   // The route hands over a string; it is the game id the store minted.
   const id = raw as GameId
   const store = useStore()
@@ -119,9 +120,12 @@ export const useBoard = (raw: string, replay = false, wantChapters = true): Boar
   }, [store, router, lookingBack, locale])
   const returnToPresent = useCallback(() => {
     leaving.current = replay
-    router.setParams({ replay: undefined })
     store.returnToPresent()
-  }, [router, store, replay])
+    if (replayFrom === 'history') {
+      if (router.canGoBack()) router.back()
+      else router.replace(`/history/${id}`)
+    } else router.setParams({ replay: undefined })
+  }, [router, store, replay, replayFrom, id])
   const enterReplay = useCallback(() => router.setParams({ replay: '1' }), [router])
   const playAgain = useCallback(() => {
     store.close()

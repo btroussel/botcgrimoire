@@ -1,9 +1,5 @@
-// The one file ui pieces and screens read and no lower layer imports (docs/ui.md). The look in one
-// line: a dark baize table lit from the middle, parchment tokens on it, and a sheet of paper
-// beside it for everything the Storyteller reads. Felt is where things sit, paper is where
-// things are read, brass is what you tap next, wax is what you cannot take back. Each value
-// carries its reason; a piece reads these names and never a hex of its own. Only a drawing, such
-// as the board's frame or the bag, keeps the colours it is made of beside it.
+// Paper carries reading and navigation. Burgundy marks actions on paper, light ink on felt.
+// Keep the warm highlight for play marks that have to stand out on every board colour.
 import type { TextStyle, ViewStyle } from 'react-native'
 import { Easing } from 'react-native'
 
@@ -15,7 +11,7 @@ import type { Team } from '../content'
 export type TeamColors = Readonly<Record<Team, string>>
 
 export interface Palette {
-  readonly felt: string // baize seen in a dim room: green so dark it reads as black until parchment sits on it
+  readonly felt: string // the shadow beneath the village and the velvet
   readonly feltRaised: string // the same cloth a shade lighter, for rows and controls that sit on the felt without becoming cards
   readonly parchment: string // fallback beneath the vellum image, also the light ink on dark controls
   readonly parchmentShade: string // solid colour for fine rules, borders and grabbers, never a paper surface
@@ -26,8 +22,11 @@ export interface Palette {
   readonly text: string // text on felt: cream under candle light
   readonly muted: string // secondary text on felt, and every dashed circle and secondary border, since a border must be seen in a dim room
   readonly line: string // seams only: the hairline where two surfaces meet, never a border around a control
-  readonly accent: string // brass, the one colour for the thing to tap next: a fitting on the table, not a neon
-  readonly onAccent: string // every label and glyph drawn on accent; apart from ink because the night ink is lifted for dark paper and would not read on brass
+  readonly accent: string // warm highlight for rings and marks on felt
+  readonly onAccent: string
+  readonly wine: string // primary actions and glyphs on vellum
+  readonly masthead: string // controls over the rooftops and on a sheet's header
+  readonly fieldEdge: string // a stroke stronger than the rule between rows
   readonly danger: string // destructive actions such as deleting a game
   readonly onDanger: string // the label on wax
   readonly teamOnPaper: TeamColors // team words on paper
@@ -41,21 +40,24 @@ export interface Palette {
 }
 
 export const palette: Palette = {
-  felt: '#121614',
-  feltRaised: '#232b26',
-  parchment: '#eadbbf',
-  parchmentShade: '#d1bb87',
-  paperInset: '#66533f10',
-  paperPressed: '#66533f28',
-  ink: '#2a2018',
-  inkMuted: '#5c4a37',
-  text: '#efe6d2',
-  muted: '#a89f8c',
-  line: '#2f3a33',
-  accent: '#c9963a',
-  onAccent: '#2a2018',
-  danger: '#b03a2e',
-  onDanger: '#efe6d2',
+  felt: '#29101a',
+  feltRaised: '#422431',
+  parchment: '#f6ead5',
+  parchmentShade: '#d3bda5',
+  paperInset: '#6c2f3210',
+  paperPressed: '#80203822',
+  ink: '#331c1e',
+  inkMuted: '#654b45',
+  text: '#fff2dc',
+  muted: '#dbc6bd',
+  line: '#68434a',
+  accent: '#ffb781',
+  wine: '#801d30',
+  masthead: '#431523',
+  fieldEdge: '#a27a6c',
+  onAccent: '#331c1e',
+  danger: '#a32b20',
+  onDanger: '#fff2dc',
   // The colours as printed, fetched on 2026-09-05 from the script tool's stylesheet: one blue
   // for Townsfolk and Outsiders, one red for Minions and Demons, as the printed sheet sets them.
   // Felt needs its own raised hues, since the same ink cannot sit on paper and on felt. Fabled's
@@ -95,7 +97,7 @@ export const scrim = { sheet: 'rgba(0,0,0,0.35)', drawer: 'rgba(0,0,0,0.18)', di
 
 // ---------------------------------------------------------------------------------------------
 // Type. Two bundled faces. Grenze for display only: a serif with blackletter bones, the game's
-// world, and nothing smaller than 24 except the name printed on a token. Atkinson Hyperlegible,
+// world. Atkinson Hyperlegible,
 // drawn for low vision, for everything read. Each weight is its own family name, the way
 // expo-google-fonts registers them, so a style names the family and sets no fontWeight: a
 // browser given both would fake a second bold on top of the real one.
@@ -135,8 +137,8 @@ export const type = {
     heroLarge: style(font.display.semibold, 56, 60, { letterSpacing: 0.5 }),
     // Screen titles, sheet titles, the phase counter in the clock corner.
     title: style(font.display.semibold, 24, 28),
-    // Team bands on the script sheet and phase bands in the log: one rule device wherever it appears.
-    band: style(font.display.medium, 24, 28, { letterSpacing: 1.5, textTransform: 'uppercase' }),
+    page: style(font.display.semibold, 28, 32),
+    band: style(font.display.semibold, 23, 28),
   },
   text: {
     // Rows, fields, descriptions.
@@ -144,7 +146,8 @@ export const type = {
     // Character names, button labels, row titles.
     strong: style(font.body.bold, 16, 22),
     // Meta text, timestamps, footnotes, the count table.
-    small: style(font.body.regular, 13, 18),
+    small: style(font.body.regular, 14, 18),
+    detail: style(font.body.regular, 15, 20),
     // Ordinary labels, and the player's name under a small seat; token print has its own
     // smaller scale inside the disc.
     label: style(font.body.bold, 12, labelLine),
@@ -156,8 +159,7 @@ export const type = {
   },
 } as const
 
-// The name on the arc of a token at `named` size and above: 22 px on a 200 token. The one Grenze
-// use under 24, allowed because it is the token's own print, not text set in the interface.
+// The name on the arc of a token at `named` size and above: 22 px on a 200 token.
 // A small seat on a phone keeps a floor, a larger share of its disc, so a short name such as
 // IMP or SPY still reads; a long one is fitted to the arc either way.
 export const printedName = (tokenDiameter: number): TextStyle => {
@@ -171,43 +173,40 @@ export const printedName = (tokenDiameter: number): TextStyle => {
 // A four-point grid with a two for the hairline gaps inside a token cluster.
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const
 
-// Translucent corner compartments let every velvet colour show through the same brass trim.
+// A little of the selected velvet shows through the board's corner controls.
 export const boardBlock: ViewStyle = {
-  backgroundColor: '#10091760', borderColor: '#ae8a4e8c', borderWidth: 1, borderRadius: 7,
-  boxShadow: 'inset 0 0 0 2px #10081338, 0 2px 7px #0003',
+  backgroundColor: '#210e19ab', borderColor: '#ffe1c252', borderWidth: 1, borderRadius: 8,
+  boxShadow: '0 2px 8px #17051130',
 }
-// An empty well's brass edge is all that marks it on dark velvet, so it is drawn firmly enough
+// An empty well's pale edge is all that marks it on dark velvet, so it is drawn firmly enough
 // to find in a dim room.
 export const boardWell: ViewStyle = {
-  borderStyle: 'solid', borderWidth: 1, borderColor: '#b99764a6', backgroundColor: '#0d07102b',
+  borderStyle: 'solid', borderWidth: 1, borderColor: '#ffddbd91', backgroundColor: '#0d07102b',
   boxShadow: 'inset 0 1px 4px #0005',
 }
 
-// The vote dock: a near-black card edged in dull brass, its buttons a dark fitting, so Mark is
-// its one brass button.
-export const voteDock = { surface: '#171310', edge: '#776343', fitting: '#302c29' } as const
+export const voteDock = { surface: '#281520', edge: '#81545a', fitting: '#50333c', rowFrom: 300 } as const
 
-// Quiet surfaces keep the chosen fabric visible behind navigation.
-export const velvetPanel: ViewStyle = { backgroundColor: '#10091799', borderColor: '#ac874e65', borderWidth: 1 }
+export const velvetPanel: ViewStyle = { backgroundColor: '#29101ae0', borderColor: '#ffe4cf48', borderWidth: 1 }
 
 // A pointer over a quiet control lifts it with a wash, never a colour, so hover cannot be
 // mistaken for a selection.
-export const hoverWash = { felt: '#ffffff12', paper: '#66533f14' } as const
+export const hoverWash = { felt: '#ffffff12', paper: '#80203810' } as const
 
 // A reference tab is cut from its sheet's paper, like the index tab of a ledger. The tabs that
 // are not open lie under an ink wash, a shade darker, so the open one reads as part of its
 // sheet; a pointer over one lifts part of the wash. The shadow falls to the left, off the sheet.
-export const indexTab = { wash: '#6b4f1c6b', hover: '#6b4f1c40', shadow: '-3px 1px 4px -1px rgba(0,0,0,0.5)' } as const
+export const indexTab = { wash: '#5e263755', hover: '#5e263732', shadow: '-3px 1px 4px -1px rgba(0,0,0,0.5)' } as const
 
 // The screen gutter: lg on a phone, xl from tablet width.
 export const gutter = { phone: space.lg, tablet: space.xl } as const
 
 // Tokens and chips are circles; the card and the board have no radius at all.
 export const radius = {
-  control: 12, // buttons, fields
-  tile: 14, // rows, edition tiles
-  dialog: 16, // Confirm
-  sheet: 20, // a floating window: a sheet, a phase panel
+  control: 6, // buttons, fields
+  tile: 8, // rows
+  dialog: 12, // Confirm
+  sheet: 12, // a floating window: a sheet, a phase panel
   chipLabel: 4,
 } as const
 
@@ -217,7 +216,7 @@ export const hairline = 1
 
 // Sheet and phase panel headers share one dark surface.
 export const headerSurface: ViewStyle = {
-  backgroundColor: palette.ink, borderBottomColor: palette.parchmentShade, borderBottomWidth: hairline,
+  backgroundColor: palette.masthead, borderBottomColor: palette.wine, borderBottomWidth: hairline,
 }
 
 // Every drawn border that is not a seam: the dashed circle of an empty seat, the add badge, the
@@ -230,26 +229,25 @@ export const touch = 44
 // Focus, visible with a keyboard and hidden for touch: a brass outline offset from the control.
 export const focusRing = { width: 2, offset: 2 } as const
 
-// The brass ring around a chosen disc: a selected token, a recorded hand, a tapped row's icon.
+// The ring around a chosen disc: a selected token, a recorded hand, a tapped row's icon.
 // Drawn outside the disc so the art under it stays whole.
 export const ring = { width: 3, gap: 2 } as const
 
 export interface Shadows {
-  readonly ticket: string // the cut lower edge of paper controls and script cards
+  readonly ticket: string // actions on vellum
   readonly ticketPressed: string
   readonly card: string // a paper card lying on a page: a script sheet's blocks
   readonly lifted: string // a piece without a cardboard edge raised off the board: the ghost vote skull, a popover
   readonly sheet: string // a floating window
 }
 
-// Paper tickets have a cut lower edge; a paper card uses a softer shadow.
 // Values are CSS box shadows.
 export const shadows: Shadows = {
-  ticket: '0 3px 0 rgba(0,0,0,0.25)',
+  ticket: '0 1px 3px rgba(62,18,31,0.14)',
   ticketPressed: 'inset 0 2px 4px rgba(0,0,0,0.18)',
   card: '0 2px 4px rgba(42,32,24,0.18)',
   lifted: '0 2px 6px rgba(0,0,0,0.55)',
-  sheet: '0 -6px 24px rgba(0,0,0,0.45)',
+  sheet: '0 4px 26px rgba(24,5,16,0.36)',
 }
 
 export const tokenMaterial = {

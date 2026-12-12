@@ -27,6 +27,7 @@ export const pageTags = (pathname: string, t: Translate, phase?: string): ReactE
   const searchTitle = `${app} | ${t('common.tagline')}`
   const title = phase !== undefined ? t('common.documentTitle', { phase, app }) : home ? searchTitle : app
   const description = t('common.seoDescription')
+  const boardAlt = t('home.boardAlt')
   const url = site + homePath(page ?? 'en')
   return [
     <title key="title">{title}</title>,
@@ -49,11 +50,11 @@ export const pageTags = (pathname: string, t: Translate, phase?: string): ReactE
     <meta key="og:image" property="og:image" content={`${site}/share.jpg`} />,
     <meta key="og:image:width" property="og:image:width" content="1200" />,
     <meta key="og:image:height" property="og:image:height" content="630" />,
-    <meta key="og:image:alt" property="og:image:alt" content={app} />,
+    <meta key="og:image:alt" property="og:image:alt" content={boardAlt} />,
     <meta key="twitter:card" name="twitter:card" content="summary_large_image" />,
     <meta key="twitter:title" name="twitter:title" content={searchTitle} />,
     <meta key="twitter:description" name="twitter:description" content={description} />,
     <meta key="twitter:image" name="twitter:image" content={`${site}/share.jpg`} />,
-    <meta key="twitter:image:alt" name="twitter:image:alt" content={app} />,
+    <meta key="twitter:image:alt" name="twitter:image:alt" content={boardAlt} />,
   ]
 }

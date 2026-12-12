@@ -3,8 +3,8 @@ import { execute, game, kill } from '../engine/testing/board'
 import { newGame } from './saved'
 import { describeGame } from './gameSummary'
 
-const en = (key: string, values?: Parameters<typeof t>[2]) => t('en', key, values)
-const fr = (key: string, values?: Parameters<typeof t>[2]) => t('fr', key, values)
+const en = t.bind(null, 'en')
+const fr = t.bind(null, 'fr')
 
 const now = Date.UTC(2026, 8, 5, 21, 0, 0)
 

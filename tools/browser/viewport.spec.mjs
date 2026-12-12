@@ -135,6 +135,28 @@ test.describe('with reduced motion', () => {
     await expect(instruction).toHaveCount(1)
     expect(await width()).toBe(168)
 
+    // A player's name puts the paper away and focuses their token without opening its menu.
+    await paper.getByText('In play', { exact: true }).tap()
+    const role = paper.getByText('Poisoner', { exact: true })
+    const find = paper.getByRole('button', { name: /^Find Seat \d+ on the board$/ }).first()
+    const player = await find.innerText()
+    const title = await role.boundingBox()
+    const name = await find.getByText(player, { exact: true }).boundingBox()
+    const art = await paper.locator('img').evaluateAll((images, top) =>
+      images.map(image => image.getBoundingClientRect()).find(rect => rect.top === top)?.height, title.y)
+    expect(title.height).toBe(art / 2)
+    expect(name.height).toBe(art / 2)
+    expect(name.x).toBe(title.x)
+    expect(name.y).toBe(title.y + title.height)
+    // The title reads the instruction. A finger one line lower finds the seat.
+    await page.touchscreen.tap(title.x + 12, title.y + title.height / 2)
+    await expect(paper.getByRole('button', { name: 'Poisoner', exact: true })).toHaveAttribute('aria-expanded', 'true')
+    await page.touchscreen.tap(name.x + 12, name.y + name.height / 2)
+    await expect(tab).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('[data-seat-context-target]').nth(Number(player.split(' ')[1]) - 1).getByRole('button').first()).toBeFocused()
+    await expect(page.locator('[data-seat-menu]')).toHaveCount(0)
+    await tab.tap()
+
     // A seat beside the paper answers the first tap, and the drawer steps aside for its menu.
     const seat = page.locator('[data-seat-context-target]').nth(6)
     await seat.getByRole('button').first().tap()

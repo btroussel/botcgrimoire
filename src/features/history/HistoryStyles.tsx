@@ -16,59 +16,74 @@ export const voteToken = 16
 // game, in the room the body face was chosen for.
 const small = 'font-size: 14px; line-height: 20px'
 const rule = `${hairline}px solid ${palette.parchmentShade}99`
-const launch = '#3a2c22'
+const launch = palette.wine
 
 // The list, a game's page and the board's window each draw these rules, and the document keeps one copy.
 export const HistoryStyles = () => <style href="grimoire-history" precedence="default">{`
-  .history-count { color: ${palette.muted}; font: 16px/22px ${font.body.regular}; margin: 0; }
-  .history-list { display: grid; gap: ${space.md}px; min-width: 0; }
-  .history-group { display: grid; gap: ${space.sm}px; min-width: 0; }
-  .history-group-title { margin: ${space.xs}px ${space.xs}px 0; color: ${palette.muted}; font: 14px/20px ${font.body.bold}; font-weight: normal; }
+  .history-search { display: grid; gap: ${space.xs}px; color: ${palette.inkMuted}; font: 14px/20px ${font.body.regular}; }
+  .history-search-label { display: flex; flex-wrap: wrap; column-gap: ${space.md}px; justify-content: space-between; }
+  .history-search-label label { color: ${palette.ink}; font-family: ${font.body.bold}; }
+  .history-search-field, .history-filter {
+    display: flex; align-items: center; gap: ${space.sm}px; min-width: 0; min-height: ${touch}px;
+    background: ${palette.paperInset}; border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px;
+  }
+  .history-search-field { padding-left: ${space.md}px; }
+  .history-search-field input {
+    min-width: 0; flex: 1; min-height: ${touch}px; padding: 0; appearance: none; background: none;
+    border: none; outline: none; font: 16px/22px ${font.body.regular}; color: ${palette.ink};
+  }
+  .history-search-field input::-webkit-search-cancel-button { display: none; }
+  .history-clear {
+    display: grid; place-items: center; width: ${touch}px; height: ${touch}px; flex: none; align-self: center;
+    padding: 0; border: 0; border-radius: ${radius.control}px; background: none; cursor: pointer;
+  }
+  .history-clear:hover, .history-filter:hover { background: ${palette.paperPressed}; }
+  .history-clear:focus-visible, .history-search-field:focus-within, .history-filter:focus-within {
+    outline: 2px solid ${palette.ink}; outline-offset: 2px;
+  }
+  .history-list { display: grid; gap: ${space.xl}px; min-width: 0; }
+  .history-group { min-width: 0; }
   /* A month's name starts with a small letter in most languages, and a heading with a capital. */
-  .history-group-title::first-letter { text-transform: uppercase; }
-  .history-sheet {
-    position: relative; isolation: isolate; min-width: 0; overflow: hidden;
-    background: ${palette.parchment}; border: 1px solid ${palette.parchmentShade};
-    border-radius: ${radius.tile}px; color: ${palette.ink};
+  .history-group h2::first-letter { text-transform: uppercase; }
+  .history-rows {
+    list-style: none; margin: 0; padding: 0; color: ${palette.ink};
     animation: history-appear ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .history-rows { position: relative; list-style: none; margin: 0; padding: 0; }
   /* A link and, beside it, one action: never a button inside the link. */
   .history-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: ${space.sm}px;
-    padding-right: ${space.md}px; scroll-margin: ${space.md}px;
+    scroll-margin: ${space.md}px;
   }
   .history-row + .history-row { border-top: 1px solid ${palette.parchmentShade}; }
   .history-row-link {
-    display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: ${space.md}px;
-    box-sizing: border-box; min-height: 84px; padding: ${space.md}px 0 ${space.md}px ${space.md}px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: ${space.md}px;
+    box-sizing: border-box; min-height: 84px; padding: ${space.md}px 0;
     color: inherit; text-decoration: none; font: 16px/22px ${font.body.regular};
     border-radius: ${radius.tile}px; cursor: pointer; -webkit-tap-highlight-color: transparent;
     transition: background-color ${motion.duration.fade}ms ${motion.css.ease};
   }
   .history-row-link:hover { background-color: ${palette.paperInset}; }
   .history-row-link:active { background-color: ${palette.paperPressed}; }
-  .history-row-link:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: -4px; }
-  .history-row-text { display: grid; min-width: 0; }
-  .history-row-title { font-family: ${font.body.bold}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .history-row-line { display: flex; align-items: center; gap: ${space.sm}px; min-width: 0; color: ${palette.inkMuted}; ${small}; }
-  /* The winner is a word in its side's colour, on the bare paper: a wash under it costs contrast. */
-  .history-row-state { flex-shrink: 0; font-family: ${font.body.bold}; white-space: nowrap; }
-  .history-row-state[data-progress="true"] { padding: 0 ${space.sm}px; border-radius: ${radius.chipLabel}px; background: ${palette.paperPressed}; color: ${palette.inkMuted}; }
-  .history-row-when, .history-row-names { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .history-row-names { color: ${palette.inkMuted}; ${small}; }
+  .history-row-link:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: 2px; }
+  .history-row-text { display: grid; min-width: 0; color: ${palette.inkMuted}; ${small}; }
+  .history-row-title { color: ${palette.ink}; font: 24px/28px ${font.display.semibold}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-row-line { display: flex; flex-wrap: wrap; column-gap: ${space.md}px; min-width: 0; overflow-wrap: anywhere; }
+  .history-row-state { font-family: ${font.body.bold}; color: ${palette.ink}; }
+  .history-row-when { font-variant-numeric: tabular-nums; }
+  .history-row-names { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
   .history-launch {
-    display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: ${touch}px; height: ${touch}px;
-    margin: 0; padding: 0; background: none; border: 1px solid ${palette.parchmentShade}; border-radius: ${radius.control}px;
+    position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: ${touch}px; height: ${touch}px;
+    margin: 0; padding: 0; background: none; border: 1px solid ${palette.fieldEdge}; border-radius: ${radius.control}px;
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .history-launch:hover { background-color: ${palette.paperInset}; }
   .history-launch:active { background-color: ${palette.paperPressed}; }
   .history-launch[data-primary="true"] { background: ${launch}; border-color: ${launch}; box-shadow: ${shadows.ticket}; }
-  .history-launch[data-primary="true"]:active { background: ${palette.ink}; box-shadow: ${shadows.ticketPressed}; }
+  .history-launch[data-primary="true"]:enabled:hover { opacity: 0.88; }
+  .history-launch[data-primary="true"]:enabled:active { opacity: ${motion.pressedOpacity}; box-shadow: ${shadows.ticketPressed}; }
   .history-launch:focus-visible { outline: 2px solid ${palette.ink}; outline-offset: 2px; }
   .history-launch:disabled { opacity: ${motion.disabledOpacity}; cursor: default; }
-  .history-failed { grid-column: 1 / -1; margin: 0 0 ${space.md}px ${space.md}px; color: ${palette.danger}; font: 14px/20px ${font.body.bold}; }
+  .history-failed { grid-column: 1 / -1; margin: 0 0 ${space.md}px; color: ${palette.danger}; font: 14px/20px ${font.body.bold}; }
 
   /* A game's page: the result, the players, the days and nights, one under the other. */
   .history-game { min-width: 0; container: history-card / inline-size; color: ${palette.ink}; font: 16px/22px ${font.body.regular}; outline: none; }
@@ -77,12 +92,16 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   .history-result-text { display: grid; min-width: 0; }
   .history-result-text p { margin: 0; }
   .history-result-state { font: 28px/32px ${font.display.semibold}; overflow-wrap: anywhere; }
-  .history-result-meta { color: ${palette.inkMuted}; ${small}; }
-  .history-actions { display: flex; gap: ${space.sm}px; max-width: 420px; margin-top: ${space.md}px; }
+  .history-result-meta { color: ${palette.inkMuted}; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; }
+  /* Stack Replay and Resume when a translated label would have to split mid-word. */
+  .history-actions {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr));
+    gap: ${space.sm}px; max-width: 420px; margin-top: ${space.lg}px;
+  }
   /* The titled rule every section of a paper page gets. */
   .history-section-title {
     display: flex; align-items: center; gap: ${space.md}px; margin: ${space.xl}px 0 ${space.xs}px;
-    color: ${palette.inkMuted}; font: 24px/28px ${font.display.semibold}; font-weight: normal;
+    color: ${palette.wine}; font: 24px/28px ${font.display.semibold}; font-weight: normal;
   }
   .history-section-title::after { content: ''; flex: 1; height: 1px; background: ${palette.parchmentShade}; }
   .history-game-footer {
@@ -105,6 +124,19 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
     display: grid; grid-template-columns: ${railColumn}px minmax(0, 1fr); align-items: center; column-gap: ${railGap}px;
     min-width: 0; margin-top: -${hairline}px; padding: 6px 0 7px; border-top: ${rule};
   }
+  .history-player:has(.history-player-link) { position: relative; padding-right: 32px; }
+  .history-player-link, .history-replay-phase {
+    display: flex; align-items: center; justify-content: flex-end; gap: ${space.xs}px;
+    min-height: ${touch}px; border: 0; border-radius: ${radius.control}px; background: none;
+    cursor: pointer; color: ${palette.wine}; font: 14px/20px ${font.body.bold};
+  }
+  .history-player-link { position: absolute; inset: 1px 0 0; width: 100%; padding: 0 4px; }
+  .history-replay-phase { margin-left: auto; padding: 0 6px; min-width: ${touch}px; overflow-wrap: anywhere; }
+  .history-player-link:hover, .history-replay-phase:hover, .history-votes summary:hover { background: ${palette.paperInset}; }
+  .history-player-link:active, .history-replay-phase:active, .history-votes summary:active { background: ${palette.paperPressed}; }
+  .history-player-link:focus-visible, .history-replay-phase:focus-visible, .history-votes :focus-visible {
+    outline: 2px solid ${palette.ink}; outline-offset: -2px;
+  }
   .history-player-text { display: grid; min-width: 0; }
   /* The death keeps the end of the name's line, however long the name: the name wraps under itself. */
   .history-player-line { display: flex; align-items: baseline; justify-content: space-between; gap: ${space.md}px; }
@@ -120,7 +152,7 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   }
   .history-note { padding-left: 9px; font-style: italic; }
   .history-reminder > :first-child { flex-shrink: 0; }
-  .history-reminder > span { min-width: 0; }
+  .history-reminder > span { min-width: 0; overflow-wrap: anywhere; }
   .history-bluffs, .history-loose { margin-top: ${space.sm}px; padding-top: ${space.md}px; border-top: 1px solid ${palette.parchmentShade}; }
   .history-bluffs-title { margin: 0 0 ${space.sm}px; color: ${palette.inkMuted}; font: 14px/20px ${font.body.bold}; font-weight: normal; }
   .history-bluff-tokens { display: flex; flex-wrap: wrap; gap: ${space.sm}px ${space.lg}px; margin: 0; padding: 0; list-style: none; }
@@ -128,9 +160,41 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   .history-loose { grid-column: 1 / -1; }
   .history-muted { margin: 0; color: ${palette.inkMuted}; ${small}; }
 
+  /* Only the nominations scroll sideways. Keep the voters in view on a narrow page. */
+  .history-votes { margin-top: ${space.lg}px; border-block: 1px solid ${palette.parchmentShade}; }
+  .history-votes summary {
+    display: flex; gap: 8px; align-items: center; min-height: ${touch}px; cursor: pointer;
+    color: ${palette.wine}; font: 16px/22px ${font.body.bold}; list-style: none;
+  }
+  .history-votes summary::-webkit-details-marker { display: none; }
+  .history-votes summary svg:last-child { margin-left: auto; }
+  .history-votes[open] summary svg:last-child { transform: rotate(180deg); }
+  .history-vote-scroll { overflow-x: auto; margin-bottom: ${space.sm}px; }
+  .history-votes table { min-width: min(100%, 500px); border-spacing: 0; font-variant-numeric: tabular-nums; ${small}; }
+  .history-votes th, .history-votes td {
+    min-width: 90px; max-width: 160px; padding: 6px 10px; text-align: center; overflow-wrap: anywhere;
+    border-bottom: ${rule}; font-weight: normal;
+  }
+  .history-votes th { font-family: ${font.body.bold}; }
+  .history-votes th:first-child { position: sticky; left: 0; background: ${palette.parchment}; text-align: left; max-width: 110px; }
+  .history-votes thead th { vertical-align: bottom; }
+  .history-votes thead span { display: block; color: ${palette.inkMuted}; font-family: ${font.body.regular}; }
+  .history-votes tbody tr:nth-child(odd), .history-votes thead { background: ${palette.paperInset}; }
+  .history-votes tbody span { display: flex; justify-content: center; gap: 2px; }
+  .history-votes tfoot { color: ${palette.wine}; font: 16px/22px ${font.body.bold}; }
+
   /* The board's window is not a page, so it sets the text the page would. */
   .history-log { color: ${palette.ink}; font: 16px/22px ${font.body.regular}; }
   .history-log .history-chapter:last-child { padding-bottom: 0; }
+  .history-filters { display: flex; gap: ${space.sm}px; max-width: 500px; padding: ${space.xs}px 0 ${space.sm}px; }
+  .history-filter {
+    position: relative; flex: 1; padding: 0 ${space.sm}px; justify-content: space-between; ${small};
+    overflow-wrap: anywhere;
+  }
+  .history-filter[data-active="true"] { border-color: ${palette.wine}; font-family: ${font.body.bold}; color: ${palette.wine}; }
+  .history-filter svg { flex: none; }
+  /* Let long names and translations wrap while the native menu handles touch and keyboard. */
+  .history-filter select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: 16px ${font.body.regular}; }
   /* The chapters run down one column and then the next, so the story reads in order on any width. */
   .history-chapters { column-width: 280px; column-gap: ${space.xxl}px; padding-top: ${space.sm}px; }
   /* A rail runs down each phase from its sun or moon, and every line hangs off it by a dot, so
@@ -140,6 +204,10 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
     content: ''; position: absolute; left: ${railColumn / 2 - 1}px; top: ${railMarker + space.xs}px; bottom: ${space.xxs}px;
     width: 2px; background: ${palette.parchmentShade};
   }
+  .history-phase { display: flex; align-items: center; justify-content: space-between; gap: ${space.sm}px; }
+  .history-chronicle .history-phase { justify-content: flex-start; }
+  .history-chronicle .history-chapter::before { top: 38px; }
+  .history-phase time { color: ${palette.inkMuted}; ${small}; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .history-chapter-title {
     display: grid; grid-template-columns: ${railColumn}px minmax(0, 1fr); align-items: center; column-gap: ${railGap}px;
     margin: 0 0 ${space.xxs}px; font: 19px/${railMarker}px ${font.display.semibold}; font-weight: normal;
@@ -169,7 +237,10 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   /* One row high, so the tokens that do not fit wrap out of sight whole. */
   .history-vote-tokens {
     display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: flex-start; gap: 0 ${space.xxs}px;
-    flex: 1 1 0; min-width: 0; height: ${voteToken}px; overflow: hidden;
+    flex: 1 1 0; min-width: 0; height: ${voteToken}px; overflow: hidden; container: voters / inline-size;
+  }
+  @container voters (width < ${voteToken}px) {
+    .history-vote-tokens > .history-hand-token { display: none; }
   }
   /* The gap stands for the space between a tally and its word, in the languages that have none too. */
   .history-vote-count { display: flex; align-items: baseline; gap: 3px; flex-shrink: 0; white-space: nowrap; color: ${palette.inkMuted}; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -184,6 +255,7 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
     margin: 0 0 ${space.sm}px; padding: 0; list-style: none; color: ${palette.inkMuted}; ${small};
   }
   .history-hand { display: flex; align-items: center; gap: 3px; min-width: 0; }
+  .history-hand[data-selected="true"] { color: ${palette.wine}; font-family: ${font.body.bold}; }
   .history-hand-token, .history-hand-skull { display: flex; flex-shrink: 0; align-items: center; }
   .history-hand-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .history-hand-token[data-ghost="true"] { filter: ${tokenMaterial.dead}; }
@@ -200,6 +272,6 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   @keyframes history-appear { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     .history-vote-chevron, .history-row-link { transition: none; }
-    .history-sheet, .history-sides { animation-duration: ${motion.duration.fade}ms; }
+    .history-rows, .history-sides { animation-duration: ${motion.duration.fade}ms; }
   }
 `}</style>

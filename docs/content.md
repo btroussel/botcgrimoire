@@ -24,6 +24,8 @@ the [setup shuffle](app.md#setup) works from ids, never ability text.
 A script is a bundled edition id or an embedded custom script in the official schema, kept in
 `assets/schema` as the reference the import follows. [Store](store.md) owns saving it.
 
+- A script can be saved with just its name and no characters. The official schema asks for at
+  least five items including `_meta`, so a tool that checks the schema may refuse a short export.
 - Official characters reduce to their ids. Other character objects are
   [homebrew characters](#homebrew-characters).
 - An id the bundled data doesn't know is kept, since it's usually a newer character. The sheet names
@@ -90,7 +92,9 @@ English is the reference key set. A value is a string with named placeholders li
 plural: the forms its language's rule picks, plus `other` as the fallback. English takes `one` for
 1, French for 0 and 1, and Polish adds `few` and `many`. A count shown in a string is a plural. The
 `t` helper in `src/content/i18n.ts` falls back to English, and shows a key English lacks as the key
-itself, so a gap stays visible. Tests check key parity, plural forms and punctuation.
+itself, so a gap stays visible. TypeScript checks the keys passed to the translator against the
+English JSON files, including keys built from a finite set of choices. Tests check key parity,
+plural forms and punctuation.
 
 To add a language: add its folder, add its tag to `locales` in `assets/upstream.json` with `_` for
 `-`, run the sync and `npm run content`, and add its Home page to `public/sitemap.xml`. A tag like
@@ -128,8 +132,9 @@ originals, so the lossy step happens once. [UI](ui.md) owns how the art sits on 
 `npm run content` writes `src/content/generated/`, and `--check` compares without writing.
 [Tools](../tools/README.md) lists the other scripts.
 
-- `art.ts`: a static `require` per image in `assets/art`, so Metro bundles it. The paper and velvet
-  textures are required where they're drawn instead.
+- `art.ts` gives Metro a static `require` for each character, edition, token, community badge and
+  night marker. The UI imports the village, paper, bag and velvet where it draws them.
+  [Assets](../assets/README.md#original-art) explains why the board scenes live in `public/`.
 - `locales.ts`, `locales-initial*.ts`, `locale-<tag>.ts`: the locale registry, tiny cross-locale
   metadata, and one chunk per non-English language so the browser loads only the active locale.
 - `nightText.ts`: the English text of the non-character night steps, so the English translation

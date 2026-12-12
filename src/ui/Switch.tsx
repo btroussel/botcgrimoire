@@ -24,7 +24,7 @@ const css = `
   .grimoire-switch {
     display: flex; align-items: center; gap: ${space.md}px; min-height: ${touch + space.sm}px;
     padding: ${space.xs}px ${space.md}px; cursor: pointer; border-radius: ${radius.control}px;
-    background-color: transparent; border: ${border}px solid ${palette.inkMuted};
+    background-color: transparent; border: 1px solid ${palette.fieldEdge};
     -webkit-tap-highlight-color: transparent;
     transition: background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
@@ -43,7 +43,7 @@ const css = `
     content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 10px; background-color: ${palette.inkMuted};
     transition: transform ${motion.duration.mark}ms ${motion.css.ease}, background-color ${motion.duration.mark}ms ${motion.css.ease};
   }
-  .grimoire-switch-input:checked { background-color: ${palette.ink}; border-color: ${palette.ink}; }
+  .grimoire-switch-input:checked { background-color: ${palette.wine}; border-color: ${palette.wine}; }
   .grimoire-switch-input:checked::before { transform: translateX(18px); background-color: ${palette.parchment}; }
   .grimoire-switch:has(.grimoire-switch-input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .grimoire-switch-input:focus-visible { outline: none; }

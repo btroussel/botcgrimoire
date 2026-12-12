@@ -21,6 +21,7 @@
     "one": "Karkotus: {of}, {count} ääni",
     "other": "Karkotus: {of}, {count} ääntä"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Lisää {seconds} sekuntia",
   "timerFinished": "Aika loppui",
   "timerPause": "Tauko",
@@ -31,6 +32,7 @@
   "timerSummary": "Keskustelu: {time}",
   "noHand": "Ei kättä",
   "handUp": "Käsi ylös",
+  "undoBlock": "Kumoa vaihto pölkyllä",
   "endVote": "Lopeta äänestys",
   "asked": "Äänestää nyt",
   "votesToExecute": {

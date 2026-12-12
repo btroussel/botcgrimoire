@@ -7,7 +7,7 @@ import { Icon } from '../icons'
 import { useFocusVisible } from '../focus'
 import { PaperTexture } from '../PaperTexture'
 import type { Palette } from '../theme'
-import { hoverWash, motion, palette, tabular, type } from '../theme'
+import { motion, palette, tabular, type } from '../theme'
 import { readRowIcon, rowIcon, smallArt, styles } from './styles'
 import type { ScriptSheetJinx, ScriptSheetMode, ScriptSheetRow, ScriptSheetTeam } from './types'
 
@@ -19,8 +19,7 @@ const Portrait = ({ row, size, lazy = false, dim = false }: { readonly row: Scri
 // count in words only: there the fill was a second, fainter copy of the number beside it.
 export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTeam; readonly color: string; readonly fills: boolean; readonly p: Palette; }) => {
   const fill = fills && group.count && group.count.of > 0 ? Math.min(1, group.count.have / group.count.of) : 0
-  // Separate rules leave a gap for the label without an opaque patch over the paper. The add
-  // control sits in that gap beside the count, so the rules keep the rows' gutters.
+  // In compose, keep each plus at the same right edge even when a count changes.
   const rule = (progress: number) => (
     <View style={[styles.rule, { backgroundColor: p.parchmentShade }]}>
       {progress > 0 ? <View style={[styles.fill, { backgroundColor: color, width: `${progress * 100}%` }]} /> : null}
@@ -31,12 +30,13 @@ export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTe
   const full = !fills && group.add !== undefined && group.count !== undefined && group.count.of > 0 && group.count.have === group.count.of
   return (
     <View id={`script-sheet-band-${group.team}`} style={[styles.band, group.add ? styles.editableBand : null, { backgroundColor: p.parchment }]}>
-      <PaperTexture />
-      {rule(Math.min(1, fill * 2))}
-      <View style={styles.bandLabel}>
-        <Text style={[type.display.band, { color }]} numberOfLines={1}>
+      <PaperTexture page />
+      {!group.add && rule(Math.min(1, fill * 2))}
+      <View style={[styles.bandLabel, group.add && styles.teamLabel]}>
+        <Text style={[type.display.band, styles.teamTitle, { color }]} numberOfLines={1}>
           {group.label}
         </Text>
+        {group.add && rule(0)}
         {group.count ? (
           <View style={styles.bandCount}>
             <Text style={[type.text.strong, tabular, { color: full ? p.ink : p.inkMuted }]} numberOfLines={1}>
@@ -46,8 +46,8 @@ export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTe
           </View>
         ) : null}
       </View>
+      {!group.add && rule(Math.max(0, fill * 2 - 1))}
       {group.add ? <BandAdd label={group.add.label} onPress={group.add.onPress} p={p} /> : null}
-      {rule(Math.max(0, fill * 2 - 1))}
     </View>
   )
 }
@@ -61,8 +61,8 @@ const BandAdd = ({ label, onPress, p }: { readonly label: string; readonly onPre
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
         style={(state) => [styles.bandAdd, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
         {(state) => (
-          <View style={[styles.bandAddRing, { borderColor: p.parchmentShade, backgroundColor: isHovered(state) ? hoverWash.paper : p.paperInset }]}>
-            <Icon name="add" color={p.ink} size={20} />
+          <View style={[styles.bandAddRing, { borderColor: p.fieldEdge, backgroundColor: isHovered(state) ? p.paperPressed : p.paperInset }]}>
+            <Icon name="add" color={p.wine} size={20} />
           </View>
         )}
       </Pressable>

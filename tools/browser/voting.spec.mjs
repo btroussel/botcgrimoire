@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { open, reload } from './app.mjs'
 import { editionName, longestIn, stringsIn } from './locales.mjs'
 
 const english = { script: 'Trouble Brewing', more: 'More players', fewer: 'Fewer players', count: /^\d+ players?$/,
@@ -70,16 +70,81 @@ const onTheBlock = page => page.locator('[data-seat-context-target]').evaluateAl
 
 test.use({ isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
 
-test('the two keys count round the ring, Undo takes back one answer, and Cancel takes the skull off', async ({ page }) => {
+test('the day plaque starts, pauses and extends discussion without opening the day', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.clock.install()
+  await openDay(page, 7)
+  const plaque = page.locator('#tour-plaque')
+  const key = name => plaque.getByRole('button', { name, exact: true })
+  await expect(plaque.getByRole('timer')).toHaveText('3:30')
+  await key('Start').tap()
+  await expect(key('Pause')).toBeVisible()
+  await page.clock.fastForward(3000)
+  await key('Pause').tap()
+  await key('Resume').tap()
+  await expect(key('Pause')).toBeVisible()
+  const vote = await nominate(page, 0, 2)
+  await vote.getByRole('button', { name: 'End vote' }).tap()
+  await vote.getByRole('button', { name: 'Done' }).tap()
+  await key('Resume').tap()
+  await expect(key('Pause')).toBeVisible()
+  await page.clock.fastForward(211000)
+  await expect(plaque.getByRole('timer')).toHaveText('0:00')
+  await key('Add 15 seconds').tap()
+  await expect(key('Pause')).toBeVisible()
+  await expect(plaque.getByRole('timer')).toHaveText(/^0:1[45]$/)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('the board keeps its colour and scene, and the birds wait for the vote to close', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page, '/settings')
+  const motion = page.getByRole('switch', { name: 'Animate the background' })
+  await expect(page.getByRole('radio', { name: 'Velvet' })).toBeChecked()
+  await expect(motion).toBeDisabled()
+  await page.getByRole('radio', { name: 'Rooftops' }).tap()
+  await page.getByRole('radio', { name: 'Midnight' }).tap()
+  // Both reload and openDay leave Settings. Its read before the write needs the page to
+  // stay open until the preference has landed, just as a game edit does before a reload.
+  const savedMotion = async () => {
+    const { origins } = await page.context().storageState({ indexedDB: true })
+    const settings = origins[0]?.indexedDB[0]?.stores.find(store => store.name === 'settings')
+    return settings?.records.find(row => row.key === 'settings')?.value.boardMotion
+  }
+  await motion.uncheck()
+  await expect.poll(savedMotion).toBe(false)
+  await reload(page)
+  await expect(page.getByRole('radio', { name: 'Midnight' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Rooftops' })).toBeChecked()
+  await expect(motion).not.toBeChecked()
+  await motion.check()
+  await expect.poll(savedMotion).toBe(true)
+  await openDay(page, 7)
+  const scene = page.locator('.board-scene[data-scene="roofs"]')
+  const birds = scene.locator('.board-flock')
+  await expect(scene).toHaveCSS('pointer-events', 'none')
+  await expect(birds).toHaveCSS('animation-play-state', 'running')
+  const controls = await nominate(page, 0, 2)
+  await expect(birds).toHaveCSS('animation-play-state', 'paused')
+  await controls.getByRole('button', { name: 'End vote', exact: true }).tap()
+  await controls.getByRole('button', { name: 'Done', exact: true }).tap()
+  await expect(birds).toHaveCSS('animation-play-state', 'running')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+})
+
+test('the two keys count round the ring, Undo takes back one answer, and Undo block change takes the skull off', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)
-  // The vote opens on the seat after the nominee, with the two keys and the cross that ends it.
+  // The vote opens on the seat after the nominee, with the two keys and End vote.
   const controls = await nominate(page, 0, 2)
   await expect(controls.getByRole('button')).toHaveCount(3)
   expect(await asked(page)).toEqual([4])
   const up = controls.getByRole('button', { name: /^Hand up\. / })
   const down = controls.getByRole('button', { name: /^No hand\. / })
   await expect(up).toHaveAccessibleName('Hand up. Seat 4')
+  await expect(controls.getByText('Seat 4', { exact: true })).toBeVisible()
   await up.tap()
   await down.tap()
   await expect(controls.locator('[aria-live]')).toHaveText(/^1\s*of 4$/)
@@ -87,6 +152,7 @@ test('the two keys count round the ring, Undo takes back one answer, and Cancel 
   // Undo takes back the hand kept down as it does one raised.
   await page.getByRole('button', { name: 'Undo', exact: true }).tap()
   await expect.poll(() => asked(page)).toEqual([5])
+  await expect(controls.getByText('Seat 5', { exact: true })).toBeVisible()
   await expect(controls.locator('[aria-live]')).toHaveText(/^1\s*of 4$/)
   // A token further round answers for itself, and the seats jumped kept their hands down.
   await seat(page, 6).tap()
@@ -97,14 +163,14 @@ test('the two keys count round the ring, Undo takes back one answer, and Cancel 
   await expect(up).toHaveCount(0)
   expect(await asked(page)).toEqual([])
   expect(await onTheBlock(page)).toEqual([3])
-  await controls.getByRole('button', { name: 'Cancel', exact: true }).tap()
+  await controls.getByRole('button', { name: 'Undo block change', exact: true }).tap()
   await expect(controls).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([])
   await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
   await expect(page.getByRole('button', { name: 'Seat 1 → Seat 3: 5 votes', exact: true })).toBeVisible()
 })
 
-test('the cross ends a vote where it stands, and Undo opens the count again', async ({ page }) => {
+test('End vote closes a vote where it stands, and Undo opens the count again', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)
   const controls = await nominate(page, 0, 2, [3, 4, 5, 6])
@@ -132,7 +198,7 @@ test('a failed vote leaves the leader on the block, and History tells that day',
 
   const failed = await nominate(page, 1, 5, [6])
   await finish(page)
-  await expect(failed.getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(0)
+  await expect(failed.getByRole('button', { name: 'Undo block change', exact: true })).toHaveCount(0)
   await failed.getByRole('button', { name: 'Done', exact: true }).tap()
   await expect(failed).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([3])
@@ -296,7 +362,7 @@ test('a Traveller\'s exile counts the dead hand, keeps its ghost vote and leaves
   await expect(controls.locator('[aria-live]')).toHaveText(/^0\s*of 8$/)
   for (const hand of [ghost, traveller]) await seat(page, hand).tap()
   // An exile marks no one, so its result has nothing to cancel.
-  await expect(controls.getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(0)
+  await expect(controls.getByRole('button', { name: 'Undo block change', exact: true })).toHaveCount(0)
   await controls.getByRole('button', { name: 'Done', exact: true }).tap()
   await expect(controls).toHaveCount(0)
 
@@ -314,9 +380,8 @@ const seatBoxes = page => page.locator('[data-seat-context-target]').evaluateAll
     .map(part => { const { x, y, width, height } = part.getBoundingClientRect(); return { x, y, width, height } })))
 const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 
-// Fifteen seats on a short phone leave the ring's middle wide enough for a card, and the vote
-// still docks at the foot there, as on every upright phone.
-for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375, 667]]) {
+// An upright phone always docks. On its side the ring can be wide enough but too short for the vote.
+for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375, 667], [7, 568, 320]]) {
   test(`the docked voting controls cover no seat or name, ${players} seats on a ${width} by ${height} phone`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openDay(page, players)
@@ -327,6 +392,25 @@ for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375,
     expect(covered).toEqual([])
   })
 }
+
+test('a long nominator leaves the nominee visible on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openDay(page, 7)
+  await seat(page, 0).tap()
+  await page.getByRole('button', { name: 'Rename player', exact: true }).tap()
+  const field = page.getByRole('textbox', { name: 'Player name' })
+  const by = 'Alexandrine de La Rochefoucauld'
+  await field.fill(by)
+  await field.press('Enter')
+  await page.getByRole('button', { name: 'Nominate a player', exact: true }).tap()
+  await seat(page, 2).tap()
+  const controls = page.getByRole('region', { name: `${by} nominates Seat 3` })
+  await expect(controls.getByText('nominates', { exact: true })).toBeInViewport({ ratio: 1 })
+  const nominee = controls.getByText('Seat 3', { exact: true })
+  await expect(nominee).toBeInViewport({ ratio: 1 })
+  expect(await nominee.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect((await controls.getByText(by, { exact: true }).boundingBox()).width).toBeGreaterThan(44)
+})
 
 // The docked labels are the board's tightest words, checked on the narrowest phone in the
 // language where they run longest.

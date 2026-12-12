@@ -145,7 +145,9 @@ export const appNames: Readonly<Record<GeneratedLocale, string>> = ${JSON.string
 
 export const defaultSeatTemplates: readonly string[] = ${JSON.stringify(defaultSeatTemplates)}
 
-export const englishUi: UiBundle = { ${enObj} }
+const english = { ${enObj} } satisfies UiBundle
+export type English = typeof english
+export const englishUi: UiBundle = english
 
 export const localeLoaders: Readonly<Record<Exclude<GeneratedLocale, 'en'>, () => Promise<LocaleChunk>>> = {
 ${loaders}

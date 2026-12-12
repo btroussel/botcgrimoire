@@ -1,5 +1,5 @@
 import { useIsFocused, useRouter } from 'expo-router'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import type { TextInputInstance, ViewInstance } from 'react-native'
@@ -25,7 +25,7 @@ import { TokenFlip } from './TokenFlip'
 import { useLayoutViewport, useViewport } from '../../ui/Viewport'
 import { canDiscover, discoveryName, discoveryPlayer } from './discovery'
 import type { DiscoveryPlayer } from './discovery'
-import { Spread } from './Spread'
+import { BagPreview, Spread } from './Spread'
 import type { Lift } from './Spread'
 
 export const DiscoveryScreen = ({ id, cursor }: { readonly id: string; readonly cursor: string }) => {
@@ -100,12 +100,13 @@ const useWide = () => {
 // padding, the gap under the token and the field itself.
 const aboveName = 180
 
-// The covered back and the words around a handoff: the introduction, the return and the refusals.
-export const Handoff = ({ children }: { readonly children: ReactNode }) => {
-  const { wide, height } = useWide()
+export const Handoff = ({ children, tokens }: { readonly children: ReactNode; readonly tokens?: number }) => {
+  const { wide, width, height } = useWide()
+  const bagSize = wide ? Math.min(height - 104, width * 0.4) : Math.min(width - 48, height - 340, 380)
   return <Enter>
-    <View style={[styles.scene, wide && styles.wideScene]}>
-      <TokenBack size={wide ? Math.max(120, Math.min(200, height - 160)) : 200} />
+    <View style={[styles.scene, wide && styles.wideScene, !!tokens && height < 680 && styles.compact]}>
+      {tokens !== undefined ? <BagPreview size={Math.max(136, bagSize)} count={tokens} />
+        : <TokenBack size={wide ? Math.max(120, Math.min(200, height - 160)) : 200} />}
       <View style={[styles.details, wide && styles.wideDetails]}>{children}</View>
     </View>
   </Enter>
@@ -123,7 +124,12 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   readonly onName: (name: string) => void
   readonly onNext: () => void
   readonly onBack: () => void
-  readonly bag?: { readonly free: readonly boolean[]; readonly onTake: (at: number) => boolean }
+  readonly bag?: {
+    readonly free: readonly boolean[]
+    readonly nextName: string | undefined
+    readonly shake: boolean
+    readonly onTake: (at: number) => boolean
+  }
 }) => {
   const { wide, width, height } = useWide()
   const visible = useViewport().height
@@ -136,17 +142,19 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   // never resizes mid-flip.
   const fits = editing && visible > 0 ? visible - insets.top - aboveName : Infinity
   const size = wide ? Math.max(160, Math.min(360, height - 136, (width - 96) / 2)) : Math.max(120, Math.min(upright, fits))
-  // A draw turn gives the bag more room than the token when the screen has it, enough to see into
-  // it. The token stays centred in that room, so the name below never moves when it rises.
-  const room = bag
-    ? Math.max(size, wide ? Math.min((width - 96) / 2, height - 136) : Math.min(width - 32, height - 260, 600, fits))
-    : size
+  // Keep twenty tokens tappable even if a short screen must scroll to the last control.
+  const available = width - insets.left - insets.right - 32
+  const bagSize = wide ? Math.min((available - 24) * 0.55, height - 108)
+    : Math.min(available, height - insets.top - insets.bottom - (height < 660 ? 270 : 318), 540, fits)
+  const room = bag ? Math.max(270, size, bagSize) : size
   const [draft, setDraft] = useState(player.name)
   const savedName = useRef(player.name)
   const [revealed, setRevealed] = useState(false)
   const [settled, setSettled] = useState(false)
-  // The token just taken from the bag, turned over once its character arrives.
-  const [drawn, setDrawn] = useState<{ readonly at: number; readonly from?: Lift }>()
+  const [drawn, setDrawn] = useState<{ readonly at: number; readonly from: Lift }>()
+  const [pulling, setPulling] = useState(false)
+  const [hasMotion, setHasMotion] = useState(false)
+  const onMotion = useCallback(() => setHasMotion(true), [])
   const reduced = useReducedMotion()
   const turning = useRef(false)
   const input = useRef<TextInputInstance>(null)
@@ -154,8 +162,8 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   const focusVisible = useFocusVisible()
   const face = player.character !== undefined ? player : undefined
   const choosing = !!bag && !face
-  const cover = useCallback(() => { turning.current = false; setRevealed(false); setSettled(false); setDrawn(undefined) }, [])
-  const didSettle = useCallback(() => { turning.current = false; setSettled(true) }, [])
+  const cover = useCallback(() => { turning.current = false; setRevealed(false); setSettled(false); setDrawn(undefined); setPulling(false) }, [])
+  const didSettle = useCallback(() => { turning.current = false; setSettled(true); setDrawn(undefined) }, [])
 
   const shown = face?.character
   const alignment = face?.alignment
@@ -217,72 +225,71 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
     onBack()
   }
   const take = (at: number, from: Lift) => {
-    if (drawn || !bag) return
+    if (turning.current || !choosing) return
     saveName()
     input.current?.blur()
     Keyboard.dismiss()
-    if (bag.onTake(at)) setDrawn(reduced ? { at } : { at, from })
+    if (!bag.onTake(at)) return
+    turning.current = true
+    setDrawn({ at, from })
+    setRevealed(true)
   }
-  const revealDrawn = useRef(reveal)
-  useLayoutEffect(() => { revealDrawn.current = reveal })
-  const hasCharacter = !!face
-  useLayoutEffect(() => {
-    if (!drawn || !hasCharacter) return
-    const element = domElement(token.current)
-    const finish = () => { setDrawn(undefined); revealDrawn.current() }
-    if (!drawn.from || typeof element?.animate !== 'function') { finish(); return }
-    const { x, y, token: small, turn } = drawn.from
-    const rise = element.animate([
-      { transform: `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${turn}deg) scale(${small / size})` },
-      { transform: 'none' },
-    ], { duration: motion.duration.lift, easing: motion.css.travel })
-    let active = true
-    void rise.finished.then(() => { if (active) finish() }).catch(() => { /* A hide cancels the rise. */ })
-    return () => { active = false; rise.cancel() }
-    // The rise runs once per token taken; a size change mid-flight lands it at the new size.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawn, hasCharacter])
+
+  const name = <View style={[styles.nameField, bag && styles.drawName]}>
+    <TextInput ref={input} value={draft} onChangeText={setDraft} accessibilityLabel={t('setup.discoveryName')}
+      placeholder={t('setup.defaultSeat', { n: player.number })} placeholderTextColor={bag ? palette.muted : palette.inkMuted}
+      autoComplete="off" autoCapitalize="words" returnKeyType="done" selectTextOnFocus
+      onFocus={() => setEditing(true)}
+      onBlur={() => { setEditing(false); saveName() }}
+      onSubmitEditing={() => { saveName(); input.current?.blur(); if (!revealed) domElement(token.current)?.focus() }}
+      style={[type.display.title, styles.center, styles.input, bag && styles.drawInput, bag && editing && styles.editing]} />
+    <View pointerEvents="none" accessible={false} style={styles.editIcon}>
+      <Icon name="edit" size={18} color={bag ? palette.accent : palette.inkMuted} />
+    </View>
+    {bag ? <div aria-hidden style={{ height: 1, background: 'linear-gradient(90deg, transparent, #ffdb9266 26%, #ffdb92ad 50%, #ffdb9266 74%, transparent)' }} /> : null}
+  </View>
+  const pass = bag?.nextName ? t('setup.drawNext', { name: bag.nextName }) : t(player.next ? 'setup.discoveryNext' : 'setup.discoveryFinish')
+  const covered = !!bag && !!face && !revealed
 
   return <Screen title={title} onBack={back} backLabel={t(revealed ? 'setup.discoveryHide' : 'setup.discoveryReturn')}
-    right={<Text style={[type.text.small, tabular, styles.sequence, { color: palette.muted }]}>{t('setup.ofCount', { have: player.number, of: player.total })}</Text>}
+    right={<Text style={[bag ? type.text.strong : type.text.small, tabular, styles.sequence, { color: palette.muted }]}>{t('setup.ofCount', { have: player.number, of: player.total })}</Text>}
     contentMax={800}>
     <Enter>
-      <View style={[styles.scene, wide && styles.wideScene]}>
+      <View style={[styles.scene, wide && styles.wideScene, bag && height < 660 && styles.compact]}>
+        {bag && !wide ? name : null}
         <View style={{ width: room, height: room, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ width: size, height: size }}>
-            {bag && (choosing || drawn) ? <Spread size={size} room={room} free={bag.free} t={t} onTake={take}
-              {...(drawn ? { taken: drawn.at } : {})} /> : null}
-            {!choosing ? <Pressable ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
-              disabled={revealed || !!drawn} onPress={reveal} style={state => [{ borderRadius: size / 2 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
-              <TokenFlip size={size} revealed={revealed} onSettled={didSettle}>
-                {face ? <Token size={size} character={face.character} alignment={face.alignment} name={face.roleName} ability={face.ability} printName markers={false} /> : null}
-              </TokenFlip>
-            </Pressable> : null}
-          </View>
+          {bag && (choosing || drawn) ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} onMotion={bag.shake ? onMotion : undefined}
+            {...(drawn ? { taken: drawn.at } : {})} /> : null}
+          {!choosing ? <Pressable ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
+            disabled={revealed} onPress={reveal} style={state => [{ borderRadius: size / 2 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
+            <TokenFlip size={size} revealed={revealed} onSettled={didSettle} {...(drawn ? { from: drawn.from } : {})}>
+              {face ? <Token size={size} character={face.character} alignment={face.alignment} name={face.roleName} ability={face.ability} printName markers={false} /> : null}
+            </TokenFlip>
+          </Pressable> : null}
         </View>
-        <View style={[styles.details, styles.playerDetails, wide && styles.wideDetails]}>
-          <View style={styles.nameField}>
-            <TextInput ref={input} value={draft} onChangeText={setDraft} accessibilityLabel={t('setup.discoveryName')}
-              placeholder={t('setup.defaultSeat', { n: player.number })} placeholderTextColor={palette.inkMuted}
-              autoComplete="off" autoCapitalize="words" returnKeyType="done" selectTextOnFocus
-              onFocus={() => setEditing(true)}
-              onBlur={() => { setEditing(false); saveName() }}
-              onSubmitEditing={() => { saveName(); input.current?.blur(); if (!revealed) domElement(token.current)?.focus() }}
-              style={[type.display.title, styles.center, styles.input]} />
-            <View pointerEvents="none" accessible={false} style={styles.editIcon}>
-              <Icon name="edit" size={18} color={palette.inkMuted} />
-            </View>
-          </View>
-          {/* A player never saw the Storyteller's introduction, so the bag says how to take a token.
-              The words and the action share one cell, as tall as the taller of the two, so the
-              token never jumps during a turn. */}
-          <div style={{ display: 'grid' }}>
-            {bag ? <div aria-hidden={!choosing} style={{ gridArea: '1 / 1', alignSelf: 'center', textAlign: 'center', visibility: choosing ? 'visible' : 'hidden' }}>
-              <Text style={[type.text.body, { color: palette.text }]}>{t('setup.drawHint')}</Text>
-            </div> : null}
-            <div aria-hidden={!settled} inert={!settled} style={{ gridArea: '1 / 1', visibility: settled ? 'visible' : 'hidden' }}>
-              <Button label={t(player.next ? 'setup.discoveryNext' : 'setup.discoveryFinish')} variant="primary" onPress={next} disabled={!settled} />
-            </div>
+        <View style={[styles.details, !bag && styles.playerDetails, wide && styles.wideDetails]}>
+          {!bag || wide ? name : null}
+          <div style={{ display: 'grid', alignItems: 'center' }}>
+            {bag ? <TurnAction visible={choosing}>
+              <View style={styles.instructions}>
+                <div style={{ display: 'grid', alignItems: 'center', textAlign: 'center' }}>
+                  <TurnAction visible={choosing && !pulling}>
+                    <Text style={[type.text.body, { color: palette.text }]}>{t(reduced ? 'setup.drawHint' : 'setup.drawPull')}</Text>
+                  </TurnAction>
+                  <TurnAction visible={choosing && pulling}>
+                    <Text style={[type.text.strong, { color: palette.accent }]}>{t('setup.drawRelease')}</Text>
+                  </TurnAction>
+                </div>
+                {!reduced && bag.free.filter(Boolean).length + (face ? 1 : 0) > 1 ?
+                  <TurnAction visible={choosing && !pulling && hasMotion}>
+                    <Text style={[type.text.small, styles.center, { color: palette.muted }]}>{t('setup.drawShakeHint')}</Text>
+                  </TurnAction> : null}
+              </View>
+            </TurnAction> : null}
+            <TurnAction visible={settled || covered}>
+              {covered ? <Button label={t('setup.discoveryReveal')} icon="show" variant="primary" onPress={reveal} /> :
+                <Button label={pass} variant="primary" onPress={next} disabled={!settled} />}
+            </TurnAction>
           </div>
         </View>
       </View>
@@ -290,10 +297,23 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   </Screen>
 }
 
+// Size the cell to the tallest translation so the bag stays under the finger when the hint changes.
+const TurnAction = ({ visible, children }: { readonly visible: boolean; readonly children: ReactNode }) => (
+  <div aria-hidden={!visible} inert={!visible} style={{ gridArea: '1 / 1', visibility: visible ? 'visible' : 'hidden',
+    opacity: visible ? 1 : 0, transition: `opacity ${motion.duration.fade}ms` }}>
+    {children}
+  </div>
+)
+
 const styles = StyleSheet.create({
   scene: { flex: 1, flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: space.xl, paddingVertical: space.lg },
   wideScene: { flexDirection: 'row', gap: space.xxl, paddingVertical: space.sm },
   details: { width: '100%', maxWidth: 360, flexShrink: 1, gap: space.lg },
+  compact: { gap: space.md, paddingVertical: space.sm },
+  drawName: { maxWidth: 280, alignSelf: 'center' },
+  drawInput: { backgroundColor: 'transparent', color: palette.text, fontSize: 34, lineHeight: 40 },
+  editing: { backgroundColor: '#18051266', outlineColor: palette.accent, outlineWidth: 2, outlineStyle: 'solid' },
+  instructions: { alignItems: 'center', gap: space.xs, minHeight: touch, justifyContent: 'center' },
   playerDetails: { minHeight: 112, maxWidth: 320 },
   wideDetails: { width: 'auto', flexBasis: 0, flexGrow: 1 },
   center: { textAlign: 'center' },

@@ -27,7 +27,7 @@ test('a homebrew character opens from the script being composed, and its new wor
   await page.getByRole('button', { name: 'Create a character', exact: true }).click()
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Lamplighter')
   await page.getByRole('textbox', { name: 'Ability', exact: true }).fill('Each night, learn which player is lit.')
-  await page.getByRole('button', { name: 'Save character', exact: true }).click()
+  await page.getByRole('button', { name: 'Save and add to script', exact: true }).click()
   await page.getByRole('button', { name: 'Done', exact: true }).click()
 
   await expect(ability(page, 'Each night, learn which player is lit.')).toBeVisible()
@@ -47,6 +47,7 @@ test('a homebrew character opens from the script being composed, and its new wor
 
   await expect(ability(page, 'Each night, learn which player is dark.')).toBeVisible()
   await expect(ability(page, 'Each night, learn which player is lit.')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Add characters', exact: true })).toHaveAttribute('aria-expanded', 'false')
   // Edited, not copied: the draft still lists it once.
   await expect(page.getByRole('button', { name: 'Edit Lamplighter', exact: true })).toHaveCount(1)
 })
@@ -57,15 +58,29 @@ test('an empty draft shows every team without scrolling, and a search that finds
   for (const team of ['Townsfolk', 'Outsiders', 'Minions', 'Demons', 'Travellers', 'Fabled', 'Loric']) {
     await expect(page.getByRole('button', { name: `Add ${team}`, exact: true })).toBeInViewport({ ratio: 1 })
   }
+  await expect.poll(() => page.locator('#script-catalogue-head').evaluate(head =>
+    head.getBoundingClientRect().top - document.querySelector('#script-sheet-offered').getBoundingClientRect().bottom
+  )).toBeGreaterThanOrEqual(0)
 
   // A band's add control opens the catalogue on its team, whose menu says what the script has of it.
   await page.getByRole('button', { name: 'Add Minions', exact: true }).click()
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
   const teamMenu = page.getByRole('combobox', { name: 'Character type', exact: true })
   await expect(teamMenu).toHaveValue('minion')
   await expect(teamMenu.locator('option:checked')).toHaveText('Minions, 0 of 4')
   await page.getByRole('textbox', { name: 'Search characters', exact: true }).fill('Lamplighter')
   await page.getByRole('button', { name: 'Create a character', exact: true }).click()
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Lamplighter')
+  await expect(page.getByRole('combobox', { name: 'Character type', exact: true })).toHaveValue('minion')
+  await expect(page.getByRole('button', { name: 'Jinx', exact: true })).toHaveCount(0)
+
+  // A character can be the first edit. Its script still has to be there when the draft reopens.
+  await page.getByRole('textbox', { name: 'Ability', exact: true }).fill('Learn a name.')
+  await expect.poll(() => keptAbility(page)).toBe('Learn a name.')
+  await reload(page)
+  await expect(page.getByRole('combobox', { name: 'Character type', exact: true })).toHaveValue('minion')
+  await page.getByRole('button', { name: 'Save and add to script', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Edit Lamplighter', exact: true })).toBeVisible()
 })
 
 test('a homebrew character placed at the start of other nights stays there after a reload', async ({ page }) => {
@@ -73,6 +88,7 @@ test('a homebrew character placed at the start of other nights stays there after
   await page.getByRole('button', { name: 'Create a character', exact: true }).first().click()
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Nightshade')
   await page.getByRole('textbox', { name: 'Ability', exact: true }).fill('Each night*, choose a player: they are poisoned tonight.')
+  await page.getByRole('button', { name: 'Other nights', exact: true }).click()
   const nights = page.getByRole('radiogroup', { name: 'Other nights', exact: true })
   // Never forced: the editor is still rising into place, and only an unforced check waits for the
   // card to settle and taps it where a finger would, clear of the Save bar.
@@ -86,6 +102,7 @@ test('a homebrew character placed at the start of other nights stays there after
 
   await reload(page)
   await row.click()
+  await page.getByRole('button', { name: 'Other nights', exact: true }).click()
   await expect(page.getByRole('radiogroup', { name: 'Other nights', exact: true }).getByRole('radio', { name: 'At the start of the night', exact: true })).toBeChecked()
 })
 
@@ -100,6 +117,9 @@ test('a homebrew character written for a script is placed among that script\'s s
     await page.getByRole('checkbox', { name: `Add ${name}`, exact: true }).click()
   }
   await page.getByRole('button', { name: 'Create a character', exact: true }).click()
+  // A search that already matched a role is not the name of the one we want to write.
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('')
+  await page.getByRole('button', { name: 'Other nights', exact: true }).click()
   const nights = page.getByRole('radiogroup', { name: 'Other nights', exact: true })
   const before = nights.getByRole('radio', { name: 'Before the Demon', exact: true })
   await expect(before).toHaveAccessibleDescription('After Monk, before Imp')
@@ -115,9 +135,12 @@ test('on a script of homebrew alone, an Outsider placed after a Minion wakes aft
     await page.getByRole('button', { name: 'Create a character', exact: true }).click()
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name)
     await page.getByRole('textbox', { name: 'Ability', exact: true }).fill('You start knowing something.')
-    await page.getByRole('radio', { name: team, exact: true }).check()
-    if (wakes) await page.getByRole('radiogroup', { name: 'First night', exact: true }).getByRole('radio', { name: 'Before the evil team', exact: true }).check()
-    await page.getByRole('button', { name: 'Save character', exact: true }).click()
+    await page.getByRole('combobox', { name: 'Character type', exact: true }).selectOption({ label: team })
+    if (wakes) {
+      await page.getByRole('button', { name: 'First night', exact: true }).click()
+      await page.getByRole('radiogroup', { name: 'First night', exact: true }).getByRole('radio', { name: 'Before the evil team', exact: true }).check()
+    }
+    await page.getByRole('button', { name: 'Save and add to script', exact: true }).click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
   }
   await open(page, '/scripts')
@@ -125,10 +148,10 @@ test('on a script of homebrew alone, an Outsider placed after a Minion wakes aft
   await page.getByRole('textbox', { name: 'Script name', exact: true }).fill('Evil First')
   await create('Owl', 'Outsider')
   await create('Hex', 'Minion')
-  // A script needs five characters; these never wake.
-  for (const name of ['Baker', 'Cooper', 'Draper']) await create(name, 'Townsfolk', false)
+  await create('Baker', 'Townsfolk', false)
 
   await page.getByRole('button', { name: 'Edit Owl', exact: true }).click()
+  await page.getByRole('button', { name: 'First night', exact: true }).click()
   await page.getByRole('button', { name: 'Choose the exact place', exact: true }).click()
   const column = page.getByRole('list', { name: 'First night', exact: true })
   await expect(column.locator(':scope > [role="listitem"] > [role="button"]')).toHaveText(['Dusk', 'Hex', 'Minion info', 'Demon info', 'Dawn'])
@@ -156,17 +179,19 @@ test('a homebrew character jinxed with a character on its script shows the jinx 
   await page.getByRole('textbox', { name: 'Ability', exact: true }).fill('Each night, learn which player is lit.')
 
   // Only the script's characters are offered, and the jinx waits for its reason.
+  await page.getByRole('button', { name: 'Jinx', exact: true }).click()
   const jinx = page.getByRole('combobox', { name: 'Jinxed with', exact: true })
   await expect(jinx.getByRole('option')).toHaveText(['No jinx', 'Spy'])
   await jinx.selectOption('spy')
-  const save = page.getByRole('button', { name: 'Save character', exact: true })
+  const save = page.getByRole('button', { name: 'Save and add to script', exact: true })
   await save.click()
-  await expect(page.getByText('Write what the jinx changes', { exact: true })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveText('Write what the jinx changes')
   await page.getByRole('textbox', { name: 'What the jinx changes', exact: true }).fill('The Spy sees which player is lit.')
   await save.click()
   await page.getByRole('button', { name: 'Done', exact: true }).click()
 
   await expect(page.getByText('The Spy sees which player is lit.', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Edit Lamplighter', exact: true }).click()
+  await page.getByRole('button', { name: 'Jinx', exact: true }).click()
   await expect(page.getByRole('combobox', { name: 'Jinxed with', exact: true })).toHaveValue('spy')
 })

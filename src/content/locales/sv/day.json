@@ -21,6 +21,7 @@
     "one": "Förvisning: {of}, {count} röst",
     "other": "Förvisning: {of}, {count} röster"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Lägg till {seconds} sekunder",
   "timerFinished": "Tiden är ute",
   "timerPause": "Pausa",
@@ -31,6 +32,7 @@
   "timerSummary": "Diskussion: {time}",
   "noHand": "Ingen hand",
   "handUp": "Hand upp",
+  "undoBlock": "Ångra byte av dömd",
   "endVote": "Avsluta omröstningen",
   "asked": "Röstar nu",
   "votesToExecute": {

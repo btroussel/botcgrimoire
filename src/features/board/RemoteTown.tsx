@@ -308,7 +308,7 @@ const TownTimer = ({ reading, at, t }: { readonly reading: Reading; readonly at:
   const time = formatElapsed(Math.ceil(remaining / 1000) * 1000)
   return <View style={styles.timer}>
     <View style={styles.timerReading}>
-      <Icon name={deadline === undefined && remaining > 0 ? 'pause' : 'history'} size={14} color={palette.text} />
+      <Icon name={deadline === undefined && remaining > 0 ? 'pause' : 'timer'} size={14} color={palette.text} />
       <Text accessibilityRole="timer" accessibilityLabel={t('day.timerSummary', { time })} style={[type.text.small, tabular, styles.countdown]}>{time}</Text>
     </View>
     {remaining === 0 ? <Text style={[type.text.small, styles.finished]}>{t('day.timerFinished')}</Text> : null}

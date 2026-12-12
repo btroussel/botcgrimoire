@@ -32,10 +32,10 @@ features.
 | --- | --- | --- |
 | `/`, `/[lang]` | `home` | Resume or start a game, join a shared town, scripts, history, settings, What's new; `/fr` and the like for search, `?join` opens the window that asks for a town's code |
 | `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
-| `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
+| `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=history` a replay opened from History, `?replay=1` the board’s own replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
 | `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#s=` or `#script=` link opens its script |
-| `/settings` | `settings` | Language, grimoire colour, feedback, usage counts and About |
+| `/settings` | `settings` | Language, grimoire colour, board background and motion, feedback, usage counts and About |
 | `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the screen is sent to Home, which asks for it |
 | any other address | `shell` | Page not found, in the chosen language, with the way back to Home; Expo's `/_sitemap` shows it too |
 
@@ -88,11 +88,11 @@ off the ring like Lil' Monsta. After the deal the Storyteller puts Is The Marion
 neighbor of the Demon and makes them evil, two ordinary board edits. Until then the off-ring token
 and the first night's Marionette row are the reminder.
 
-Open grimoire saves the game with every seat empty and the bag face down. Let players draw has
-each player tap a token that is then theirs, so nobody feels the Storyteller chose for them; the
-Storyteller deals the drawn tokens after the last player. A refill replaces only the face-down
-tokens, since a player who drew has seen theirs. Deal at random keeps what players drew and
-spreads the rest. Dealt Minions and Demons start evil, everyone else good.
+Open grimoire saves the game with every seat empty and the bag face down. In Let players draw,
+players can shake the phone to mix the remaining tokens. Each player takes one by tapping it or pulling
+it out of the bag. The Storyteller deals the drawn tokens after the last player. A refill
+replaces only the face-down tokens, since a player who drew has seen theirs. Deal at random keeps
+what players drew and spreads the rest. Dealt Minions and Demons start evil, everyone else good.
 
 Discovery is for boards set by hand: each player in turn sees their token and its side, the shown
 character when one is saved. A seat sitting as the token its player believes in shows that
@@ -211,12 +211,19 @@ Below seven players, Travellers not counted, the Minion and Demon info rows drop
 seat counts as a player. There is no checklist: reading a row records nothing. The wash on the
 row being read is a display choice like the filter, never saved. Each sheet keeps its own, and a
 new phase clears the nights' rows, since a place in one night says nothing about the next.
+On the live board a tap on a player's name in the night order closes the drawer and focuses
+their token. Finding a seat opens no menu and records nothing.
 
 Start the day is the second tap on the plaque, under the night's deaths: every player alive when
 the night began and dead now, so the Storyteller reads them out before confirming. It reads the
 recorded edits only, so a death taken back during the night is not listed and nothing is inferred.
 
 ### Day
+
+The upper part of the plaque opens the day window, where the Storyteller can set or reset the
+discussion timer. Tapping the countdown itself starts, pauses or resumes it. At zero that same
+tap starts another 15 seconds. A nomination pauses the countdown by default. The Storyteller
+resumes it when discussion starts again.
 
 Nominate a player in the nominator's seat menu, then tap the nominee, who may be the nominator
 themselves; a tap off the seats lets it go. A tap on another seat while a menu is open only moves
@@ -238,7 +245,7 @@ The nominee's answer closes the vote, with nothing to confirm. The tally is reco
 voter who held a ghost vote spends it. The skull follows the tally: onto the nominee when it
 reaches the threshold, off the board when it ties the day's best, and left where it was otherwise.
 The skull is a mark, never an execution, and the count adjusts for no character. So when the
-skull has just landed the result offers Cancel, which puts it back where it was and keeps the
+skull has just landed the result offers Undo block change, which puts it back and keeps the
 vote, for the day an ability overrules the count. Undo takes back one answer at a time, a hand
 kept down like one raised, and undoing the nominee's reopens the count where it stood. Escape closes a
 count early, and the seats it had not reached kept their hands down. Cancelling a nomination gives
@@ -377,14 +384,29 @@ again by hand. That makes a stray Undo costly, which is why the control stands a
 others ([UI](ui.md#the-board)). On a keyboard, Ctrl or Cmd with Z undoes, except in a text field
 or under an open window. [Store](store.md#the-cursor) owns the operations.
 
-History reads recorded edits only: deaths and revivals, character and side changes, seats added
-and removed, nominations and votes, each in its phase, nothing inferred from an ability. A phase
-also keeps the reminders and notes placed in it that were still on their seat when it ended: one
-taken off again in the same phase was a slip or a move, and taking an older one off is not told,
-so the list stays the answer to who was poisoned that night. A reminder
-placed before the first night is told with its player, as part of the deal. A game
-resumes or replays in one tap from the list and opens on a page of its own, the place to read or
-delete it, and game files import as JSON. During a game, History in More
+History searches the saved games on this device by script, player, date or result. A game
+resumes or replays in one tap from the list and opens on a page of its own, the place to read
+or delete it. Game files import as JSON.
+
+History tells what the Storyteller recorded in each phase, including deaths and revivals,
+changes of character, side or name, arrivals, departures, nominations and votes. The time beside
+a day or night is when it began, if recorded. A phase keeps the reminders and notes placed or
+edited in it that were still on their seat when it ended. A reminder moved twice appears only
+where it came to rest. A note keeps its wording at the end of each phase that changed it, and
+the marks dealt before the first night stay with the player as they were at the deal.
+
+On the saved game, tapping a player with entries shows their days and nights. The vote table
+compares nominations across the whole game. It shows the recorded hands and ghost votes, and
+keeps the Storyteller's tally even if it differs from the number of hands.
+
+Each day or night listed on that page opens the replay at the start of the phase. Leaving
+replay returns to where it opened, with the same filters. Playback starts only on request,
+pauses for a manual step, a phase choice or the full account of a step, and stops at the last
+step or when the replay goes out of view.
+
+The same filters work on a game's page and on the board. A player keeps their entries through a
+rename or a change of seat. A vote belongs to the nominator, nominee and everyone whose hand
+stayed up. Filtering never changes the tally or hides the other voters. During a game, History in More
 opens the same days and nights in a window over the board, the latest phase first, so who voted
 yesterday is two taps away without leaving the game or showing a past board to mistake for the
 live one. Until something is recorded there is nothing to open. Deleting a game asks first and is
@@ -395,6 +417,8 @@ permanent ([Store](store.md#where-it-lives)). Replay never changes the saved log
 ## Scripts
 
 The script sheet reads, composes, imports, shares and prints scripts ([UI](ui.md#the-script-sheet)).
+Print previews the roles, the night reference or both, or pairs the roles with an illustrated
+back. A logo or picture chosen in the preview lasts until it closes and leaves the script intact.
 A custom script can use every character the app knows, homebrew ones included, listed in the
 official order within each team, and up to ten homebrew rules ([Content](content.md#script-data)).
 It can take any image as its logo, shown wherever the script is listed and on the games played on
@@ -468,26 +492,31 @@ page on load counts against it on phones.
 Home never redirects to match the visitor's language. Search results use the 192-pixel icon,
 since they show a site icon only at a multiple of 48 pixels. [UI](ui.md#home) owns the look.
 
-Each Home names `search.jpg`, a square capture of the whole board, as its primary image. Left to
-choose, search took the largest picture Home draws for the result thumbnail: a blank token disc.
-The sharing image stays for link previews, which draw it wide, but is too wide and too full of text
-to read as a thumbnail. Only crawlers fetch the thumbnail, so the offline download leaves it out.
+Each Home names `search.jpg` as its primary image. A square capture keeps the whole ring in the
+thumbnail. Without it, search picked a blank token disc. Only crawlers need the square image,
+so the offline download leaves it out.
+
+Link previews and the About card on Home share the wide `share.jpg` and its translated
+description. The card must open offline, so this image goes in the cache.
+[Assets](../assets/README.md#cover-and-board-previews) describes how to refresh both captures.
+
 Search shows one site name for every Home, the English one, so a language that names the app its
 own way gives that name as an alternate.
 
 ## Attribution
 
 The app is unofficial and non-commercial. The official Community Created Content badge ends Home
-where it fits and always shows in About, in Settings. About says the app is not affiliated with
-The Pandemonium Institute, and that Steven Medway and The Pandemonium Institute own the game, its
-characters, art and ability text.
+where it fits and always shows in About, in Settings. About states that the project is independent
+of The Pandemonium Institute. The Credits drawer names Steven Medway and The Pandemonium
+Institute as the owners of the game, its characters, art and ability text. It explains that the
+MIT license covers the app's code and excludes official game content. About links directly to the
+source repository on GitHub, even before the app knows its version.
 The search text calls it an unofficial grimoire for games at a table, never a free app, so it
 never reads as an alternative to the official one, and nothing mentions a price. About invites
-players to buy a physical Grimoire, and under that, smaller, says anyone who wants to can buy the
-developer a coffee on Ko-fi. That line names no price, sits nowhere else in the app and never
-shows during a game. The contact address belongs to Feedback, apart from the notice
-that names The Pandemonium Institute, so nobody takes it for theirs. [UI](ui.md#settings) owns the
-presentation.
+players to buy a physical Grimoire from the official shop. A smaller link beside it lets players
+buy the developer a coffee on Ko-fi. The coffee link appears only here and never during a game.
+The contact address belongs to Feedback, apart from the notice that names The Pandemonium
+Institute, so nobody takes it for theirs. [UI](ui.md#settings) owns the presentation.
 
 ## Feedback
 
@@ -495,10 +524,9 @@ Most Storytellers have no GitHub account, so feedback goes by email first: Send 
 device's mail app with a subject and, below room to write, one line with the app version, language,
 browser and system by name, window size, and whether it is the installed app. The person reads it
 before sending, so it stays a footnote rather than a form. Copy the address serves a device with no
-mail app set up. A link opens GitHub's bug form with the same facts filled in, for those who have an
-account, and is also where the source code shows. Feedback sends
-nothing itself and has no server for it: the person sees every word in their mail app or on GitHub
-before it leaves, and nothing about a game goes with it.
+mail app set up. Anyone with a GitHub account can open the bug form with the same facts filled in.
+Feedback sends nothing itself and has no server for it. The person sees every word in their mail
+app or on GitHub before it leaves, and nothing about a game goes with it.
 
 The version is the build's own, as its service worker names it: the first seven characters of the
 precache version, which changes exactly when the bundled files do. About shows it centred at its

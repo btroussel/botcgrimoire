@@ -61,7 +61,9 @@ export const appNames: Readonly<Record<GeneratedLocale, string>> = {
 
 export const defaultSeatTemplates: readonly string[] = ["Seient {n}","Sitz {n}","Seat {n}","Asiento {n}","Place {n}","{n}. hely","Sete {n}","Miejsce {n}","Paikka {n}","Plats {n}","Место {n}","ที่นั่ง {n}","{n}번 자리","座席{n}","{n} 号座位"]
 
-export const englishUi: UiBundle = { board: en_board, common: en_common, day: en_day, history: en_history, home: en_home, news: en_news, night: en_night, scripts: en_scripts, setup: en_setup, town: en_town }
+const english = { board: en_board, common: en_common, day: en_day, history: en_history, home: en_home, news: en_news, night: en_night, scripts: en_scripts, setup: en_setup, town: en_town } satisfies UiBundle
+export type English = typeof english
+export const englishUi: UiBundle = english
 
 export const localeLoaders: Readonly<Record<Exclude<GeneratedLocale, 'en'>, () => Promise<LocaleChunk>>> = {
   "ca": () => import('./locale-ca'),

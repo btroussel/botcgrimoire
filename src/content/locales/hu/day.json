@@ -21,6 +21,7 @@
     "one": "Száműzés: {of}, {count} szavazat",
     "other": "Száműzés: {of}, {count} szavazat"
   },
+  "timerStep": "{step} mp",
   "timerAddSeconds": "{seconds} másodperc hozzáadása",
   "timerFinished": "Lejárt az idő",
   "timerPause": "Szünet",
@@ -31,6 +32,7 @@
   "timerSummary": "Vita: {time}",
   "noHand": "Nincs kéz",
   "handUp": "Kéz fent",
+  "undoBlock": "Kivégzésre váró visszaállítása",
   "endVote": "Szavazás lezárása",
   "asked": "Most szavaz",
   "votesToExecute": {

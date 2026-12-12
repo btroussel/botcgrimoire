@@ -5,12 +5,12 @@ import { memo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { news, newsKinds } from '../../content'
-import type { Locale, NewsKind, Translate } from '../../content'
+import type { Locale, NewsKind, Translate, UiKey } from '../../content'
 import { Section } from '../../ui/Section'
 import { Sheet } from '../../ui/Sheet'
 import { palette, space, type } from '../../ui/theme'
 
-const kindLabel: Readonly<Record<NewsKind, string>> = { new: 'home.newsNew', better: 'home.newsBetter', fix: 'home.newsFix' }
+const kindLabel: Readonly<Record<NewsKind, UiKey>> = { new: 'home.newsNew', better: 'home.newsBetter', fix: 'home.newsFix' }
 
 // The day as the language writes it. Read in UTC, so the date never slips a day west of Greenwich.
 export const newsDate = (date: string, locale: Locale) =>
@@ -23,7 +23,7 @@ export const NewsSheet = memo(function NewsSheet({ visible, t, locale, onClose }
   readonly onClose: () => void
 }) {
   return (
-    <Sheet visible={visible} title={t('home.news')} onClose={onClose} closeLabel={t('common.close')} width={480}>
+    <Sheet page visible={visible} title={t('home.news')} onClose={onClose} closeLabel={t('common.close')} width={480}>
       <View style={styles.releases}>
         {news.map((release) => (
           <Section key={release.date} label={newsDate(release.date, locale)}>
@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
   list: { gap: space.sm },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   // A small brass diamond on the first line's middle.
-  bullet: { width: 6, height: 6, marginTop: 8, transform: [{ rotate: '45deg' }], backgroundColor: palette.accent, flexShrink: 0 },
+  bullet: { width: 6, height: 6, marginTop: 8, transform: [{ rotate: '45deg' }], backgroundColor: palette.wine, flexShrink: 0 },
   text: { flex: 1, minWidth: 0, color: palette.ink },
 })

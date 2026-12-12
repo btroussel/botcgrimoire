@@ -1,4 +1,5 @@
 {
+  "findSeat": "Найти место игрока {name} на поле",
   "referenceFilter": "Показанные роли",
   "referenceInPlay": "В игре",
   "referenceAll": "Все",

@@ -18,6 +18,7 @@
   "manualExile": {
     "other": "추방: {of}, {count}표"
   },
+  "timerStep": "{step}초",
   "timerAddSeconds": "{seconds}초 추가",
   "timerFinished": "시간 종료",
   "timerPause": "일시정지",
@@ -28,6 +29,7 @@
   "timerSummary": "토론: {time}",
   "noHand": "손 안 듦",
   "handUp": "손 듦",
+  "undoBlock": "처형 대상 변경 취소",
   "endVote": "투표 끝내기",
   "asked": "투표 중",
   "votesToExecute": {

@@ -6,15 +6,52 @@ test.use({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', redu
 
 const seat = (page, index) => page.locator('[data-seat-context-target]').nth(index).getByRole('button').first()
 
-// Two windows on one game share the database and each saves the game whole, so the window that
-// saw the other's edit last must not put its older copy back.
-test('an edit in a second window of the same game keeps the first window\'s edits', async ({ page, context }) => {
+const deal = async page => {
   await open(page, '/new')
   await page.getByRole('button', { name: 'Trouble Brewing', exact: true }).click()
   await page.getByRole('button', { name: 'Shuffle characters', exact: true }).click()
   await page.getByRole('button', { name: 'Open grimoire', exact: true }).click()
   await page.getByRole('button', { name: 'Deal at random', exact: true }).click()
   await expect(page.locator('[data-seat-context-target]')).toHaveCount(7)
+}
+
+const renameFirstSeat = async (page) => {
+  await seat(page, 0).click()
+  await page.getByRole('button', { name: 'Rename player', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Player name', exact: true }).fill('Ana')
+  await page.getByRole('textbox', { name: 'Player name', exact: true }).press('Enter')
+}
+
+test('an aborted edit rolls back on screen and the next edit survives a reload', async ({ page }) => {
+  await deal(page)
+  const original = await seat(page, 0).getAttribute('aria-label')
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (game, ...args) {
+      const result = put.call(this, game, ...args)
+      if (this.name === 'games' && game.log.at(-1)?.kind === 'renameSeat') {
+        IDBObjectStore.prototype.put = put
+        this.transaction.commit = () => this.transaction.abort()
+        this.transaction.addEventListener('abort', () => { window.renameAborted = true })
+      }
+      return result
+    }
+  })
+  await renameFirstSeat(page)
+  await page.waitForFunction(() => window.renameAborted)
+  await expect(seat(page, 0)).toHaveAttribute('aria-label', original)
+  expect(await lastStored(page)).not.toMatchObject({ kind: 'renameSeat' })
+  await page.keyboard.press('Escape')
+  await renameFirstSeat(page)
+  await expect.poll(() => lastStored(page)).toMatchObject({ kind: 'renameSeat', name: 'Ana' })
+  await reload(page)
+  await expect(seat(page, 0)).toHaveAttribute('aria-label', /^Ana, /)
+})
+
+// Two windows on one game share the database and each saves the game whole, so the window that
+// saw the other's edit last must not put its older copy back.
+test('an edit in a second window of the same game keeps the first window\'s edits', async ({ page, context }) => {
+  await deal(page)
 
   const other = await context.newPage()
   await open(other, page.url())
@@ -26,10 +63,7 @@ test('an edit in a second window of the same game keeps the first window\'s edit
   // The second window takes the saved copy without a reload.
   await expect(seat(other, 2)).toHaveAttribute('aria-label', /, dead, /)
 
-  await seat(other, 0).click()
-  await other.getByRole('button', { name: 'Rename player', exact: true }).click()
-  await other.getByRole('textbox', { name: 'Player name', exact: true }).fill('Ana')
-  await other.getByRole('textbox', { name: 'Player name', exact: true }).press('Enter')
+  await renameFirstSeat(other)
   await expect(seat(other, 0)).toHaveAttribute('aria-label', /^Ana, /)
   // The first window takes the rename too, so its own write on leaving keeps it.
   await expect(seat(page, 0)).toHaveAttribute('aria-label', /^Ana, /)
@@ -42,13 +76,6 @@ test('an edit in a second window of the same game keeps the first window\'s edit
 // A window that misses the other's message, frozen in the background or without the channel,
 // never writes its older copy over the newer one. Its edit, made on what it saw, is dropped, and it
 // shows the stored copy with the other window's edit, so the Storyteller makes the edit again.
-const renameFirstSeat = async (page) => {
-  await seat(page, 0).click()
-  await page.getByRole('button', { name: 'Rename player', exact: true }).click()
-  await page.getByRole('textbox', { name: 'Player name', exact: true }).fill('Ana')
-  await page.getByRole('textbox', { name: 'Player name', exact: true }).press('Enter')
-}
-
 const deafWindow = async (context, url) => {
   const deaf = await context.newPage()
   await deaf.addInitScript(() => { delete window.BroadcastChannel })
@@ -58,12 +85,7 @@ const deafWindow = async (context, url) => {
 }
 
 test('a second window that never heard of the first window\'s edit cannot write over it', async ({ page, context }) => {
-  await open(page, '/new')
-  await page.getByRole('button', { name: 'Trouble Brewing', exact: true }).click()
-  await page.getByRole('button', { name: 'Shuffle characters', exact: true }).click()
-  await page.getByRole('button', { name: 'Open grimoire', exact: true }).click()
-  await page.getByRole('button', { name: 'Deal at random', exact: true }).click()
-  await expect(page.locator('[data-seat-context-target]')).toHaveCount(7)
+  await deal(page)
   const deaf = await deafWindow(context, page.url())
 
   await seat(page, 2).click()
@@ -126,12 +148,7 @@ test('a deal in a window that never heard of an edit is dropped whole, then made
 // A game deleted in one window is gone from the other at once, before its next tap could show an
 // edit that has nowhere to land.
 test('a game deleted in one window leaves the other window\'s board', async ({ page, context }) => {
-  await open(page, '/new')
-  await page.getByRole('button', { name: 'Trouble Brewing', exact: true }).click()
-  await page.getByRole('button', { name: 'Shuffle characters', exact: true }).click()
-  await page.getByRole('button', { name: 'Open grimoire', exact: true }).click()
-  await page.getByRole('button', { name: 'Deal at random', exact: true }).click()
-  await expect(page.locator('[data-seat-context-target]')).toHaveCount(7)
+  await deal(page)
   const other = await context.newPage()
   await open(other, page.url())
   await expect(other.locator('[data-seat-context-target]')).toHaveCount(7)

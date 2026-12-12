@@ -1,4 +1,4 @@
-import type { CharacterId, Locale, Script, Values } from '../../content'
+import type { CharacterId, Locale, Script, UiKey, Values } from '../../content'
 import { character, gameText } from '../../content'
 import type { Event, SeatId } from '../../engine'
 import { apply, emptyGrimoire } from '../../engine'
@@ -9,7 +9,7 @@ import { boardView } from './board'
 
 // One change a step made to the board, as a line of history text and its values.
 export interface ReplayChange {
-  readonly key: string
+  readonly key: UiKey
   readonly values: Values
 }
 

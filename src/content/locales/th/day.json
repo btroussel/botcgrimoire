@@ -18,6 +18,7 @@
   "manualExile": {
     "other": "ขับไล่: {of} ได้ {count} โหวต"
   },
+  "timerStep": "{step} วิ",
   "timerAddSeconds": "เพิ่ม {seconds} วินาที",
   "timerFinished": "หมดเวลา",
   "timerPause": "หยุด",
@@ -28,6 +29,7 @@
   "timerSummary": "พูดคุย: {time}",
   "noHand": "ไม่ยกมือ",
   "handUp": "ยกมือ",
+  "undoBlock": "ยกเลิกการเปลี่ยนตัวผู้รอประหาร",
   "endVote": "จบการโหวต",
   "asked": "กำลังโหวต",
   "votesToExecute": {

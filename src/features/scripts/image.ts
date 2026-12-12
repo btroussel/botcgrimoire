@@ -109,10 +109,10 @@ export const iconFromFile = async (file: Blob): Promise<string> => {
 }
 
 // A photo stays the rectangle it is, fitted and not cropped.
-export const logoFromFile = async (file: Blob): Promise<string> => {
-  const { source, cutout } = await read(file, logoBox.width * 4)
+export const logoFromFile = async (file: Blob, size = logoBox): Promise<string> => {
+  const { source, cutout } = await read(file, Math.max(logoBox.width * 4, size.width))
   const box = cutout ?? { x: 0, y: 0, width: source.width, height: source.height }
-  const out = fitWithin(box.width, box.height, logoBox.width, logoBox.height)
+  const out = fitWithin(box.width, box.height, size.width, size.height)
   const [canvas, context] = canvasOf(out.width, out.height)
   context.drawImage(source, box.x, box.y, box.width, box.height, 0, 0, out.width, out.height)
   return encode(canvas)

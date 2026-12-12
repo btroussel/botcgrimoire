@@ -259,7 +259,7 @@ describe('turning it off', () => {
     await settle()
     expect(world.sent).toEqual([])
     expect(await usage.pending()).toBeUndefined()
-    await putSettings({ locale: 'en', boardColour: 'burgundy' })
+    await putSettings({ usage: true })
     expect(await stored()).toBeUndefined()
   })
 

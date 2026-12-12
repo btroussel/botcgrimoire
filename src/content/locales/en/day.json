@@ -21,6 +21,7 @@
     "one": "Exile: {of}, {count} vote",
     "other": "Exile: {of}, {count} votes"
   },
+  "timerStep": "{step} s",
   "timerAddSeconds": "Add {seconds} seconds",
   "timerFinished": "Time is up",
   "timerPause": "Pause",
@@ -31,6 +32,7 @@
   "timerSummary": "Discussion: {time}",
   "noHand": "No hand",
   "handUp": "Hand up",
+  "undoBlock": "Undo block change",
   "endVote": "End vote",
   "asked": "Voting now",
   "votesToExecute": {

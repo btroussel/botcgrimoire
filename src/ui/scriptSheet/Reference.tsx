@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
-import type { StyleProp, ViewStyle } from 'react-native'
-import { ScrollView, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import type { NightMarker } from '../../content'
 import { editionArt, genericArt } from '../../content/generated/art'
 import type { ArtSource } from '../Art'
@@ -9,7 +8,7 @@ import { AbilityText } from '../AbilityText'
 import { Art, artUri } from '../Art'
 import { CharacterIcon } from '../CharacterIcon'
 import type { Palette } from '../theme'
-import { tabular, type } from '../theme'
+import { type } from '../theme'
 import { orderIcon, referenceIcon, styles } from './styles'
 import type { NightOrderItem, ScriptSheetCountTable, ScriptSheetTeam } from './types'
 
@@ -52,77 +51,44 @@ interface CountTableProps {
 
 export const CountTable = ({ table, columns, heading, p }: CountTableProps) => {
   const indices = columns.map((n) => table.players.indexOf(n)).filter((i) => i >= 0)
-  const cell = (header = false): StyleProp<ViewStyle> => [
-    styles.cell,
-    { borderColor: p.parchmentShade, backgroundColor: header ? p.paperInset : 'transparent' },
-  ]
   return (
-    <View id="script-sheet-counts" style={styles.section}>
-      <table className="script-count-table" style={{ display: 'none' }}>
+    <View id="script-sheet-counts" style={styles.counts}>
+      <table className="script-count-table" aria-label={heading}>
         <thead>
           <tr><th scope="col">{heading}</th>{indices.map((i) => <th key={i} scope="col">{table.players[i]}</th>)}</tr>
         </thead>
         <tbody>
           {table.rows.map((row) => (
             <tr key={row.label} className={`script-count-${row.team}`}>
-              <th scope="row">{row.label}</th>
+              <th scope="row" style={{ color: p.teamOnPaper[row.team] }}>{row.label}</th>
               {indices.map((i) => <td key={i}>{row.by[i] ?? 0}</td>)}
             </tr>
           ))}
         </tbody>
       </table>
-      <View id="script-sheet-counts-screen" style={[styles.table, { borderColor: p.parchmentShade }]}>
-        <View style={styles.tableLabels}>
-          <View style={[styles.cell, styles.labelCell, { backgroundColor: p.paperInset, borderColor: p.parchmentShade }]}>
-            <Text style={[type.text.label, { color: p.ink }]}>{heading}</Text>
-          </View>
-          {table.rows.map((r) => (
-            <View key={r.label} style={[styles.cell, styles.labelCell, { borderColor: p.parchmentShade }]}>
-              <Text style={[type.text.small, { color: p.ink }]} numberOfLines={1}>{r.label}</Text>
-            </View>
-          ))}
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator style={styles.grow}>
-          <View>
-            <View style={styles.tableRow}>
-              {indices.map((i) => {
-                const n = table.players[i]!
-                return <View key={n} style={cell(true)}><Text style={[type.text.label, tabular, { color: p.ink }]}>{String(n)}</Text></View>
-              })}
-            </View>
-            {table.rows.map((r) => (
-              <View key={r.label} style={styles.tableRow}>
-                {indices.map((i) => {
-                  const n = table.players[i]!
-                  return <View key={n} style={cell()}><Text style={[type.text.small, tabular, { color: p.ink }]}>{String(r.by[i] ?? 0)}</Text></View>
-                })}
-              </View>
-            ))}
-          </View>
-        </ScrollView>
-      </View>
     </View>
   )
 }
 
 // ---------------------------------------------------------------------------------------------
-// A night order as a flowing line: each step its icon and name, the four markers their art and
-// word, in the order the Storyteller wakes them.
+// Only characters have icons on screen. The printed sheet keeps its four marker discs.
 
 export const NightOrder = ({ heading, items, p }: { readonly heading: string; readonly items: readonly NightOrderItem[]; readonly p: Palette }) => (
   <View style={styles.order}>
-    <Text style={[type.display.title, { color: p.ink }]}>{heading}</Text>
+    <Text role="heading" style={[type.display.band, styles.orderHeading]}>{heading}</Text>
     <View style={styles.orderFlow}>
       {items.map((item, i) =>
         item.kind === 'character' ? (
           <View key={`${item.id}-${i}`} style={styles.orderItem}>
-            <CharacterIcon id={item.id} team={item.team} size={orderIcon}  />
+            <CharacterIcon id={item.id} team={item.team} size={orderIcon} />
             <Text style={[type.text.small, styles.orderName, { color: p.ink }]}>{item.name}</Text>
           </View>
         ) : (
           <View key={`${item.marker}-${i}`} style={styles.orderItem}>
-            <SheetArt source={nightMarkerArt[item.marker]} width={orderIcon} height={orderIcon}  />
-            <Text style={[type.text.strong, styles.orderName, { color: p.ink }]}>{item.label}</Text>
+            <div className="script-print-only">
+              <SheetArt source={nightMarkerArt[item.marker]} width={orderIcon} height={orderIcon} />
+            </div>
+            <Text style={[type.text.seatName, styles.orderName, { color: p.ink }]}>{item.label}</Text>
           </View>
         ),
       )}

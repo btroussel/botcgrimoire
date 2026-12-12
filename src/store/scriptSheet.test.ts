@@ -93,7 +93,7 @@ describe('listed', () => {
     expect(unknownIds(later)).toEqual(['nightowl'])
     expect(unknownIds(teensy)).toEqual([])
     expect(unknownIds('tb')).toEqual([])
-    const en = (key: string, values?: Parameters<typeof t>[2]) => t('en', key, values)
+    const en = t.bind(null, 'en')
     expect(unknownNotice(later, en)).toBe('This version of the app does not know nightowl yet. The script keeps it, and an update will show it.')
     expect(unknownNotice(teensy, en)).toBeUndefined()
   })
