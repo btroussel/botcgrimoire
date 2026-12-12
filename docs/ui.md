@@ -371,7 +371,7 @@ the seats not reached keep their hands down and the result comes up, and Undo re
 a recorded hand's is brass, and that ring moving round the board is how the count shows its place.
 No line is drawn round the ring: each recorded hand's badge shows its place in the count, from the
 seat after the nominee round to the nominee, the number the Storyteller says out loud, and a brass
-chevron in the gap after the nominee shows where the count starts and which way it goes. The
+compass needle in the gap after the nominee shows where the count starts and which way it goes. The
 thresholds and the numbers are references only: an answer is all that moves the count, and nothing times it.
 In the ring's centre, where the card is narrower, the tally takes a line of its own under the names.
 
@@ -385,7 +385,7 @@ The day's list is a ledger: one line of names per nomination and its count in a 
 right, where the eye compares the day's votes. The row that put a player on the block carries the
 skull's chip, so the list and the board say the same thing; no other row is singled out.
 
-By day a pointing hand on brass marks the nominator low on the left of the rim. A figure on
+By day a pointing hand on brass marks the nominator low on the left of the rim. A framed portrait on
 cream marks the nominee low on the right. The shapes differ so the marks read even without
 colour. They flank the names in the vote heading where there is room.
 They come from the day's recorded nominations, exiles aside, and go at nightfall. Like the

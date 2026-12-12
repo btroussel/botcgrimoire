@@ -210,11 +210,11 @@ export const gapMarkerSize = (gap: { readonly x: number; readonly y: number }, g
   return Math.max(least, Math.min(marker, Math.floor(2 * room)))
 }
 
-// Leave space for the first hand even before it is raised, so the chevron stays put.
+// Leave space for the first hand even before it is raised, so the needle stays put.
 export const voteBadgeSize = 26
 
 // On the flanks of a crowded ring the upper seat's name can fill the gap. Try just below
-// the name, then step inside the ring, keeping the chevron pointed along the same tangent.
+// the name, then step inside the ring, keeping the needle pointed along the same tangent.
 export const countMarker = (at: SeatPosition, { positions, size, band }: RingGeometry, metrics: SeatMetrics) => {
   const radius = Math.max(9, size * 0.15)
   const half = size / 2
