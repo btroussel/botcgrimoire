@@ -92,7 +92,7 @@ test('the phone catalogue rests at the foot and reaches every stop by tap and by
   await page.getByRole('checkbox', { name: 'Add Clockmaker', exact: true }).click()
   await expect.poll(() => page.locator('#script-sheet-row-clockmaker').evaluate(row => row.getBoundingClientRect().bottom)).toBeLessThanOrEqual(half.top)
 
-  // A second tap, or the search, goes full and stops under the toolbar, where Save stays in reach.
+  // A second tap goes full and stops under the toolbar, where Save stays in reach.
   await bar.click()
   const toolbar = await page.locator('#script-sheet-toolbar').evaluate(element => Math.round(element.getBoundingClientRect().bottom))
   expect((await settled(page)).top).toBe(toolbar)
@@ -102,8 +102,20 @@ test('the phone catalogue rests at the foot and reaches every stop by tap and by
 
   await bar.press('ArrowUp')
   expect((await settled(page)).height).toBe(half.height)
-  await search.focus()
+  await search.click()
+  await search.fill('Steward')
+  expect(await settled(page)).toEqual(half)
+
+  // Only a window too short to show both panes needs the whole catalogue.
+  await page.setViewportSize({ width: 412, height: 420 })
   expect((await settled(page)).top).toBe(toolbar)
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('Steward')
+  await page.getByRole('checkbox', { name: 'Add Steward', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: 'Remove Steward', exact: true })).toBeChecked()
+  await page.setViewportSize({ width: 412, height: 915 })
+  expect(await settled(page)).toEqual(half)
+  await search.fill('')
   await page.keyboard.press('Escape')
   expect((await settled(page)).height).toBe(closed.height)
   // While closed, nothing under the bar takes focus.

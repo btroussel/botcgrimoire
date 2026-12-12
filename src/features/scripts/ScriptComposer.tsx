@@ -67,10 +67,11 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const [toolbar, setToolbar] = useState(touch)
   const [bar, setBar] = useState(barEstimate)
   const heights = useMemo(() => stopHeights(frame?.height ?? 0, toolbar, bar, insets.bottom), [frame?.height, toolbar, bar, insets.bottom])
-  // Never cover the script unasked, even when the keyboard shortens the sheet to edit its name.
-  // A tap can still open the catalogue full on a phone on its side.
+  // When the keyboard leaves room for only one pane, keep the one being used. Remember
+  // it across blur so the first tap on a search result still lands as the keyboard retreats.
+  const [shortStop, setShortStop] = useState<'closed' | 'full'>('closed')
   const room = wide || heights.half !== undefined
-  const stop = asked === 'half' && !room ? 'closed' : asked
+  const stop = asked === 'half' && !room ? shortStop : asked
   const openPicker = useCallback((team: Team | 'all') => {
     setTeam(team)
     setStop(room ? 'half' : 'full')
@@ -230,7 +231,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   return (
     <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top,
       paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }]}>
-      <View style={styles.sheet} onLayout={event => updateFrame(event.nativeEvent.layout)}>
+      <View style={styles.sheet} onFocus={() => setShortStop('closed')} onLayout={event => updateFrame(event.nativeEvent.layout)}>
         <ScriptSheet teensyville={isTeensyville(counts)}
           mode="compose"
           {...(draft.logo ? { logo: { uri: draft.logo } } : editionArt.custom !== undefined ? { logo: editionArt.custom } : {})}
@@ -312,7 +313,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           ) : null}
         </View>
       </View>
-      <View pointerEvents="box-none" style={wide ? picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker
+      <View pointerEvents="box-none" onFocus={() => setShortStop('full')} style={wide ? picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker
         : [styles.drawerFrame, frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height } : styles.closedPicker]}>
         {wide || frame ? (
           <ScriptCharacterPicker stop={stop} onStop={setStop} wide={wide} heights={heights} onBarHeight={setBar} roster={roster} selected={shown} counts={counts} target={target} team={team} onTeamChange={setTeam} onToggle={toggle} onCreate={openCreator} />

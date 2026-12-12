@@ -118,8 +118,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
     }
   }, [visible])
   // The catalogue is drawn anew in the other layout. A search that had focus takes it back; focus
-  // on a row, which fell to the body, goes to the search beside the sheet or to the drawer's bar,
-  // since the search would take the drawer to full height.
+  // on a row, which fell to the body, goes to the search beside the sheet or to the drawer's bar.
   const searching = useRef(false)
   useEffect(() => { searching.current = searchFocused })
   const layout = useRef(wide)
@@ -169,8 +168,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
         placeholder={showChoices ? '' : t(wide ? 'scripts.searchCharacters' : 'scripts.search')} placeholderTextColor={p.inkMuted} returnKeyType="search"
         // Enter on a single match adds it, so typing a name and Enter builds a script quickly.
         onSubmitEditing={() => { const pick = searchPick(query === deferredQuery ? search : searchCharacters(filteredRoster, query)); if (pick) { onToggle(pick.id); setQuery('') } }} blurOnSubmit={false}
-        // The keyboard would cover a half-height drawer, so a search takes the full one.
-        onFocus={() => { setFilters(false); setSearchFocused(true); if (!wide && stop !== 'full') onStop('full') }} onBlur={() => setSearchFocused(false)}
+        onFocus={() => { setFilters(false); setSearchFocused(true) }} onBlur={() => setSearchFocused(false)}
         style={[type.text.body, styles.searchInput, { color: p.ink }]} />
       {showChoices && <View pointerEvents="none" aria-hidden style={styles.choices}>
         {activeFilters.map(label => (

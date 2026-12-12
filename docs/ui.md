@@ -548,8 +548,9 @@ with no scrim. Adding a character scrolls it into view on the sheet and marks it
 Half height is available where the window can fit the grip, search and two typical rows.
 Only the window decides, so a change of count never moves the drawer between stops.
 
-Full height stops under the toolbar so Back and Save stay in reach. Focusing search opens
-it to that height and the list ends above the keyboard. Only the grip and toggle drag, so a
+Full height stops under the toolbar so Back and Save stay in reach. Focusing search leaves
+the drawer in place. If a keyboard takes away half height, keep the active side in view, the
+catalogue for search or the sheet for writing. Half returns when it fits. Only the grip and toggle drag, so a
 finger can still select text. The drawer settles on the nearest stop the release speed carries
 it to. A cancelled drag returns to the previous stop. A tap opens the bar, then the chevron
 and arrow keys move between stops. Done or Escape closes the drawer and returns focus to the
