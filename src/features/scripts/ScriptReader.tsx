@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Script } from '../../content'
 import { editionAuthor, gameText, isCustom, scriptAuthor, scriptLogo, scriptRules } from '../../content'
 import { editionArt } from '../../content/generated/art'
-import { countUse, useStore } from '../../store'
+import { useStore } from '../../store'
 import { isWeb } from '../../store/browser'
 import { isTeensyville, countTable, djinnText, jinxesAmong, listed, nightOrders, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
 import { usePhone } from '../../ui/breakpoint'
@@ -21,10 +21,10 @@ import { useReducedMotion } from '../../ui/motion'
 import { MenuItem, menuClass, menuSurface, togglePopover } from '../../ui/popover'
 import { ScriptSheet } from '../../ui/ScriptSheet'
 import { palette, space, type } from '../../ui/theme'
+import { PrintPreview } from './PrintPreview'
 import { ShareScript } from './ShareScript'
 import { useSheetWords } from './useScripts'
 
-// Printing opens the browser's print dialog under the print stylesheet.
 const canPrint = isWeb && typeof window.print === 'function'
 
 export interface ScriptReaderProps {
@@ -46,6 +46,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   const phone = usePhone()
   const words = useSheetWords()
   const [sharing, setSharing] = useState(false)
+  const [printing, setPrinting] = useState(false)
   const trigger = useRef<HTMLDivElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
@@ -57,7 +58,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   // A saved script's copy and the print dialog: what a game at the table rarely needs.
   const more: readonly { readonly icon: IconName; readonly label: string; readonly onPress: () => void }[] = [
     ...(onEdit && onCopy ? [{ icon: 'copy' as const, label: t('scripts.editCopy'), onPress: onCopy }] : []),
-    ...(canPrint ? [{ icon: 'print' as const, label: t('scripts.print'), onPress: () => { countUse('scripts.print'); window.print() } }] : []),
+    ...(canPrint ? [{ icon: 'print' as const, label: t('scripts.print'), onPress: () => setPrinting(true) }] : []),
   ]
 
   const list = useMemo(() => listed(script, locale), [script, locale])
@@ -71,7 +72,10 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   const author = isCustom(script) ? scriptAuthor(script) : editionAuthor
   const ownLogo = scriptLogo(script)
   const logo = ownLogo ? { uri: ownLogo } : editionArt[isCustom(script) ? 'custom' : script]
-  const head = {
+  const sheet = {
+    teams, jinxes, djinn, counts, nightOrders: orders, labels: words.labels, rules: scriptRules(script),
+    teensyville: isTeensyville(teamCounts(list)),
+    ...(unknown ? { notice: unknown } : {}),
     title: isCustom(script) ? script.name : gameText(locale).edition(script).name,
     ...(author ? { author: t('scripts.byAuthor', { author }) } : {}),
     ...(logo !== undefined ? { logo } : {}),
@@ -79,18 +83,10 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
-      <ScriptSheet teensyville={isTeensyville(teamCounts(list))}
+      <ScriptSheet
         mode="read"
         bottomInset={insets.bottom + space.xl}
-        {...head}
-        teams={teams}
-        jinxes={jinxes}
-        djinn={djinn}
-        rules={scriptRules(script)}
-        {...(unknown ? { notice: unknown } : {})}
-        counts={counts}
-        nightOrders={orders}
-        labels={words.labels}
+        {...sheet}
         onBack={onBack}
         backLabel={t('common.back')}
         actions={
@@ -120,6 +116,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
           </View>
         }
       />
+      {printing && <PrintPreview sheet={sheet} onClose={() => setPrinting(false)} />}
       {onExport && isCustom(script) ? <ShareScript visible={sharing} script={script} onClose={() => setSharing(false)} onExport={onExport} /> : null}
     </View>
   )

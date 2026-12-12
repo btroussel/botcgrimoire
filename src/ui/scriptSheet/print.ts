@@ -140,13 +140,13 @@ export const printCss = `
   #script-sheet-nights > div { grid-row: 1 / 3; align-self: stretch; min-width: 0; max-width: 100% !important; gap: 4mm !important; }
   #script-sheet-nights > div:first-child { grid-column: 1; padding-right: 3mm; border-right: 1.5mm solid ${bar}; }
   #script-sheet-nights > div:last-child { grid-column: 3; padding-left: 3mm; border-left: 1.5mm solid ${bar}; }
-  #script-sheet-nights > div > div { gap: 1.2mm !important; }
-  #script-sheet-nights > div > div > div { min-height: 9mm !important; gap: 1.5mm !important; }
+  #script-sheet-nights > div > div { gap: 0 !important; }
+  #script-sheet-nights > div > div > div { min-height: var(--wake-space, 10.2mm) !important; gap: 1.5mm !important; break-inside: avoid; }
   #script-sheet-nights [dir="auto"] { font-family: ${font.body.bold} !important; font-size: 8pt !important; line-height: 1.15 !important; }
   #script-sheet #script-sheet-nights > div > [dir="auto"]:first-child { border: none; padding: 0; font-family: ${font.display.semibold} !important; font-size: 12pt !important; line-height: 1.15 !important; letter-spacing: 0.06em; text-transform: uppercase; color: ${gold} !important; }
   #script-sheet-nights > div > div > div > div:first-child,
   #script-sheet-nights > div > div > div > div:first-child *,
-  #script-sheet-nights img { width: 8.5mm !important; height: 8.5mm !important; }
+  #script-sheet-nights img { width: var(--wake-art, 8.5mm) !important; height: var(--wake-art, 8.5mm) !important; }
   /* The Djinn, Fabled and Loric read like characters, with large icons; the jinxes step in under
      the Djinn. */
   #script-sheet-jinxes, [id^="script-sheet-reference-"] { padding: 0 !important; gap: 4mm !important; }
@@ -163,7 +163,7 @@ export const printCss = `
   #script-sheet-jinxes [dir="auto"], [id^="script-sheet-reference-"] [dir="auto"] { font-size: 9pt !important; line-height: 1.2 !important; }
   #script-sheet .script-reference-band { display: flex; align-items: center; gap: 3mm; font-family: ${font.display.medium}; font-size: 10pt; letter-spacing: 0.1em; text-transform: uppercase; }
   #script-sheet .script-reference-band::before, #script-sheet .script-reference-band::after { content: ''; flex: 1; border-top: 0.2mm solid #9b8872; }
-  #script-sheet-counts { grid-column: 2; grid-row: 2; padding: 5mm 0 0 !important; }
+  #script-sheet-counts { grid-column: 2; grid-row: 2; padding: 5mm 0 0 !important; break-inside: avoid; }
   /* The official sheet's table: a double gold frame, no inner rules, a row per team in its colour. */
   #script-sheet .script-count-table {
     display: table !important;
@@ -207,7 +207,7 @@ export const printCss = `
 // first page fills to the bottom, where a row can meet the foot.
 export const fitPrintedRoles = (): void => {
   const sheet = document.getElementById('script-sheet')
-  if (!sheet) return
+  if (!sheet || document.getElementById('print-preview')) return
   const groups = sheet.querySelectorAll<HTMLElement>('#script-sheet-team-townsfolk, #script-sheet-team-outsider, #script-sheet-team-minion, #script-sheet-team-demon')
   const last = groups.item(groups.length - 1)
   if (!last) return
@@ -219,6 +219,15 @@ export const fitPrintedRoles = (): void => {
   try {
     sheet.style.setProperty('--print-density', '1')
     const available = (pageHeight - footHeight) * 96 / 25.4
+    // Browser shortcuts still print the reader directly. Leave the last wake above the foot.
+    for (const column of sheet.querySelectorAll<HTMLElement>('#script-sheet-nights > div')) {
+      const list = column.lastElementChild
+      if (!list?.childElementCount) continue
+      const room = available - (list.getBoundingClientRect().top - column.getBoundingClientRect().top)
+      const step = Math.max(7, Math.min(10.2, (room - 3) * 25.4 / 96 / list.childElementCount))
+      column.style.setProperty('--wake-space', step + 'mm')
+      column.style.setProperty('--wake-art', Math.min(8.5, step - 0.7) + 'mm')
+    }
     let density = 1
     for (let attempt = 0; attempt < 8; attempt++) {
       const height = last.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top

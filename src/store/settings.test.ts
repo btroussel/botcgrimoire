@@ -73,6 +73,12 @@ it.each(boardColours)('restores the saved %s velvet', (boardColour) => {
   expect(withDefaults({ boardColour }).boardColour).toBe(boardColour)
 })
 
+it('keeps only the print choices the preview still offers', () => {
+  const saved = { printStyle: 'dial', printBorder: 'fine', printBack: 'cover' } as const
+  expect(withDefaults(saved)).toMatchObject(saved)
+  expect(withDefaults({ ...saved, printStyle: 'unknown' as typeof saved.printStyle })).not.toHaveProperty('printStyle')
+})
+
 it('uses burgundy for an unsupported saved colour', () => {
   expect(withDefaults({ boardColour: 'unknown' as BoardColour }).boardColour).toBe('burgundy')
 })

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1930 2800">
+<defs>
+<path id="star" d="M0-5Q.5-.55 3.8 0Q.5.55 0 5Q-.5.55-3.8 0Q-.5-.55 0-5Z"/>
+<linearGradient id="thread" x1="0" x2=".42" y1="0" y2="1">
+<stop stop-color="#db8860"/>
+<stop offset=".3" stop-color="#ffcb8d"/>
+<stop offset=".72" stop-color="#ce6950"/>
+<stop offset="1" stop-color="#ffb772"/>
+</linearGradient>
+<path id="diamond" d="M0-4 2.2 0 0 4-2.2 0Z"/>
+<g id="lily">
+<path d="M0-23Q-6-18 0-5Q6-18 0-23ZM-2-3C-3-15-16-16-11-6Q-10-10-7-8Q-4-7-2-3ZM2-3C3-15 16-16 11-6Q10-10 7-8Q4-7 2-3ZM-4-2H4L3 0H-3ZM0 5-2 1H2Z"/>
+</g>
+<g id="diamonds">
+<use href="#diamond" y="-169"/>
+<use href="#diamond" y="-169" transform="rotate(15)"/>
+<use href="#diamond" y="-169" transform="rotate(30)"/>
+<use href="#diamond" y="-169" transform="rotate(45)"/>
+<use href="#diamond" y="-169" transform="rotate(60)"/>
+<use href="#diamond" y="-169" transform="rotate(75)"/>
+</g>
+<g id="spire">
+<path d="M0-84 3-112 0-137-3-112ZM0-139 3-145 0-152-3-145Z"/>
+<path fill="none" stroke="currentColor" stroke-width=".8" d="M0-136C-21-148-25-123-12-123C-3-123-9-136-14-130M0-136C21-148 25-123 12-123C3-123 9-136 14-130M-18-124Q-8-111-6-94M18-124Q8-111 6-94"/>
+<path d="M-17-138Q-10-147-6-139L-5-136Q-10-140-17-138ZM17-138Q10-147 6-139L5-136Q10-140 17-138Z"/>
+<use href="#star" y="-105" transform="rotate(15)"/>
+<path d="M0-116 1.8-129 0-135-1.8-129Z" transform="rotate(15)"/>
+</g>
+<g id="quarter">
+<use href="#spire"/>
+<use href="#spire" transform="rotate(30)"/>
+<use href="#spire" transform="rotate(60)"/>
+<use href="#diamonds"/>
+</g>
+<g id="dial" fill="none" stroke="currentColor">
+<circle r="175" stroke-width=".7"/>
+<circle r="163" stroke-width="1.25"/>
+<circle r="155" stroke-width=".6"/>
+<circle r="150" stroke-dasharray=".1 4.81" stroke-linecap="round" stroke-width="1.6"/>
+<circle r="92" stroke-width=".7"/>
+<circle r="88" stroke-width=".8"/>
+<circle r="83" stroke-width="4" stroke-dasharray=".8 3.55"/>
+<circle r="77"/>
+<circle r="73" stroke-width=".5"/>
+<circle r="33" stroke-width=".8"/>
+<g fill="currentColor" stroke="none">
+<use href="#quarter"/>
+<use href="#quarter" transform="rotate(90)"/>
+<use href="#quarter" transform="rotate(180)"/>
+<use href="#quarter" transform="rotate(270)"/>
+<use href="#star" transform="translate(9 -10) scale(1.65)"/>
+<use href="#star" transform="translate(18 -2) scale(.71)"/>
+</g>
+</g>
+<g id="finial">
+<path d="M0-175v-43m0-12v-9m0-26v-31M-17-174Q0-175 0-213 0-175 17-174M-35-172Q-6-180-8-205M35-172Q6-180 8-205" fill="none" stroke="currentColor"/>
+<path d="M0-231-2.7-224 0-217 2.7-224ZM0-215-2.2-193 0-181 2.2-193ZM0-202 0-255-1-267 0-299 1-267Z"/>
+<use href="#lily" transform="translate(0 -244) scale(.87)"/>
+<use href="#star" x="-8" y="-209"/>
+<use href="#star" x="8" y="-209"/>
+<use href="#star" x="-30" y="-183"/>
+<use href="#star" x="30" y="-183"/>
+</g>
+<g id="point">
+<path d="M0-65 4-73 0-88-4-73Z"/>
+<path d="M0-82V-96m-5 24-3-1 3-1m10 2 3-1-3-1" fill="none" stroke="currentColor"/>
+</g>
+<g id="rays">
+<path d="M0-39 1.6-48 0-63-1.6-48ZM0 39 1.6 48 0 63-1.6 48Z"/>
+<path fill="none" stroke="currentColor" stroke-width=".8" d="M0-37v-19M0 37v19" transform="rotate(7.5)"/>
+</g>
+<g id="sun">
+<use href="#rays"/>
+<use href="#rays" transform="rotate(15)"/>
+<use href="#rays" transform="rotate(30)"/>
+<use href="#rays" transform="rotate(45)"/>
+<use href="#rays" transform="rotate(60)"/>
+<use href="#rays" transform="rotate(75)"/>
+</g>
+<g id="crown" fill="currentColor">
+<use href="#sun"/>
+<use href="#sun" transform="rotate(90)"/>
+</g>
+<path id="star" d="M0-5Q.5-.55 3.8 0Q.5.55 0 5Q-.5.55-3.8 0Q-.5-.55 0-5Z"/>
+<radialGradient id="cloth" cx=".46" cy=".45" r=".66">
+<stop stop-color="#471326"/>
+<stop offset=".52" stop-color="#66192d"/>
+<stop offset="1" stop-color="#290d20"/>
+</radialGradient>
+<g id="arabesque">
+<path fill="none" stroke="currentColor" stroke-width=".82" d="M0-41Q1-24 0-18C-3-2-25-1-18-13Q-13-19-10-11Q-9-8-12-9M0-41Q-1-24 0-18C3-2 25-1 18-13Q13-19 10-11Q9-8 12-9"/>
+<path d="M0-17 4-4 0 1-4-4ZM-3-21Q-4-29-11-28L-7-26-8-25ZM3-21Q4-29 11-28L7-26 8-25ZM-4-17Q-10-25-17-22L-14-19-12-21ZM4-17Q10-25 17-22L14-19 12-21Z"/>
+</g>
+<pattern id="damask" x="0" y="0" width="112" height="148" patternUnits="userSpaceOnUse">
+<g fill="currentColor" color="#f0aa77">
+<use href="#arabesque" transform="translate(28 37)"/>
+<use href="#arabesque" transform="translate(28 37) rotate(180)"/>
+<use href="#arabesque" transform="translate(84 111)"/>
+<use href="#arabesque" transform="translate(84 111) rotate(180)"/>
+<use href="#star" x="84" y="37"/>
+<use href="#star" x="28" y="111"/>
+<path stroke="currentColor" fill="none" d="M0 0Q0 24 28 37T56 74T84 111T112 148M56 0Q56 24 28 37T0 74M112 74Q112 98 84 111T56 148"/>
+</g>
+</pattern>
+</defs>
+<g fill="none" stroke="#ffd58e" stroke-width="2.25">
+<rect x="65" y="65" width="1800" height="2670" rx="153"/>
+</g>
+<g transform="translate(0 0) scale(1 1)">
+<g transform="translate(126 126)" color="#ffd58e" fill="#ffd58e">
+<path d="M-61 422V95Q-61 15 0 0Q15-61 95-61H422M-45 270V133Q-45 0 110 0M270-45H133Q0-45 0 110M-23 168Q-23-23 168-23" stroke="#ffd58e" stroke-width="2.4" fill="none"/>
+<use href="#lily" transform="translate(62 62) rotate(135) scale(3.8)"/>
+<use href="#star" transform="translate(-51 -51) rotate(0) scale(5)"/>
+<use href="#star" transform="translate(222 -45) rotate(0) scale(3.1)"/>
+<use href="#star" transform="translate(-45 222) rotate(0) scale(3.1)"/>
+</g>
+</g>
+<g transform="translate(1930 0) scale(-1 1)">
+<g transform="translate(126 126)" color="#ffd58e" fill="#ffd58e">
+<path d="M-61 422V95Q-61 15 0 0Q15-61 95-61H422M-45 270V133Q-45 0 110 0M270-45H133Q0-45 0 110M-23 168Q-23-23 168-23" stroke="#ffd58e" stroke-width="2.4" fill="none"/>
+<use href="#lily" transform="translate(62 62) rotate(135) scale(3.8)"/>
+<use href="#star" transform="translate(-51 -51) rotate(0) scale(5)"/>
+<use href="#star" transform="translate(222 -45) rotate(0) scale(3.1)"/>
+<use href="#star" transform="translate(-45 222) rotate(0) scale(3.1)"/>
+</g>
+</g>
+<g transform="translate(0 2800) scale(1 -1)">
+<g transform="translate(126 126)" color="#ffd58e" fill="#ffd58e">
+<path d="M-61 422V95Q-61 15 0 0Q15-61 95-61H422M-45 270V133Q-45 0 110 0M270-45H133Q0-45 0 110M-23 168Q-23-23 168-23" stroke="#ffd58e" stroke-width="2.4" fill="none"/>
+<use href="#lily" transform="translate(62 62) rotate(135) scale(3.8)"/>
+<use href="#star" transform="translate(-51 -51) rotate(0) scale(5)"/>
+<use href="#star" transform="translate(222 -45) rotate(0) scale(3.1)"/>
+<use href="#star" transform="translate(-45 222) rotate(0) scale(3.1)"/>
+</g>
+</g>
+<g transform="translate(1930 2800) scale(-1 -1)">
+<g transform="translate(126 126)" color="#ffd58e" fill="#ffd58e">
+<path d="M-61 422V95Q-61 15 0 0Q15-61 95-61H422M-45 270V133Q-45 0 110 0M270-45H133Q0-45 0 110M-23 168Q-23-23 168-23" stroke="#ffd58e" stroke-width="2.4" fill="none"/>
+<use href="#lily" transform="translate(62 62) rotate(135) scale(3.8)"/>
+<use href="#star" transform="translate(-51 -51) rotate(0) scale(5)"/>
+<use href="#star" transform="translate(222 -45) rotate(0) scale(3.1)"/>
+<use href="#star" transform="translate(-45 222) rotate(0) scale(3.1)"/>
+</g>
+</g>
+<g fill="#ffd58e">
+<use href="#star" transform="translate(965 181) rotate(0) scale(5.4)"/>
+<use href="#star" transform="translate(857 181) rotate(0) scale(2.9)"/>
+<use href="#star" transform="translate(1073 181) rotate(0) scale(2.9)"/>
+<path d="M265 181l561-3v6ZM1665 181l-561-3v6Z"/>
+</g>
+</svg>

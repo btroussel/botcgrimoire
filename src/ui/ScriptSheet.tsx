@@ -1,7 +1,7 @@
 // The script laid out as the printed player sheet (docs/ui.md): ink on parchment, the teams in
 // the fixed order as bands whose word sits on the divider rule, one row per character, the
 // Bootlegger's homebrew rules under its row, the count table, night orders and jinxes below.
-// Printing uses plain white paper.
+// The browser shortcut prints this plain sheet. Scripts also offers an A4 preview with artwork.
 // The one rule it keeps: it is told what every word says and what a tap means. Read, compose
 // and deal are one sheet with different rows lit; the feature decides which and why.
 import type { ReactNode } from 'react'
