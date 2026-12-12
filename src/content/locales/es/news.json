@@ -1,4 +1,5 @@
 {
+  "2026-12-12.new.themes": "En Ajustes puedes elegir un tema para el inicio, los menús y el tablero y activar o desactivar las animaciones del fondo.",
   "2026-12-12.new.printPreview": "Antes de imprimir un guion, revisa la vista previa, elige el borde y añade una ayuda de juego o tu propia ilustración al reverso.",
   "2026-12-12.new.replayControls": "En el historial, compara las votaciones o toca a un jugador para ver su recorrido. Inicia la repetición desde un día o una noche y páusala cuando quieras.",
   "2026-12-12.new.historyFilters": "En el historial, busca una partida por guion, jugador o fecha. Filtra los días y las noches por jugador o tipo de evento, incluso durante la partida.",
@@ -11,7 +12,6 @@
   "2026-12-12.better.drawBag": "Los jugadores pueden agitar el móvil para mezclar las fichas y luego tocar una o sacarla de la bolsa.",
   "2026-12-12.better.nominations": "Una mano señala quién nominó y una silueta, a quién. En horizontal, la barra de votación pasa debajo de las fichas si falta espacio.",
   "2026-12-12.better.characterPreview": "Revisa las fichas, los despertares y el jinx antes de guardar el personaje. El tipo inicial es el elegido en los filtros del guion.",
-  "2026-12-12.new.boardBackground": "En Ajustes puedes elegir entre tres fondos nuevos para el tablero y activar o desactivar sus animaciones.",
   "2026-12-12.better.catalogue": "Al crear un guion, la lista de personajes se abre al lado o debajo si hay espacio suficiente.",
   "2026-12-12.better.village": "El pueblo aparece en la pantalla de inicio. En el móvil, los guiones y su editor ocupan todo el ancho de la pantalla.",
   "2026-12-09.new.tour": "En tu primera partida, un breve recorrido señala los gestos ocultos del tablero.",

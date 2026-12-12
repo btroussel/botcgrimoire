@@ -5,15 +5,16 @@
 // them into the static export.
 import { Stack, usePathname } from 'expo-router'
 import Head from 'expo-router/head'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
 
-import { scriptName } from '../../content'
+import { scriptName, themes } from '../../content'
 import { tokenArt } from '../../content/generated/art'
 import { useStore } from '../../store'
 import { phaseLabel } from '../../store/gameSummary'
 import { artIds } from '../../store/scriptSheet'
 import { preloadArt, preloadImage } from '../../ui/preloadArt'
 import { palette } from '../../ui/theme'
+import '../../ui/themes.css'
 import { followPwaRoute, registerPwa } from './pwa'
 import { VelvetColourContext } from '../../ui/Velvet'
 import { pageTags } from './pageTags'
@@ -29,7 +30,15 @@ export const Navigator = () => {
     // The neutral back is needed before any private face, including the discovery introduction.
     if (script && tokenArt.character_back) void preloadImage(tokenArt.character_back.uri)
   }, [script])
-  const locale = store.settings.locale
+  const { locale, boardColour, boardMotion } = store.settings
+  // The dialog layer sits outside the stack, so the document owns the theme.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.theme = themes[boardColour]
+    root.dataset.animate = String(boardMotion !== false)
+    const felt = getComputedStyle(root).getPropertyValue('--felt').trim()
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', felt)
+  }, [boardColour, boardMotion])
   // Warm only the active game's sheet (including Travellers) instead of decoding the full catalogue.
   useEffect(() => (script ? preloadArt(artIds(script, locale)) : undefined), [script, locale])
   const clock = store.board?.clock

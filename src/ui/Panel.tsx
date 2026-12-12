@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IconButton } from './Button'
 import { domElement, layerAbove } from './focus'
 import { usePresence } from './motion'
+import { Frieze } from './Frieze'
 import { PaperTexture } from './PaperTexture'
 import { hairline, headerSurface, palette, radius, scrim, shadows, space, type } from './theme'
 
@@ -98,6 +99,7 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
         <PanelContents closing={!open && mounted}>
           <PaperTexture radius={radius.sheet} />
           <View style={[styles.header, headerSurface]}>
+            <Frieze />
             <View style={styles.heading}>
               <Text accessibilityRole="header" style={[type.display.title, styles.light]}>{title}</Text>
               {status ? <Text style={[type.text.small, styles.muted]}>{status}</Text> : null}

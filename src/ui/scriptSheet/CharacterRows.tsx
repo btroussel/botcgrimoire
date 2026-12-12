@@ -17,8 +17,8 @@ const Portrait = ({ row, size, lazy = false, dim = false }: { readonly row: Scri
 
 // The deal's band fills toward its count, since a bag is counted at a glance. Compose says the
 // count in words only: there the fill was a second, fainter copy of the number beside it.
-export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTeam; readonly color: string; readonly fills: boolean; readonly p: Palette; }) => {
-  const fill = fills && group.count && group.count.of > 0 ? Math.min(1, group.count.have / group.count.of) : 0
+export const Band = ({ group, color, deal, p }: { readonly group: ScriptSheetTeam; readonly color: string; readonly deal: boolean; readonly p: Palette; }) => {
+  const fill = deal && group.count && group.count.of > 0 ? Math.min(1, group.count.have / group.count.of) : 0
   // In compose, keep each plus at the same right edge even when a count changes.
   const rule = (progress: number) => (
     <View style={[styles.rule, { backgroundColor: p.parchmentShade }]}>
@@ -27,10 +27,11 @@ export const Band = ({ group, color, fills, p }: { readonly group: ScriptSheetTe
   )
   // Compose ticks a team at its usual count, so a finished band reads at a glance; the tick is
   // the sign and the ink only follows it.
-  const full = !fills && group.add !== undefined && group.count !== undefined && group.count.of > 0 && group.count.have === group.count.of
+  const full = !deal && group.add !== undefined && group.count !== undefined && group.count.of > 0 && group.count.have === group.count.of
   return (
     <View id={`script-sheet-band-${group.team}`} style={[styles.band, group.add ? styles.editableBand : null, { backgroundColor: p.parchment }]}>
-      <PaperTexture page />
+      {/* Match the paper behind the sticky band, even beside the editor's open catalogue. */}
+      <PaperTexture page pageWidth={deal ? '100vw' : '100cqw'} />
       {!group.add && rule(Math.min(1, fill * 2))}
       <View style={[styles.bandLabel, group.add && styles.teamLabel]}>
         <Text style={[type.display.band, styles.teamTitle, { color }]} numberOfLines={1}>

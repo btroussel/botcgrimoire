@@ -1,4 +1,5 @@
 {
+  "2026-12-12.new.themes": "A Beállításokban közös témát választhatsz a kezdőképernyőhöz, a menükhöz és a táblához, és kikapcsolhatod a háttér animációit.",
   "2026-12-12.new.printPreview": "Nyomtatás előtt nézd meg a forgatókönyvet, válassz keretet, a hátoldalra pedig játéksegédletet vagy saját képet.",
   "2026-12-12.new.replayControls": "Az Előzményekben összehasonlíthatod a szavazásokat, egy játékosra koppintva pedig megnézheted az eseményeit. A visszajátszást nappaltól vagy éjszakától is indíthatod, és bármikor szüneteltetheted.",
   "2026-12-12.new.historyFilters": "Az Előzményekben szkript, játékos vagy dátum alapján kereshetsz partit. A nappalokat és éjszakákat játékos vagy eseménytípus szerint szűrheted játék közben is.",
@@ -11,7 +12,6 @@
   "2026-12-12.better.drawBag": "A játékosok a telefon megrázásával megkeverhetik a jelölőket, majd egyre koppintva vagy kihúzva választhatnak.",
   "2026-12-12.better.nominations": "A mutató kéz jelzi, ki gyanúsított, az alak pedig azt, kit gyanúsítottak. Fekvő nézetben a szavazósáv a jelzők alá kerül, ha középen kevés a hely.",
   "2026-12-12.better.characterPreview": "Mentés előtt nézd meg a karakter jelzőit, ébredéseit és a Jinxet. Az új karakter a szkript szűrőjében választott típust kapja.",
-  "2026-12-12.new.boardBackground": "A Beállításokban három új hátteret választhatsz a táblához, és be- vagy kikapcsolhatod a háttér animációit.",
   "2026-12-12.better.catalogue": "Új szkript készítésekor a karakterlista a szkript mellett vagy alatt nyílik meg, ha van elég hely.",
   "2026-12-12.better.village": "A kezdőképernyőn megjelenik a falu. Telefonon a szkriptek és a szkriptszerkesztő a képernyő teljes szélességét kitöltik.",
   "2026-12-09.new.tour": "Az első játékban egy rövid bemutató megmutatja a tábla rejtett mozdulatait.",

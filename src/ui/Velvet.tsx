@@ -7,7 +7,7 @@ import type { ArtSource } from './Art'
 import { Art } from './Art'
 
 // Static imports keep every colour in the offline bundle, including colours not yet selected.
-export const velvetArt: Readonly<Record<BoardColour, ArtSource>> = {
+export const velvetArt: Readonly<Record<BoardColour | 'plum', ArtSource>> = {
   burgundy: require('../../assets/art/velvet/burgundy.webp'),
   forest: require('../../assets/art/velvet/forest.webp'),
   midnight: require('../../assets/art/velvet/midnight.webp'),
@@ -24,7 +24,6 @@ const cloth: Record<BoardColour, string> = {
   burgundy: '#551728',
   forest: '#15322b',
   midnight: '#17283e',
-  plum: '#3e2244',
 }
 
 const vignetteStyle: CSSProperties = {

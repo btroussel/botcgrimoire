@@ -96,15 +96,13 @@ test('the day plaque starts, pauses and extends discussion without opening the d
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('the board keeps its colour and scene, and the birds wait for the vote to close', async ({ page }) => {
+test('the board keeps its theme, and the birds wait for the vote to close', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await open(page, '/settings')
   const motion = page.getByRole('switch', { name: 'Animate the background' })
-  await expect(page.getByRole('radio', { name: 'Velvet' })).toBeChecked()
-  await expect(motion).toBeDisabled()
-  await page.getByRole('radio', { name: 'Rooftops' }).tap()
-  await page.getByRole('radio', { name: 'Midnight' }).tap()
+  await page.getByRole('radio', { name: 'The bell tower' }).tap()
+  await page.getByRole('radio', { name: 'The village' }).tap()
   // Both reload and openDay leave Settings. Its read before the write needs the page to
   // stay open until the preference has landed, just as a game edit does before a reload.
   const savedMotion = async () => {
@@ -115,13 +113,12 @@ test('the board keeps its colour and scene, and the birds wait for the vote to c
   await motion.uncheck()
   await expect.poll(savedMotion).toBe(false)
   await reload(page)
-  await expect(page.getByRole('radio', { name: 'Midnight' })).toBeChecked()
-  await expect(page.getByRole('radio', { name: 'Rooftops' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'The village' })).toBeChecked()
   await expect(motion).not.toBeChecked()
   await motion.check()
   await expect.poll(savedMotion).toBe(true)
   await openDay(page, 7)
-  const scene = page.locator('.board-scene[data-scene="roofs"]')
+  const scene = page.locator('.board-scene[data-scene="village"]')
   const birds = scene.locator('.board-flock')
   await expect(scene).toHaveCSS('pointer-events', 'none')
   await expect(birds).toHaveCSS('animation-play-state', 'running')

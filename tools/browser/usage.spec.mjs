@@ -116,10 +116,10 @@ test('counts go out on their own, hold nothing typed, and stop when the switch i
   expect(bundles).toHaveLength(2)
 })
 
-test('changing colour in an older tab leaves usage counts off', async ({ page, context }) => {
+test('changing the theme in an older tab leaves usage counts off', async ({ page, context }) => {
   const other = await context.newPage()
   const toggle = p => p.getByRole('switch', { name: 'Send usage counts', exact: true })
-  const forest = p => p.getByRole('radio', { name: 'Forest', exact: true })
+  const forest = p => p.getByRole('radio', { name: 'The woodland', exact: true })
   await open(page, '/settings')
   await open(other, '/settings')
   await expect(toggle(other)).toBeChecked()

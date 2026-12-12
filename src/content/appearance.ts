@@ -1,5 +1,4 @@
-export const boardColours = ['burgundy', 'forest', 'midnight', 'plum'] as const
-export type BoardColour = (typeof boardColours)[number]
-
-export const boardScenes = ['roofs', 'woodland', 'dial', 'velvet'] as const
-export type BoardScene = (typeof boardScenes)[number]
+// The cloth is the stable key in saved settings and usage counts.
+export const themes = { burgundy: 'village', midnight: 'belfry', forest: 'woodland' } as const
+export type BoardColour = keyof typeof themes
+export const boardColours = Object.keys(themes) as readonly BoardColour[]

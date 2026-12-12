@@ -269,7 +269,7 @@ test('every exported asset is cached before installation succeeds', async () => 
   const shell = [...w.storage.entries()].find(([name]) => name.startsWith('botc-grimoire-') && name !== 'botc-grimoire-old' && name !== 'botc-grimoire-assets')[1]
   const assets = w.storage.get('botc-grimoire-assets')
   assert.ok(shell.has('/index.html'))
-  for (const drawing of ['roofs', 'woodland', 'lantern', 'damask', 'dial', 'rays']) assert.ok(shell.has(`/board/${drawing}.svg`))
+  for (const drawing of ['roofs', 'woodland', 'lantern', 'tower', 'firs', 'stars', 'hills', 'birds', 'mist', 'street', 'hem']) assert.ok(shell.has(`/board/${drawing}.svg`))
   assert.ok([...assets.keys()].some((key) => key.endsWith('.woff2')))
   assert.ok([...assets.keys()].some((key) => key.endsWith('.webp')))
   assert.ok([...assets.keys()].some((key) => key.endsWith('.js')))

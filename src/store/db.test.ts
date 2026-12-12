@@ -243,8 +243,17 @@ describe('import', () => {
   })
 })
 
-test('the velvet preference survives closing and reopening the database', async () => {
-  const settings = { locale: 'fr', boardColour: 'plum' } as const
+test('a new theme replaces an older independent scene, even after an unrelated write', async () => {
+  const legacy = { locale: 'fr', boardScene: 'woodland', boardMotion: false } as const
+  await putSettings(legacy)
+  await putSettings({ usage: false })
+  expect(await getSettings()).toMatchObject(legacy)
+  await putSettings({ boardColour: 'midnight' })
+  expect(await getSettings()).toEqual({ locale: 'fr', boardColour: 'midnight', boardMotion: false, usage: false })
+})
+
+test('the theme preference survives closing and reopening the database', async () => {
+  const settings = { locale: 'fr', boardColour: 'midnight' } as const
   await putSettings(settings)
   await closeDb()
   expect(await getSettings()).toEqual(settings)

@@ -39,11 +39,11 @@ unless a line says otherwise.
 - [art/village](art/village) holds the two panoramas Metro bundles. Home shows
   [the clocktower](art/village/clocktower.svg) and page headers use
   [the rooftops](art/village/rooftops.svg).
-- [public/board](../public/board) holds the board illustrations. Rooftops uses
-  [its own skyline](../public/board/roofs.svg), Woodland pairs [trees](../public/board/woodland.svg)
-  with [lanterns](../public/board/lantern.svg) and Moon dial layers the
-  [clock](../public/board/dial.svg) and [rays](../public/board/rays.svg) over
-  [damask](../public/board/damask.svg). The sky needs to widen without stretching the drawings.
+- [public/board](../public/board) holds the scenery used on Home, in menus and on the board.
+  The village uses [its own skyline](../public/board/roofs.svg). The bell tower rises above
+  [the street](../public/board/street.svg) in [the moonlight](../public/board/tower.svg).
+  The woodland pairs [trees](../public/board/woodland.svg) with [lanterns](../public/board/lantern.svg).
+  The sky needs to widen without stretching the drawings.
   Metro requires fixed image dimensions, so the browser loads these SVGs directly. The offline
   cache includes every layer.
 - [public/print](../public/print) adapts the village and board illustrations to A4 headers,
@@ -67,7 +67,7 @@ fictional game for both board images. Keep the game, player count and night in s
 | Image | Where it appears | How to capture it |
 | --- | --- | --- |
 | [cover.jpg](../docs/cover.jpg) | Repository README only | Home's village, tokens and title, without the prompt or What's new. Keep it in `docs/` so it stays out of the offline download. |
-| [share.jpg](../public/share.jpg) | README, About on Home and link previews | Trouble Brewing, ten players on Night 2, Moon dial in Burgundy. Open Other nights with In play selected. Capture at 1320 by 693 and export at 1200 by 630. |
+| [share.jpg](../public/share.jpg) | README, About on Home and link previews | Trouble Brewing, ten players on Night 2, The bell tower. Open Other nights with In play selected. Capture at 1320 by 693 and export at 1200 by 630. |
 | [search.jpg](../public/search.jpg) | Search results | Close the night sheet and capture the same game at 800 by 800. Export at 1200 by 1200 so the whole circle fits. |
 
 Wait for the fonts and tokens to load and capture at double resolution before reducing the

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { BoardColour, BoardScene, Locale } from '../content'
-import { boardColours, boardScenes } from '../content'
+import type { Locale } from '../content'
+import { boardColours } from '../content'
 
 import { defaultSettings, usageOn, withDefaults } from './settings'
 
@@ -64,12 +64,12 @@ describe('settings at startup', () => {
   })
 
   it('drops obsolete preferences while retaining the saved locale and board colour', () => {
-    const saved = { locale: 'fr', boardColour: 'plum', obsoletePreference: true } as const
-    expect(withDefaults(saved)).toEqual({ locale: 'fr', boardColour: 'plum' })
+    const saved = { locale: 'fr', boardColour: 'midnight', obsoletePreference: true } as const
+    expect(withDefaults(saved)).toEqual({ locale: 'fr', boardColour: 'midnight' })
   })
 })
 
-it.each(boardColours)('restores the saved %s velvet', (boardColour) => {
+it.each(boardColours)('restores the saved %s theme', (boardColour) => {
   expect(withDefaults({ boardColour }).boardColour).toBe(boardColour)
 })
 
@@ -80,16 +80,22 @@ it('keeps only the print choices the preview still offers', () => {
 })
 
 it('uses burgundy for an unsupported saved colour', () => {
-  expect(withDefaults({ boardColour: 'unknown' as BoardColour }).boardColour).toBe('burgundy')
+  expect(withDefaults({ boardColour: 'unknown' }).boardColour).toBe('burgundy')
 })
 
-it.each(boardScenes)('keeps the %s background and motion choice independently of colour', (boardScene) => {
-  const saved = { boardColour: 'forest', boardScene, boardMotion: false } as const
-  expect(withDefaults(saved)).toMatchObject(saved)
+it.each([
+  ['woodland', 'burgundy', 'forest'],
+  ['roofs', 'midnight', 'burgundy'],
+  ['dial', 'midnight', 'midnight'],
+  ['velvet', 'forest', 'forest'],
+  ['dial', 'plum', 'burgundy'],
+])('maps the old %s scene and %s cloth to %s without losing the motion choice', (boardScene, boardColour, expected) => {
+  expect(withDefaults({ locale: 'fr', boardColour, boardScene, boardMotion: false }))
+    .toEqual({ locale: 'fr', boardColour: expected, boardMotion: false })
 })
 
 it('drops unknown backgrounds and malformed motion settings', () => {
-  const settings = withDefaults({ boardScene: 'unknown' as BoardScene, boardMotion: 'off' as unknown as boolean })
+  const settings = withDefaults({ boardScene: 'unknown', boardMotion: 'off' as unknown as boolean })
   expect(settings).not.toHaveProperty('boardScene')
   expect(settings).not.toHaveProperty('boardMotion')
 })

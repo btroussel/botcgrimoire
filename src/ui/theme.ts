@@ -1,4 +1,4 @@
-// Paper carries reading and navigation. Burgundy marks actions on paper, light ink on felt.
+// Paper carries reading and navigation. Dark ink marks actions on paper, light ink on felt.
 // Keep the warm highlight for play marks that have to stand out on every board colour.
 import type { TextStyle, ViewStyle } from 'react-native'
 import { Easing } from 'react-native'
@@ -39,22 +39,24 @@ export interface Palette {
   readonly evilOnFelt: string
 }
 
+export const defaultFelt = '#29101a'
+
 export const palette: Palette = {
-  felt: '#29101a',
-  feltRaised: '#422431',
-  parchment: '#f6ead5',
-  parchmentShade: '#d3bda5',
-  paperInset: '#6c2f3210',
-  paperPressed: '#80203822',
-  ink: '#331c1e',
-  inkMuted: '#654b45',
+  felt: 'var(--felt)',
+  feltRaised: 'var(--feltRaised)',
+  parchment: 'var(--parchment)',
+  parchmentShade: 'var(--parchmentShade)',
+  paperInset: 'var(--paperInset)',
+  paperPressed: 'var(--paperPressed)',
+  ink: 'var(--ink)',
+  inkMuted: 'var(--inkMuted)',
   text: '#fff2dc',
   muted: '#dbc6bd',
-  line: '#68434a',
+  line: 'var(--line)',
   accent: '#ffb781',
-  wine: '#801d30',
-  masthead: '#431523',
-  fieldEdge: '#a27a6c',
+  wine: 'var(--wine)',
+  masthead: 'var(--masthead)',
+  fieldEdge: 'var(--fieldEdge)',
   onAccent: '#331c1e',
   danger: '#a32b20',
   onDanger: '#fff2dc',
@@ -175,7 +177,7 @@ export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xx
 
 // A little of the selected velvet shows through the board's corner controls.
 export const boardBlock: ViewStyle = {
-  backgroundColor: '#210e19ab', borderColor: '#ffe1c252', borderWidth: 1, borderRadius: 8,
+  backgroundColor: 'var(--plaque)', borderColor: '#ffe1c252', borderWidth: 1, borderRadius: 8,
   boxShadow: '0 2px 8px #17051130',
 }
 // An empty well's pale edge is all that marks it on dark velvet, so it is drawn firmly enough
@@ -185,18 +187,18 @@ export const boardWell: ViewStyle = {
   boxShadow: 'inset 0 1px 4px #0005',
 }
 
-export const voteDock = { surface: '#281520', edge: '#81545a', fitting: '#50333c', rowFrom: 300 } as const
+export const voteDock = { surface: 'var(--felt)', edge: 'var(--line)', fitting: 'var(--feltRaised)', rowFrom: 300 } as const
 
-export const velvetPanel: ViewStyle = { backgroundColor: '#29101ae0', borderColor: '#ffe4cf48', borderWidth: 1 }
+export const velvetPanel: ViewStyle = { backgroundColor: 'var(--panel)', borderColor: '#ffe4cf48', borderWidth: 1 }
 
 // A pointer over a quiet control lifts it with a wash, never a colour, so hover cannot be
 // mistaken for a selection.
-export const hoverWash = { felt: '#ffffff12', paper: '#80203810' } as const
+export const hoverWash = { felt: '#ffffff12', paper: 'var(--paperInset)' } as const
 
 // A reference tab is cut from its sheet's paper, like the index tab of a ledger. The tabs that
 // are not open lie under an ink wash, a shade darker, so the open one reads as part of its
 // sheet; a pointer over one lifts part of the wash. The shadow falls to the left, off the sheet.
-export const indexTab = { wash: '#5e263755', hover: '#5e263732', shadow: '-3px 1px 4px -1px rgba(0,0,0,0.5)' } as const
+export const indexTab = { wash: 'var(--wash)', hover: 'var(--over)', shadow: '-3px 1px 4px -1px rgba(0,0,0,0.5)' } as const
 
 // The screen gutter: lg on a phone, xl from tablet width.
 export const gutter = { phone: space.lg, tablet: space.xl } as const

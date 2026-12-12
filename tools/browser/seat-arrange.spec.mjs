@@ -27,8 +27,9 @@ const openBoard = async (page, players) => {
 }
 
 const centre = box => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
-// A moved seat glides to its place, so a press waits for it to arrive.
-const settled = page => page.waitForFunction(() => document.getAnimations().every(run => run.playState !== 'running'))
+// Wait for seats to arrive and panels to close. The scenery loops after a reload.
+const settled = page => page.waitForFunction(() => document.getAnimations().every(run =>
+  run.playState !== 'running' || run.effect?.getTiming().iterations === Infinity))
 const order = (list, ...indices) => indices.map(i => list[i])
 // The ring's middle, where the seats' discs average out: the arrangement keeps it clear.
 const ringMiddle = async page => {

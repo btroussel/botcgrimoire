@@ -238,7 +238,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
     // Each team is its own block so its band sticks only until the team's last row leaves.
     children.push(
       <View key={`team-${group.team}`} id={`script-sheet-block-${group.team}`}>
-        <Band group={group} color={color} fills={mode === 'deal'} p={p} />
+        <Band group={group} color={color} deal={mode === 'deal'} p={p} />
         <View id={`script-sheet-team-${group.team}`} style={styles.rows}>
           {columns.map((column, index) => (
             <View key={index} id={`script-sheet-column-${group.team}-${index}`} style={twoColumns && columns.length > 1 ? styles.half : styles.full}>
@@ -359,9 +359,11 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   )
 
   const hasToolbar = onBack !== undefined || actions !== undefined
+  // New game already draws paper across the screen, beyond the sheet's text column.
+  const ownPaper = mode !== 'deal'
   return (
-    <View id="script-sheet" style={[styles.paper, { backgroundColor: p.parchment }]} onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}>
-      <PaperTexture page />
+    <View id="script-sheet" style={[styles.paper, ownPaper && { backgroundColor: p.parchment }]} onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}>
+      {ownPaper && <PaperTexture page />}
       <style href="script-sheet-layout" precedence="default">
         {printCss}
       </style>
