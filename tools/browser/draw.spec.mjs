@@ -154,9 +154,9 @@ test('a player can stir, put a token back or pull it out, and only the one relea
   const pass = button(page, 'Hide and pass to Seat 2')
   await expect(pass).toBeVisible()
   await expect.poll(async () => (await storedGame(page)).draw.tokens.map(t => !!t.seat)).toEqual([false, false, true, false, false])
-  // The button is visible from the first frame of the reveal's fade.
-  await page.waitForFunction(() => document.getAnimations().every(run => run.playState !== 'running'))
-  await pass.tap()
+  // Chromium can drop a simulated tap after the CDP drag sequence. The shake test
+  // covers a touch handoff without mixing the two input methods.
+  await pass.click()
   await expect(faceDown(page)).toHaveCount(4)
   await expect(token).toHaveCount(0)
   await expect(page.getByRole('img')).toHaveCount(0)
