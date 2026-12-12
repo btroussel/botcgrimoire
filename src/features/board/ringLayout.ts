@@ -1,5 +1,6 @@
 import type { Size } from '../../ui/theme'
 import { seatPositions } from './ring'
+import type { SeatPosition } from './ring'
 
 export interface SeatMetrics {
   readonly maximum: number
@@ -207,4 +208,29 @@ export const gapMarkerSize = (gap: { readonly x: number; readonly y: number }, g
   marker: number, halo: number, least: number) => {
   const room = Math.min(...geometry.positions.map(seat => Math.hypot(gap.x - seat.x, gap.y - seat.y) - geometry.size / 2 - halo))
   return Math.max(least, Math.min(marker, Math.floor(2 * room)))
+}
+
+// Leave space for the first hand even before it is raised, so the chevron stays put.
+export const voteBadgeSize = 26
+
+// On the flanks of a crowded ring the upper seat's name can fill the gap. Try just below
+// the name, then step inside the ring, keeping the chevron pointed along the same tangent.
+export const countMarker = (at: SeatPosition, { positions, size, band }: RingGeometry, metrics: SeatMetrics) => {
+  const radius = Math.max(9, size * 0.15)
+  const half = size / 2
+  const corner = half - voteBadgeSize / 2
+  const below = half + metrics.nameGap + nameHeightAt(metrics, size)
+  const clear = (x: number, y: number) => x >= radius && x <= band.width - radius && y >= radius && y <= band.height - radius &&
+    positions.every(p => Math.hypot(x - p.x, y - p.y) >= half + radius + metrics.gap &&
+      Math.hypot(x - p.x - corner, y - p.y + corner) >= voteBadgeSize / 2 + radius + metrics.gap &&
+      (Math.abs(x - p.x) >= half + metrics.nameOverhang + radius || y <= p.y + half - radius || y >= p.y + below + radius))
+  const angle = at.angle * Math.PI / 180
+  for (let inset = 0; inset <= size; inset += 4) {
+    const x = at.x - Math.sin(angle) * inset
+    const y = at.y + Math.cos(angle) * inset
+    if (clear(x, y)) return { x, y, radius }
+    const lower = y + (below - half) / 2
+    if (clear(x, lower)) return { x, y: lower, radius }
+  }
+  return { x: at.x, y: at.y, radius }
 }

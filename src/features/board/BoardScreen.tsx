@@ -21,7 +21,7 @@ import type { BoardPanels } from '../../ui/Panel'
 import { PanelVisibilityContext } from '../../ui/Panel'
 import { PageEnter, Screen } from '../../ui/Screen'
 import { usePhone } from '../../ui/breakpoint'
-import { hairline, palette, radius, seatMetrics, shadows, space, tokenSize, type } from '../../ui/theme'
+import { hairline, layout, palette, radius, seatMetrics, shadows, space, tokenSize, type, voteDock } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
 import { Token } from '../../ui/Token'
 import { BoardBackground } from '../../ui/BoardBackground'
@@ -82,9 +82,8 @@ export interface BoardScreenProps {
 const maxSeats = 20
 // The result never runs wider than this, however much room the ring leaves.
 const resultWidth = 560
-// The vote controls' height with a two-line title, which a laid-out room must leave clear at its
-// middle before they go there rather than dock at the foot.
-const votePanelHeight = 200
+// A narrow vote stacks the tally under a heading that may take two lines.
+const stackedVoteHeight = 200
 const noSeats: readonly SeatId[] = []
 
 // A landscape board this tall has room for the bluff tray's title; a phone on its side does not.
@@ -295,16 +294,21 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const actionsCentred = useMemo(() => over && !!winner && !phone
     && fitsUnder(centreBoxes(placed(opened.ring), seatMetrics, resultWidth), resultRoom), [over, winner, phone, placed, opened, resultRoom])
   const actionsDocked = over && !actionsCentred
-  const footDocked = actionsDocked && landscape
+  // Measure before reserving the foot. A phone on its side can have room across the ring but
+  // too little between the top seat's name and the bottom tokens. An upright phone always docks.
+  const panelAt = useMemo(() => {
+    if (!hasCenterPanel || (phone && !landscape) || !opened.fitted) return undefined
+    const ring = placed(opened.ring)
+    const width = centrePanelWidth(ring.band.width, ring.size)
+    const height = width >= voteDock.rowFrom ? layout.statusBand : stackedVoteHeight
+    return centreSpot(centreBoxes(ring, seatMetrics, width), width, height)
+  }, [hasCenterPanel, phone, landscape, opened, placed])
+  const panelDocked = hasCenterPanel && !panelAt
+  const footOccupied = actionsDocked || panelDocked
+  const footDocked = footOccupied && landscape
   const geometry = useMemo(() => footDocked ? boardGeometry({ ...measures, foot: true }) : opened, [footDocked, measures, opened])
   const ring = useMemo(() => placed(geometry.ring), [placed, geometry.ring])
   const resultBoxes = useMemo(() => centreBoxes(ring, seatMetrics, resultWidth), [ring])
-  // A laid-out room may have a seat in its middle, so the vote goes where none is, or to the foot.
-  const panelAt = useMemo(() => {
-    if (!free) return undefined
-    const width = centrePanelWidth(ring.band.width, ring.size)
-    return centreSpot(centreBoxes(ring, seatMetrics, width), width, votePanelHeight)
-  }, [free, ring])
   // The arrangement's controls make way for a laid-out room: in its middle where that is clear,
   // else docked at the foot over the bluffs and the plaque, which arranging does not need.
   const [turnSize, setTurnSize] = useState<Size>()
@@ -396,9 +400,6 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
 
   const { columnWidth, statusHeight, utilitiesHeight, utilitiesWidth, clockWidth, topBandHeight } = geometry
   const hasUtilities = stripCount > 0
-  // An upright phone always docks the vote at its foot, so its keys are under the thumbs in every
-  // game whatever the table's size, and its status band is tall enough that no seat is covered.
-  const panelDocked = !!interaction.centerPanel && ((phone && !landscape) || (free ? panelAt === undefined : geometry.panelDocks))
   const dockWidth = Math.min(440, availableWidth - 2 * space.sm)
 
   const grantLabel = (from: string | undefined) => from ?? t('board.storyteller')
@@ -503,7 +504,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
             <SeatRing seats={view.seats} band={geometry.band} geometry={ring} free={free} obstacles={geometry.obstacles} t={t} readOnly={b.lookingBack}
               {...(b.replay ? { lit: b.replay.steps[b.replay.at]!.seats } : {})}
               {...(turnAt ? { turnAt } : {})} turnDocked={turnDocked} onTurnSize={updateTurnSize}
-              panelDocked={panelDocked} {...(panelAt ? { panelAt } : {})} deal={deal} showCards={live && !over}
+              {...(panelAt ? { panelAt } : {})} deal={deal} showCards={live && !over}
               {...(live && revealing ? { unrevealed, onReveal: revealSeat } : {})}
               {...(live ? { onAddReminder: addReminder, onRemoveReminder: removeReminder, onEditNote: editNote } : {})}
               {...(reminderTarget !== undefined ? { ringed: reminderTarget } : {})}
@@ -522,7 +523,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           <View onLayout={event => {
             const { width, height } = event.nativeEvent.layout
             setBluffsSize(sameSize({ width, height }))
-          }} {...(actionsDocked ? aside : {})} style={actionsDocked ? styles.aside : null}>
+          }} {...(footOccupied ? aside : {})} style={footOccupied ? styles.aside : null}>
             {/* A small game deals no bluffs, but ones already saved stay where they can be seen. */}
             {evilLearnsTeam(board) || view.bluffs.length > 0
               ? <BoardBluffs bluffs={view.bluffs} boardWidth={availableWidth} clockWidth={clockWidth} canEdit={live} titled={!landscape || availableHeight >= tallBoard} onOpen={openBluffsFromTray}
@@ -545,9 +546,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}
         </View>
-        <View nativeID="tour-plaque" onLayout={event => setClockHeight(event.nativeEvent.layout.height)} {...(actionsDocked ? aside : {})}
+        <View nativeID="tour-plaque" onLayout={event => setClockHeight(event.nativeEvent.layout.height)} {...(footOccupied ? aside : {})}
           style={[styles.clockCorner, { right: insets.right + space.md, bottom: insets.bottom + space.md + (b.lookingBack ? replayBarHeight : 0) },
-            actionsDocked ? styles.aside : null]}>
+            footOccupied ? styles.aside : null]}>
           <PhasePlaque t={t} windowOpen={phaseAction && (phaseOpen || choosingSeats)}
             clock={{ width: clockWidth,
               // A result on the velvet says the game is over; an older ending without one needs saying here.
@@ -597,7 +598,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <ReferenceDrawer shown={live} tab={referenceTab} viewport={availableWidth} upright={!landscape} seatsRight={seatsRight} board={tableView}
           seatTapsAct={!choosingSeats && !arranging}
           top={insets.top + toolbarHeight} right={insets.right} bottom={insets.bottom + space.sm}
-          height={window.height - insets.top - insets.bottom - toolbarHeight - space.sm} bottomClearance={clockHeight + space.md}
+          height={window.height - insets.top - insets.bottom - toolbarHeight - space.sm} bottomClearance={panelDocked ? layout.statusBand : clockHeight + space.md}
           onTabChange={changeReference} onOpen={openReference} onClose={closeReference} onReserve={setReservedWidth} />
         {live ? <PanelVisibilityContext.Provider value={panelVisibility}>
           {panels[board.clock.phase]}

@@ -8,6 +8,7 @@ import { memo } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { Appear } from './Appear'
+import { Icon } from './icons'
 import { motion, palette, ring, shadows } from './theme'
 
 export interface MarkProps {
@@ -54,16 +55,19 @@ export const GhostVoteMark = memo(function GhostVoteMark({ size }: MarkProps) {
   )
 })
 
-// The day's nominations, low on the rim either side of the printed name, where no other piece
-// goes: brass on the left for a seat that has nominated, cream on the right for one nominated.
-// Both draw the same figure with its arrow leaving or arriving, so they part by shape as well as
-// colour on a greyed token. The stroke is heavier than an icon's, to read at arm's length.
-export const NominationMark = memo(function NominationMark({ size, role }: MarkProps & { readonly role: 'nominator' | 'nominee' }) {
-  const p = palette
-  const diameter = Math.round(Math.max(18, size * 0.28))
-  const edge = diameter < 24 ? 1.5 : 2
-  const glyph = Math.round(diameter * 0.66)
-  const ink = role === 'nominator' ? p.onAccent : p.ink
+type NominationRole = 'nominator' | 'nominee'
+
+// The same two marks flank the names in the vote, so the heading doubles as a key to the seats.
+export const NominationBadge = ({ diameter, role }: { readonly diameter: number; readonly role: NominationRole }) => {
+  const pointing = role === 'nominator'
+  return <View aria-hidden style={[styles.mark, { width: diameter, height: diameter, borderRadius: diameter / 2,
+    backgroundColor: pointing ? palette.accent : palette.text }]}>
+    <Icon name={pointing ? 'nominate' : 'nominee'} color={pointing ? palette.onAccent : palette.ink} size={Math.round(diameter * 0.72)} />
+  </View>
+}
+
+export const NominationMark = memo(function NominationMark({ size, role }: MarkProps & { readonly role: NominationRole }) {
+  const diameter = Math.round(Math.max(20, size * 0.28))
   // The centre sits just outside the rim, 25 degrees below the horizontal: a long character name
   // runs nearly that far round, and the night leaves sit at three and nine o'clock.
   const r = size / 2
@@ -71,13 +75,9 @@ export const NominationMark = memo(function NominationMark({ size, role }: MarkP
   const x = r + (role === 'nominator' ? -1 : 1) * 1.1 * r * Math.cos(angle)
   const y = r + 1.1 * r * Math.sin(angle)
   return (
-    <Appear pointerEvents="none" style={[styles.mark, { left: x - diameter / 2, top: y - diameter / 2, width: diameter, height: diameter,
-      borderRadius: diameter / 2, borderWidth: edge, backgroundColor: role === 'nominator' ? p.accent : p.text, filter: `drop-shadow(${shadows.lifted})` }]}>
-      <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none" aria-hidden style={blockSvg}>
-        <path d={`M3 21v-3a6 6 0 0 1 12 0v3M16 7h6${role === 'nominator' ? 'M19 4l3 3-3 3' : 'M19 4l-3 3 3 3'}`}
-          stroke={ink} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx={9} cy={7} r={3} stroke={ink} strokeWidth={2.6} />
-      </svg>
+    <Appear pointerEvents="none" style={{ position: 'absolute', left: x - diameter / 2, top: y - diameter / 2,
+      boxShadow: `0 0 0 1.5px ${palette.ink}, ${shadows.lifted}`, borderRadius: diameter / 2 }}>
+      <NominationBadge diameter={diameter} role={role} />
     </Appear>
   )
 })
@@ -118,7 +118,7 @@ export const AvailableRing = memo(function AvailableRing({ size }: MarkProps) {
 
 const styles = StyleSheet.create({
   ghost: { position: 'absolute' },
-  mark: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderColor: palette.ink },
+  mark: { alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 1px 1px #fff9, inset 0 -2px 2px #4e1b1440' },
   ring: { position: 'absolute' },
   ringLine: { borderWidth: ring.width },
   asked: { borderColor: palette.text, boxShadow: `0 0 0 1px ${palette.ink}, 0 0 10px ${palette.text}66` },

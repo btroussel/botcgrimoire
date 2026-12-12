@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
-import { focusStyle, isFocused } from '../../ui/Button'
+import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
-import { Icon } from '../../ui/icons'
+import { Icon, NominationArrow } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { Enter } from '../../ui/Enter'
-import { motion, palette, radius, space, tabular, type, voteDock } from '../../ui/theme'
+import { InkTexture } from '../../ui/InkTexture'
+import { NominationBadge } from '../../ui/SeatMarks'
+import { motion, palette, radius, shadows, space, tabular, touch, type, voteDock } from '../../ui/theme'
 
 // What the dock offers under its heading. While the count runs, the two answers for the seat being
 // asked, and a cross that ends the vote where it stands. Once it has closed, the result: the
@@ -28,9 +30,9 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
   readonly t: Translate
 }) => {
   const focusVisible = useFocusVisible()
-  // Docked across a board, the count stands between the two keys. In the ring's centre the card
-  // is too narrow for that, and the count takes a line of its own under the names.
-  const [wide, setWide] = useState(true)
+  // The card in the ring can be too narrow for the count between the keys.
+  const [width, setWidth] = useState<number>(voteDock.rowFrom)
+  const wide = width >= voteDock.rowFrom
   useEffect(() => {
     const leave = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !layerAbove()) {
@@ -53,30 +55,29 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
   // The words under or beside the number are read as the one sentence they stand for.
   const tally = <View accessibilityLiveRegion="polite" aria-atomic style={between ? styles.between : styles.beside}>
     <Text style={[styles.count, between && styles.countBetween, reached && styles.countReached]}>{count}</Text>
-    <View role="img" accessibilityLabel={threshold} style={between ? styles.neededBetween : styles.neededBeside}>
+    <View role="img" accessibilityLabel={threshold} style={between && styles.neededBetween}>
       <Text numberOfLines={1} style={[type.text.small, tabular, styles.needed]}>{t('day.outOf', { count: thresholds.execute })}</Text>
       {thresholds.tie === undefined ? null
         : <Text numberOfLines={1} style={[type.text.small, tabular, styles.needed]}>{t('day.tieAt', { count: thresholds.tie })}</Text>}
     </View>
   </View>
   return <Enter from="vote" role="region" accessibilityLabel={title}
-    onLayout={event => setWide(event.nativeEvent.layout.width >= 300)}
+    onLayout={event => setWidth(event.nativeEvent.layout.width)}
     style={styles.card}>
-    {/* The heading is the nomination alone while the count runs, so two long names keep to its
-        one line. The cross that ends the vote keeps to its corner, and a gap as wide on the
-        other side holds the names in the middle. */}
+    <InkTexture radius={radius.dialog - 1} />
     <View style={styles.headingRow}>
-      {counting ? <View style={styles.endRoom} /> : null}
+      {between ? <View style={styles.endRoom} /> : null}
       <View style={[styles.heading, !wide && styles.stackedHeading]}>
-        <Text numberOfLines={wide ? 1 : 2} style={[type.text.strong, styles.who]}>
-          {exile ? t('day.exileOf', { of }) : <>{by}<Text style={styles.arrow}>{' → '}</Text>{of}</>}
-        </Text>
+        {exile ? <Text numberOfLines={wide ? 1 : 2} style={styles.who}>{title}</Text>
+          : <NominationNames by={by} of={of} width={width} />}
         {between ? null : tally}
       </View>
-      {keys.kind === 'count' ? <Pressable accessibilityRole="button" accessibilityLabel={t('day.endVote')} hitSlop={space.sm} onPress={keys.onEnd}
-        style={state => [styles.end, { opacity: state.pressed ? motion.pressedOpacity : 1 }, focusStyle(palette, focusVisible && isFocused(state))]}>
-        <Icon name="close" size={16} color={palette.text} />
-      </Pressable> : null}
+      {keys.kind === 'count' ? <View style={[between && styles.endRoom, styles.endCorner]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('day.endVote')} onPress={keys.onEnd}
+          style={state => [styles.end, { opacity: state.pressed ? motion.pressedOpacity : 1 }, focusStyle(palette, focusVisible && isFocused(state))]}>
+          <Icon name="close" size={20} color={palette.muted} />
+        </Pressable>
+      </View> : null}
     </View>
     <View style={styles.actions}>
       {keys.kind === 'count' ? <>
@@ -86,6 +87,23 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
       </> : <Result keys={keys} of={of} t={t} />}
     </View>
   </Enter>
+}
+
+// Each name gets half the space, and can take what the other leaves. A single line of text
+// with an ellipsis at the end could lose the nominee entirely.
+const NominationNames = ({ by, of, width }: { readonly by: string; readonly of: string; readonly width: number }) => {
+  const wide = width >= voteDock.rowFrom
+  const roomy = width >= 340
+  const badge = roomy ? 24 : 22
+  const names = 'minmax(0, max-content) auto minmax(0, max-content)'
+  return <div style={{ display: 'grid', alignItems: 'center', minWidth: 0, maxWidth: '100%', gap: roomy ? space.sm : space.xs,
+    gridTemplateColumns: wide ? `auto ${names} auto` : names }}>
+    {wide ? <NominationBadge role="nominator" diameter={badge} /> : null}
+    <Text numberOfLines={wide ? 1 : 2} style={styles.who}>{by}</Text>
+    <NominationArrow color={palette.accent} width={roomy ? 32 : 24} />
+    <Text numberOfLines={wide ? 1 : 2} style={styles.who}>{of}</Text>
+    {wide ? <NominationBadge role="nominee" diameter={badge} /> : null}
+  </div>
 }
 
 // The result takes the place of the two keys the moment the last seat answers, so its own keys
@@ -117,10 +135,11 @@ const VoteButton = ({ label, spoken, icon, primary, wide, waiting, onPress }: {
   const focusVisible = useFocusVisible()
   const ink = primary ? palette.wine : palette.text
   return <Pressable accessibilityRole="button" {...(spoken ? { accessibilityLabel: spoken } : {})} disabled={waiting} onPress={onPress}
-    style={state => [styles.key, wide && styles.wide, { backgroundColor: primary ? palette.parchment : voteDock.fitting,
-      opacity: state.pressed ? motion.pressedOpacity : 1 },
+    style={state => [styles.key, primary && styles.primary, wide && styles.wide,
+      isHovered(state) && { opacity: 0.88 }, state.pressed && { opacity: motion.pressedOpacity, boxShadow: shadows.ticketPressed },
       focusStyle(palette, focusVisible && isFocused(state))]}>
-    {icon ? <View style={styles.icon}><Icon name={icon} size={wide ? 20 : 24} color={ink} /></View> : null}
+    <InkTexture radius={radius.tile} />
+    {icon ? <Icon name={icon} size={wide ? 22 : 30} color={ink} /> : null}
     <Text numberOfLines={wide ? 2 : 1} style={[type.text.strong, styles.keyLabel, { color: ink }]}>{label}</Text>
   </Pressable>
 }
@@ -132,32 +151,34 @@ const endSize = 32
 
 const styles = StyleSheet.create({
   card: { width: '100%', padding: space.xs, gap: space.xs, backgroundColor: voteDock.surface,
-    borderColor: voteDock.edge, borderWidth: 1, borderRadius: radius.control },
+    borderColor: voteDock.edge, borderWidth: 1, borderRadius: radius.dialog, boxShadow: shadows.lifted },
   // As tall as the cross with or without it, so the dock keeps its height when the result comes up.
-  headingRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: endSize },
-  heading: { flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', columnGap: space.md },
+  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: endSize },
+  heading: { flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: space.sm },
   stackedHeading: { flexDirection: 'column', rowGap: space.xxs },
-  who: { color: palette.text, textAlign: 'center', flexShrink: 1, minWidth: 0 },
-  arrow: { color: palette.accent },
+  who: { ...type.text.strong, color: palette.text, textAlign: 'center', flexShrink: 1, minWidth: 0 },
   // The tally is the number the table watches, so it is the largest thing in the dock, and
   // between the keys it stands where the eye already is. Its column is as wide as its words,
   // and the keys share what is left.
   between: { flexShrink: 0, minWidth: 64, alignItems: 'center', justifyContent: 'center' },
-  beside: { flexShrink: 0, flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  beside: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   count: { ...type.text.tally, fontSize: 24, lineHeight: 26, color: palette.text },
   countBetween: { fontSize: 34, lineHeight: 34 },
   countReached: { color: palette.accent },
   neededBetween: { alignItems: 'center' },
-  neededBeside: { flexDirection: 'row', gap: space.sm },
   needed: { color: palette.muted, lineHeight: 15 },
-  endRoom: { width: endSize },
-  end: { width: endSize, height: endSize, borderRadius: endSize / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: voteDock.fitting },
+  // Matching space on the left centres short names and gives way to long ones.
+  endRoom: { flexBasis: 0, flexGrow: 1 },
+  endCorner: { minWidth: touch - space.xs, alignItems: 'flex-end' },
+  end: { width: touch, height: touch, marginTop: -space.sm, marginBottom: -space.xs, marginRight: -space.xs,
+    borderRadius: touch / 2, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: space.xs },
   // The words are centred, so a key needs no room at its sides: on the narrowest phone the longest
   // language's words and a two-figure tie under the count then all stay whole.
   key: { flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: keyHeight, paddingHorizontal: 0, paddingVertical: space.xs, flexDirection: 'column',
-    alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: radius.control, boxShadow: 'inset 0 1px 0 #ffffff30, inset 0 -2px 3px #00000055' },
+    alignItems: 'center', justifyContent: 'center', gap: space.xxs, borderRadius: radius.tile, backgroundColor: voteDock.fitting,
+    boxShadow: 'inset 0 0 0 1px #ffddbd50, inset 0 -3px 4px #1e091255' },
+  primary: { backgroundColor: palette.parchment, boxShadow: 'inset 0 1px 1px #fffd, inset 0 -3px 4px #692b193d' },
   wide: { flexGrow: 2, flexDirection: 'row', gap: space.xs, paddingHorizontal: space.xs },
-  icon: { flexShrink: 0 },
   keyLabel: { color: palette.text, fontSize: 15, lineHeight: 18, textAlign: 'center', minWidth: 0, flexShrink: 1 },
 })

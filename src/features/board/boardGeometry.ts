@@ -21,7 +21,6 @@ const centrePanel = { minimum: 200, maximum: 374, margin: 40 }
 const centreGap = (bandWidth: number, tokenSize: number) => bandWidth - 2 * tokenSize - centrePanel.margin
 export const centrePanelWidth = (bandWidth: number, tokenSize: number) =>
   Math.max(centrePanel.minimum, Math.min(centrePanel.maximum, centreGap(bandWidth, tokenSize)))
-const centrePanelFits = (bandWidth: number, tokenSize: number) => centreGap(bandWidth, tokenSize) >= centrePanel.minimum
 
 export interface BoardMeasures {
   readonly width: number // inside the safe insets
@@ -51,7 +50,7 @@ export const boardGeometry = ({ width, height, landscape, live, reserved, toolba
   const clockWidth = width < 380 ? 132 : 148
   // The ring rises beside the toolbar, or Exit replay, and the loose tokens wherever no seat reaches
   // them. A live portrait board keeps its status band whole, since voting controls dock over it
-  // there, and so does a board on its side whose finished game docks its actions.
+  // there, and so does a board on its side with a docked vote or end game actions.
   const controls = {
     top: [
       { left: space.md, top: space.md, width: undoSize, height: undoSize },
@@ -80,8 +79,6 @@ export const boardGeometry = ({ width, height, landscape, live, reserved, toolba
     topBandHeight: aroundControls?.top ?? toolbarHeight,
     band,
     ring,
-    // Portrait boards reserve the status band, so a docked panel there covers no seat.
-    panelDocks: !(sideways && aroundControls) && !centrePanelFits(band.width, ring.size),
     // The drawer can extend into unused board space without covering a token on the circle.
     seatsRight: Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)),
     // The corner controls that reach into the ring's band, in its coordinates, which a seat laid

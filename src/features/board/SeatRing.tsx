@@ -40,7 +40,7 @@ import { ArrangeControls } from './ArrangeControls'
 import { settle } from './freeLayout'
 import type { Point } from './freeLayout'
 import { countStartBetween, countStartOnRing, seatPositions, stackAngle } from './ring'
-import { gapMarkerSize } from './ringLayout'
+import { gapMarkerSize, voteBadgeSize } from './ringLayout'
 import type { BoardControlBounds, RingGeometry } from './ringLayout'
 import { SeatContextMenu } from './SeatContextMenu'
 import { believed } from './show'
@@ -92,8 +92,7 @@ export interface SeatRingProps {
   readonly onTrade?: (seat: SeatId) => void // pick a seat up to swap its character
   readonly ringed?: SeatId // the seat a drawer is changing, which keeps the brass ring meanwhile
   readonly onChooseSeat?: (seat: SeatId | undefined) => void
-  readonly panelDocked?: boolean // the board draws the centre panel at its foot instead
-  readonly panelAt?: Point // where the centre panel sits on a laid-out board, clear of every seat
+  readonly panelAt?: Point // where the centre panel sits if the board has room for it between seats
   readonly deal?: boolean // the game was dealt just before the ring opened
   readonly showCards?: boolean // a seat's menu offers Show a card: a game still running
   readonly hands?: readonly SeatId[] // the spectator view: the hands raised, in the count's order
@@ -135,7 +134,7 @@ interface Landing {
 
 export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry, free = false, obstacles = noObstacles, t, onAddReminder, onRemoveReminder, onMoveReminder,
   onEditNote, onGap, onArrangeDone, turnAt, turnDocked = false, onTurnSize, onMoveSeat, onPlaceSeat, chosenSeat, onChooseSeat, trading = false, onTrade, ringed,
-  readOnly = false, lit = noSeats, panelDocked = false, panelAt, deal = false, showCards = false, hands, unrevealed = noSeats, onReveal, seatsFixed = false }: SeatRingProps) {
+  readOnly = false, lit = noSeats, panelAt, deal = false, showCards = false, hands, unrevealed = noSeats, onReveal, seatsFixed = false }: SeatRingProps) {
   const interaction = useBoardInteraction()
   const e = useEdits()
   const openSeat = useOpenSeatCard()
@@ -402,7 +401,6 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
   const countStart = nomineeIndex < 0 ? undefined : free
     ? seats.length > 1 && positions[nomineeIndex] && nextSeat ? countStartBetween(positions[nomineeIndex], nextSeat) : undefined
     : countStartOnRing(band, geometry.rx, geometry.ry, seats.length, nomineeIndex)
-  const panel = panelAt ?? centre
   const ghostSeat = Math.round(size * seatLiftScale)
 
   const reminderAngles = useMemo(() => positions.map((at) =>
@@ -413,7 +411,7 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
     <div ref={root} {...dragHandlers} style={{ width: viewport.width, height: viewport.height, overflow: band.height > viewport.height || band.width > viewport.width ? 'auto' : 'visible',
       ...(lifted && !lifted.touch ? { cursor: 'grabbing' } : {}) }}>
       <View ref={bandView} style={[styles.band, { width: band.width, height: band.height }]}>
-        {vote && countStart ? <CountStart band={band} at={countStart} size={size} label={vote.label} /> : null}
+        {vote && countStart ? <CountStart geometry={geometry} at={countStart} label={vote.label} /> : null}
         {seats.map((seat, i) => {
           const at = positions[i]
           if (!at) return null
@@ -480,8 +478,8 @@ export const SeatRing = memo(function SeatRing({ seats, band: viewport, geometry
           hint={t(trading ? 'board.arrangeTrading' : 'board.arrangeChosen', { name: mover.name })}
           {...(onTurnSize ? { onSize: onTurnSize } : {})}
           style={[styles.centerPanel, styles.turnPanel, { left: (turnAt ?? centre).x, top: (turnAt ?? centre).y }]} /> : null}
-        {interaction.centerPanel && !readOnly && !panelDocked ? <View pointerEvents="box-none" style={[styles.centerPanel, {
-          left: panel.x, top: panel.y, width: centrePanelWidth(band.width, size),
+        {interaction.centerPanel && !readOnly && panelAt ? <View pointerEvents="box-none" style={[styles.centerPanel, {
+          left: panelAt.x, top: panelAt.y, width: centrePanelWidth(band.width, size),
         }]}>{interaction.centerPanel}</View> : null}
         {contextPlayer && contextAt && !readOnly && onArrangeDone ? <SeatContextMenu key={contextPlayer.id} {...menuFrameOf(contextPlayer, contextAt)}
           {...(arranging ? {
@@ -734,7 +732,8 @@ const styles = StyleSheet.create({
     backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.ink, alignItems: 'center', justifyContent: 'center' },
   votedBadge: { position: 'absolute', top: 0, right: 0 },
   // An ink edge like the swap badge, so the number reads against parchment art and the brass ring.
-  votedDisc: { minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 3, backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.ink,
+  votedDisc: { minWidth: voteBadgeSize, height: voteBadgeSize, borderRadius: voteBadgeSize / 2, paddingHorizontal: 3,
+    backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.ink,
     alignItems: 'center', justifyContent: 'center' },
   votedNumber: { fontSize: 14, lineHeight: 18, color: palette.onAccent, textAlign: 'center' },
   // Chips and names hang outside every seat's box, so nothing here clips.

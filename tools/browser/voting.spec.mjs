@@ -343,9 +343,8 @@ const seatBoxes = page => page.locator('[data-seat-context-target]').evaluateAll
     .map(part => { const { x, y, width, height } = part.getBoundingClientRect(); return { x, y, width, height } })))
 const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 
-// Fifteen seats on a short phone leave the ring's middle wide enough for a card, and the vote
-// still docks at the foot there, as on every upright phone.
-for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375, 667]]) {
+// An upright phone always docks. On its side the ring can be wide enough but too short for the vote.
+for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375, 667], [7, 568, 320]]) {
   test(`the docked voting controls cover no seat or name, ${players} seats on a ${width} by ${height} phone`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openDay(page, players)
@@ -356,6 +355,24 @@ for (const [players, width, height] of [[6, 390, 844], [12, 390, 844], [15, 375,
     expect(covered).toEqual([])
   })
 }
+
+test('a long nominator leaves the nominee visible on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openDay(page, 7)
+  await seat(page, 0).tap()
+  await page.getByRole('button', { name: 'Rename player', exact: true }).tap()
+  const field = page.getByRole('textbox', { name: 'Player name' })
+  const by = 'Alexandrine de La Rochefoucauld'
+  await field.fill(by)
+  await field.press('Enter')
+  await page.getByRole('button', { name: 'Nominate a player', exact: true }).tap()
+  await seat(page, 2).tap()
+  const controls = page.getByRole('region', { name: `${by} nominates Seat 3` })
+  const nominee = controls.getByText('Seat 3', { exact: true })
+  await expect(nominee).toBeInViewport({ ratio: 1 })
+  expect(await nominee.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect((await controls.getByText(by, { exact: true }).boundingBox()).width).toBeGreaterThan(44)
+})
 
 // The docked labels are the board's tightest words, checked on the narrowest phone in the
 // language where they run longest.

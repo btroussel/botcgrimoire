@@ -185,7 +185,7 @@ export const boardWell: ViewStyle = {
   boxShadow: 'inset 0 1px 4px #0005',
 }
 
-export const voteDock = { surface: '#281520', edge: '#81545a', fitting: '#50333c' } as const
+export const voteDock = { surface: '#281520', edge: '#81545a', fitting: '#50333c', rowFrom: 300 } as const
 
 export const velvetPanel: ViewStyle = { backgroundColor: '#29101ae0', borderColor: '#ffe4cf48', borderWidth: 1 }
 

@@ -7,7 +7,7 @@ import { genericArt } from '../../content/generated/art'
 import { isNote } from '../../engine'
 import type { Chapter, Fact, Hand, Player, Reminded, Side } from '../../store/chronicle'
 import { CharacterIcon } from '../../ui/CharacterIcon'
-import { Icon } from '../../ui/icons'
+import { Icon, NominationArrow } from '../../ui/icons'
 import { palette } from '../../ui/theme'
 import { railMarker, voteToken } from './HistoryStyles'
 
@@ -115,7 +115,7 @@ const Vote = ({ fact, locale, t }: { readonly fact: Nomination; readonly locale:
   const line = (
     <>
       <span className="history-vote-names">
-        {fact.exile ? <Bold text={t('day.exileOf', { of })} names={[of]} /> : <><strong>{by}</strong>{' → '}<strong>{of}</strong></>}
+        {fact.exile ? <Bold text={t('day.exileOf', { of })} names={[of]} /> : <><strong>{by}</strong> <NominationArrow color={palette.wine} /> <strong>{of}</strong></>}
       </span>
       <span className="history-vote-tokens" aria-hidden="true">
         {fact.hands.map(hand => <HandToken key={hand.player.id} hand={hand} size={voteToken} />)}

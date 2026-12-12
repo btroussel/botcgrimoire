@@ -8,7 +8,7 @@ import { readOpenBallot, writeOpenBallot } from '../../store/openBallot'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
-import { Icon } from '../../ui/icons'
+import { Icon, NominationArrow } from '../../ui/icons'
 import { useFocusVisible } from '../../ui/focus'
 import { palette, radius, space, type } from '../../ui/theme'
 import { DayTimerControls } from './DayTimer'
@@ -211,7 +211,7 @@ const NominationRow = ({ by, of, exile, count, voters, onBlock, expanded, t, onT
         style={state => [styles.summary, (expanded || state.pressed) && styles.summaryOpen, focusStyle(palette, focusVisible && isFocused(state), 'paper')]}>
         <View style={styles.names}>
           <Text style={[type.text.strong, styles.ink]}>
-            {exile ? t('day.exileOf', { of }) : <>{by}<Text style={styles.arrow}>{' → '}</Text>{of}</>}
+            {exile ? t('day.exileOf', { of }) : <>{by} <NominationArrow color={palette.wine} /> {of}</>}
           </Text>
           {onBlock ? <View style={styles.block}>
             <Icon name="skull" size={13} color={palette.parchment} />
@@ -240,7 +240,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.control },
   summaryOpen: { backgroundColor: palette.paperInset },
   names: { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: space.xxs },
-  arrow: { color: palette.inkMuted },
   block: { flexDirection: 'row', alignItems: 'center', gap: space.xxs, backgroundColor: palette.ink, borderRadius: 999,
     paddingLeft: space.xxs + 1, paddingRight: space.sm, paddingVertical: 1 },
   blockLabel: { color: palette.parchment, fontSize: 12, lineHeight: 16 },
