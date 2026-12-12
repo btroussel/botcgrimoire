@@ -11,7 +11,6 @@ const tint = {
   burgundy: 'none',
   forest: 'hue-rotate(184deg) saturate(.62) brightness(1.35)',
   midnight: 'hue-rotate(230deg) saturate(.5) brightness(1.4)',
-  plum: 'hue-rotate(-48deg) saturate(.58) brightness(1.25)',
 }
 
 // Both drawings share a square. The opening sits just above its centre.

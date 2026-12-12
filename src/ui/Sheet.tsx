@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IconButton } from './Button'
 import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
+import { Frieze } from './Frieze'
 import { PaperTexture } from './PaperTexture'
 import { useViewport } from './Viewport'
 import { hairline, headerSurface, layout, palette, radius, scrim, shadows, space, type } from './theme'
@@ -53,6 +54,7 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
         <View ref={windowRef} {...surface} style={[styles.paper, windowBounds]}>
           <PaperTexture page={page} radius={radius.sheet} />
           <View style={headerSurface}>
+            <Frieze />
             {page && <InkTexture />}
             <View style={styles.header}>
               {onBack ? <IconButton icon="back" label={backLabel ?? title} onPress={onBack} surface="felt" /> : null}

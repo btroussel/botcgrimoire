@@ -1,0 +1,28 @@
+/* Each book has a cloth, a dark ink that prints on its paper, and its own illumination. */
+:root {
+  --felt: #29101a; --feltRaised: #4a1f2c; --masthead: #4f1728; --wine: #801d30; --line: #87505a;
+  --fieldEdge: #a27a6c; --ink: #331c1e; --inkMuted: #654b45;
+  --parchment: #f6ead5; --parchmentShade: #d3bda5; --pageEdge: #e4cba9; --pageSide: #f3e2c7; --pageLight: #faeed8;
+  --stamp: linear-gradient(155deg,#641129,#9b2436,#72122a);
+}
+:root[data-theme=belfry] {
+  --felt: #10152e; --feltRaised: #232e51; --masthead: #1a284a; --wine: #273f77; --line: #59698b;
+  --fieldEdge: #75839b; --ink: #202335; --inkMuted: #44495b;
+  --parchment: #f3f0e5; --parchmentShade: #bbbcc0; --pageEdge: #c7c7c9; --pageSide: #e6e5de; --pageLight: #faf6ea;
+  --stamp: linear-gradient(155deg,#1d2b52,#354f85 47%,#192549);
+}
+:root[data-theme=woodland] {
+  --felt: #081f20; --feltRaised: #163d36; --masthead: #103c32; --wine: #125041; --line: #50766b;
+  --fieldEdge: #728578; --ink: #202920; --inkMuted: #465345;
+  --parchment: #f5ecd4; --parchmentShade: #bbb99d; --pageEdge: #cbbea0; --pageSide: #e8e4cb; --pageLight: #fcf3dc;
+  --stamp: linear-gradient(155deg,#10352f,#1d6050 45%,#102d28);
+}
+:root {
+  --paper: linear-gradient(90deg, var(--pageEdge),var(--pageSide) 14%,var(--pageLight) 54%,var(--pageSide) 85%,var(--pageEdge));
+  --paperInset: color-mix(in srgb,var(--wine) 6%,transparent);
+  --paperPressed: color-mix(in srgb,var(--wine) 14%,transparent);
+  --panel: color-mix(in srgb, var(--felt) 90%,transparent);
+  --plaque: color-mix(in srgb,var(--felt) 81%,transparent);
+  --wash: color-mix(in srgb,var(--masthead) 29%,transparent);
+  --over: color-mix(in srgb,var(--masthead) 19%,transparent);
+}

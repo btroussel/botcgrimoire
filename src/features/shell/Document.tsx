@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react'
 
 import { homeLocalePayload, homeLocaleScriptId, t as translate } from '../../content'
 import type { Translate } from '../../content'
-import { motion, palette } from '../../ui/theme'
+import { defaultFelt, motion, palette } from '../../ui/theme'
 import { homeOf } from './homePages'
 import { pageTags } from './pageTags'
 
@@ -82,7 +82,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
         {/* The keyboard shrinks only the visible view, so the page and the seating ring keep their size. */}
         <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=resizes-visual" />
         <script dangerouslySetInnerHTML={{ __html: androidViewport }} />
-        <meta name="theme-color" content={palette.felt} />
+        <meta name="theme-color" content={defaultFelt} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <link rel="manifest" href="/manifest.webmanifest" />

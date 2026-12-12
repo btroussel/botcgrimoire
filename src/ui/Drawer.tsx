@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IconButton } from './Button'
 import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
+import { Frieze } from './Frieze'
 import { PaperTexture } from './PaperTexture'
 import { tokenKeysWidth } from './tokenKeysLayout'
 import { useViewport } from './Viewport'
@@ -61,6 +62,7 @@ export const Drawer = ({ page = false, visible, title, onClose, closeLabel, chil
         <View ref={windowRef} {...surface} style={[styles.paper, { width, maxHeight, paddingBottom: insets.bottom }]}>
           <PaperTexture page={page} />
           <View style={[headerSurface, styles.header]}>
+            <Frieze />
             {page && <InkTexture />}
             <Text accessibilityRole="header" numberOfLines={2} style={[type.display.title, styles.title, { color: palette.text }]}>{title}</Text>
             {right ? <View style={styles.right}>{right}</View> : null}

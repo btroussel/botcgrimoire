@@ -1,34 +1,26 @@
 import { useIsFocused } from 'expo-router'
-import { memo, useContext } from 'react'
+import { memo } from 'react'
 
-import type { BoardColour } from '../content'
 import type { ArtSource } from './Art'
 import { artUri } from './Art'
-import { VelvetColourContext } from './Velvet'
 
 const panoramas: Record<'clocktower' | 'rooftops', ArtSource> = {
   clocktower: require('../../assets/art/village/clocktower.svg'),
   rooftops: require('../../assets/art/village/rooftops.svg'),
 }
 
-// Only the sky and buildings follow the cloth. Never tint the tokens, their blue and red
-// tell the two sides apart.
-export const sceneTint: Record<BoardColour, string> = {
-  burgundy: 'none',
-  forest: 'hue-rotate(133deg) saturate(.62)',
-  plum: 'hue-rotate(-48deg) saturate(.85)',
-  midnight: 'hue-rotate(-117deg) saturate(.75)',
+export const villageArt = (name: keyof typeof panoramas) => {
+  const image = panoramas[name]
+  return typeof image === 'string' ? image : artUri(image)
 }
 
 // The centre of each panorama is a phone wide. Show more of the street on wide screens
 // without stretching the clock or cropping its tower.
 export const Village = memo(function Village({ cover = false }: { readonly cover?: boolean }) {
   const focused = useIsFocused()
-  const image = cover ? panoramas.clocktower : panoramas.rooftops
-  const colour = useContext(VelvetColourContext)
   return <div aria-hidden className={cover ? 'home-village' : undefined} style={{
-    position: 'absolute', inset: cover ? 'auto 0 -24px' : 0, overflow: 'hidden', pointerEvents: 'none', filter: sceneTint[colour],
-    backgroundImage: `url("${typeof image === 'string' ? image : artUri(image)}")`,
+    position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none',
+    backgroundImage: `url("${villageArt(cover ? 'clocktower' : 'rooftops')}")`,
     backgroundPosition: 'center bottom', backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x',
   }}>
     <VillageMotionStyles />

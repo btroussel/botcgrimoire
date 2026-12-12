@@ -29,7 +29,7 @@ export const SettingsScreen = () => {
     if (section === 'feedback') document.getElementById('settings-feedback')?.scrollIntoView({ block: 'start' })
   }, [section])
   return (
-    <Screen surface="paper" title={t('common.settings')} onBack={s.back} backLabel={t('common.back')} contentMax={960}
+    <Screen surface="village" title={t('common.settings')} onBack={s.back} backLabel={t('common.back')} contentMax={960}
       right={<Languages t={t} options={s.localeOptions} onChange={s.setLocale} />}>
       <style href="settings-layout" precedence="default">{css}</style>
       <div className="settings-page">

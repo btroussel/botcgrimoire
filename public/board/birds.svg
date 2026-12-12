@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 160" fill="#15162c">
+  <defs><path id="crow" d="M-22-8Q-12-10-2-3L1-2Q7-16 24-16Q14-14 11-8Q8-7 6-4L1 1-5 2-3-1Q-9-1-12-4Q-14-7-22-8Z"/></defs>
+  <use href="#crow" transform="translate(93 81) rotate(-8)"/>
+  <use href="#crow" transform="translate(126 99) rotate(23) scale(.71)"/>
+  <use href="#crow" transform="translate(195 66) rotate(3) scale(1.12)"/>
+  <use href="#crow" transform="translate(270 108) rotate(31) scale(.64)"/>
+  <use href="#crow" transform="translate(285 85) rotate(-3) scale(.52)"/>
+  <use href="#crow" transform="translate(43 105) rotate(25) scale(.57)"/>
+</svg>

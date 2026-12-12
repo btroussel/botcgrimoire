@@ -1,162 +1,106 @@
-import { useId, useRef } from 'react'
+import { useId } from 'react'
 
-import { boardColours, boardScenes } from '../../content'
-import { BoardBackground } from '../../ui/BoardBackground'
-import { IconButton } from '../../ui/Button'
+import { boardColours, themes } from '../../content'
 import { Icon } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
-import { Section, SectionTitle } from '../../ui/Section'
+import { SectionTitle } from '../../ui/Section'
 import { Switch } from '../../ui/Switch'
-import { focusRing, font, motion, palette, radius, space, touch } from '../../ui/theme'
-import { Token } from '../../ui/Token'
-import { Velvet } from '../../ui/Velvet'
+import { font, motion, space } from '../../ui/theme'
+import { villageArt } from '../../ui/Village'
 import type { SettingsView } from './useSettings'
 
-export const BoardAppearance = ({ settings: s }: { readonly settings: SettingsView }) => {
-  const { t } = s
-  const sceneName = useId()
-  const colourName = useId()
-  const start = useRef<{ id: number; x: number; y: number } | null>(null)
+export function BoardAppearance({ settings }: { readonly settings: SettingsView }) {
+  const name = useId()
   const reduced = useReducedMotion()
-  const canAnimate = s.boardScene !== 'velvet' && !reduced
-  const change = (step: number) => {
-    const index = boardScenes.indexOf(s.boardScene)
-    s.setBoardScene(boardScenes[(index + step + boardScenes.length) % boardScenes.length]!)
-  }
-
+  const { t, boardColour, setBoardColour, boardMotion, setBoardMotion } = settings
+  const title = t('common.grimoireStyle')
   return (
-    <div className="settings-appearance">
-      <style href="settings-appearance" precedence="default">{css}</style>
-      <div className="settings-caption">
-        <SectionTitle label={t('common.boardBackground')} />
-        <span aria-live="polite">{t(`common.scene_${s.boardScene}`)}</span>
+    <section className="theme-selection">
+      <style href="theme-selection" precedence="default">{css}</style>
+      <SectionTitle label={title} />
+      <p>{t('common.themeHint')}</p>
+      <div role="radiogroup" className="theme-list" aria-label={title}>
+        {boardColours.map(colour => (
+          <label key={colour} data-landscape={themes[colour]}>
+            <input type="radio" name={name} value={colour} checked={boardColour === colour} onChange={() => setBoardColour(colour)} />
+            <span className="theme-art" aria-hidden />
+            <span className="theme-mark" aria-hidden>
+              {boardColour === colour && <Icon name="check" size={18} color="currentColor" />}
+            </span>
+            <span className="theme-name">{t(`common.theme_${themes[colour]}`)}</span>
+          </label>
+        ))}
       </div>
-      <div className="settings-panorama">
-        <div className="settings-art" aria-hidden
-          onPointerDown={e => {
-            if (e.isPrimary && e.button === 0) {
-              start.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
-              e.currentTarget.setPointerCapture(e.pointerId)
-            }
-          }}
-          onPointerCancel={() => { start.current = null }}
-          onPointerUp={e => {
-            const from = start.current
-            if (from?.id !== e.pointerId) return
-            start.current = null
-            const dx = e.clientX - from.x
-            if (Math.abs(dx) >= touch && Math.abs(dx) > 1.5 * Math.abs(e.clientY - from.y)) change(dx < 0 ? 1 : -1)
-          }}>
-          <BoardBackground key={s.boardScene} colour={s.boardColour} scene={s.boardScene} animate={canAnimate && s.boardMotion} />
-        </div>
-        {/* Show contrast against the cloth without revealing anything from a live game. */}
-        {s.boardScene === 'velvet' && (
-          <div className="settings-sample" aria-hidden>
-            <Token size={72} character="ravenkeeper" />
-            <Token size={84} character="imp" />
-            <Token size={72} character="fortuneteller" />
-          </div>
-        )}
-        <IconButton icon="back" label={t('common.scenePrevious')} onPress={() => change(-1)} />
-        <IconButton icon="chevronRight" label={t('common.sceneNext')} onPress={() => change(1)} />
-        <div className="settings-diamonds" role="radiogroup" aria-label={t('common.boardBackground')}>
-          {boardScenes.map(scene => (
-            <label key={scene} title={t(`common.scene_${scene}`)}>
-              <input type="radio" name={sceneName} aria-label={t(`common.scene_${scene}`)}
-                checked={s.boardScene === scene} onChange={() => s.setBoardScene(scene)} />
-              <span />
-            </label>
-          ))}
-        </div>
-      </div>
-      <Section label={t('common.grimoireStyle')}>
-        <div className="settings-colours" role="radiogroup" aria-label={t('common.grimoireStyle')}>
-          {boardColours.map(colour => (
-            <label key={colour}>
-              <input type="radio" name={colourName} checked={s.boardColour === colour} onChange={() => s.setBoardColour(colour)} />
-              <span className="settings-cloth">
-                <Velvet colour={colour} />
-                {s.boardColour === colour && <Icon name="check" size={18} color={palette.text} />}
-              </span>
-              {t(`common.velvet_${colour}`)}
-            </label>
-          ))}
-        </div>
-      </Section>
-      <Switch label={t('common.boardMotion')} checked={canAnimate && s.boardMotion} disabled={!canAnimate} onChange={s.setBoardMotion} />
-    </div>
+      <Switch label={t('common.boardMotion')} checked={!reduced && boardMotion} disabled={reduced} onChange={setBoardMotion} />
+    </section>
   )
 }
 
-// Crop the same scene the board paints. The rooftops sit at the foot of the drawing,
-// the lanterns hang from its top and the dial stays centred between the arrows.
+// Keep each panorama in its own colours. The shadow protects the name and the
+// check on the left, while the skyline fills the remaining width.
 const css = `
-.settings-appearance { display: grid; gap: ${space.md}px; min-width: 0; container-type: inline-size; }
-.settings-caption { display: flex; align-items: center; gap: ${space.md}px; }
-.settings-caption > :first-child { flex: 1; }
-.settings-caption > span { font: 15px/20px ${font.body.bold}; color: ${palette.inkMuted}; text-align: right; }
-.settings-panorama {
-  position: relative; overflow: hidden; isolation: isolate; border-radius: ${radius.tile}px;
-  display: flex; justify-content: space-between; align-items: center; padding: 0 ${space.xs}px;
-  height: clamp(144px, 46cqw, 216px); color: ${palette.text}; background: ${palette.felt};
+.theme-selection { display: grid; min-width: 0; gap: ${space.md}px; container-type: inline-size; align-content: start; }
+.theme-selection p { margin: -5px 0 2px; color: var(--inkMuted); font: 15px/1.3 ${font.body.regular}; text-wrap: balance; }
+.theme-list { display: grid; gap: 14px; }
+.theme-list label {
+  position: relative; display: flex; align-items: center; gap: clamp(9px, 3cqw, 16px);
+  min-height: clamp(86px, 26cqw, 116px); box-sizing: border-box; padding: 14px 40% 14px 5%;
+  color: #fff3d8; background: var(--shade); overflow: hidden; border-radius: 8px; isolation: isolate;
+  cursor: pointer; box-shadow: 0 2px 5px #18092345;
 }
-.settings-art { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; filter: brightness(1.13); }
-.settings-art .board-scene { opacity: .985; }
-.settings-art .board-scene::after { opacity: .63; }
-.settings-art .board-scene[data-scene="roofs"] { top: auto; height: 243%; bottom: -20%; }
-.settings-art .board-scene[data-scene="woodland"] { height: 351%; }
-/* The near lantern must hang below the arrow even on a 320px phone. */
-.settings-art .board-bough:not(.board-far) .board-lantern { min-height: 90px; }
-.settings-art .board-scene[data-scene="dial"] { inset: -30% 0 -50%; }
-.settings-art::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(transparent 62%, #140814bb);
+.theme-list input {
+  position: absolute; inset: 0; margin: 0; width: 100%; height: 100%;
+  opacity: 0; cursor: inherit; z-index: 1; -webkit-tap-highlight-color: transparent;
 }
-.settings-sample {
-  display: flex; align-items: center; pointer-events: none; position: absolute;
-  left: 50%; top: calc(50% - 13px); transform: translate(-50%, -50%);
+.theme-list label::after {
+  content: ''; position: absolute; inset: 4px; border: 1px solid #ffdc988c;
+  border-radius: 5px; pointer-events: none;
 }
-.settings-sample > :first-child { transform: rotate(-16deg); }
-.settings-sample > :last-child { transform: rotate(16deg); }
-.settings-sample > :nth-child(2) { z-index: 1; margin: 0 -12px; transform: translateY(7px); }
-.settings-panorama [role="button"] { filter: drop-shadow(0 1px 4px #180819); }
-.settings-diamonds { display: flex; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
-.settings-appearance [role="radiogroup"] label {
-  position: relative; display: flex; flex-direction: column; align-items: center;
-  cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: ${radius.control}px;
+.theme-list label:has(:checked) { outline: 2px solid var(--wine); outline-offset: 2px; }
+.theme-list label:has(:checked)::after { border-color: #ffe3a0; }
+.theme-list label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
+.theme-mark {
+  display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%;
+  box-shadow: 0 0 0 1px #35162399; border: 1px solid #ffe3a7ae; color: var(--shade);
 }
-.settings-appearance input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: inherit; }
-.settings-appearance [role="radiogroup"] label:has(:focus-visible) {
-  outline: ${focusRing.width}px solid currentColor; outline-offset: -${focusRing.width}px;
+.theme-list :checked ~ .theme-mark { background: #ffe3a7; }
+.theme-name { font: clamp(22px,7cqw,30px)/1.07 ${font.display.semibold}; text-shadow: 0 2px 4px #100713; overflow-wrap: anywhere; }
+.theme-art, .theme-art::before, .theme-art::after, .theme-list label::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
 }
-.settings-diamonds label { width: ${touch}px; height: ${touch}px; justify-content: center; }
-.settings-diamonds span {
-  width: 9px; height: 9px; box-sizing: border-box; transform: rotate(45deg);
-  border: 1px solid ${palette.muted}; background: #210f20af;
+.theme-list label::before { z-index: -1; background: linear-gradient(90deg, var(--shade) 2%, transparent 76%),
+  linear-gradient(90deg, var(--shade) 16%, transparent 62%); }
+.theme-art { z-index: -2; container-type: size; transition: filter ${motion.duration.tint}ms ease; }
+@media (hover: hover) { .theme-list label:hover .theme-art { filter: brightness(1.16); } }
+@media (prefers-reduced-motion: reduce) { .theme-art { transition: none; } }
+[data-landscape=village] { --shade: #3b0d1f; }
+[data-landscape=village] .theme-art::before {
+  background: url("${villageArt('clocktower')}") calc(73cqw - 752cqh) -3cqh / auto 115% no-repeat;
 }
-.settings-diamonds :checked + span {
-  background: ${palette.text}; border-color: ${palette.text}; box-shadow: 0 0 0 2px #241022, 0 0 0 3px ${palette.text};
+[data-landscape=belfry] { --shade: #101531; }
+[data-landscape=belfry] .theme-art {
+  background: url(/board/stars.svg) left top/330px, url(/board/hills.svg) center bottom / 100% 58% no-repeat,
+    linear-gradient(#101831,#474d81 40%,#e89279 79%);
 }
-.settings-colours { display: grid; grid-template-columns: repeat(4, 1fr); gap: ${space.xs}px; }
-.settings-colours label {
-  gap: ${space.sm}px; padding: ${space.xs}px 0; white-space: nowrap; text-align: center;
-  color: ${palette.ink}; font: clamp(13px, 4.2cqw, 15px)/1.15 ${font.body.regular};
+[data-landscape=belfry] .theme-art::before {
+  background: url(/board/tower.svg) calc(76% + 40cqh) -4cqh / auto 154% no-repeat;
 }
-.settings-colours label:has(:checked) { color: ${palette.wine}; font-family: ${font.body.bold}; }
-.settings-cloth {
-  position: relative; overflow: hidden; pointer-events: none; width: ${touch}px; height: ${touch}px; border-radius: 50%;
-  display: grid; place-items: center; box-shadow: 0 1px 2px #18080865;
+[data-landscape=belfry] .theme-art::after {
+  background: url(/board/birds.svg) 62% 35% / auto 34% no-repeat, url(/board/street.svg) center bottom / 210px 32% repeat-x;
 }
-.settings-cloth > div { transform: scale(8); filter: brightness(1.35); }
-.settings-cloth svg { position: relative; }
-.settings-colours :checked + span { box-shadow: 0 0 0 2px ${palette.parchment}, 0 0 0 4px ${palette.wine}; }
-.settings-appearance .grimoire-switch { border-top: 1px solid ${palette.parchmentShade}; border-radius: 0; min-height: 52px; }
-@media (hover: hover) {
-  .settings-diamonds label:hover span { border-color: ${palette.text}; }
-  .settings-colours label:hover { color: ${palette.wine}; }
+[data-landscape=woodland] { --shade: #06241f; }
+[data-landscape=woodland] .theme-art {
+  background: url(/board/firs.svg) center bottom/100% 85% no-repeat, url(/board/stars.svg) center/308px,
+    radial-gradient(ellipse at 74% 62%,#bc9750,#205245 42%,#071619);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .settings-art .board-scene { animation: settings-reveal ${motion.duration.tint}ms ${motion.css.ease}; }
+[data-landscape=woodland] .theme-art::before {
+  background: url(/board/woodland.svg) center top / 100% 210% no-repeat;
+  filter: hue-rotate(172deg) saturate(.72); opacity: .76;
 }
-@keyframes settings-reveal { from { opacity: 0; } }
+[data-landscape=woodland] .theme-art::after {
+  background: url(/board/lantern.svg) calc(70cqw - 47cqh) 7cqh / auto 94% no-repeat,
+    url(/board/lantern.svg) calc(87cqw - 32.5cqh) 5.5cqh / auto 65% no-repeat,
+    linear-gradient(#101713,#101713) 70% top / 1px 41% no-repeat,
+    linear-gradient(#101713,#101713) 87% top / 1px 31% no-repeat;
+}
 `

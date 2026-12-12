@@ -140,9 +140,9 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: palette.felt }]} accessibilityLabel={view.name}>
-        <BoardBackground colour={view.colour} scene={store.settings.boardScene} animate={store.settings.boardMotion !== false}
+        <BoardBackground colour={view.colour} animate={store.settings.boardMotion !== false}
           paused={!!vote || !!card || tab !== null || status === 'over' || tour.steps.length > 0}
-          centreX={insets.left + geometry.columnWidth / 2} centreY={insets.top + top + geometry.band.height / 2} />
+          centreX={insets.left + geometry.columnWidth / 2} />
         <View ref={tableView} style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
           <View style={{ width: geometry.columnWidth, height }}>
             <View style={{ height: top }} />

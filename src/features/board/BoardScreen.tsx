@@ -434,9 +434,8 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: p.felt }]} accessibilityLabel={scriptName(board.script, b.locale)}>
-        <BoardBackground colour={b.boardColour} scene={store.settings.boardScene} animate={store.settings.boardMotion !== false}
-          paused={!boardClear || tour.steps.length > 0} centreX={insets.left + columnWidth / 2}
-          centreY={insets.top + topBandHeight + (geometry.fitted ? 0 : utilitiesHeight) + geometry.band.height / 2} />
+        <BoardBackground colour={b.boardColour} animate={store.settings.boardMotion !== false}
+          paused={!boardClear || tour.steps.length > 0} centreX={insets.left + columnWidth / 2} />
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}
         </View>

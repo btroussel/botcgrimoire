@@ -9,14 +9,14 @@ before and after images a UI pull request carries. Keep that look unless the tas
 
 ## The look
 
-The [cover](cover.jpg) shows the village at dusk. The clocktower frames the tokens on Home.
-Shorter rooftops leave room for navigation on other pages. Widen the view by showing more
-street on each side so the clock stays round. Keep the illustration clear of the words.
+The [cover](cover.jpg) shows the default village at dusk. Each theme fills Home with its
+landscape and leaves room for the words. Show more of the street on wide screens so the
+clock stays round. Use a shallower view on navigation pages.
 
 On a phone, the paper reaches both edges. Give text one gutter and cap its width for reading on
 larger screens. Tile the same fine grain over the paper, the village and the ink of the controls.
 Keep it behind the words and character art. The edges darken only at the sides of the page, even
-on a sticky team heading in a narrower column. Primary controls use burgundy on paper and cream
+on a sticky team heading in a narrower column. Primary controls use the theme’s dark ink on paper and cream
 on dark surfaces.
 
 The [board](../public/share.jpg) follows the physical grimoire. Round parchment tokens carry
@@ -25,9 +25,8 @@ seats, votes and other marks that must stand out on every background. Use the ch
 quick recognition. Give each icon a name for screen readers and hover, and print the name where
 players need it to tell characters apart.
 
-The village and board use the grimoire colour chosen on this device. Tint only the scenery
-and cloth. The blue and red of the character art tell the two sides apart, and the paper and
-ink must keep their contrast in every colour.
+One theme sets the scenery, cloth, paper and ink throughout the app. Preserve the contrast of
+text on both surfaces. Never tint character art, whose blue and red tell the two sides apart.
 
 The logo is for the favicon and the installed icon, never on app screens.
 [The icon notes](../assets/README.md#icons) hold its sources.
@@ -117,9 +116,9 @@ Changes of state animate instead of snapping. Animation never delays an accepted
 the current state, and a closing window takes no taps. Three moments get a real show: revealing a
 token to a player, dealing the tokens and the win.
 
-Reduced motion removes all movement and keeps only short fades. The village and board backgrounds
+Reduced motion removes all movement and keeps only short fades. The landscapes on Home, headers and the board
 stay still in that mode and when another page covers them, since Home can stay mounted throughout
-a game. Board motion can also be turned off on its own. It pauses during votes and while seats
+a game. The background motion switch applies to all three. The board pauses during votes and while seats
 are being arranged so the only movement to follow is the count or the seat in hand.
 
 ## The device
@@ -192,13 +191,12 @@ phone.
 
 ## Settings
 
-The language picker stays beside the page title as the page scrolls. The board preview takes
-the place of the village here. It shows the chosen background in the current grimoire colour.
-A swipe, either arrow or a diamond changes the background. The four colours stay available
-with every background. Velvet shows three fixed sample tokens so the preview never reveals
-the roles in a game. It stays still and leaves the motion preference for illustrated scenes intact.
+The language picker stays beside the page title as the page scrolls. Show all three themes
+together as wide panoramas, each in its own colours, with a check and an outline on the
+chosen one. Selecting a panorama updates the whole app immediately. Keep background motion
+as a separate switch. Reduced motion takes priority without changing the saved preference.
 
-On wide screens Feedback and Usage counts sit beside the preview and its controls. Feedback
+On wide screens Feedback and Usage counts sit beside the themes. Feedback
 opens the mail app. Copying the address and opening the bug form have separate touch targets
 below it. The Usage counts switch has a short label and one sentence in the body ink, since
 it is what the person is agreeing to. Group headings sit one level below the page title for
@@ -243,11 +241,10 @@ The ring is an oval that fills the available space. Tokens share the largest siz
 below the touch target, and no disc or name overlaps another seat. Only when the smallest tokens
 cannot fit does the seating area scroll, and the controls stay put.
 
-Each device chooses its own background, including when following a shared town. Velvet is the
-default. The illustrated backgrounds sit over the cloth and stay out of the tap order. Keep
-Rooftops at the foot of the board and Woodland's lanterns at the top. Centre the Moon dial on
-the ring so it follows the seats when a reference sheet opens. Changing the phase keeps the
-same light behind the names.
+Each device keeps its own theme, including when following a shared town. Board illustrations
+sit over the cloth and stay out of the tap order. Keep the rooftops at the foot of the board and
+the lanterns at the top. Centre the bell tower on the ring when a reference sheet opens.
+Changing the phase keeps the same light behind the names.
 
 A player's name prints larger under a large token, whose name box then holds the longest default
 name in every language. A small token keeps the label size, so a crowded or short board keeps its
@@ -646,9 +643,9 @@ several pages. Leave room outside the border for a printer's unprintable edges.
 ## The theme
 
 `theme.ts` holds the palette, type, spacing and touch sizes. Lower layers never import it.
-The village, board scenes, bag, QR code, shadows and printed sheet keep their colours with
-their drawings. Keep the manifest's background and theme colours in step with the felt in
-`theme.ts` so the installed app opens on the same colour as the page.
+`themes.css` sets the colours on the document so sheets and dialogs follow the same theme.
+Keep the manifest and static page colours in step with the default felt. The browser’s theme
+colour follows the saved choice after startup. The print layout and QR code stay independent.
 
 The team colours are fixed, because players know them from the official material: they come from
 the official Script Tool's stylesheet. Everything else, the felt, the parchment and the accent, is

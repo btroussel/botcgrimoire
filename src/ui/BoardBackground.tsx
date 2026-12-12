@@ -1,31 +1,33 @@
 import { useIsFocused } from 'expo-router'
 import { memo } from 'react'
 
-import type { BoardColour, BoardScene } from '../content'
+import type { BoardColour } from '../content'
+import { themes } from '../content'
 import { grain } from './InkTexture'
 import { Velvet } from './Velvet'
-import { Bird, Light, sceneTint, Smoke, VillageMotionStyles } from './Village'
+import { Bird, Light, Smoke, VillageMotionStyles } from './Village'
 
 // Only the small details move. The scenery stays in place even when a vote takes the
 // middle of the ring. Pause in place so the birds resume where the count left them.
 export const BoardBackground = memo(function BoardBackground({
-  colour, scene = 'velvet', animate = false, paused = false, centreX, centreY,
+  colour, animate, paused, centreX,
 }: {
   readonly colour: BoardColour
-  readonly scene?: BoardScene | undefined
-  readonly animate?: boolean
-  readonly paused?: boolean
-  readonly centreX?: number
-  readonly centreY?: number
+  readonly animate: boolean
+  readonly paused: boolean
+  readonly centreX: number
 }) {
   const focused = useIsFocused()
+  const scene = themes[colour]
   return <>
     <Velvet colour={colour} />
-    {scene !== 'velvet' && <div aria-hidden className="board-scene" data-scene={scene} data-motion={animate} data-paused={paused || !focused}
-      style={{ filter: sceneTint[colour] }}>
+    <div aria-hidden className="board-scene" data-scene={scene} data-motion={animate} data-paused={paused || !focused}>
+      <div className="table-sky" />
+      {scene === 'belfry' && <div className="table-tower" style={{ left: centreX }}><div /></div>}
+      {scene === 'woodland' && <div className="table-trees" />}
       <style href="board-scene" precedence="default">{css}</style>
       {animate && <VillageMotionStyles />}
-      {scene === 'roofs' && animate && <div className="village-motion board-sky">
+      {scene === 'village' && animate && <div className="village-motion board-sky">
         <Smoke x={77.5} y={192} size={26} delay={-1} />
         <Light x={58} y={241} size={29} delay={-3} />
         <Light x={299} y={256} size={19} delay={-6} />
@@ -47,33 +49,18 @@ export const BoardBackground = memo(function BoardBackground({
           <div className="board-firefly" style={{ right: '17%', bottom: '16%', animationDelay: '-5s' }} />
         </>}
       </>}
-      {scene === 'dial' && <div className="board-dial" style={{ left: centreX ?? '50%', top: centreY ?? '50%' }}>
-        <div className="board-rays" />
-        {animate && <>
-          <svg className="board-orbit" viewBox="-84 -84 168 168" fill="#ffe2a0">
-            <path d="M73 0A73 73 0 0 1 61.2 39.8A72 72 0 0 0 72 0Z" opacity=".6" />
-            <path d="M73-7Q74-1 78 0Q74 1 73 7Q72 1 68 0Q72-1 73-7Z" />
-            <circle cx="73" r="8" opacity=".12" />
-            <circle cx="-73" r="1.8" opacity=".65" />
-          </svg>
-          <Light x={204} y={300} size={33} delay={-1} />
-          <Light x={195} y={164} size={25} delay={-6} />
-        </>}
-      </div>}
-    </div>}
+    </div>
   </>
 })
 
 // Match the drawings' inner viewBoxes, including the sky's 50 units above the rooftops.
-// All three are 390 units across, the same coordinate system as the details on Home.
+// The drawings are 390 units across, the same coordinate system as the details on Home.
 const css = `
 .board-scene {
   position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size;
   background-repeat: no-repeat; opacity: .89;
 }
-.board-scene[data-scene="roofs"] { background-image: url("/board/roofs.svg"); }
-.board-scene[data-scene="woodland"] { background-image: url("/board/woodland.svg"); }
-.board-scene[data-scene="dial"] { background-image: url("/board/damask.svg"); }
+.board-scene[data-scene="village"] { background-image: url("/board/roofs.svg"); }
 .board-scene::before {
   content: ''; position: absolute; inset: 0; background-image: ${grain}; opacity: .42;
 }
@@ -81,7 +68,7 @@ const css = `
   content: ''; position: absolute; inset: 0;
   background: radial-gradient(ellipse 70% 70% at 49% 46%, transparent 28%, #10071529 68%, #100614b3);
 }
-.board-sky, .board-bough, .board-dial { position: absolute; container-type: inline-size; }
+.board-sky, .board-bough { position: absolute; container-type: inline-size; }
 .board-sky {
   width: min(100%, 43cqh * 390 / 370); aspect-ratio: 390 / 370;
   left: 50%; bottom: 0; transform: translateX(-50%);
@@ -116,13 +103,54 @@ const css = `
   position: absolute; width: 3px; height: 3px; border-radius: 50%; opacity: 0;
   background: #fff3a9; box-shadow: 0 0 4px 1px #ffb650, 0 0 11px 3px #ff893d88;
 }
-.board-dial {
-  width: min(100%, 100cqh * 390 / 518); aspect-ratio: 390 / 620;
-  background: url("/board/dial.svg") center / contain no-repeat; transform: translate(-50%, -50%);
-  display: grid; place-items: center; grid-template: 100% / 100%;
+/* Table art is a separate composition, below every seat, reminder and vote. */
+.board-scene .table-sky, .table-trees { position: absolute; inset: 0 }
+.board-scene .table-sky { background: url(/board/stars.svg) left top/540px; opacity: .52 }
+.board-scene[data-scene=village] .table-sky {
+  background: url(/board/mist.svg) center top / 100% 85% no-repeat,url(/board/birds.svg) 13% 17% / min(46cqw,26cqh) auto no-repeat,
+    radial-gradient(ellipse at 48% 26%,#ab35448a,transparent 58%);
 }
-.board-rays { grid-area: 1 / 1; width: calc(128 / 390 * 100%); aspect-ratio: 1; background: url("/board/rays.svg") center / contain no-repeat; }
-.board-orbit { grid-area: 1 / 1; width: calc(168 / 390 * 100%); opacity: .78; }
+.board-scene[data-scene=village]::after { opacity: .64 }
+.board-scene[data-scene=belfry] {
+  background: url(/board/hills.svg) center bottom / 100% 35% no-repeat,
+    linear-gradient(#10172b69 4%,#1d2b5785 51%,#6c508998 65%,#de847eaa 80%,#17182a 94%);
+}
+.table-tower {
+  position: absolute; width: min(105cqw,60cqh); aspect-ratio: 1; bottom: 25%;
+  translate: -50% 0; background: url(/board/tower.svg) center/100% no-repeat;
+  mask-image: linear-gradient(transparent,black 6% 49%,transparent 100%); opacity: .39;
+}
+.table-tower div {
+  position: absolute; inset: 10% 47% 65% 12%;
+  background: url(/board/birds.svg) center/contain no-repeat;
+}
+.table-tower::before {
+  content: ''; position: absolute; width: 23%; aspect-ratio: 1; left: 38.5%; top: 31%;
+  background: radial-gradient(#ffd795b3, #ffd25e4d 29%, transparent 69%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-motion=true] .table-tower::before { animation: tower-pulse 5s ease-in-out infinite alternate }
+  [data-paused=true] .table-tower::before { animation-play-state: paused }
+}
+@keyframes tower-pulse { from { opacity: .22 } to { opacity: .82 } }
+.board-scene[data-scene=belfry]::after {
+  background: radial-gradient(ellipse 75% 72% at 50% 46%, transparent 28%, #07091c40 65%,#05081d9c),
+    url(/board/street.svg) center bottom / min(170%,100cqh) 27% repeat-x;
+}
+@container (aspect-ratio > 5/4) {
+  .table-tower { width: 60cqh; bottom: 17%; opacity: .44 }
+}
+.board-scene[data-paused=true] .table-tower { opacity: .22 }
+.board-scene[data-paused=true] { opacity: .75 }
+.board-scene[data-scene=woodland] .table-sky {
+  background: url(/board/woodland.svg) center / 100% 100% no-repeat;
+  filter: hue-rotate(172deg) saturate(.72); opacity: .99;
+}
+.table-trees {
+  background: radial-gradient(ellipse at 44% 88%,#ffb44d29,transparent 35%), url(/board/firs.svg) center bottom/100% 37% no-repeat,
+    url(/board/stars.svg) center top/510px,radial-gradient(ellipse at 46% 41%,#77e4c91c,#0925261a 56%,#061a20a1);
+}
+.board-scene[data-scene=woodland]::after { opacity: .58 }
 @media (prefers-reduced-motion: no-preference) {
   .board-flock { animation: board-flight 36s -6s linear infinite; }
   .board-scene .village-wisp { animation-duration: 9s; }
@@ -132,13 +160,10 @@ const css = `
   .board-flame { animation: board-flicker 3.8s ease-in-out infinite; }
   .board-far .board-flame { animation-delay: -2s; animation-duration: 4.6s; }
   .board-firefly { animation: board-drift 11s ease-in-out infinite; }
-  [data-motion="true"] .board-rays { animation: board-turn 108s linear infinite; }
-  .board-orbit { animation: board-turn 32s -3s linear infinite reverse; }
-  .board-dial .village-light { animation: board-glint 9s ease-in-out infinite; }
 }
 .board-scene[data-paused="true"] * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .board-sky, .board-flame, .board-orbit, .board-dial .village-light { display: none; }
+  .board-sky, .board-flame { display: none; }
 }
 @keyframes board-flight {
   0% { transform: translate(-24%, 3%); opacity: 0; }
@@ -163,10 +188,5 @@ const css = `
   39% { transform: translate(8px, -24px); opacity: .29; }
   61% { transform: translate(19px, -18px); opacity: .91; }
   87% { transform: translate(26px, -41px); }
-}
-@keyframes board-turn { to { transform: rotate(1turn); } }
-@keyframes board-glint {
-  0%, 46%, 100% { opacity: 0; }
-  22% { opacity: .68; }
 }
 `

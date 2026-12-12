@@ -21,7 +21,10 @@ export const putSettings = async (patch: Partial<Settings>, guard?: { ifLocale: 
   read.onsuccess = () => {
     const saved = read.result as Partial<Settings> | undefined
     if (guard && saved?.locale !== guard.ifLocale) return
-    store.put({ ...saved, ...patch }, SETTINGS_KEY)
+    const next: Partial<Settings> & { boardScene?: unknown } = { ...saved, ...patch }
+    // A previous scene must never take precedence over a new theme on reload.
+    if (patch.boardColour) delete next.boardScene
+    store.put(next, SETTINGS_KEY)
     if (patch.usage === false) store.delete(USAGE_KEY)
     tx.commit()
   }

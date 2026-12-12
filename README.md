@@ -13,11 +13,11 @@ The Pandemonium Institute.
 
 ## At the table
 
-![Night 2 of Trouble Brewing with ten players around the Moon dial and the night order open on the right](public/share.jpg)
+![Night 2 of Trouble Brewing with ten players around the bell tower and the night order open on the right](public/share.jpg)
 
-For the board shown here, choose Moon dial and Burgundy in [Settings](https://botcgrimoire.com/settings).
-You can also play on Velvet, Rooftops or Woodland. Each background comes in four colours.
-You can turn off the animation without changing the picture.
+In [Settings](https://botcgrimoire.com/settings), choose The village, The bell tower
+(shown above) or The woodland. The same theme appears on Home, menus and the board.
+You can turn background animations off while keeping the illustration.
 
 - Run any edition or custom script, homebrew characters included, with up to twenty seats.
 - Pass the phone around so each player can shake the bag and draw a token, or deal at random.

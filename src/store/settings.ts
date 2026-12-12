@@ -1,6 +1,6 @@
 // Device preferences are independent of saved games (docs/store.md).
-import type { BoardColour, BoardScene, Locale } from '../content'
-import { boardColours, boardScenes, locales } from '../content'
+import type { BoardColour, Locale } from '../content'
+import { boardColours, locales } from '../content'
 
 export const printStyles = ['village', 'dial', 'damask', 'woodland', 'classic'] as const
 export const printBorders = ['ornate', 'fine', 'none'] as const
@@ -9,7 +9,6 @@ export const printBacks = ['aid', 'cover', 'front', 'only'] as const
 export interface Settings {
   readonly locale: Locale
   readonly boardColour: BoardColour
-  readonly boardScene?: BoardScene
   readonly boardMotion?: boolean
   readonly printStyle?: typeof printStyles[number]
   readonly printBorder?: typeof printBorders[number]
@@ -68,12 +67,20 @@ const browserLocale = (): Locale => {
 // has one. The device's locale is applied after mount.
 export const defaultSettings = (page?: Locale): Settings => ({ locale: page ?? 'en', boardColour: 'burgundy' })
 
-export const withDefaults = (partial: Partial<Settings> | undefined, page?: Locale): Settings => ({
+// Before themes, a device could combine any cloth with any scene. Keep a matching
+// landscape first, otherwise use the old cloth. The dial and plum have no theme.
+type SavedSettings = Omit<Partial<Settings>, 'boardColour'> & { boardScene?: unknown; boardColour?: unknown }
+
+const themeOf = (saved?: SavedSettings): BoardColour => {
+  if (saved?.boardScene === 'woodland') return 'forest'
+  if (saved?.boardScene === 'roofs') return 'burgundy'
+  return boardColours.find(colour => colour === saved?.boardColour) ?? 'burgundy'
+}
+
+export const withDefaults = (partial: SavedSettings | undefined, page?: Locale): Settings => ({
   // A translated entry page seeds a first visit; the root follows the browser. Saved choices win.
   locale: locales.find((l) => l === partial?.locale) ?? (page === 'en' ? undefined : page) ?? browserLocale(),
-  // Older settings have no colour; unknown values must never become missing image sources.
-  boardColour: boardColours.find((colour) => colour === partial?.boardColour) ?? 'burgundy',
-  ...(partial?.boardScene && boardScenes.includes(partial.boardScene) ? { boardScene: partial.boardScene } : {}),
+  boardColour: themeOf(partial),
   ...(typeof partial?.boardMotion === 'boolean' ? { boardMotion: partial.boardMotion } : {}),
   ...(partial?.printStyle && printStyles.includes(partial.printStyle) ? { printStyle: partial.printStyle } : {}),
   ...(partial?.printBorder && printBorders.includes(partial.printBorder) ? { printBorder: partial.printBorder } : {}),

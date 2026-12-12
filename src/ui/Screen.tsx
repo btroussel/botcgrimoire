@@ -10,7 +10,7 @@ import { IconButton } from './Button'
 import { InkTexture } from './InkTexture'
 import { PaperTexture } from './PaperTexture'
 import { PageVelvet } from './Velvet'
-import { Village } from './Village'
+import { Frieze } from './Frieze'
 import { useViewport } from './Viewport'
 import { gutter, layout, motion, palette, space, touch, type } from './theme'
 
@@ -36,7 +36,7 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
   const safe = { paddingLeft: insets.left, paddingRight: insets.right }
   const header = hasHeader ? (
     <View style={[safe, { paddingTop: insets.top, backgroundColor: paper ? palette.masthead : 'transparent' }]}>
-      {village && <Village />}
+      {paper && <Frieze full={village} actions={!!right} />}
       {paper && <InkTexture />}
       <View style={[styles.header, { maxWidth: contentMax, paddingHorizontal: space.sm }, village && styles.skyline]}>
         {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}

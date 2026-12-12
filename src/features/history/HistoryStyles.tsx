@@ -15,7 +15,7 @@ export const voteToken = 16
 // Nothing here is read smaller than this: the page is the one turned round to the table after a
 // game, in the room the body face was chosen for.
 const small = 'font-size: 14px; line-height: 20px'
-const rule = `${hairline}px solid ${palette.parchmentShade}99`
+const rule = `${hairline}px solid color-mix(in srgb, ${palette.parchmentShade} 60%, transparent)`
 const launch = palette.wine
 
 // The list, a game's page and the board's window each draw these rules, and the document keeps one copy.

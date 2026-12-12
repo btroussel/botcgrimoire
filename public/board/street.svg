@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <linearGradient id="stone" x2=".22" y2="1">
+      <stop stop-color="#303354"/><stop offset="1" stop-color="#10142a"/>
+    </linearGradient>
+    <linearGradient id="nightfall" x2="0" y2="1">
+      <stop stop-color="#0b0c20" stop-opacity="0"/><stop offset="1" stop-color="#0d0e21"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#ffbc5f" stop-opacity=".85"/><stop offset=".35" stop-color="#ff884b" stop-opacity=".26"/><stop offset="1" stop-color="#f97945" stop-opacity="0"/>
+    </radialGradient>
+    <g id="window">
+      <circle r="19" fill="url(#lamp)" opacity=".67"/>
+      <path d="M-5-7h4v4h-4Zm6 0h4v4H1ZM-5-1h4v9h-4ZM1-1h4v9H1Z" fill="#ffb562"/>
+      <path stroke="#b06a52" d="M-7 10H7"/>
+    </g>
+    <g id="roof">
+      <path d="M-40 96V0L0-77H55L91 0V96Z" fill="#11152d"/>
+      <path d="M-38 96V0L0-73 38 0V96Z" fill="url(#stone)"/>
+      <path d="M-44 4L0-81H56L60-75H1L-39 4ZM4-72L44 3H37Z" fill="#816075"/>
+      <path d="M-37 0H37M-37 37H37M0-59V96M-34 7L0 36 34 7M-34 37V-5M34 37V-5" stroke="#131429" stroke-width="3" fill="none"/>
+      <path d="M-20-10h40M-9-33H9M16-67h17m-11 5h14m-5 5h13m2 32H65m-5 6h9M-29 5h22m13 0h24M-11 43H9" stroke="#594662" fill="none" stroke-width="1.6"/>
+      <path d="M-8-12V-27L0-39 8-27V-12Z" fill="#191930"/>
+      <use href="#window" y="-22"/>
+      <use href="#window" x="-17" y="17"/>
+      <use href="#window" x="17" y="17"/>
+      <use href="#window" x="57" y="16" opacity=".52"/>
+      <path d="M31-77v-21h13v21ZM28-102h19v6H28Z" fill="#12152e"/>
+      <path d="M29-101H45M42-95V-78" stroke="#855267" stroke-width="2"/>
+    </g>
+    <path id="pine" d="M0-100L-7-68l5-3-12 28 8-2-12 25 9-5-14 25 22-7v12h4v-12L23 0 8-27l9 5-11-25 7 4L3-72 7-68Z"/>
+    <g id="street">
+      <use href="#pine" fill="#202341" transform="translate(-277 202) scale(.8 1.65)"/>
+      <use href="#pine" fill="#242445" transform="translate(-248 203) scale(1.4 1.32)"/>
+      <use href="#roof" transform="translate(-210 199) scale(.83)"/>
+      <use href="#roof" transform="translate(-100 232) scale(-1.6 1.8)"/>
+      <use href="#roof" transform="translate(-5 321) scale(-1.1 1.21)"/>
+      <use href="#roof" transform="translate(126 213) scale(1.04 1.11)"/>
+      <use href="#roof" transform="translate(250 234) scale(-1.32 1.8)"/>
+      <use href="#roof" transform="translate(172 295) scale(1.52 1.6)"/>
+      <use href="#pine" transform="translate(338 276) scale(1.8 2.4)" fill="#13152e"/>
+      <use href="#pine" transform="translate(382 275) scale(2 3.2)" fill="#12142b"/>
+      <path d="M-1200 270H-485L-356 225-274 269-154 232-5 307 154 281 423 231 700 264H1200V600H-1200Z" fill="#111228"/>
+      <path d="M-1200 240H1200V353H-1200Z" fill="url(#nightfall)"/>
+    </g>
+  </defs>
+  <svg width="100%" height="100%" overflow="visible" viewBox="-500 0 1000 380" preserveAspectRatio="xMidYMin slice"><use href="#street"/></svg>
+</svg>

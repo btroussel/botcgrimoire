@@ -2,7 +2,7 @@
 import { useRouter } from 'expo-router'
 import { useCallback, useMemo } from 'react'
 
-import type { BoardColour, BoardScene, Locale, Translate } from '../../content'
+import type { BoardColour, Locale, Translate } from '../../content'
 import { localeNames, locales } from '../../content'
 import { usageOn, useStore } from '../../store'
 import { backOrHome } from '../../ui/homePath'
@@ -20,8 +20,6 @@ export interface SettingsView {
   readonly setLocale: (locale: Locale) => void
   readonly boardColour: BoardColour
   readonly setBoardColour: (boardColour: BoardColour) => void
-  readonly boardScene: BoardScene
-  readonly setBoardScene: (boardScene: BoardScene) => void
   readonly boardMotion: boolean
   readonly setBoardMotion: (boardMotion: boolean) => void
   readonly usage: boolean // the switch as it stands; off until the settings have loaded, as the export draws it
@@ -45,7 +43,6 @@ export const useSettings = (): SettingsView => {
 
   const setLocale = useCallback((locale: Locale) => store.setSettings({ locale }), [store])
   const setBoardColour = useCallback((boardColour: BoardColour) => store.setSettings({ boardColour }), [store])
-  const setBoardScene = useCallback((boardScene: BoardScene) => store.setSettings({ boardScene }), [store])
   const setBoardMotion = useCallback((boardMotion: boolean) => store.setSettings({ boardMotion }), [store])
   const setUsage = useCallback((usage: boolean) => store.setSettings({ usage }), [store])
 
@@ -58,8 +55,6 @@ export const useSettings = (): SettingsView => {
     setLocale,
     boardColour: settings.boardColour,
     setBoardColour,
-    boardScene: settings.boardScene ?? 'velvet',
-    setBoardScene,
     boardMotion: settings.boardMotion !== false,
     setBoardMotion,
     usage: store.ready && usageOn(settings),

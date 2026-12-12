@@ -8,7 +8,7 @@ import { artUri } from './Art'
 const source: ArtSource = require('../../assets/art/paper/grain.svg')
 export const grain = `url("${typeof source === 'string' ? source : artUri(source)}")`
 
-const stamp = `${grain}, linear-gradient(150deg, #6e1226, #8c2132, #731329)`
+const stamp = `${grain}, var(--stamp)`
 
 export const InkTexture = memo(function InkTexture({ radius = 0, stamp: filled = false }: { readonly radius?: number; readonly stamp?: boolean }) {
   return <div className="ink-texture" aria-hidden style={{
