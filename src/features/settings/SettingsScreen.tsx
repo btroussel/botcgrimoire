@@ -46,9 +46,7 @@ export const SettingsScreen = () => {
             </Section>
           </View>
         </div>
-        <Section label={t('common.about')}>
-          <AboutSection t={t} version={version} />
-        </Section>
+        <AboutSection t={t} version={version} />
       </div>
     </Screen>
   )

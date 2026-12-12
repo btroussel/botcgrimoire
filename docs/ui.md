@@ -201,7 +201,12 @@ On wide screens Feedback and Usage counts sit beside the preview and its control
 opens the mail app. Copying the address and opening the bug form have separate touch targets
 below it. The Usage counts switch has a short label and one sentence in the body ink, since
 it is what the person is agreeing to. Group headings sit one level below the page title for
-screen readers, and links in About are underlined.
+screen readers.
+
+About keeps the physical Grimoire and coffee side by side even on a narrow phone. Each drawing
+and its underlined label form one link. The page turns and steam rises once when the drawings
+come into view. Hovering or focusing either link replays its animation. Both stay still with
+reduced motion. Credits opens a drawer with the ownership notice.
 [App](app.md#attribution) owns what About says.
 
 ## Setup

@@ -49,6 +49,28 @@ test('a narrow phone fits a long Settings title and keeps Language in reach down
   await expect(page.getByRole('button', { name: 'Språk, Norsk bokmål', exact: true })).toBeInViewport()
 })
 
+test('About keeps both links side by side and the game credits in reach on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 590 })
+  await open(page, '/settings')
+  const shop = page.getByRole('link', { name: 'Buy the physical Grimoire', exact: true })
+  const coffee = page.getByRole('link', { name: 'Buy the developer a coffee', exact: true })
+  await expect(shop).toHaveAttribute('href', 'https://bloodontheclocktower.com/pages/buy')
+  await expect(coffee).toHaveAttribute('href', 'https://ko-fi.com/btroussel')
+  await shop.scrollIntoViewIfNeeded()
+  await expect(coffee).toBeInViewport()
+  const left = await shop.boundingBox()
+  const right = await coffee.boundingBox()
+  expect(left.y).toBeCloseTo(right.y)
+  expect(left.x + left.width).toBeLessThanOrEqual(right.x)
+
+  await page.getByRole('button', { name: 'Credits', exact: true }).click()
+  const credits = page.getByRole('dialog', { name: 'Game credits' })
+  await expect(credits).toContainText('Steven Medway and The Pandemonium Institute')
+  await page.keyboard.press('Escape')
+  await expect(credits).toBeHidden()
+  await expect(shop).toBeInViewport()
+})
+
 test('only the village in view moves, and reduced motion keeps it still', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
