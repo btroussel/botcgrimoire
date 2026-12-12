@@ -12,11 +12,17 @@
   "back": "戻る",
   "loading": "読み込み中",
   "language": "言語",
-  "grimoireStyle": "グリモワールのスタイル",
+  "grimoireStyle": "グリモワールの色",
   "velvet_burgundy": "バーガンディ",
   "velvet_forest": "フォレスト",
   "velvet_midnight": "ミッドナイト",
   "velvet_plum": "プラム",
+  "boardBackground": "盤面の背景",
+  "scene_roofs": "屋根並み",
+  "scene_woodland": "森の入り口",
+  "scene_dial": "月の文字盤",
+  "scene_velvet": "ベルベット",
+  "boardMotion": "背景を動かす",
   "settings": "設定",
   "players": {
     "other": "プレイヤー{count}人"

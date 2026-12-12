@@ -1,10 +1,12 @@
 // Device preferences are independent of saved games (docs/store.md).
-import type { BoardColour, Locale } from '../content'
-import { boardColours, locales } from '../content'
+import type { BoardColour, BoardScene, Locale } from '../content'
+import { boardColours, boardScenes, locales } from '../content'
 
 export interface Settings {
   readonly locale: Locale
   readonly boardColour: BoardColour
+  readonly boardScene?: BoardScene
+  readonly boardMotion?: boolean
   readonly usage?: boolean // send the anonymous usage counts; unset follows the browser (usageOn)
   readonly hints?: Hints // the board's tour, once the person has seen a step of it
 }
@@ -64,6 +66,8 @@ export const withDefaults = (partial: Partial<Settings> | undefined, page?: Loca
   locale: locales.find((l) => l === partial?.locale) ?? (page === 'en' ? undefined : page) ?? browserLocale(),
   // Older settings have no colour; unknown values must never become missing image sources.
   boardColour: boardColours.find((colour) => colour === partial?.boardColour) ?? 'burgundy',
+  ...(partial?.boardScene && boardScenes.includes(partial.boardScene) ? { boardScene: partial.boardScene } : {}),
+  ...(typeof partial?.boardMotion === 'boolean' ? { boardMotion: partial.boardMotion } : {}),
   // Only a choice the person made is kept, so the browser's signal still decides until then.
   ...(typeof partial?.usage === 'boolean' ? { usage: partial.usage } : {}),
   // A record of an unexpected shape reads as none, so the tour plays again rather than breaks.

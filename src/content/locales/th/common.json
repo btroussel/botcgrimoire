@@ -12,11 +12,17 @@
   "back": "กลับ",
   "loading": "กำลังโหลด",
   "language": "ภาษา",
-  "grimoireStyle": "สไตล์คัมภีร์",
+  "grimoireStyle": "สีคัมภีร์",
   "velvet_burgundy": "แดงเบอร์กันดี",
   "velvet_forest": "เขียวป่า",
   "velvet_midnight": "น้ำเงินราตรี",
   "velvet_plum": "ม่วงพลัม",
+  "boardBackground": "พื้นหลังกระดาน",
+  "scene_roofs": "หลังคาบ้าน",
+  "scene_woodland": "ชายป่า",
+  "scene_dial": "นาฬิกาจันทรา",
+  "scene_velvet": "กำมะหยี่",
+  "boardMotion": "เปิดภาพเคลื่อนไหวพื้นหลัง",
   "settings": "ตั้งค่า",
   "players": {
     "other": "ผู้เล่น {count} คน"

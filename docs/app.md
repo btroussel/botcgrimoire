@@ -35,7 +35,7 @@ features.
 | `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=1` the replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
 | `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
 | `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#s=` or `#script=` link opens its script |
-| `/settings` | `settings` | Language, grimoire colour, feedback, usage counts and About |
+| `/settings` | `settings` | Language, grimoire colour, board background and motion, feedback, usage counts and About |
 | `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the screen is sent to Home, which asks for it |
 | any other address | `shell` | Page not found, in the chosen language, with the way back to Home; Expo's `/_sitemap` shows it too |
 

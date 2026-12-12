@@ -41,10 +41,13 @@ Our own:
 - [art/tokens](art/tokens): token backgrounds, night, setup and count markers, and the back every
   role shares, `character_back.webp`, an original crescent engraving on the parchment disc.
 - [art/village](art/village): original SVG panoramas for Home and the page headers.
+- [../public/board](../public/board) holds the original board scenes. They need a fluid SVG viewport
+  so the sky can widen without stretching the clock or trees. Metro requires fixed image dimensions,
+  so the browser loads these drawings directly. The offline cache includes all four.
 - [art/paper](art/paper) contains the original SVG grain tiled over the paper and ink of the
   navigation pages, scripts and controls. The board keeps its AI-generated warm vellum texture.
 - [art/velvet](art/velvet): AI-generated burgundy, forest, midnight and plum fabric textures, each
-  stretched once across the board or page. These WebPs are the only copies, so they are the sources.
+  cropped to cover the board or page. These WebPs are the only copies, so they are the sources.
 - [art/logo](art/logo): the SVG sources of our "Les petites flèches" logo.
 - [../public/icons](../public/icons): the app icons drawn from that logo, see [Icons](#icons).
 

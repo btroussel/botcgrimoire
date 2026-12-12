@@ -24,7 +24,7 @@ import { usePhone } from '../../ui/breakpoint'
 import { hairline, palette, radius, seatMetrics, shadows, space, tokenSize, type } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
 import { Token } from '../../ui/Token'
-import { Velvet } from '../../ui/Velvet'
+import { BoardBackground } from '../../ui/BoardBackground'
 import { useLayoutViewport } from '../../ui/Viewport'
 import { useWakeLock } from '../../ui/wakeLock'
 import { looseChoices } from './board'
@@ -363,9 +363,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // The tour waits for a quiet board: a live game by day or before the first night, with every
   // window, vote and drawer closed, and tokens on the seats. Arranging has its own step.
   const dealt = b.view?.seats.some(seat => seat.character !== '') ?? false
-  const boardQuiet = live && !over && b.focused && dealt && (phase === 'setup' || phase === 'day') && !arranging && !phaseOpen
+  const boardClear = live && !over && b.focused && !arranging && !phaseOpen
     && referenceTab === null && !interaction.card && !hasCenterPanel && !choosingSeats && reminderTarget === undefined
     && noteTarget === undefined && !bluffsOpen && !looseOpen && !historyOpen && !shareOpen && !endOpen && !confirmHome
+  const boardQuiet = boardClear && dealt && (phase === 'setup' || phase === 'day')
   const arrangeQuiet = arranging && live && !hasCenterPanel && chosenSeat === undefined && seatCount > 1
   // A sheet of the reference out for the first time, at any phase, says it pulls wider.
   const drawerQuiet = live && !over && b.focused && referenceTab !== null && !arranging && !interaction.card && !hasCenterPanel && !choosingSeats
@@ -538,7 +539,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: p.felt }]} accessibilityLabel={scriptName(board.script, b.locale)}>
-        <Velvet colour={b.boardColour} />
+        <BoardBackground colour={b.boardColour} scene={store.settings.boardScene} animate={store.settings.boardMotion !== false}
+          paused={!boardClear || tour.steps.length > 0} centreX={insets.left + columnWidth / 2}
+          centreY={insets.top + topBandHeight + (geometry.fitted ? 0 : utilitiesHeight) + geometry.band.height / 2} />
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}
         </View>

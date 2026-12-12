@@ -137,9 +137,10 @@ counts the hours the app was closed. Play time counts from creation, setup inclu
 
 ## Custom scripts and settings
 
-Settings hold the language, the board colour, the usage counts' switch and which steps of the
-board's tour were shown ([UI](ui.md#the-tour)), apart from any game.
-The switch is saved only once the person flips it; until then it follows the browser
+Settings hold the language, the grimoire colour, the board background and its motion, the usage
+counts switch and which steps of the board's tour were shown ([UI](ui.md#the-tour)), apart from
+any game. Without a saved background the board keeps its plain velvet.
+The usage switch is saved only once the person flips it. Until then it follows the browser
 ([App](app.md#usage-counts)). The first render uses
 English, or the language of a language's own Home ([App](app.md#search-and-sharing)), so it matches
 the static export. After that the store applies the language [App](app.md#language) picks and

@@ -20,7 +20,8 @@ import { useStore } from '../../store'
 import { BoardInteractionProvider, useBoardInteraction } from '../../ui/BoardInteraction'
 import { PageEnter } from '../../ui/Screen'
 import { palette, radius, seatMetrics, space, tabular, type, voteDock } from '../../ui/theme'
-import { PageVelvet, Velvet } from '../../ui/Velvet'
+import { BoardBackground } from '../../ui/BoardBackground'
+import { PageVelvet } from '../../ui/Velvet'
 import { useLayoutViewport } from '../../ui/Viewport'
 import type { SeatView } from './board'
 import { BluffTray } from './BoardBluffs'
@@ -139,7 +140,9 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: palette.felt }]} accessibilityLabel={view.name}>
-        <Velvet colour={view.colour} />
+        <BoardBackground colour={view.colour} scene={store.settings.boardScene} animate={store.settings.boardMotion !== false}
+          paused={!!vote || !!card || tab !== null || status === 'over' || tour.steps.length > 0}
+          centreX={insets.left + geometry.columnWidth / 2} centreY={insets.top + top + geometry.band.height / 2} />
         <View ref={tableView} style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
           <View style={{ width: geometry.columnWidth, height }}>
             <View style={{ height: top }} />

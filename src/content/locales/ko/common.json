@@ -12,11 +12,17 @@
   "back": "뒤로",
   "loading": "불러오는 중",
   "language": "언어",
-  "grimoireStyle": "마도서 스타일",
+  "grimoireStyle": "마도서 색상",
   "velvet_burgundy": "버건디",
   "velvet_forest": "포레스트",
   "velvet_midnight": "미드나이트",
   "velvet_plum": "플럼",
+  "boardBackground": "보드 배경",
+  "scene_roofs": "지붕",
+  "scene_woodland": "숲 가장자리",
+  "scene_dial": "달 시계",
+  "scene_velvet": "벨벳",
+  "boardMotion": "배경 애니메이션",
   "settings": "설정",
   "players": {
     "other": "플레이어 {count}명"

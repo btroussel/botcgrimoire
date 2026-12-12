@@ -1,15 +1,20 @@
 import { useLocalSearchParams } from 'expo-router'
+import type { ReactNode } from 'react'
 import { useEffect, useId, useState } from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
-import type { BoardColour, Locale, Translate } from '../../content'
+import type { Locale, Translate } from '../../content'
+import { boardColours, boardScenes } from '../../content'
+import { BoardBackground } from '../../ui/BoardBackground'
 import { focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { grain } from '../../ui/InkTexture'
+import { useReducedMotion } from '../../ui/motion'
 import { Picker } from '../../ui/Picker'
 import { Screen } from '../../ui/Screen'
 import { Section } from '../../ui/Section'
+import { Switch } from '../../ui/Switch'
 import { focusRing, hoverWash, motion, palette, radius, space, type } from '../../ui/theme'
 import { velvetArt } from '../../ui/Velvet'
 import { AboutSection } from './AboutSection'
@@ -23,6 +28,8 @@ export const SettingsScreen = () => {
   const s = useSettings()
   const { t } = s
   const version = useBuildVersion()
+  const reduced = useReducedMotion()
+  const canAnimate = s.boardScene !== 'velvet' && !reduced
   const languageName = s.localeOptions.find((o) => o.selected)?.name ?? ''
   // Home's feedback link opens this screen on its group, which sits below the fold on a phone.
   const { section } = useLocalSearchParams<{ section?: string }>()
@@ -38,7 +45,16 @@ export const SettingsScreen = () => {
         </Section>
 
         <Section label={t('common.grimoireStyle')}>
-          <Swatches label={t('common.grimoireStyle')} options={s.colourOptions} onChange={s.setBoardColour} />
+          <Swatches label={t('common.grimoireStyle')} options={boardColours} selected={s.boardColour} onChange={s.setBoardColour}
+            nameOf={key => t(`common.velvet_${key}`)}
+            preview={key => <Image source={velvetArt[key]} resizeMode="cover" style={styles.fabric} accessible={false} />} />
+        </Section>
+
+        <Section label={t('common.boardBackground')}>
+          <Swatches label={t('common.boardBackground')} options={boardScenes} selected={s.boardScene} onChange={s.setBoardScene}
+            nameOf={key => t(`common.scene_${key}`)}
+            preview={key => <BoardBackground colour={s.boardColour} scene={key} animate={s.boardMotion && key === s.boardScene} />} />
+          <Switch label={t('common.boardMotion')} checked={canAnimate && s.boardMotion} disabled={!canAnimate} onChange={s.setBoardMotion} />
         </Section>
 
         <View id="settings-feedback" style={styles.feedback}>
@@ -102,23 +118,26 @@ const Languages = ({ t, options, onChange }: {
 }
 
 // Native radios, as in Segment, give the swatches one tab stop and arrow-key selection.
-const Swatches = ({ label, options, onChange }: {
+const Swatches = <Key extends string>({ label, options, selected, onChange, nameOf, preview }: {
   readonly label: string
-  readonly options: SettingsView['colourOptions']
-  readonly onChange: (colour: BoardColour) => void
+  readonly options: readonly Key[]
+  readonly selected: Key
+  readonly onChange: (key: Key) => void
+  readonly nameOf: (key: Key) => string
+  readonly preview: (key: Key) => ReactNode
 }) => {
   const name = useId()
   return (
     <div className="settings-swatch-frame">
       <div className="settings-swatches" role="radiogroup" aria-label={label}>
-        {options.map((o) => (
-          <label key={o.key} className="settings-swatch">
-            <input type="radio" name={name} value={o.key} checked={o.selected} aria-label={o.name} onChange={() => onChange(o.key)} />
-            <span className="settings-fabric">
-              <Image source={velvetArt[o.key]} resizeMode="cover" style={styles.fabric} accessible={false} />
+        {options.map((key) => (
+          <label key={key} className="settings-swatch">
+            <input type="radio" name={name} value={key} checked={selected === key} onChange={() => onChange(key)} />
+            <span className="settings-fabric" aria-hidden="true">
+              {preview(key)}
               <span className="settings-check" aria-hidden="true"><Icon name="check" color={palette.wine} size={18} /></span>
             </span>
-            <span className="settings-swatch-name">{o.name}</span>
+            <span className="settings-swatch-name">{nameOf(key)}</span>
           </label>
         ))}
       </div>
@@ -144,6 +163,9 @@ const SettingsStyles = () => <style href="grimoire-settings" precedence="default
   .settings-swatch:has(input:focus-visible) { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
   .settings-swatch:has(input:checked) { border-color: ${palette.wine}; }
   .settings-fabric { position: relative; display: block; height: clamp(64px, 18cqw, 88px); overflow: hidden; }
+  .settings-fabric [data-scene="roofs"] { top: -190%; bottom: -30%; }
+  .settings-fabric [data-scene="woodland"] { bottom: -294%; }
+  .settings-fabric [data-scene="dial"] { inset: -35% 0; }
   .settings-swatch-name {
     display: flex; flex: 1; align-items: center; justify-content: center;
     padding: ${space.xs}px ${space.sm}px; text-align: center; overflow-wrap: anywhere;

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { open, reload } from './app.mjs'
 import { editionName, longestIn, stringsIn } from './locales.mjs'
 
 const english = { script: 'Trouble Brewing', more: 'More players', fewer: 'Fewer players', count: /^\d+ players?$/,
@@ -69,6 +69,35 @@ const onTheBlock = page => page.locator('[data-seat-context-target]').evaluateAl
   .filter(Boolean))
 
 test.use({ isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
+
+test('the board keeps its colour and scene, and the birds wait for the vote to close', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page, '/settings')
+  const motion = page.getByRole('switch', { name: 'Animate the background' })
+  await expect(page.getByRole('radio', { name: 'Velvet' })).toBeChecked()
+  await expect(motion).toBeDisabled()
+  await page.getByText('Rooftops', { exact: true }).tap()
+  await page.getByText('Midnight', { exact: true }).tap()
+  await motion.uncheck()
+  await reload(page)
+  await expect(page.getByRole('radio', { name: 'Midnight' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Rooftops' })).toBeChecked()
+  await expect(motion).not.toBeChecked()
+  await motion.check()
+  await openDay(page, 7)
+  const scene = page.locator('.board-scene[data-scene="roofs"]')
+  const birds = scene.locator('.board-flock')
+  await expect(scene).toHaveCSS('pointer-events', 'none')
+  await expect(birds).toHaveCSS('animation-play-state', 'running')
+  const controls = await nominate(page, 0, 2)
+  await expect(birds).toHaveCSS('animation-play-state', 'paused')
+  await controls.getByRole('button', { name: 'End vote', exact: true }).tap()
+  await controls.getByRole('button', { name: 'Done', exact: true }).tap()
+  await expect(birds).toHaveCSS('animation-play-state', 'running')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+})
 
 test('the two keys count round the ring, Undo takes back one answer, and Cancel takes the skull off', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

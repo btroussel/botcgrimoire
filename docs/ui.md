@@ -116,9 +116,10 @@ Changes of state animate instead of snapping. Animation never delays an accepted
 the current state, and a closing window takes no taps. Three moments get a real show: revealing a
 token to a player, dealing the tokens and the win.
 
-Reduced motion removes all movement and keeps only short fades. The village stays still in
-that mode. Its animations also stop when another page covers it, since Home can stay mounted
-throughout a game.
+Reduced motion removes all movement and keeps only short fades. The village and board backgrounds
+stay still in that mode and when another page covers them, since Home can stay mounted throughout
+a game. Board motion can also be turned off on its own. It pauses during votes and while seats
+are being arranged so the only movement to follow is the count or the seat in hand.
 
 ## The device
 
@@ -222,7 +223,9 @@ token, in the place the pass button takes once the token is turned.
 The ring is an oval that fills the available space. Tokens share the largest size that fits, never
 below the touch target, and no disc or name overlaps another seat. Only when the smallest tokens
 cannot fit does the seating area scroll, and the controls stay put. The velvet does not dim with
-the phase.
+the phase. Each device chooses its own background, including when following a shared town.
+Only the scenery takes the grimoire colour. Keep the picture behind the seats, clear of the
+names and out of the tap order.
 
 A player's name prints larger under a large token, whose name box then holds the longest default
 name in every language. A small token keeps the label size, so a crowded or short board keeps its

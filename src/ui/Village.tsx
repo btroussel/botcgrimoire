@@ -13,7 +13,7 @@ const panoramas: Record<'clocktower' | 'rooftops', ArtSource> = {
 
 // Only the sky and buildings follow the cloth. Never tint the tokens, their blue and red
 // tell the two sides apart.
-const tint: Record<BoardColour, string> = {
+export const sceneTint: Record<BoardColour, string> = {
   burgundy: 'none',
   forest: 'hue-rotate(133deg) saturate(.62)',
   plum: 'hue-rotate(-48deg) saturate(.85)',
@@ -27,11 +27,11 @@ export const Village = memo(function Village({ cover = false }: { readonly cover
   const image = cover ? panoramas.clocktower : panoramas.rooftops
   const colour = useContext(VelvetColourContext)
   return <div aria-hidden className={cover ? 'home-village' : undefined} style={{
-    position: 'absolute', inset: cover ? 'auto 0 -24px' : 0, overflow: 'hidden', pointerEvents: 'none', filter: tint[colour],
+    position: 'absolute', inset: cover ? 'auto 0 -24px' : 0, overflow: 'hidden', pointerEvents: 'none', filter: sceneTint[colour],
     backgroundImage: `url("${typeof image === 'string' ? image : artUri(image)}")`,
     backgroundPosition: 'center bottom', backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x',
   }}>
-    <style href="village-motion" precedence="default">{motionCss}</style>
+    <VillageMotionStyles />
     {focused && <VillageMotion cover={cover} />}
   </div>
 })
@@ -47,7 +47,7 @@ interface Detail {
   readonly delay: number
 }
 
-const Bird = ({ x, y, size, delay }: Detail) => (
+export const Bird = ({ x, y, size, delay }: Detail) => (
   <div style={{ position: 'absolute', left: unit(x - size / 2), top: unit(y - size / 3), width: unit(size) }}>
     <svg viewBox="-12 -8 24 16" fill="#270f1a">
       <path d="M-3 .8 0-.8Q1.5-2 3-.8L5 0 2 .3 0 1.4Z" />
@@ -58,7 +58,7 @@ const Bird = ({ x, y, size, delay }: Detail) => (
   </div>
 )
 
-const Smoke = ({ x, y, size, delay }: Detail) => (
+export const Smoke = ({ x, y, size, delay }: Detail) => (
   <div style={{ position: 'absolute', left: unit(x - size / 2), top: unit(y - size), width: unit(size), transform: 'scaleX(-1)' }}>
     <svg viewBox="-15 -30 30 30" fill="#ffcfaa" opacity=".2">
       <path d="M-2 0C-6-10 10-10 7-19Q13-13 4-7Q0-3 2 0Z" />
@@ -72,7 +72,7 @@ const Smoke = ({ x, y, size, delay }: Detail) => (
   </div>
 )
 
-const Light = ({ x, y, size, delay }: Detail) => (
+export const Light = ({ x, y, size, delay }: Detail) => (
   <div className="village-light" style={{ position: 'absolute', left: unit(x - size / 2), top: unit(y - size / 2),
     width: unit(size), height: unit(size), animationDelay: `${delay}s`,
     background: 'radial-gradient(#ffe69e, #ffab5e55 23%, #ff954600 70%)' }} />
@@ -116,6 +116,8 @@ const VillageMotion = ({ cover }: { readonly cover: boolean }) => {
     </div>
   )
 }
+
+export const VillageMotionStyles = () => <style href="village-motion" precedence="default">{motionCss}</style>
 
 const motionCss = `
 .village-motion svg { position: absolute; top: 0; left: 0; width: 100%; }
