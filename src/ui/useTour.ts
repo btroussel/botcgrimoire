@@ -4,8 +4,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { layerAbove } from './focus'
-import type { Hints, TourStep } from './tour'
-import { markSeen, stepsToShow } from './tour'
+import type { Hints, TourStep } from './tourSteps'
+import { markSeen, stepsToShow } from './tourSteps'
 import { tourTargetBox } from './Tour'
 
 // Long enough for the deal's tokens to land and a phase window's fade to end.

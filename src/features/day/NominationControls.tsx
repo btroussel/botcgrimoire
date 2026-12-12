@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
 import { focusStyle, isFocused } from '../../ui/Button'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
-import { usePresence } from '../../ui/motion'
+import { Enter } from '../../ui/Enter'
 import { motion, palette, radius, space, tabular, type, voteDock } from '../../ui/theme'
 
 // What the dock offers under its heading. While the count runs, the two answers for the seat being
@@ -27,7 +27,6 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
   readonly onEscape: () => void
   readonly t: Translate
 }) => {
-  const { opacity, scale } = usePresence(true)
   const focusVisible = useFocusVisible()
   // Docked across a board, the count stands between the two keys. In the ring's centre the card
   // is too narrow for that, and the count takes a line of its own under the names.
@@ -60,9 +59,9 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
         : <Text numberOfLines={1} style={[type.text.small, tabular, styles.needed]}>{t('day.tieAt', { count: thresholds.tie })}</Text>}
     </View>
   </View>
-  return <Animated.View role="region" accessibilityLabel={title}
+  return <Enter from="vote" role="region" accessibilityLabel={title}
     onLayout={event => setWide(event.nativeEvent.layout.width >= 300)}
-    style={[styles.card, { opacity, transform: [{ scale }] }]}>
+    style={styles.card}>
     {/* The heading is the nomination alone while the count runs, so two long names keep to its
         one line. The cross that ends the vote keeps to its corner, and a gap as wide on the
         other side holds the names in the middle. */}
@@ -86,7 +85,7 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
         <VoteButton label={t('day.handUp')} spoken={`${t('day.handUp')}. ${keys.asked}`} icon="hand" brass onPress={() => keys.onAnswer(true)} />
       </> : <Result keys={keys} of={of} t={t} />}
     </View>
-  </Animated.View>
+  </Enter>
 }
 
 // The result takes the place of the two keys the moment the last seat answers, so its own keys

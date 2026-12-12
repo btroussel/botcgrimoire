@@ -11,7 +11,7 @@ const widthAtOnePoint = (text: string) => widthIn(text, font.display.bold)
 
 // The saved result stays on the velvet for as long as the board is finished, in the largest
 // box across the ring's centre that leaves every token and name clear. A dark glow opens first
-// and the words rise into it once the End game dialog has gone; the result is already recorded,
+// and the words rise into it as the winning token fades; the result is already recorded,
 // so nothing waits on the show. Actions under the words keep their room out of the fit, and rise
 // with the words.
 export const VictoryAnnouncement = ({ winner, label, boxes, left, top, band, actions }: {
@@ -37,9 +37,9 @@ export const VictoryAnnouncement = ({ winner, label, boxes, left, top, band, act
   }, [label, boxes, band, room])
   useLayoutEffect(() => {
     const shown = { opacity: 1, transform: 'none' }
-    const glowRun = glow.current?.animate?.(reduced ? [{ opacity: 0 }, shown] : [{ opacity: 0, transform: 'scale(0.6)' }, shown],
+    const glowRun = glow.current?.animate?.(reduced ? [{ opacity: 0 }, shown] : [{ opacity: 0, transform: 'scale(0.78)' }, shown],
       { duration: durationFor(motion.duration.win, reduced, true), easing: motion.css.ease, fill: 'backwards' })
-    const wordsRun = words.current?.animate?.(reduced ? [{ opacity: 0 }, shown] : [{ opacity: 0, transform: 'scale(0.92) translateY(12px)' }, shown],
+    const wordsRun = words.current?.animate?.(reduced ? [{ opacity: 0 }, shown] : [{ opacity: 0, transform: 'translateY(8px) scale(0.97)' }, shown],
       { duration: durationFor(motion.duration.winWords, reduced, true), delay: durationFor(motion.duration.winWordsDelay, reduced),
         easing: motion.css.ease, fill: 'backwards' })
     return () => { glowRun?.cancel(); wordsRun?.cancel() }

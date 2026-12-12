@@ -3,11 +3,11 @@
 // contents and dismissal; the drawer owns its edge, its arrival and its scrolling.
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { IconButton } from './Button'
-import { usePresence, useReducedMotion } from './motion'
+import { usePresence } from './motion'
 import { PaperTexture } from './PaperTexture'
 import { tokenKeysWidth } from './tokenKeysLayout'
 import { useViewport } from './Viewport'
@@ -40,8 +40,7 @@ export const useOnOpen = (visible: boolean, onOpen: () => void) => {
 export const Drawer = ({ visible, title, onClose, closeLabel, children, right, dock, avoid }: DrawerProps) => {
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
-  const { mounted, opacity } = usePresence(visible)
-  const reduced = useReducedMotion()
+  const { mounted, windowRef, surface, backdrop } = usePresence(visible, 'drawer')
   if (!mounted) return null
 
   const width = Math.min(drawer.maximum, viewport.width)
@@ -50,17 +49,14 @@ export const Drawer = ({ visible, title, onClose, closeLabel, children, right, d
   const room = clear ? Infinity : viewport.height - avoid.bottom - space.sm
   const most = viewport.height * drawer.heightShare
   const maxHeight = room >= viewport.height * drawer.leastShare ? Math.min(most, room) : most
-  // It comes up from the foot; reduced motion leaves only the fade.
-  const reach = reduced ? 0 : space.xxxl
-  const travel = opacity.interpolate({ inputRange: [0, 1], outputRange: [reach, 0] })
   return (
     // The Modal is the one dialog node, so it carries the drawer's name.
     <Modal visible transparent animationType="none" onRequestClose={onClose} aria-label={title}>
       <View style={[styles.frame, viewport, { pointerEvents: visible ? 'auto' : 'none' }]}>
-        <Animated.View style={[styles.fill, { backgroundColor: scrim.drawer, opacity }]}>
+        <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.drawer }]}>
           <Pressable accessible={false} focusable={false} onPress={onClose} style={styles.fill} />
-        </Animated.View>
-        <Animated.View style={[styles.paper, { width, maxHeight, paddingBottom: insets.bottom, opacity, transform: [{ translateY: travel }] }]}>
+        </View>
+        <View ref={windowRef} {...surface} style={[styles.paper, { width, maxHeight, paddingBottom: insets.bottom }]}>
           <PaperTexture />
           <View style={[headerSurface, styles.header]}>
             <Text accessibilityRole="header" numberOfLines={2} style={[type.display.title, styles.title, { color: palette.text }]}>{title}</Text>
@@ -69,7 +65,7 @@ export const Drawer = ({ visible, title, onClose, closeLabel, children, right, d
           </View>
           <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>{children}</ScrollView>
           {dock ? <View style={[styles.dock, { borderTopColor: palette.parchmentShade }]}><View style={styles.docked}>{dock}</View></View> : null}
-        </Animated.View>
+        </View>
       </View>
     </Modal>
   )

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { arrangeTour, bagTour, boardTour, drawerTour, isNewTo, markSeen, stepsToShow, townTour } from './tour'
+import { arrangeTour, bagTour, boardTour, drawerTour, isNewTo, markSeen, stepsToShow, townTour } from './tourSteps'
 
 const everywhere = () => true
 

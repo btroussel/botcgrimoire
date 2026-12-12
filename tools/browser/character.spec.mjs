@@ -1,8 +1,10 @@
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
 
 import { open } from './app.mjs'
 
-const art = (file) => new URL(`../../assets/art/characters/tb/${file}`, import.meta.url).pathname
+const art = (file) => fileURLToPath(new URL(`../../assets/art/characters/tb/${file}`, import.meta.url))
 
 const choose = async (page, label, file) => {
   const chooser = page.waitForEvent('filechooser')

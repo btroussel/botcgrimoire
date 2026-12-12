@@ -2,7 +2,7 @@
 // text and the confirm as a filled button whose label says the thing that will happen, never OK.
 // The rule it keeps: the scrim, Escape and the cancel all cancel, and nothing here decides what
 // confirming does.
-import { Animated, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
 import { Button } from './Button'
 import { usePresence } from './motion'
@@ -24,22 +24,22 @@ export interface ConfirmProps {
 export const Confirm = ({ visible, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, danger }: ConfirmProps) => {
   const p = palette
   const { width } = useWindowDimensions()
-  const { mounted, opacity, scale } = usePresence(visible)
+  const { mounted, windowRef, surface, backdrop } = usePresence(visible)
 
   if (!mounted) return null
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onCancel} aria-label={title}>
-      <Animated.View style={[styles.fill, { backgroundColor: scrim.dialog, opacity }]}>
+      <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.dialog }]}>
         <Pressable accessible={false} focusable={false} onPress={onCancel} style={styles.fill} />
-      </Animated.View>
+      </View>
       {/* Once confirmed or cancelled, the card fades without taking a second press. */}
       <View style={[styles.centre, visible ? styles.passThrough : styles.inert]}>
-        <Animated.View
+        <View ref={windowRef} {...surface}
           role="alertdialog"
           aria-label={title}
           accessibilityViewIsModal
-          style={[styles.card, { width: Math.min(layout.dialogWidth, width - 2 * space.lg), backgroundColor: p.parchment, opacity, transform: [{ scale }] }]}
+          style={[styles.card, { width: Math.min(layout.dialogWidth, width - 2 * space.lg), backgroundColor: p.parchment }]}
         >
           <PaperTexture radius={radius.dialog} />
           <Text style={[type.display.title, { color: p.ink }]}>{title}</Text>
@@ -48,7 +48,7 @@ export const Confirm = ({ visible, title, message, confirmLabel, cancelLabel, on
             <Button label={cancelLabel} onPress={onCancel} variant="text" surface="paper" />
             <Button label={confirmLabel} onPress={onConfirm} variant={danger ? 'danger' : 'primary'} surface="paper" style={styles.confirm} />
           </View>
-        </Animated.View>
+        </View>
       </View>
     </Modal>
   )

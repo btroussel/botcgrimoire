@@ -235,7 +235,7 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
     const rise = element.animate([
       { transform: `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${turn}deg) scale(${small / size})` },
       { transform: 'none' },
-    ], { duration: motion.duration.lift, easing: motion.css.ease })
+    ], { duration: motion.duration.lift, easing: motion.css.travel })
     let active = true
     void rise.finished.then(() => { if (active) finish() }).catch(() => { /* A hide cancels the rise. */ })
     return () => { active = false; rise.cancel() }

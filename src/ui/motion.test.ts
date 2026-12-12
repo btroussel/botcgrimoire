@@ -3,24 +3,18 @@ import { afterEach, expect, test, vi } from 'vitest'
 // Each hook call hands its store to React; here it is kept so the test can subscribe like React.
 const stores: { subscribe: (onChange: () => void) => () => void; read: () => boolean }[] = []
 const effects: (() => void)[] = []
-const timing = vi.fn(() => ({ start: vi.fn(), stop: vi.fn() }))
+const update = vi.fn()
 vi.mock('react', () => ({
-  useEffect: (effect: () => void) => { effects.push(effect) },
+  useLayoutEffect: (effect: () => void) => { effects.push(effect) },
   useRef: (initial: unknown) => ({ current: initial }),
-  useState: (value: unknown) => [typeof value === 'function' ? (value as () => unknown)() : value, () => {}],
+  useState: (value: unknown) => [typeof value === 'function' ? (value as () => unknown)() : value, update],
   useSyncExternalStore: (subscribe: (onChange: () => void) => () => void, read: () => boolean) => {
     stores.push({ subscribe, read })
     return read()
   },
 }))
-vi.mock('react-native', () => ({
-  Animated: {
-    Value: class { interpolate() { return {} } },
-    timing,
-  },
-}))
-vi.mock('./theme', () => ({ motion: { duration: { fade: 120, mark: 160 }, ease: () => 0, easeIn: () => 0 } }))
-afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); stores.length = 0; effects.length = 0; timing.mockClear() })
+vi.mock('./theme', () => ({ motion: { duration: { fade: 100 } } }))
+afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); stores.length = 0; effects.length = 0; update.mockClear() })
 
 test('every reader shares one media query and follows its changes', async () => {
   const query = Object.assign(new EventTarget(), { matches: false })
@@ -50,10 +44,21 @@ test('without a browser, motion is not reduced', async () => {
   expect(() => stores[0]!.subscribe(() => {})()).not.toThrow()
 })
 
-test('usePresence does not start an animation while mounted closed', async () => {
+test('a reduced turn fades each half without waiting for the other seats', async () => {
+  const { turnToken } = await import('./motion')
+  const animate = vi.fn()
+  const disc = { animate } as unknown as HTMLElement
+  turnToken(disc, true, true, 600)
+  turnToken(disc, false, true)
+  expect(animate).toHaveBeenNthCalledWith(1, [{ opacity: 1 }, { opacity: 0 }], expect.objectContaining({ delay: 0, duration: 50 }))
+  expect(animate).toHaveBeenNthCalledWith(2, [{ opacity: 0 }, { opacity: 1 }], expect.objectContaining({ delay: 0, duration: 50 }))
+})
+
+test('a window mounted closed schedules no unmount', async () => {
   const { usePresence } = await import('./motion')
   const state = usePresence(false)
   expect(state.mounted).toBe(false)
   effects.forEach(effect => effect())
-  expect(timing).not.toHaveBeenCalled()
+  await Promise.resolve()
+  expect(update).not.toHaveBeenCalled()
 })

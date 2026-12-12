@@ -12,7 +12,7 @@ import type { Alignment } from '../content'
 import { AddBadge, ReminderChip } from './ReminderChip'
 import { AskedRing, AvailableRing, BlockMark, GhostVoteMark, NominationMark, SelectedRing } from './SeatMarks'
 import { Token } from './Token'
-import { useReducedMotion } from './motion'
+import { turnToken, useReducedMotion } from './motion'
 import { reminderStack } from './reminderStack'
 import { motion, palette, seatMetrics, seatNameStyle, space, touch } from './theme'
 
@@ -107,29 +107,20 @@ export const Seat = ({
   // The reminders beside a token turned up come with its face, not ahead of it.
   const chips = turning === 'back' ? noChips : reminders
   const disc = useRef<HTMLDivElement>(null)
-  const edge = useRef<Animation | undefined>(undefined)
   const reduced = useReducedMotion()
   useLayoutEffect(() => {
     const element = disc.current
     if (!turning) return
-    // Without animations the face simply shows.
-    if (!element || typeof element.animate !== 'function') { void Promise.resolve().then(() => setTurning(undefined)); return }
     const back = turning === 'back'
-    const run = element.animate(reduced ? [{ opacity: back ? 1 : 0 }, { opacity: back ? 0 : 1 }] : [
-      { transform: `perspective(900px) rotateY(${back ? 0 : -90}deg)` },
-      { transform: `perspective(900px) rotateY(${back ? 90 : 0}deg)` },
-    ], { duration: reduced ? motion.duration.fade / 2 : back ? motion.duration.flipOut : motion.duration.flipIn,
-      easing: back ? motion.css.easeIn : motion.css.ease, fill: back ? 'forwards' : 'none', delay: back && !reduced ? turnDelay : 0 })
-    // The back holds at its edge until the face has started turning in over it.
-    if (back) edge.current = run
-    else { edge.current?.cancel(); edge.current = undefined }
+    const run = element && turnToken(element, back, reduced, turnDelay)
     let active = true
-    void run.finished.then(() => { if (active) setTurning(back ? 'front' : undefined) }).catch(() => { /* cancelled by unmount */ })
-    return () => { active = false; if (!back) run.cancel() }
+    void (run?.finished ?? Promise.resolve()).then(() => {
+      if (active) setTurning(run && back ? 'front' : undefined)
+    }).catch(() => { /* A hidden or unmounted seat cancels the turn. */ })
+    return () => { active = false; run?.cancel() }
     // The delay is read when the flip starts; a change mid-flight must not restart it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turning, reduced])
-  useEffect(() => () => edge.current?.cancel(), [])
 
   const [expanded, setExpanded] = useState(false)
   // Only a mouse reveals the plus: a tap would leave it showing, and touch uses the seat menu.
@@ -165,6 +156,9 @@ export const Seat = ({
   if (chips.length > 0) {
     // Every reminder follows the same inward axis.
     const { chipSize, points } = reminderStack(size, angle ?? 270, chips.length, expanded)
+    // Keep each folded position as the anchor. Only the extra space between
+    // reminders animates, so the stack still follows a moving seat immediately.
+    const folded = expanded ? reminderStack(size, angle ?? 270, chips.length, false).points : points
     const chipSlot = { width: chipSize + 2 * space.xs, height: Math.max(touch, chipSize + 2 * space.xs) }
     let minPointX = Infinity
     let maxPointX = -Infinity
@@ -206,7 +200,11 @@ export const Seat = ({
           transform: `rotate(${Math.atan2(inward.y, inward.x)}rad)`, pointerEvents: 'auto' }} /> : null}
         {chips.map((chip, i) => {
           const point = points[i]!
-          return <div key={chip.key} {...(chip.draggable ? { 'data-chip': chip.key } : {})} style={{ position: 'absolute', left: point.x - minX - chipSlot.width / 2, top: point.y - minY - chipSlot.height / 2, width: chipSlot.width, height: chipSlot.height,
+          const anchor = folded[i]!
+          return <div key={chip.key} {...(chip.draggable ? { 'data-chip': chip.key } : {})} style={{ position: 'absolute',
+            left: anchor.x - minX - chipSlot.width / 2, top: anchor.y - minY - chipSlot.height / 2, width: chipSlot.width, height: chipSlot.height,
+            transform: expanded ? `translate(${point.x - anchor.x}px, ${point.y - anchor.y}px)` : 'none',
+            transition: reduced ? 'none' : `transform ${motion.duration.mark}ms ${motion.css.ease}`,
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: layer(i), pointerEvents: 'none', opacity: chip.lifted ? motion.dimOpacity : 1 }}>
             {/* A note's text fills its disc, so under another disc of a folded stack it shows
                 its initials rather than fragments. */}

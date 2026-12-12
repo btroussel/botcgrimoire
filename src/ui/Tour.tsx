@@ -1,15 +1,16 @@
 // The tour's card: the board darkens a little, a light rests on one control, and a sheet of
 // paper beside it names the gesture in a few words. One step at a time; a tour of several steps
 // counts them in the title's corner and offers Skip beside Next. Rules in docs/ui.md#the-tour.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 
 import type { Translate } from '../content'
+import { Appear } from './Appear'
 import { Button } from './Button'
 import { PaperTexture } from './PaperTexture'
 import { hairline, palette, radius, scrim, shadows, space, type } from './theme'
-import type { TourStep, TourTarget } from './tour'
-import { isNewTo, tourSteps } from './tour'
+import type { TourStep, TourTarget } from './tourSteps'
+import { isNewTo, tourSteps } from './tourSteps'
 
 // How far the light reaches past its control, the card's widest, and its gap from the light.
 const glow = 8
@@ -88,23 +89,20 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
 
   // The control is measured once the board has drawn, again for each step, since two steps can
   // light the same kind of control, and whenever the window changes.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!target) return
-    let frame = 0
+    // A frame without the target would flash the next card in the middle of the board.
     const measure = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        setBox(tourTargetBox(target))
-        setViewport({ width: globalThis.innerWidth, height: globalThis.innerHeight })
-      })
+      setBox(tourTargetBox(target))
+      setViewport({ width: globalThis.innerWidth, height: globalThis.innerHeight })
     }
     measure()
     globalThis.addEventListener('resize', measure)
-    return () => { cancelAnimationFrame(frame); globalThis.removeEventListener('resize', measure) }
+    return () => globalThis.removeEventListener('resize', measure)
   }, [step, target])
 
   const end = useCallback(() => { setAt(0); setBox(undefined); onSeen(steps) }, [onSeen, steps])
-  const next = useCallback(() => { if (at + 1 < steps.length) { setBox(undefined); setAt(at + 1) } else end() }, [at, steps.length, end])
+  const next = useCallback(() => at + 1 < steps.length ? setAt(at + 1) : end(), [at, steps.length, end])
 
   if (!step || !target) return null
   const keys = textKeys(step, mouse)
@@ -133,15 +131,17 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
           : <View pointerEvents="none" style={[styles.fill, { backgroundColor: scrim.tour }]} />}
       </View>
       <View onLayout={event => setCardHeight(event.nativeEvent.layout.height)}
-        style={[styles.card, { left, top, width, opacity: cardHeight > 0 && (box || !light) ? 1 : 0 }]}>
+        style={[styles.card, { left, top, width, opacity: cardHeight > 0 ? 1 : 0 }]}>
         <PaperTexture radius={radius.dialog} />
         {light ? <View pointerEvents="none" style={[styles.pointer, below ? { top: -arrow / 2 } : { bottom: -arrow / 2 }, { left: pointerLeft }]} /> : null}
         {fresh ? <Text style={styles.seal}>{t('board.tourNew')}</Text> : null}
-        <View style={styles.heading}>
-          <Text style={[type.display.title, styles.title, { color: palette.ink }]}>{title}</Text>
-          {single ? null : <Text style={[type.text.small, styles.count, { color: palette.inkMuted }]}>{t('board.tourCount', { n: at + 1, total: steps.length })}</Text>}
-        </View>
-        <Text style={[type.text.body, { color: palette.ink }]}>{t(keys.body)}</Text>
+        <Appear key={step} from={1} style={{ gap: space.xs }}>
+          <View style={styles.heading}>
+            <Text style={[type.display.title, styles.title, { color: palette.ink }]}>{title}</Text>
+            {single ? null : <Text style={[type.text.small, styles.count, { color: palette.inkMuted }]}>{t('board.tourCount', { n: at + 1, total: steps.length })}</Text>}
+          </View>
+          <Text style={[type.text.body, { color: palette.ink }]}>{t(keys.body)}</Text>
+        </Appear>
         <View style={styles.actions}>
           {single ? null : <View style={styles.skip}><Button label={t('board.tourSkip')} onPress={end} variant="text" surface="paper" /></View>}
           <Button label={t(last ? 'board.tourDone' : 'board.tourNext')} onPress={next} variant="brass" surface="paper" />

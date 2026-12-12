@@ -66,8 +66,8 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
         ...play(parts('veil'), gone, here, d.mark),
         ...play(parts('rule'), { opacity: 0, transform: 'scaleX(0)' }, here, d.sheetIn),
         ...play(parts('title'), gone, here, d.revealWords),
-        ...sides.flatMap((side, i) => play(parts(`token-${side}`), { opacity: 0, transform: `translateX(${toMiddle(side)}px) scale(0.6)` }, here,
-          d.deal, { delay: i * d.dealStagger })),
+        ...sides.flatMap((side, i) => play(parts(`token-${side}`), { opacity: 0, transform: `translateX(${toMiddle(side)}px) scale(0.78)` }, here,
+          d.deal, { delay: i * d.dealStagger, easing: motion.css.travel })),
         ...play(parts('label'), gone, here, d.revealWords, { delay: d.revealWordsDelay }),
       ]
     } else if (picked) {
@@ -87,16 +87,16 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
         ...play(parts(`token-${picked === 'good' ? 'evil' : 'good'}`), { ...here, filter: 'none' },
           { opacity: 0, transform: 'scale(0.9)', filter: tokenMaterial.dead }, d.tint, leave),
         ...play(parts(`halo-${picked}`), gone, { opacity: 1 }, glide, { fill: 'forwards' }),
-        ...play(parts('veil'), here, gone, d.tint, { ...leave, delay: glide }),
+        ...play(parts('veil'), here, gone, d.tint, { fill: 'both', delay: glide, easing: 'linear' }),
       ]
       const winner = token?.animate?.(reduced ? [{ opacity: 1 }, gone] : [
-        { ...here, easing: motion.css.ease },
-        { opacity: 1, transform: `${at} scale(1.12)`, offset: glide / whole, easing: motion.css.easeIn },
-        { opacity: 0, transform: `${at} scale(1.3)` },
+        { ...here, easing: motion.css.travel },
+        { opacity: 1, transform: `${at} scale(1.08)`, offset: glide / whole, easing: motion.css.easeIn },
+        { opacity: 0, transform: `${at} scale(1.16)` },
       ], { duration: durationFor(whole, reduced, true), fill: 'forwards' })
       if (winner) runs.unshift(winner)
     } else {
-      runs = play([root], here, gone, d.mark, leave)
+      runs = play([root], here, gone, d.sheetOut, leave)
     }
     const last = runs.at(-1)
     // A way out with nothing to wait for is over at once.
@@ -132,7 +132,7 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
                   <div data-part={`token-${side}`} style={{ position: 'relative', width: size, height: size }}>
                     <div data-part={`halo-${side}`} aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: '50%', opacity: 0,
                       boxShadow: `0 0 44px 10px ${colour[side]}9e` }} />
-                    <View style={[{ borderRadius: size / 2, transform: [{ scale: state.pressed ? pressedScale : 1 }] },
+                    <View style={[{ borderRadius: size / 2, transform: [{ scale: !reduced && state.pressed ? pressedScale : 1 }], opacity: reduced && state.pressed ? motion.pressedOpacity : 1 },
                       focusStyle(palette, isHovered(state) || (isFocused(state) && focusVisible))]}>
                       {/* The two masks are bundled as art under the ids good and evil, and a token
                           draws the art of an id the content does not know on the usual disc. */}

@@ -37,7 +37,7 @@ import type { PublicVote } from './spectator'
 import type { TownView } from './town'
 import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { Tour } from '../../ui/Tour'
-import { drawerTour, townTour } from '../../ui/tour'
+import { drawerTour, townTour } from '../../ui/tourSteps'
 import { useTour } from '../../ui/useTour'
 
 // The Storyteller's corners hold controls; the spectator window has none but the plaque.

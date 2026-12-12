@@ -89,7 +89,7 @@ export const SelectedRing = memo(function SelectedRing({ size }: MarkProps) {
   const outer = size + 2 * inset
   // Set with the mark motion: the ring appears as the hand is recorded or the seat picked.
   return (
-    <Appear pointerEvents="none" style={[styles.ring, { top: -inset, left: -inset, width: outer, height: outer }]}>
+    <Appear from={1.06} pointerEvents="none" style={[styles.ring, { top: -inset, left: -inset, width: outer, height: outer }]}>
       <View style={[styles.ringLine, { width: outer, height: outer, borderRadius: outer / 2, borderColor: p.accent }]} />
     </Appear>
   )
@@ -101,7 +101,7 @@ export const AskedRing = memo(function AskedRing({ size }: MarkProps) {
   const inset = ring.gap + ring.width
   const outer = size + 2 * inset
   return (
-    <Appear pointerEvents="none" style={[styles.ring, { top: -inset, left: -inset, width: outer, height: outer }]}>
+    <Appear from={1.06} pointerEvents="none" style={[styles.ring, { top: -inset, left: -inset, width: outer, height: outer }]}>
       <View style={[styles.ringLine, styles.asked, { width: outer, height: outer, borderRadius: outer / 2 }]} />
     </Appear>
   )

@@ -11,7 +11,7 @@ import { pageTags } from './pageTags'
 // Every control dips at once under a finger and eases back on release, a token's press scale
 // included; reduced motion keeps the colour and opacity and drops the scale. :where keeps the
 // rule below any transition a piece sets itself.
-const release = `${motion.duration.mark}ms ${motion.css.ease}`
+const release = `${motion.duration.release}ms ${motion.css.ease}`
 const pressCss = `
 :where([role="button"]) {
   transition: opacity ${release}, background-color ${release}, box-shadow ${release}, border-color ${release}, transform ${release};
@@ -21,10 +21,37 @@ const pressCss = `
   :where([role="button"]) { transition-property: opacity, background-color, box-shadow, border-color; }
 }
 `
+// Keep the paper and the dimming of the board independent. Only the paper moves.
+// A browser without starting-style opens the window at rest.
+const windowCss = `
+[data-surface], [data-shade] {
+  transition: opacity ${motion.duration.mark}ms ${motion.css.ease}, transform ${motion.duration.sheetIn}ms ${motion.css.ease};
+}
+[data-closing="true"] {
+  opacity: 0;
+  transition-duration: ${motion.duration.sheetOut}ms;
+  transition-timing-function: linear, ${motion.css.easeIn};
+}
+[data-closing="true"], [data-closing="true"] * { pointer-events: none !important; }
+@starting-style {
+  [data-surface], [data-shade] { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-surface="drawer"][data-closing="true"] { transform: translateY(12px); }
+  @starting-style {
+    [data-surface="dialog"] { transform: translateY(6px) scale(.98); }
+    [data-surface="drawer"] { transform: translateY(24px); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-surface], [data-shade] { transition: opacity ${motion.duration.fade}ms linear; }
+}
+`
+
 // A board menu fades out when it closes by any path, a tap outside and Escape included, which no
 // script sees. It opens by script, so only the way out is here, and a closing menu takes no taps.
 // A browser without discrete transitions hides it at once.
-const fade = `${motion.duration.fade}ms ${motion.css.easeIn}`
+const fade = `${motion.duration.fade}ms linear`
 const popoverCss = `
 [popover] { transition: opacity ${fade}, overlay ${fade} allow-discrete, display ${fade} allow-discrete; }
 [popover]:not(:popover-open) { opacity: 0; pointer-events: none; }
@@ -76,7 +103,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
           * { scrollbar-width: none !important; }
           *::-webkit-scrollbar { display: none; }
           :where([role="button"], button, label, input, select, textarea, a) { touch-action: manipulation; }
-        ${pressCss}${popoverCss}`}</style>
+        ${pressCss}${windowCss}${popoverCss}`}</style>
         {pageTags(pathname, t).map((tag) => cloneElement(tag, { 'data-rh': 'true' }))}
         {embeddedLocale ? <script id={homeLocaleScriptId} type="application/json" dangerouslySetInnerHTML={{ __html: embeddedLocale }} /> : null}
         {headNodes}

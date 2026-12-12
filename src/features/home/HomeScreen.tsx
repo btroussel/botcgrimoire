@@ -345,29 +345,29 @@ const styles = StyleSheet.create({
 
 const actionsCss = { display: 'flex', flexDirection: 'column', gap: space.md, width: '100%' } as const
 
-// The tokens are dealt onto the cloth once their art is ready, and the actions rise in beneath
-// them. Under reduced motion nothing moves and the actions only fade.
+// The two side tokens open out from behind the front one. The actions never wait on the art.
+const fanTime = motion.duration.deal + 2 * motion.duration.dealStagger
 const entranceCss = `
 .home-artwork { position: relative; width: ${fan.width}px; height: ${fan.height}px; transform-origin: top left; }
 .home-artwork:not(.home-dealt) { visibility: hidden; }
-.home-token { position: absolute; transform: rotate(var(--angle)); animation: home-token-deal 550ms ${motion.css.ease} both paused; }
+.home-token { position: absolute; transform: rotate(var(--angle)); animation: home-token-deal ${motion.duration.deal}ms ${motion.css.travel} backwards paused; }
 .home-dealt .home-token { animation-play-state: running; }
-.home-token-0 { left: 0; top: 9px; --angle: -15deg; }
-.home-token-1 { right: 0; top: 0; --angle: 16deg; animation-delay: 80ms; }
-.home-token-2 { left: 49px; top: 44px; --angle: -3deg; animation-delay: 160ms; }
-.home-rise { animation: home-rise 380ms ${motion.css.ease} 120ms both; }
+.home-token-0 { left: 0; top: 9px; --offset: 32px; --angle: -15deg; }
+.home-token-1 { right: 0; top: 0; --offset: -32px; --angle: 16deg; animation-delay: ${motion.duration.dealStagger}ms; }
+.home-token-2 { left: 49px; top: 44px; --offset: 0px; --angle: -3deg; animation-delay: ${2 * motion.duration.dealStagger}ms; }
+.home-rise { animation: home-rise ${motion.duration.sheetIn}ms ${motion.css.ease} backwards; }
 @keyframes home-token-deal {
-  from { opacity: 0; transform: translateY(32px) rotate(0deg) scale(.95); }
-  to { opacity: 1; transform: translateY(0) rotate(var(--angle)) scale(1); }
+  from { opacity: 0; transform: translate(var(--offset), 16px) rotate(0deg) scale(.94); }
+  to { opacity: 1; transform: translate(0, 0) rotate(var(--angle)) scale(1); }
 }
-@keyframes home-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes home-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* Balanced lines, so a wrapped tagline never leaves a word or two alone. */
 #home-tagline { text-wrap: balance; }
 /* The first visit's prompt drops in once the tokens have landed. */
 .home-nudge {
   position: absolute; top: calc(env(safe-area-inset-top) + ${space.sm}px); left: 0; right: 0; z-index: 2;
   display: flex; justify-content: center; padding: 0 ${space.sm}px; pointer-events: none;
-  animation: home-nudge-in 320ms ${motion.css.ease} 600ms both;
+  animation: home-nudge-in ${motion.duration.sheetIn}ms ${motion.css.ease} ${fanTime}ms backwards;
 }
 .home-nudge > * { pointer-events: auto; }
 .home-nudge-beside { justify-content: flex-start; }
@@ -377,12 +377,11 @@ const entranceCss = `
 /* What's new sits in the top corner, over the fan's column beside the actions. */
 .home-news {
   position: absolute; top: calc(env(safe-area-inset-top) + ${space.sm}px); right: calc(env(safe-area-inset-right) + ${space.sm}px); z-index: 2;
-  animation: home-fade ${motion.duration.fade}ms linear 600ms both;
+  animation: home-fade ${motion.duration.fade}ms linear backwards;
 }
 .home-news-beside { right: auto; left: calc(env(safe-area-inset-left) + ${space.sm}px); }
 @media (prefers-reduced-motion: reduce) {
   .home-token { animation: none; }
-  .home-rise { animation: home-fade ${motion.duration.fade}ms linear both; }
-  .home-nudge { animation: home-fade ${motion.duration.fade}ms linear 600ms both; }
+  .home-rise, .home-nudge { animation: home-fade ${motion.duration.fade}ms linear backwards; }
 }
 `
