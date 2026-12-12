@@ -1,119 +1,79 @@
-import { memo, useContext, useId } from 'react'
+import { memo, useContext, useMemo } from 'react'
 
 import { artUri } from '../../ui/Art'
 import { VelvetColourContext, velvetArt } from '../../ui/Velvet'
 
-// The drawing and the pile share the same centre. The cord and tassels hang in the
-// bottom right corner, outside the playable circle.
-export const mouthShare = 0.365
-const folds = [0, 11, 34, 52, 65, 92, 102, 120, 139, 151, 174, 197, 210, 230, 245, 270, 282, 304, 325, 337]
-const satin = { burgundy: '#9e0d2c', forest: '#14624e', plum: '#702769', midnight: '#21497a' }
-const point = (angle: number, radius: number) => {
-  const a = angle * Math.PI / 180
-  return `${(Math.cos(a) * radius).toFixed(2)} ${(Math.sin(a) * radius).toFixed(2)}`
-}
+export const mouthShare = 0.42
 
-// The seam follows the gathers. The outside edge has more slack than the piping inside.
-const seam = (radius: number, slack: number) => {
-  let d = `M${point(0, radius)}`
-  folds.forEach((start, i) => {
-    const end = folds[i + 1] ?? 360, span = end - start
-    const r = radius + slack * (1 + 0.33 * Math.sin(i * 5))
-    d += ` C${point(start + span * 0.05, r)} ${point(end - span * 0.4, r + 7)} ${point(end, radius)}`
-  })
-  return d + 'Z'
-}
-const outside = seam(173, 21)
-const inside = seam(141, 8)
-const piping = seam(146, 10)
-const braid = seam(163, 5)
-
-// Each piece of cloth starts in the shadow of one pleat and ends under the next.
-const panels = folds.map((start, i) => {
-  const arc = (folds[i + 1] ?? 360) - start
-  const twist = 6 * Math.cos(i * 8)
-  return {
-    start,
-    path: `M132 0 Q168 ${twist - 11} 205 0 L${point(arc / 2, 210)} ${point(arc, 205)}
-      Q${point(arc - 2, 172)} ${point(arc, 132)} Z`,
-  }
-})
-
-export const BagCloth = memo(function BagCloth() {
-  const id = useId()
+// The lip shades the pile, but a token held in the hand must pass above the drawstring.
+export const BagCloth = memo(function BagCloth({ size }: { readonly size: number }) {
   const colour = useContext(VelvetColourContext)
-  const ref = (name: string) => `url(#${id}-${name})`
-  return <svg aria-hidden viewBox="-200 -200 400 400" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%',
-    pointerEvents: 'none', overflow: 'visible', filter: 'drop-shadow(1px 5px 3px #10030bd6) drop-shadow(3px 10px 12px #10030b99)' }}>
-    <defs>
-      <clipPath id={`${id}-hem`}><path d={outside} /></clipPath>
-      <linearGradient id={`${id}-fold`} x1=".2" x2=".05" y1="0" y2="1">
-        <stop stopColor="#0d0108" stopOpacity=".94" />
-        <stop offset=".14" stopColor="#10000a" stopOpacity=".72" />
-        <stop offset=".27" stopColor={satin[colour]} stopOpacity=".2" />
-        <stop offset=".35" stopColor="#ffded2" stopOpacity=".45" />
-        <stop offset=".49" stopColor={satin[colour]} stopOpacity=".35" />
-        <stop offset=".71" stopColor="#050009" stopOpacity=".77" />
-        <stop offset=".86" stopColor="#170012" stopOpacity=".96" />
-        <stop offset="1" stopColor="#130010" stopOpacity=".3" />
-      </linearGradient>
-      <radialGradient id={`${id}-roll`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="196">
-        <stop offset=".7" stopColor="#09020c" />
-        <stop offset=".761" stopColor="#090008" stopOpacity=".58" />
-        <stop offset=".797" stopColor="#ffd4cc" stopOpacity=".2" />
-        <stop offset=".86" stopColor="#090010" stopOpacity=".45" />
-        <stop offset=".92" stopColor={satin[colour]} stopOpacity="0" />
-        <stop offset=".98" stopColor="#11000a" stopOpacity=".78" />
-      </radialGradient>
-      <radialGradient id={`${id}-lining`} cx=".53" cy=".56" r=".55">
-        <stop stopColor="#190314" stopOpacity=".28" />
-        <stop offset=".57" stopColor="#10010d" stopOpacity=".51" />
-        <stop offset=".8" stopColor="#080007" stopOpacity=".81" />
-        <stop offset=".98" stopColor="#060008" stopOpacity=".97" />
-      </radialGradient>
-      <linearGradient id={`${id}-brass`} x2=".95" y2=".38">
-        <stop stopColor="#6d3615" /><stop offset=".2" stopColor="#d59843" />
-        <stop offset=".39" stopColor="#ffeba5" /><stop offset=".63" stopColor="#ba772e" />
-        <stop offset=".84" stopColor="#834212" /><stop offset="1" stopColor="#e9b05d" />
-      </linearGradient>
-      <g id={`${id}-tassel`}>
-        <path d="M-5 10 Q-4 23 -12 39 Q0 44 12 39 Q4 23 5 10" fill={ref('brass')} stroke="#4a210f" />
-        {[-3, -2, -1, 0, 1, 2, 3].map(n => <path key={n} d={`M${n * 1.25} 14 Q${n * 1.4} 27 ${n * 3.4} 40`}
-          fill="none" stroke={n % 2 ? '#522406' : '#ffdc89'} opacity=".65" />)}
-        <rect x="-7" y="0" width="14" height="16" rx="4" fill={ref('brass')} stroke="#512208" />
-        <path d="M-7 4h14 M-7 12h14 m-14 2h14" stroke="#572813" />
-        <path d="M0 5 2 8 0 11 -2 8Z" fill="#632408" />
-      </g>
-    </defs>
-    <g clipPath={ref('hem')}>
-      <path d={outside} fill={satin[colour]} />
-      <image href={artUri(velvetArt[colour])} x="-200" y="-200" width="400" height="400" preserveAspectRatio="xMidYMid slice"
-        style={{ mixBlendMode: 'soft-light', opacity: .85 }} />
-      {panels.map(({ start, path }) => <path key={start} transform={`rotate(${start})`}
-        d={path} fill={ref('fold')} />)}
-      <path d={outside} fill={ref('roll')} />
-      <path d={inside} fill={ref('lining')} stroke="#1b0413" strokeWidth="6" />
-    </g>
-    <path d={piping} fill="none" stroke={ref('brass')} strokeWidth="2" />
-    <path d={piping} fill="none" stroke="#ffe0a2" strokeWidth="1.25" strokeDasharray="2 3" />
-    <path d={outside} fill="none" stroke={satin[colour]} strokeOpacity=".45" strokeWidth="1.2" />
-    {folds.filter((_, n) => n % 2 === 0).map(angle => <circle key={angle} transform={`rotate(${angle})`}
-      cx="163" cy="0" r="7" stroke={ref('brass')} strokeWidth="2.5" fill="#18030b" />)}
-    <g fill="none" strokeLinecap="round">
-      {[braid, 'M139 87 C225 82 194 147 155 150', 'M140 85 C183 136 101 117 103 151'].map(d => <g key={d}>
-        <path d={d} stroke="#100107" strokeWidth="10" transform="translate(0 3)" opacity=".7" />
-        <path d={d} stroke="#4c2413" strokeWidth="8" />
-        <path d={d} stroke={ref('brass')} strokeWidth="6" />
-        <path d={d} stroke="#623515" strokeWidth="5.6" strokeDasharray="0.9 3.6" strokeLinecap="butt" />
-        <path d={d} stroke={ref('brass')} strokeWidth="3.8" strokeDasharray=".6 3.9" strokeDashoffset="-.9" />
-        <path d={d} stroke="#fff1b1" strokeWidth="1.6" strokeDasharray="1.4 3.1" transform="translate(-1 -1)" opacity=".8" />
-      </g>)}
-    </g>
-    <use href={`#${id}-tassel`} transform="translate(156 150) rotate(52)" />
-    <use href={`#${id}-tassel`} transform="translate(103 150) rotate(12)" />
-    <g transform="translate(139 86) rotate(30)">
-      <rect x="-10" y="-9" width="20" height="18" rx="6" fill={ref('brass')} stroke="#3b1a09" strokeWidth="2" />
-      <path d="M-6 -9V9 M6 -9V9" stroke="#6b3910" strokeWidth="1.5" />
-    </g>
-  </svg>
+  const cloth = useMemo(() => drape(artUri(velvetArt[colour])), [colour])
+  const r = size * mouthShare
+  const mouth = { position: 'absolute', inset: size / 2 - r, borderRadius: '50%', pointerEvents: 'none' } as const
+  return <>
+    <Cloth size={size} r={r} cloth={cloth} />
+    <div aria-hidden style={{ ...mouth, background: 'radial-gradient(circle at 50% 46%, #3a0e18 0%, #22070e 45%, #100306 80%, #050102 100%)' }} />
+    <div aria-hidden style={{ ...mouth, zIndex: 30, background: 'radial-gradient(circle at 50% 52%, transparent 52%, #0a020580 78%, #050102d8 94%, #000 100%)' }} />
+    <Lip size={size} r={r} cloth={cloth} />
+  </>
 })
+
+interface Drape { readonly velvet: string; readonly folds: string; readonly outline: readonly { readonly k: number; readonly amp: number; readonly phase: number }[] }
+
+// Irregular folds and a wavy hem, fixed for the bag's life so the cloth never shimmers.
+const drape = (velvet: string): Drape => {
+  const widths = Array.from({ length: 26 }, () => ({ w: 6 + Math.random() * 12, dark: 0.18 + Math.random() * 0.25 }))
+  const total = widths.reduce((sum, f) => sum + f.w, 0)
+  let at = 0
+  const stops = widths.flatMap(f => {
+    const start = at * 360 / total, mid = (at + f.w / 2) * 360 / total, end = (at + f.w) * 360 / total
+    at += f.w
+    return [`#ffffff14 ${start.toFixed(1)}deg`, `rgba(0,0,0,${f.dark.toFixed(2)}) ${mid.toFixed(1)}deg`, `#ffffff10 ${end.toFixed(1)}deg`]
+  })
+  return {
+    velvet,
+    folds: `conic-gradient(from 7deg, ${stops.join(', ')})`,
+    outline: Array.from({ length: 7 }, () => ({ k: 3 + Math.floor(Math.random() * 9), amp: 0.01 + Math.random() * 0.02, phase: Math.random() * Math.PI * 2 })),
+  }
+}
+
+const Cloth = ({ size, r, cloth }: { readonly size: number; readonly r: number; readonly cloth: Drape }) => {
+  const outer = r * 1.19, box = outer * 2.2, c = box / 2
+  let hem = ''
+  for (let i = 0; i <= 120; i++) {
+    const th = i / 120 * Math.PI * 2
+    const rr = outer * (1 + cloth.outline.reduce((sum, w) => sum + w.amp * Math.sin(w.k * th + w.phase), 0))
+    hem += `${i ? 'L' : 'M'}${(c + rr * Math.cos(th)).toFixed(1)},${(c + rr * Math.sin(th)).toFixed(1)}`
+  }
+  return <div aria-hidden style={{ position: 'absolute', left: size / 2 - c, top: size / 2 - c, width: box, height: box, pointerEvents: 'none', filter: 'drop-shadow(0 12px 16px rgba(0,0,0,0.7))' }}>
+    <div style={{ position: 'absolute', inset: 0, clipPath: `path('${hem}Z')`,
+      background: `radial-gradient(circle, transparent ${r * 0.98}px, #00000060 ${r * 1.02}px, #ffffff1c ${r * 1.07}px, transparent ${r * 1.11}px, #00000040 ${outer * 0.96}px, #00000090 ${outer * 1.05}px), ${cloth.folds}, url(${cloth.velvet}) center / ${r * 1.6}px` }} />
+  </div>
+}
+
+const Lip = ({ size, r, cloth }: { readonly size: number; readonly r: number; readonly cloth: Drape }) => {
+  const l = r * 1.12, c = size / 2
+  const ring = `radial-gradient(circle, transparent ${r * 0.93}px, #000 ${r * 0.945}px, #000 ${r * 1.03}px, transparent ${r * 1.09}px)`
+  // The drawstring lies loose round the rim, its two ends trailing onto the table.
+  const cr = r * 1.04, k = Math.max(3, r * 0.03), ex = c + cr * Math.cos(0.5), ey = c + cr * Math.sin(0.5)
+  const ends = [
+    { d: `M${ex},${ey} C${ex + r * 0.2},${ey + r * 0.1} ${ex + r * 0.12},${ey + r * 0.32} ${ex + r * 0.25},${ey + r * 0.45}`, knot: [ex + r * 0.25, ey + r * 0.45] },
+    { d: `M${ex},${ey} C${ex + r * 0.08},${ey + r * 0.2} ${ex - r * 0.08},${ey + r * 0.36} ${ex + r * 0.02},${ey + r * 0.55}`, knot: [ex + r * 0.02, ey + r * 0.55] },
+  ]
+  const rope = (d: string) => <>
+    <path d={d} fill="none" stroke="rgba(0,0,0,0.5)" strokeWidth={k + 3} strokeLinecap="round" transform="translate(2 4)" />
+    <path d={d} fill="none" stroke="#a9834a" strokeWidth={k} strokeLinecap="round" />
+    <path d={d} fill="none" stroke="#5e4220" strokeWidth={k} strokeDasharray={`${k * 0.5} ${k * 0.9}`} opacity={0.75} />
+  </>
+  return <>
+    <div aria-hidden style={{ position: 'absolute', left: c - l, top: c - l, width: l * 2, height: l * 2, pointerEvents: 'none', zIndex: 40,
+      background: `radial-gradient(circle, transparent ${r * 0.93}px, #2a0710 ${r * 0.945}px, #ffffff30 ${r * 0.975}px, #ffffff10 ${r * 1.0}px, #00000070 ${r * 1.04}px, transparent ${r * 1.09}px), ${cloth.folds}, url(${cloth.velvet}) center / ${r * 1.6}px`,
+      maskImage: ring, WebkitMaskImage: ring }} />
+    <svg aria-hidden width={size} height={size} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none', zIndex: 40 }}>
+      {rope(`M${c + cr},${c} A${cr},${cr} 0 1 1 ${c + cr - 0.01},${c - 0.5}`)}
+      {ends.map(({ d }) => <g key={d}>{rope(d)}</g>)}
+      {ends.map(({ knot: [x, y] }) => <circle key={`${x},${y}`} cx={x} cy={y} r={k * 1.15} fill="#8a6a38" stroke="#4a3418" strokeWidth={1.5} />)}
+    </svg>
+  </>
+}

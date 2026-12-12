@@ -15,7 +15,7 @@ const damp = 0.88
 const grip = 0.12
 // The bag's bottom is a bowl, but only while the heap slumps as the bag opens.
 const bowl = 0.0014
-// Leave the stitched lip visible even where the tokens lean against the side.
+// Keep the centre of a token away from the rolled lip, even while the pile moves.
 const tuck = 0.51
 
 export interface Disc {
@@ -50,7 +50,7 @@ export interface Pile {
 
 // The last few tokens have more room. Leave the centre of each one clear to press.
 export const bagToken = (radius: number, count: number): number =>
-  radius * Math.min(1.04, 2 * Math.sqrt(1.08 / (count + 1)))
+  radius * Math.min(0.62, 2 * Math.sqrt(1.08 / (count + 1)))
 
 const pair = (a: Disc, b: Disc) => Math.min(a.at, b.at) * 1000 + Math.max(a.at, b.at)
 const top = (pile: Pile) => pile.discs.reduce((m, d) => Math.max(m, d.z), 0)
@@ -219,16 +219,6 @@ export const joltPile = (pile: Pile, fx: number, fy: number, strength: number, r
     const k = 0.75 + random() * 0.5
     d.vx += fx * k; d.vy += fy * k; d.spin += (random() - 0.5) * strength * 0.25
   }
-}
-
-// A hard shake throws one disc from low in the heap up onto the top.
-export const tossPile = (pile: Pile, random: () => number) => {
-  const low = [...pile.discs].sort((a, b) => a.z - b.z).slice(0, Math.ceil(pile.discs.length / 2))
-  const d = low[Math.floor(random() * low.length)]
-  if (!d) return
-  const a = random() * Math.PI * 2
-  d.vx += Math.cos(a) * 2; d.vy += Math.sin(a) * 2
-  lift(pile, d, 12)
 }
 
 export interface Pose {

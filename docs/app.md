@@ -88,9 +88,10 @@ off the ring like Lil' Monsta. After the deal the Storyteller puts Is The Marion
 neighbor of the Demon and makes them evil, two ordinary board edits. Until then the off-ring token
 and the first night's Marionette row are the reminder.
 
-Open grimoire saves the game with every seat empty and the bag face down. With Let players draw,
-each player chooses their own token by tapping it or pulling it out of the bag. They can mix the
-remaining tokens first. The Storyteller deals the drawn tokens after the last player. A refill
+Open grimoire saves the game with every seat empty and the bag face down. In Let players draw,
+the Storyteller can turn on Shake to mix for this draw. Players can then
+shake the phone to mix the remaining tokens. Each player takes one by tapping it or pulling
+it out of the bag. The Storyteller deals the drawn tokens after the last player. A refill
 replaces only the face-down tokens, since a player who drew has seen theirs. Deal at random keeps
 what players drew and spreads the rest. Dealt Minions and Demons start evil, everyone else good.
 

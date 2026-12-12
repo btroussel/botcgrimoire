@@ -1,14 +1,14 @@
 // The heap moves in its own coordinates. Paint it straight onto the buttons so neither a shake
 // nor a finger in the bag makes React draw the whole screen on every frame.
 import { useIsFocused } from 'expo-router'
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 
 import { focusRing, motion, palette } from '../../ui/theme'
 import { BagCloth, mouthShare } from './BagCloth'
-import { bagToken, dragTo, grab, joltPile, letGo, lift, mixPile, openPile, posePile, stepPile, stir, tossPile } from './bagPile'
+import { bagToken, dragTo, grab, joltPile, letGo, lift, mixPile, openPile, posePile, stepPile, stir } from './bagPile'
 import type { Disc } from './bagPile'
-import { shakePush, tossAbove, useShake } from './shake'
+import { mixAbove, shakePush, useShake } from './shake'
 import type { SpreadProps } from './Spread'
 import { TokenBack } from './TokenBack'
 
@@ -41,13 +41,13 @@ const discCss = `
   transition: scale ${motion.duration.release}ms, box-shadow ${motion.duration.release}ms;
 }
 @media (hover: hover) {
-  .draw-disc:hover > div { scale: 1.055; box-shadow: 0 0 0 2px ${palette.accent}; }
+  .draw-disc:hover > div { scale: 1.055; box-shadow: 0 5px 8px #09000c80; }
 }
-.draw-disc[data-held] > div { scale: 1.12; box-shadow: 0 0 0 2px #ffdb95, 0 9px 14px #09000cbf; }
-.draw-disc[data-held="out"] > div { scale: 1.18; box-shadow: 0 0 0 3px #ffe4a0, 0 0 18px #ffb744bf, 0 10px 14px #12040a99; }
+.draw-disc[data-held] > div { scale: 1.12; box-shadow: 0 9px 14px #09000cbf; }
+.draw-disc[data-held="out"] > div { scale: 1.18; box-shadow: 0 15px 20px #12040aba; }
 `
 
-export const OpenBag = ({ room, free, taken, t, onTake, onPull, mix }: SpreadProps) => {
+export const OpenBag = ({ room, free, taken, t, onTake, onPull, shake }: SpreadProps) => {
   const scale = room / reference
   const [pile] = useState(() => {
     const places = free.flatMap((open, at) => open ? [at] : [])
@@ -58,7 +58,7 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, mix }: SpreadPro
   const sway = useRef<HTMLDivElement>(null)
   const discs = useRef(new Map<number, HTMLButtonElement>())
   const press = useRef<Press | undefined>(undefined)
-  const loop = useRef({ frame: 0, last: 0, swayX: 0, swayY: 0, vx: 0, vy: 0, tossed: 0 })
+  const loop = useRef({ frame: 0, last: 0, swayX: 0, swayY: 0, vx: 0, vy: 0, mixed: -Infinity })
   const leaving = taken !== undefined
   const D = Math.round(pile.token * scale)
 
@@ -111,19 +111,17 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, mix }: SpreadPro
   }, [scale, leaving])
 
   const routeFocused = useIsFocused()
-  useShake(routeFocused && !leaving, (ax, ay) => {
-    const push = shakePush(ax, ay)
+  useShake(shake && routeFocused && !leaving && places.length > 1, (ax, ay, az) => {
+    const push = shakePush(ax, ay, az)
     if (!push || press.current) return
-    joltPile(pile, push.fx, push.fy, push.strength, Math.random)
     const l = loop.current, now = performance.now()
-    if (push.strength > tossAbove && now - l.tossed > 140) { l.tossed = now; tossPile(pile, Math.random) }
+    // Several sensor samples describe a single shake.
+    if (push.strength > mixAbove && now - l.mixed > 500) {
+      l.mixed = now
+      mixPile(pile, Math.random)
+    }
+    joltPile(pile, push.fx, push.fy, push.strength, Math.random)
     l.vx += push.fx * 2.2; l.vy += push.fy * 2.2
-    kick()
-  })
-  useImperativeHandle(mix, () => () => {
-    if (leaving || press.current) return
-    mixPile(pile, Math.random)
-    loop.current.vx = -7
     kick()
   })
 
@@ -203,7 +201,7 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, mix }: SpreadPro
 
   return <div ref={sway} style={{ position: 'absolute', inset: 0 }}>
     <style href="draw-disc" precedence="default">{discCss}</style>
-    <BagCloth />
+    <BagCloth size={room} />
     <div onPointerDown={down} onPointerMove={move} onPointerUp={up}
       onLostPointerCapture={event => { if (press.current?.id === event.pointerId) cancel() }}
       onPointerCancel={event => { if (press.current?.id === event.pointerId) cancel() }}

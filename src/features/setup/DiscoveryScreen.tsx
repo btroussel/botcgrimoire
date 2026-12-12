@@ -102,9 +102,9 @@ const aboveName = 180
 
 export const Handoff = ({ children, tokens }: { readonly children: ReactNode; readonly tokens?: number }) => {
   const { wide, width, height } = useWide()
-  const bagSize = wide ? Math.min(height - 104, width * 0.4) : Math.min(width - 48, height - 340, 380)
+  const bagSize = wide ? Math.min(height - 104, width * 0.4) : Math.min(width - 48, height - (tokens ? 370 : 340), 380)
   return <Enter>
-    <View style={[styles.scene, wide && styles.wideScene]}>
+    <View style={[styles.scene, wide && styles.wideScene, !!tokens && height < 680 && styles.compact]}>
       {tokens !== undefined ? <BagPreview size={Math.max(136, bagSize)} count={tokens} />
         : <TokenBack size={wide ? Math.max(120, Math.min(200, height - 160)) : 200} />}
       <View style={[styles.details, wide && styles.wideDetails]}>{children}</View>
@@ -124,7 +124,12 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   readonly onName: (name: string) => void
   readonly onNext: () => void
   readonly onBack: () => void
-  readonly bag?: { readonly free: readonly boolean[]; readonly nextName: string | undefined; readonly onTake: (at: number) => boolean }
+  readonly bag?: {
+    readonly free: readonly boolean[]
+    readonly nextName: string | undefined
+    readonly shake: boolean
+    readonly onTake: (at: number) => boolean
+  }
 }) => {
   const { wide, width, height } = useWide()
   const visible = useViewport().height
@@ -148,7 +153,6 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   const [settled, setSettled] = useState(false)
   const [drawn, setDrawn] = useState<{ readonly at: number; readonly from: Lift }>()
   const [pulling, setPulling] = useState(false)
-  const mix = useRef<() => void>(null)
   const reduced = useReducedMotion()
   const turning = useRef(false)
   const input = useRef<TextInputInstance>(null)
@@ -252,9 +256,8 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
       <View style={[styles.scene, wide && styles.wideScene, bag && height < 660 && styles.compact]}>
         {bag && !wide ? name : null}
         <View style={{ width: room, height: room, alignItems: 'center', justifyContent: 'center' }}>
-          {bag && (choosing || drawn) ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} mix={mix}
+          {bag && (choosing || drawn) ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} shake={bag.shake}
             {...(drawn ? { taken: drawn.at } : {})} /> : null}
-          {bag && revealed ? <Halo size={size} /> : null}
           {!choosing ? <Pressable ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
             disabled={revealed} onPress={reveal} style={state => [{ borderRadius: size / 2 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
             <TokenFlip size={size} revealed={revealed} onSettled={didSettle} {...(drawn ? { from: drawn.from } : {})}>
@@ -275,8 +278,10 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
                     <Text style={[type.text.strong, { color: palette.accent }]}>{t('setup.drawRelease')}</Text>
                   </TurnAction>
                 </div>
-                {bag.free.filter(Boolean).length + (face ? 1 : 0) > 1 ?
-                  <Button label={t('setup.drawMix')} icon="shuffle" onPress={() => mix.current?.()} /> : null}
+                {bag.shake && !reduced && bag.free.filter(Boolean).length + (face ? 1 : 0) > 1 ?
+                  <TurnAction visible={choosing && !pulling}>
+                    <Text style={[type.text.small, styles.center, { color: palette.muted }]}>{t('setup.drawShakeHint')}</Text>
+                  </TurnAction> : null}
               </View>
             </TurnAction> : null}
             <TurnAction visible={settled || covered}>
@@ -298,18 +303,6 @@ const TurnAction = ({ visible, children }: { readonly visible: boolean; readonly
   </div>
 )
 
-// The engraved ticks on the back carry out onto the velvet as the token turns.
-const Halo = ({ size }: { readonly size: number }) => (
-  <Enter from="reveal" pointerEvents="none" style={{ position: 'absolute', width: size, height: size }}>
-    <svg aria-hidden viewBox="-100 -100 200 200" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
-      <circle r="106" fill="none" stroke="#ffe0a2" strokeWidth=".5" strokeOpacity=".56" />
-      {Array.from({ length: 48 }, (_, n) =>
-        <path key={n} transform={`rotate(${n * 7.5})`} fill="#ffda91" opacity={n % 4 ? .45 : .9}
-          d={n % 4 ? 'M0 108 .5 111 0 113 -.5 111Z' : 'M0 102Q.4 109 3 110 0.6 111 0 118Q-.6 111 -3 110Q-.4 109 0 102'} />)}
-    </svg>
-  </Enter>
-)
-
 const styles = StyleSheet.create({
   scene: { flex: 1, flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: space.xl, paddingVertical: space.lg },
   wideScene: { flexDirection: 'row', gap: space.xxl, paddingVertical: space.sm },
@@ -318,7 +311,7 @@ const styles = StyleSheet.create({
   drawName: { maxWidth: 280, alignSelf: 'center' },
   drawInput: { backgroundColor: 'transparent', color: palette.text, fontSize: 34, lineHeight: 40 },
   editing: { backgroundColor: '#18051266', outlineColor: palette.accent, outlineWidth: 2, outlineStyle: 'solid' },
-  instructions: { alignItems: 'center', gap: space.lg, minHeight: 82, justifyContent: 'center' },
+  instructions: { alignItems: 'center', gap: space.xs, minHeight: touch, justifyContent: 'center' },
   playerDetails: { minHeight: 112, maxWidth: 320 },
   wideDetails: { width: 'auto', flexBasis: 0, flexGrow: 1 },
   center: { textAlign: 'center' },

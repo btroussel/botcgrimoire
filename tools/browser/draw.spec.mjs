@@ -7,7 +7,7 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const faceDown = page => page.getByRole('button', { name: /^Take face-down token \d+$/ })
 
-const startDraw = async (page, players = 5) => {
+const prepareDraw = async (page, players = 5) => {
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
   const count = page.getByText(/^\d+ players?$/).first()
@@ -19,8 +19,68 @@ const startDraw = async (page, players = 5) => {
   // The board opens empty, on the setup window that deals the bag.
   await expect(page.getByText(`0 of ${players} characters assigned`, { exact: true })).toBeVisible()
   await button(page, 'Let players draw').click()
+}
+
+const startDraw = async (page, players) => {
+  await prepareDraw(page, players)
   await button(page, 'Start with Seat 1').click()
 }
+
+test('starting the draw never asks for motion access by default', async ({ page }) => {
+  await prepareDraw(page)
+  const before = (await storedGame(page)).draw
+  await expect(page.getByRole('switch', { name: 'Shake to mix' })).not.toBeChecked()
+  await page.evaluate(() => {
+    window.prompts = 0
+    DeviceMotionEvent.requestPermission = async () => { window.prompts++; return 'granted' }
+  })
+  await button(page, 'Start with Seat 1').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  await expect(button(page, 'Mix tokens')).toHaveCount(0)
+  expect(await page.evaluate(() => window.prompts)).toBe(0)
+  expect((await storedGame(page)).draw).toEqual(before)
+})
+
+test('only an opted-in shake mixes the pile and no token is drawn by motion', async ({ page }) => {
+  await prepareDraw(page)
+  await page.evaluate(() => { DeviceMotionEvent.requestPermission = async () => 'granted' })
+  const motion = page.getByRole('switch', { name: 'Shake to mix' })
+  const shake = z => page.evaluate(z => {
+    window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z } }))
+  }, z)
+  await motion.tap()
+  await expect(motion).toBeChecked()
+  await shake(0)
+  await expect(motion).toBeEnabled()
+  await button(page, 'Start with Seat 1').tap()
+  await expect(page.getByText('Shake the phone to mix the tokens.')).toBeVisible()
+  await expect(faceDown(page)).toHaveCount(5)
+  const positions = () => faceDown(page).evaluateAll(tokens => tokens.map(el => el.style.transform))
+  const before = await positions()
+  const draw = (await storedGame(page)).draw
+  await shake(15)
+  await expect.poll(positions).not.toEqual(before)
+  expect((await storedGame(page)).draw).toEqual(draw)
+  await expect(page.getByRole('img')).toHaveCount(0)
+  await faceDown(page).first().tap()
+  await expect(button(page, 'Hide and pass to Seat 2')).toBeVisible()
+})
+
+test('reduced motion skips the option and denying access still allows a draw', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await prepareDraw(page)
+  const motion = page.getByRole('switch', { name: 'Shake to mix' })
+  await expect(motion).toHaveCount(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.evaluate(() => { DeviceMotionEvent.requestPermission = async () => 'denied' })
+  await motion.tap()
+  await expect(page.getByText('Motion sensing is unavailable.')).toBeVisible()
+  await button(page, 'Start with Seat 1').tap()
+  await expect(faceDown(page)).toHaveCount(5)
+  await expect(page.getByText('Shake the phone to mix the tokens.')).toHaveCount(0)
+  await faceDown(page).first().tap()
+  await expect(button(page, 'Hide and pass to Seat 2')).toBeVisible()
+})
 
 test('each player takes a token from the open bag, and the Storyteller deals what they drew', async ({ page }) => {
   await startDraw(page)
@@ -58,7 +118,6 @@ test('a player can stir, put a token back or pull it out, and only the one relea
     await expect(page.getByRole('img')).toHaveCount(0)
   }
 
-  await button(page, 'Mix tokens').tap()
   await pull()
   await touch('touchMove', { x: 195, y: 420 })
   await expect(ready).toBeHidden()
@@ -92,7 +151,7 @@ test('a full bag keeps every token reachable on a small phone, including with re
     }))).toBe(true)
   }
   await expect(page.getByText('Tap a token to take it.', { exact: true })).toBeVisible()
-  await button(page, 'Mix tokens').click()
+  await expect(button(page, 'Mix tokens')).toHaveCount(0)
   await faceDown(page).first().press('Enter')
   await expect(button(page, 'Hide and pass to Seat 2')).toBeVisible()
   await page.keyboard.press('Escape')

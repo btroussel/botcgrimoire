@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { bagToken, dragTo, grab, joltPile, letGo, mixPile, openPile, stepPile, tossPile, wakePile } from './bagPile'
+import { bagToken, dragTo, grab, joltPile, letGo, mixPile, openPile, stepPile, wakePile } from './bagPile'
 import type { Pile } from './bagPile'
 import { screenAxes, shakePush } from './shake'
 
@@ -31,8 +31,8 @@ describe('the open bag', () => {
   })
 
   test('twenty tokens stay large enough to tap', () => {
-    expect(bagToken(288 * 0.365, 20)).toBeGreaterThan(44)
-    expect(bagToken(270 * 0.365, 20)).toBeGreaterThan(44)
+    expect(bagToken(288 * 0.42, 20)).toBeGreaterThan(54)
+    expect(bagToken(270 * 0.42, 20)).toBeGreaterThan(51)
   })
 
   test('a heap left alone never creeps, even when woken', () => {
@@ -87,12 +87,11 @@ describe('the open bag', () => {
     expect(pile.asleep).toBe(true)
   })
 
-  test('a shake moves the heap and a hard one throws a low disc on top, then all comes to rest', () => {
+  test('a small jolt moves the heap and it comes to rest again', () => {
     const pile = heap(10, 3)
     const random = seeded(9)
     const before = where(pile)
     joltPile(pile, 3, -2, 20, random)
-    tossPile(pile, random)
     settle(pile)
     expect(where(pile)).not.toBe(before)
     expect(pile.asleep).toBe(true)
@@ -106,6 +105,7 @@ describe('shaking the phone', () => {
     expect(push.fx).toBeLessThan(0)
     expect(push.fy).toBeCloseTo(0)
     expect(push.strength).toBe(10)
+    expect(shakePush(0, 0, -13)?.strength).toBe(13)
   })
 
   test('the phone\'s axes turn with the screen', () => {

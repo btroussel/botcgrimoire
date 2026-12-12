@@ -222,9 +222,10 @@ release past the rim. Sliding it back inside or cancelling leaves it face down. 
 when to release and keeps its space so the rim stays still. Once the token turns, the pass
 button names the next player.
 
-Mix tokens works on any device. Shaking the phone also mixes the bag, past a threshold that
-handing the phone over stays under. The start button asks for motion access on iPhone. With
-reduced motion the tokens lie still for a tap and the app skips the permission request.
+Only turning on Shake to mix can ask for motion access. The hint appears after a sensor
+reading. Ordinary handling stays below the shake threshold, and the bag ignores motion
+while a finger holds a token. With reduced motion the tokens lie still for a tap and the
+app offers no motion control.
 
 ## The board
 
