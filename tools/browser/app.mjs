@@ -17,6 +17,22 @@ export const reload = async page => {
   return response
 }
 
+// The new game's player count, set one step at a time. Each step waits for the count to show it,
+// so no click is chosen from a count that has not caught up.
+export const choosePlayers = async (page, players, { count = /^\d+ players?$/, more = 'More players', fewer = 'Fewer players' } = {}) => {
+  const shown = page.getByText(count).first()
+  const read = async () => Number((await shown.textContent()).match(/\d+/)[0])
+  for (let now; (now = await read()) !== players;) {
+    await page.getByRole('button', { name: now < players ? more : fewer, exact: true }).click()
+    await expect.poll(read).not.toBe(now)
+  }
+}
+
+// Chromium draws only the window in front at full speed and slows the frames of the others, and a
+// click waits for frames to see its target hold still. A spec with two windows brings the one it
+// is about to use to the front, or each click there waits about two seconds.
+export const front = page => page.bringToFront()
+
 // The game as the database holds it.
 export const storedGame = (page) => page.evaluate(async () => {
   const [{ name }] = await indexedDB.databases()

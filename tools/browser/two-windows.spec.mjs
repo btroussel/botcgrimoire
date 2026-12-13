@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { lastStored, open, reload } from './app.mjs'
+import { front, lastStored, open, reload } from './app.mjs'
 
 test.use({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
 
@@ -57,12 +57,14 @@ test('an edit in a second window of the same game keeps the first window\'s edit
   await open(other, page.url())
   await expect(other.locator('[data-seat-context-target]')).toHaveCount(7)
 
+  await front(page)
   await seat(page, 2).click()
   await page.getByRole('button', { name: 'Mark dead', exact: true }).click()
   await expect(seat(page, 2)).toHaveAttribute('aria-label', /, dead, /)
   // The second window takes the saved copy without a reload.
   await expect(seat(other, 2)).toHaveAttribute('aria-label', /, dead, /)
 
+  await front(other)
   await renameFirstSeat(other)
   await expect(seat(other, 0)).toHaveAttribute('aria-label', /^Ana, /)
   // The first window takes the rename too, so its own write on leaving keeps it.
@@ -88,12 +90,14 @@ test('a second window that never heard of the first window\'s edit cannot write 
   await deal(page)
   const deaf = await deafWindow(context, page.url())
 
+  await front(page)
   await seat(page, 2).click()
   await page.getByRole('button', { name: 'Mark dead', exact: true }).click()
   await expect(seat(page, 2)).toHaveAttribute('aria-label', /, dead, /)
   await expect(seat(deaf, 2)).not.toHaveAttribute('aria-label', /, dead, /)
 
   // The rename is made on a copy without the death, so it is dropped and the death shows.
+  await front(deaf)
   await renameFirstSeat(deaf)
   await expect(seat(deaf, 2)).toHaveAttribute('aria-label', /, dead, /)
   await expect(seat(deaf, 0)).not.toHaveAttribute('aria-label', /^Ana, /)
@@ -121,9 +125,11 @@ test('a deal in a window that never heard of an edit is dropped whole, then made
   await page.keyboard.press('Escape')
   const deaf = await deafWindow(context, page.url())
 
+  await front(page)
   await renameFirstSeat(page)
   await expect(seat(page, 0)).toHaveAttribute('aria-label', /^Ana, /)
 
+  await front(deaf)
   await deaf.getByRole('button', { name: 'Setup', exact: true }).click()
   await deaf.getByRole('button', { name: 'Deal at random', exact: true }).click()
   // Dropped: the rename shows, the seats are still empty and the bag is still there to deal.
@@ -153,6 +159,7 @@ test('a game deleted in one window leaves the other window\'s board', async ({ p
   await open(other, page.url())
   await expect(other.locator('[data-seat-context-target]')).toHaveCount(7)
 
+  await front(page)
   await open(page, '/history')
   await page.getByRole('link', { name: /^Trouble Brewing, / }).click()
   await page.getByRole('button', { name: 'Delete Trouble Brewing', exact: true }).click()

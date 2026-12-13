@@ -225,6 +225,8 @@ test('the bag is filled from the token keys, a long press puts a character in tw
 })
 
 test('the Storyteller chooses the Townsfolk the Drunk sees with the characters, and its player draws it', async ({ page }) => {
+  // With full motion the bag's tokens can keep moving, and a click waits for its token to stop.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, '/new')
   await button(page, 'Trouble Brewing').click()
   const count = page.getByText(/^\d+ players?$/).first()

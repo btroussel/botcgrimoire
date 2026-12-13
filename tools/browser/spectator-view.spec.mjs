@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { front, open } from './app.mjs'
 
 test.use({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
 
@@ -35,6 +35,7 @@ test('the town in a second window follows the game, hides every character, and s
   const opened = context.waitForEvent('page')
   await button(page, 'Open a window').click()
   const spectators = await opened
+  await front(page)
   await expect(page.getByRole('dialog', { name: 'Share the town' })).toHaveCount(0)
   // This window needs no relay, so the town is left unshared and the second window alone watches.
   await button(page, 'More').click()
@@ -64,6 +65,7 @@ test('the town in a second window follows the game, hides every character, and s
   for (const name of ['Washerwoman', 'Virgin', 'Imp', 'Baron']) await expect(spectators.getByText(name, { exact: true }).first()).toBeVisible()
   await expect(spectators.getByText('In play', { exact: true })).toHaveCount(0)
   await spectators.keyboard.press('Escape')
+  await front(page)
 
   // One player's view is the spectators' with their own token turned up, and no seat to tap.
   const player = await context.newPage()
@@ -74,6 +76,7 @@ test('the town in a second window follows the game, hides every character, and s
   expect(seen.filter((_, i) => i !== 1)).toEqual([1, 3, 4, 5, 6, 7].map(n => `Seat ${n}`))
   await expect(player.locator('[data-seat-context-target]').getByRole('button')).toHaveCount(0)
   await player.close()
+  await front(page)
 
   // The day, a death and a vote reach the spectators' window without a reload. A death at night
   // waits for the day, when the Storyteller reads it out.
