@@ -236,7 +236,8 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   if (wide) {
     return (
       <Enter from="right" style={styles.grow}>
-        <View id="script-character-picker" role="region" aria-label={t('scripts.addCharacters')} style={[styles.panel, { backgroundColor: p.parchment, paddingBottom: insets.bottom }]}>
+        <View id="script-character-picker" role="region" aria-label={t('scripts.addCharacters')}
+          style={[styles.panel, { backgroundColor: p.parchment, paddingTop: insets.top, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
           <PaperTexture page />
           <View style={styles.header}>
             <Text accessibilityRole="header" style={[type.display.title, styles.grow, { color: p.wine }]}>{t('scripts.addCharacters')}</Text>
@@ -285,7 +286,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   </>
   return (
     <div ref={drawer} id="script-character-picker" style={{ display: 'contents' }}>
-      <CatalogueDrawer stop={stop} heights={heights} onStop={onStop} onHeadHeight={onBarHeight} bottomInset={insets.bottom} label={t('scripts.addCharacters')} head={head} controls={controls}>
+      <CatalogueDrawer stop={stop} heights={heights} onStop={onStop} onHeadHeight={onBarHeight} insets={insets} label={t('scripts.addCharacters')} head={head} controls={controls}>
         {mounted ? list : null}
       </CatalogueDrawer>
     </div>

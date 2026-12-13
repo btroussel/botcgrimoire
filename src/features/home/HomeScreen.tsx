@@ -131,6 +131,7 @@ export function HomeScreen() {
       style={{ '--fiber': grain } as CSSProperties}>
       <Landscape scene={scene} />
       <div className="texture" aria-hidden />
+      <div className="felt-edges" aria-hidden />
       <div className="sheet">
         <header className="identity">
           {ready && artwork && <Fan characters={artwork.characters} visit={artwork.visit} onDeal={setDealt} />}

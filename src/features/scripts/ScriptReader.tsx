@@ -82,9 +82,9 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
+    <>
       <ScriptSheet
-        mode="read"
+        mode="read" insets={insets}
         bottomInset={insets.bottom + space.xl}
         {...sheet}
         onBack={onBack}
@@ -118,12 +118,11 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
       />
       {printing && <PrintPreview sheet={sheet} onClose={() => setPrinting(false)} />}
       {onExport && isCustom(script) ? <ShareScript visible={sharing} script={script} onClose={() => setSharing(false)} onExport={onExport} /> : null}
-    </View>
+    </>
   )
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: palette.masthead },
   actions: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
   play: { flexShrink: 1, minWidth: 0 },
   divider: { height: 22, width: 1, marginRight: space.xs, backgroundColor: `${palette.text}55` },

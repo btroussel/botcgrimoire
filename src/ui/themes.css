@@ -26,3 +26,11 @@
   --wash: color-mix(in srgb,var(--masthead) 29%,transparent);
   --over: color-mix(in srgb,var(--masthead) 19%,transparent);
 }
+
+/* The scene sinks into the cloth at the top and the foot, so it meets the phone's own bars, which
+   take the cloth's colour, without a seam, whether the page runs under them or stops at them. */
+.felt-edges {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(var(--felt), transparent calc(env(safe-area-inset-top) + var(--sky-fade, 110px)),
+    transparent calc(100% - env(safe-area-inset-bottom) - var(--foot-fade, 90px)), var(--felt));
+}

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
+import type { EdgeInsets } from 'react-native-safe-area-context'
 
 import { useReducedMotion } from '../../ui/motion'
 import { PaperTexture } from '../../ui/PaperTexture'
@@ -18,7 +19,7 @@ interface Props {
   readonly heights: StopHeights
   readonly onStop: (stop: Stop) => void
   readonly onHeadHeight: (height: number) => void // the bar, so the composer knows the closed height
-  readonly bottomInset: number // the safe area under the bar
+  readonly insets: EdgeInsets
   readonly label: string
   readonly head: ReactNode
   readonly controls: ReactNode
@@ -29,7 +30,7 @@ interface Props {
 const flickPause = 80
 const dragFrom = 5
 
-export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomInset, label, head, controls, children }: Props) => {
+export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, insets, label, head, controls, children }: Props) => {
   const reduced = useReducedMotion()
   const [height] = useState(() => new Animated.Value(heightOf(stop, heights)))
   const current = useRef(heightOf(stop, heights))
@@ -151,7 +152,8 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, bottomIns
   }
 
   return (
-    <Animated.View role="region" aria-label={label} style={[styles.drawer, { height, paddingBottom: bottomInset, borderTopColor: palette.parchmentShade }]}>
+    <Animated.View role="region" aria-label={label} style={[styles.drawer, { height, paddingBottom: insets.bottom,
+      paddingLeft: insets.left, paddingRight: insets.right, borderTopColor: palette.parchmentShade }]}>
       <PaperTexture page />
       <View id="script-catalogue-head" onLayout={event => onHeadHeight(event.nativeEvent.layout.height)}>
         {/* Only the grip and toggle drag. The field keeps its caret, arrow keys and text selection. */}

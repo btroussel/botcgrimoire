@@ -38,7 +38,7 @@ export const BoardBackground = memo(function BoardBackground({
         <FallingLeaves />
       </>}
     </Scenery>
-    <div aria-hidden className="board-edges" />
+    <div aria-hidden className="felt-edges" />
   </>
 })
 
@@ -94,12 +94,5 @@ const css = `
 .board-scene .lamp.far {
   left: auto; right: calc(68 * var(--unit)); top: calc(58 * var(--unit));
   --light-width: calc(110 * var(--unit)); --length: calc(63 * var(--unit));
-}
-/* The scene sinks into the cloth at the top and the foot, so it meets the phone's own bars, which
-   take the cloth's colour, without a seam, whether the page runs under them or stops at them. */
-.board-edges {
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(var(--felt), transparent calc(env(safe-area-inset-top) + 110px),
-    transparent calc(100% - env(safe-area-inset-bottom) - 90px), var(--felt));
 }
 `

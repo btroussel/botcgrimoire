@@ -2,7 +2,7 @@
 // entirely while the ring answers a pick or holds the voting controls.
 import { createContext, memo, useContext, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { IconButton } from './Button'
@@ -88,9 +88,7 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
         paddingTop: insets.top + margin, paddingBottom: insets.bottom + margin },
       !mounted && styles.hidden,
     ]}>
-      <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.sheet }]}>
-        <Pressable accessible={false} focusable={false} style={styles.fill} onPress={visibility?.onClose} />
-      </View>
+      <div {...backdrop} onClick={visibility?.onClose} style={{ backgroundColor: scrim.sheet }} />
       <View ref={windowRef} {...surface} role={open ? 'dialog' : undefined} accessibilityLabel={title} accessibilityViewIsModal={open} style={[
         styles.panel,
         { width: Math.max(0, Math.min(440, width - insets.left - insets.right - margin * 2)),
@@ -121,7 +119,6 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
 }
 
 const styles = StyleSheet.create({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   layer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 30, alignItems: 'center', justifyContent: 'center' },
   panel: {
     flexShrink: 1,

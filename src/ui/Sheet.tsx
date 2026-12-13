@@ -1,7 +1,7 @@
 // Temporary editing and reading windows share a centered parchment surface. The feature owns
 // its contents and dismissal; the window owns its arrival, viewport bounds and scrolling.
 import type { ReactNode } from 'react'
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { IconButton } from './Button'
@@ -48,9 +48,7 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
         paddingTop: insets.top + margin, paddingBottom: insets.bottom + margin,
         paddingLeft: insets.left + margin, paddingRight: insets.right + margin,
       }]}>
-        <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.sheet }]}>
-          <Pressable accessible={false} focusable={false} onPress={onClose} style={styles.fill} />
-        </View>
+        <div {...backdrop} onClick={onClose} style={{ backgroundColor: scrim.sheet }} />
         <View ref={windowRef} {...surface} style={[styles.paper, windowBounds]}>
           <PaperTexture page={page} radius={radius.sheet} />
           <View style={headerSurface}>
@@ -80,7 +78,6 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
 }
 
 const styles = StyleSheet.create({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   centre: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   paper: {
     flexShrink: 1, overflow: 'hidden', backgroundColor: palette.parchment,

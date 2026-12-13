@@ -16,7 +16,10 @@ export const velvetArt: Readonly<Record<BoardColour | 'plum', ArtSource>> = {
 
 export const VelvetColourContext = createContext<BoardColour>('burgundy')
 
-export const PageVelvet = () => <Velvet colour={useContext(VelvetColourContext)} />
+export const PageVelvet = () => <>
+  <Velvet colour={useContext(VelvetColourContext)} />
+  <div aria-hidden className="felt-edges" />
+</>
 
 // The cloth shows through a wash of its own colour. It needs to stay quiet under names,
 // and the corners stay free for the board controls even on a narrow phone.

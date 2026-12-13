@@ -51,7 +51,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { width } = viewport
-  const wide = width >= 800
+  const wide = width - insets.left - insets.right >= 800
   const words = useSheetWords()
   const defaultName = t('scripts.defaultName')
   const [draft, setDraft] = useState<Draft>(() => resume ?? { ...initial, name: initial.name.trim() || defaultName })
@@ -232,12 +232,12 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const updateFrame = useCallback((next: LayoutRectangle) => setFrame((prev) =>
     prev && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height ? prev : next), [])
 
+  const sheetInsets = wide && picking ? { ...insets, right: 0 } : insets
   return (
-    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top,
-      paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }]}>
+    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top }]}>
       <View style={styles.sheet} onFocus={() => setShortStop('closed')} onLayout={event => updateFrame(event.nativeEvent.layout)}>
         <ScriptSheet teensyville={isTeensyville(counts)}
-          mode="compose"
+          mode="compose" insets={sheetInsets}
           {...(draft.logo ? { logo: { uri: draft.logo } } : editionArt.custom !== undefined ? { logo: editionArt.custom } : {})}
           logoField={{
             label: t(draft.logo ? 'scripts.changeLogo' : 'scripts.chooseLogo'),
@@ -303,7 +303,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           </View>
         )}
         {/* Mounted before anything is removed, so a screen reader hears the line when it comes. */}
-        <View accessibilityLiveRegion="polite" pointerEvents="box-none" style={[styles.undo, { bottom: undoBottom }]}>
+        <View accessibilityLiveRegion="polite" pointerEvents="box-none" style={[styles.undo, { bottom: undoBottom, marginLeft: insets.left, marginRight: sheetInsets.right }]}>
           {undoShown ? (
             <div onFocus={() => setHeld(h => ({ ...h, focus: true }))} onBlur={() => setHeld(h => ({ ...h, focus: false }))}
               onPointerEnter={() => setHeld(h => ({ ...h, hover: true }))} onPointerLeave={() => setHeld(h => ({ ...h, hover: false }))}
@@ -316,7 +316,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           ) : null}
         </View>
       </View>
-      <View pointerEvents="box-none" onFocus={() => setShortStop('full')} style={wide ? picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker
+      <View pointerEvents="box-none" onFocus={() => setShortStop('full')} style={wide ? picking ? [styles.picker, { width: 380 + insets.right, borderLeftColor: p.parchmentShade }] : styles.closedPicker
         : [styles.drawerFrame, frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height } : styles.closedPicker]}>
         {wide || frame ? (
           <ScriptCharacterPicker stop={stop} onStop={setStop} wide={wide} heights={heights} onBarHeight={setBar} roster={roster} selected={shown} counts={counts} target={target} team={team} onTeamChange={setTeam} onToggle={toggle} onCreate={openCreator} />
@@ -326,7 +326,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           Web modals stack in the order they mount, so the editor mounts only when it opens, above
           the phone catalogue. */}
       {writing ? (
-        <Modal visible animationType="fade" onRequestClose={() => {}}>
+        <Modal visible transparent animationType="none" onRequestClose={() => {}}>
           <CharacterEditor
             {...(writing.initial ? { initial: writing.initial } : {})}
             {...(writing.resume ? { resume: writing.resume } : {})}
@@ -361,7 +361,7 @@ const undoFor = 5000
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row', backgroundColor: palette.masthead },
   sheet: { flex: 1, minWidth: 0, overflow: 'hidden' },
-  picker: { width: 380, borderLeftWidth: 1, overflow: 'hidden' },
+  picker: { borderLeftWidth: 1, overflow: 'hidden' },
   closedPicker: { width: 0 },
   drawerFrame: { position: 'absolute', overflow: 'hidden' },
   undo: { position: 'absolute', left: space.sm, right: space.sm },

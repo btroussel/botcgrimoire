@@ -59,9 +59,9 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
     </View>
   )
   return (
-    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, backgroundColor: paper ? p.parchment : p.felt }]}>
-      {paper ? <PaperTexture page /> : <PageVelvet />}
-      <PageEnter>
+    <PageEnter>
+      <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top, backgroundColor: paper ? p.parchment : p.felt }]}>
+        {paper ? <PaperTexture page /> : <PageVelvet />}
         {header}
         <View style={[styles.fill, safe]}>
           {scroll ? (
@@ -70,13 +70,13 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
             </ScrollView>
           ) : content}
         </View>
-      </PageEnter>
-    </View>
+      </View>
+    </PageEnter>
   )
 }
 
-// A new page fades in over the fabric instead of snapping into place. It is CSS so the static
-// export shows the page before JavaScript runs, and it only fades, so nothing shifts under a tap.
+// Fade the paper and its header together over the felt. A header fading over bare paper
+// flashes light behind the phone's status icons. CSS runs on the static export too.
 // The export's controls do nothing until React hydrates them, and a tap then is lost: hydration
 // runs inside it and the measured layout moves the control from under the finger. So they look
 // disabled and take no taps until the root is marked, while the text keeps its full strength.
@@ -84,6 +84,7 @@ const enterCss = `
 .grimoire-screen { animation: grimoire-screen-in ${motion.duration.mark}ms ${motion.css.ease} both; }
 @keyframes grimoire-screen-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .grimoire-screen { animation-duration: ${motion.duration.fade}ms; } }
+@media print { .grimoire-screen { animation: none; } }
 #root:not([data-hydrated]) .grimoire-screen :is(a, button, label, [role="button"]) {
   opacity: ${motion.disabledOpacity} !important; pointer-events: none !important;
 }

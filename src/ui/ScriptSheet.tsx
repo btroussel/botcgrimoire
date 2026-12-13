@@ -362,14 +362,18 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   const hasToolbar = onBack !== undefined || actions !== undefined
   // New game already draws paper across the screen, beyond the sheet's text column.
   const ownPaper = mode !== 'deal'
+  // Only the controls and text keep clear of the notch. The deal is already inside Screen.
+  const { insets } = props
+  const toolbarInsets = insets && { paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }
   return (
-    <View id="script-sheet" style={[styles.paper, ownPaper && { backgroundColor: p.parchment }]} onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}>
+    <View id="script-sheet" style={[styles.paper, ownPaper && { backgroundColor: p.parchment }]}>
       {ownPaper && <PaperTexture page />}
       <style href="script-sheet-layout" precedence="default">
         {printCss}
       </style>
       {hasToolbar ? (
-        <View id="script-sheet-toolbar" style={styles.masthead} {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
+        <View id="script-sheet-toolbar" style={[styles.masthead, toolbarInsets]}
+          {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
           <Frieze />
           <InkTexture />
           <View style={styles.toolbar}>
@@ -385,7 +389,8 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
         ref={scroll}
         id="script-sheet-scroll"
         showsVerticalScrollIndicator={false}
-        style={styles.grow}
+        style={[styles.grow, insets && { marginLeft: insets.left, marginRight: insets.right }]}
+        onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}
         contentContainerStyle={[styles.content, props.bottomInset ? { paddingBottom: props.bottomInset } : null]}
         keyboardShouldPersistTaps="handled"
       >

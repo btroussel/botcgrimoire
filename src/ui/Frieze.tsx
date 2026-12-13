@@ -34,6 +34,7 @@ const css = `
   content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: calc(env(safe-area-inset-top) + 34px);
   background: linear-gradient(var(--felt), transparent);
 }
+.frieze + .ink-texture { mask-image: linear-gradient(transparent, black 24px); }
 .frieze::after {
   content: ''; position: absolute; inset: auto 0 0; height: 3px;
   background: linear-gradient(90deg,#845035,#f0bc76 23%,#875331 40%,#ffe4a8 75%,#925332);
@@ -81,12 +82,12 @@ const css = `
 .frieze + .ink-texture + div { text-shadow: 0 1px 5px #09082080 }
 
 /* A faint print at the foot of the page, away from the character lists and drawers. */
-.paper-texture:has(~ .grimoire-screen .frieze.full)::before,
-.paper-texture:has(~ .grimoire-screen .frieze.full)::after {
+.paper-texture:has(+ div > .frieze.full)::before,
+.paper-texture:has(+ div > .frieze.full)::after {
   content: ''; position: absolute; inset: auto 0 0; height: min(250px,29vh);
   opacity: .105; mix-blend-mode: multiply;
 }
-.paper-texture:has(~ .grimoire-screen .frieze.full)::after {
+.paper-texture:has(+ div > .frieze.full)::after {
   inset: 0 6px; height: auto; border-inline: 1px solid var(--wine); opacity: .17;
 }
 [data-theme=village] .paper-texture::before {
@@ -103,7 +104,7 @@ const css = `
   background: url(/board/firs.svg) center bottom/100% 100% no-repeat;
 }
 @media (min-width: 720px) {
-  .paper-texture:has(~ .grimoire-screen .frieze.full)::after {
+  .paper-texture:has(+ div > .frieze.full)::after {
     inset-inline: 10px; outline: 1px solid var(--wine); outline-offset: 3px;
   }
 }

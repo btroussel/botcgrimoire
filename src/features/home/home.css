@@ -17,11 +17,7 @@
   overflow: auto; container-type: size; overscroll-behavior: contain;
 }
 .home-cover, .home-cover *, .home-cover ::before, .home-cover ::after { box-sizing: border-box }
-/* The sky sinks into the cloth at the top, so it meets the phone's status bar without a seam. */
-.home-cover::before {
-  content: ''; position: absolute; inset: 0 0 auto; z-index: -1; height: calc(env(safe-area-inset-top) + 90px);
-  background: linear-gradient(var(--felt), transparent); pointer-events: none;
-}
+.home-cover .felt-edges { z-index: -1; --sky-fade: 90px; --foot-fade: 52px }
 .home-cover :is(.texture,.heavens,.haze,.motes,.wood,.glow) {
   position: absolute; inset: 0; overflow: hidden; pointer-events: none;
 }
