@@ -9,10 +9,10 @@ import { character } from '../../content'
 import { tokenArt } from '../../content/generated/art'
 import type { GameId } from '../../store'
 import { useStore } from '../../store'
-import { Button, focusStyle, isFocused } from '../../ui/Button'
+import { Button, focusRingProps } from '../../ui/Button'
 import { artFor } from '../../ui/iconArt'
 import { Enter } from '../../ui/Enter'
-import { domElement, useFocusVisible } from '../../ui/focus'
+import { domElement } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { preloadImage } from '../../ui/preloadArt'
@@ -159,7 +159,6 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   const turning = useRef(false)
   const input = useRef<TextInputInstance>(null)
   const token = useRef<ViewInstance>(null)
-  const focusVisible = useFocusVisible()
   const face = player.character !== undefined ? player : undefined
   const choosing = !!bag && !face
   const cover = useCallback(() => { turning.current = false; setRevealed(false); setSettled(false); setDrawn(undefined); setPulling(false) }, [])
@@ -260,8 +259,8 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
         <View style={{ width: room, height: room, alignItems: 'center', justifyContent: 'center' }}>
           {bag && (choosing || drawn) ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} onMotion={bag.shake ? onMotion : undefined}
             {...(drawn ? { taken: drawn.at } : {})} /> : null}
-          {!choosing ? <Pressable ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
-            disabled={revealed} onPress={reveal} style={state => [{ borderRadius: size / 2 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
+          {!choosing ? <Pressable {...focusRingProps()} ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
+            disabled={revealed} onPress={reveal} style={{ borderRadius: size / 2 }}>
             <TokenFlip size={size} revealed={revealed} onSettled={didSettle} {...(drawn ? { from: drawn.from } : {})}>
               {face ? <Token size={size} character={face.character} alignment={face.alignment} name={face.roleName} ability={face.ability} printName markers={false} /> : null}
             </TokenFlip>

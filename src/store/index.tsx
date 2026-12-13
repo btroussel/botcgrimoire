@@ -16,10 +16,12 @@ import type { DayTimerAction } from './dayTimer'
 import type { Draw } from './draw'
 import type { ContentMismatch, GameId, SavedGame } from './saved'
 import { contentMismatch, newGame } from './saved'
+import { writeOpenBallot } from './openBallot'
 import * as cursor from './session'
 import type { Session } from './session'
 import type { Settings } from './settings'
 import { defaultSettings, usageOn, withDefaults } from './settings'
+import { forgetHostedTown } from './town'
 import { configureUsage, countUse, startUsage, usageGame } from './usage'
 import { countEdits, countLeft } from './usageEdits'
 import { useGameSync } from './useGameSync'
@@ -246,6 +248,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       // A started game deleted without an ending is described on its way out.
       countLeft(held.current.games.filter((game) => game.id === id), Date.now(), true)
       await db.deleteGame(id)
+      forgetHostedTown(id)
+      writeOpenBallot(id, undefined)
       countUse('history.delete')
       announce(id)
       leave(id)

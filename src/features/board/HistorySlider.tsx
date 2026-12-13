@@ -58,16 +58,7 @@ export const HistorySlider = ({ value, max: range, ticks, onChange, label, value
       scroll.current?.scrollTo({ x: Math.max(0, position - available / 2), animated: false })
   }, [value, available, inset, span, range])
   return <>
-    <style href="replay-track" precedence="default">{`
-      .replay-range {
-        position: absolute; top: 0; height: ${row}px; margin: 0; padding: 14px 0 0; box-sizing: border-box;
-        appearance: none; background: transparent; cursor: pointer; border: 0; border-radius: 4px;
-      }
-      .replay-range:focus-visible { outline: 2px solid ${p.accent}; outline-offset: -2px; }
-      .replay-range::-webkit-slider-thumb { ${thumb} }
-      .replay-range::-moz-range-thumb { ${thumb} }
-      .replay-range::-moz-range-track { background: transparent; }
-    `}</style>
+    <style href="replay-track" precedence="default">{trackCss}</style>
     <View style={styles.track} onLayout={event => setAvailable(event.nativeEvent.layout.width)}>
       <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} onScroll={event => { scrollOffset.current = event.nativeEvent.contentOffset.x }} scrollEventThrottle={16}>
         <View style={{ width, height: row }}>
@@ -97,6 +88,17 @@ export const HistorySlider = ({ value, max: range, ticks, onChange, label, value
 const thumb = `
   appearance: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%;
   background: ${palette.parchment}; border: 3px solid ${palette.accent}; box-shadow: 0 1px 5px #140609aa;
+`
+
+const trackCss = `
+  .replay-range {
+    position: absolute; top: 0; height: ${row}px; margin: 0; padding: 14px 0 0; box-sizing: border-box;
+    appearance: none; background: transparent; cursor: pointer; border: 0; border-radius: 4px;
+  }
+  .replay-range:focus-visible { outline: 2px solid ${palette.accent}; outline-offset: -2px; }
+  .replay-range::-webkit-slider-thumb { ${thumb} }
+  .replay-range::-moz-range-thumb { ${thumb} }
+  .replay-range::-moz-range-track { background: transparent; }
 `
 
 const styles = StyleSheet.create({

@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react'
 import { Pressable } from 'react-native'
 
 import type { Translate } from '../../content'
-import { focusStyle, isFocused } from '../../ui/Button'
-import { useFocusVisible } from '../../ui/focus'
+import { focusRingProps } from '../../ui/Button'
 import { useReducedMotion } from '../../ui/motion'
-import { motion, palette, touch } from '../../ui/theme'
+import { motion, touch } from '../../ui/theme'
 import { BagCloth } from './BagCloth'
 import { bagToken, mouthShare, openPile } from './bagPile'
 import { OpenBag } from './OpenBag'
@@ -42,14 +41,18 @@ export const Spread = (props: SpreadProps) => {
 // The Storyteller sees the bag before handing it over, without any way to draw a token.
 export const BagPreview = ({ size, count }: { readonly size: number; readonly count: number }) => {
   const reduced = useReducedMotion()
-  const places = useMemo(() => {
-    if (!count) return []
-    if (reduced) return resting(count, size)
+  const pile = useMemo(() => {
+    if (!count || reduced) return undefined
     const r = 320 * mouthShare, token = bagToken(r, count)
     const { discs } = openPile(Array.from({ length: count }, (_, i) => i), r, token, Math.random)
+    return { token, discs }
+  }, [count, reduced])
+  const places = useMemo(() => {
+    if (!count) return []
+    if (reduced || !pile) return resting(count, size)
     const k = size / 320
-    return discs.map(({ x, y, turn }) => ({ x: size / 2 + x * k, y: size / 2 + y * k, token: token * k, turn }))
-  }, [count, size, reduced])
+    return pile.discs.map(({ x, y, turn }) => ({ x: size / 2 + x * k, y: size / 2 + y * k, token: pile.token * k, turn }))
+  }, [count, size, reduced, pile])
   return <div aria-hidden style={{ width: size, height: size, position: 'relative', flexShrink: 0, pointerEvents: 'none' }}>
     <BagCloth size={size} />
     {places.map(({ x, y, token, turn }, i) =>
@@ -69,7 +72,6 @@ const resting = (count: number, room: number) => {
 
 // Keep the still arrangement intact until it fades, even as the draw marks one slot taken.
 const Honeycomb = ({ room, free, t, onTake }: SpreadProps) => {
-  const focusVisible = useFocusVisible()
   const [slots] = useState(() => free.flatMap((open, at) => open ? [at] : []))
   const places = resting(slots.length, room)
   return <>
@@ -77,11 +79,10 @@ const Honeycomb = ({ room, free, t, onTake }: SpreadProps) => {
     {slots.map((at, i) => {
       const { x, y, token, turn } = places[i]!
       const side = Math.max(touch, token)
-      return <Pressable key={at} accessibilityRole="button" accessibilityLabel={t('setup.drawTake', { n: at + 1 })}
+      return <Pressable {...focusRingProps()} key={at} accessibilityRole="button" accessibilityLabel={t('setup.drawTake', { n: at + 1 })}
         onPress={() => onTake(at, { x: x - room / 2, y: y - room / 2, token, turn })}
         style={state => [{ position: 'absolute', left: x - side / 2, top: y - side / 2, width: side, height: side, borderRadius: side / 2,
-          alignItems: 'center', justifyContent: 'center', transform: [{ rotate: `${turn}deg` }], opacity: state.pressed ? motion.pressedOpacity : 1 },
-          focusStyle(palette, isFocused(state) && focusVisible)]}>
+          alignItems: 'center', justifyContent: 'center', transform: [{ rotate: `${turn}deg` }], opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
         <TokenBack size={token} />
       </Pressable>
     })}

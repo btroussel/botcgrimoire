@@ -9,13 +9,13 @@ import type { StyleProp, TextInstance, ViewStyle } from 'react-native'
 
 import type { Alignment } from '../content'
 import { asCharacterId, character } from '../content'
-import { tokenArt } from '../content/generated/art'
+import { characterArt, tokenArt } from '../content/generated/art'
 import { AbilityText } from './AbilityText'
 import { Art } from './Art'
-import { focusStyle, isFocused } from './Button'
+import { focusRingProps } from './Button'
 import type { Surface } from './Button'
 import { CharacterIcon, useHomebrew } from './CharacterIcon'
-import { domElement, useFocusVisible } from './focus'
+import { domElement } from './focus'
 import { Icon } from './icons'
 import { durationFor, useReducedMotion } from './motion'
 import { SelectedRing } from './SeatMarks'
@@ -65,8 +65,6 @@ const advance = (glyph: string): number => /\p{M}/u.test(glyph) ? 0
 export const pressedScale = 0.96
 
 export const Token = ({ size, character: id, alignment, name, printName, ability, markers: showMarkers = true, selected, toggle = true, surface = 'felt', dim, dead, veiled = false, disabled = false, emptyStyle, add, faceDown, onPress, onLongPress, accessibilityLabel, style }: TokenProps) => {
-  const p = palette
-  const focusVisible = useFocusVisible()
   const reduced = useReducedMotion()
   const box = { width: size, height: size, borderRadius: size / 2 }
   const drawn = <TokenFace size={size} named={printName || size >= tokenSize.named} showMarkers={showMarkers}
@@ -90,6 +88,7 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
   }
   return (
     <Pressable
+      {...focusRingProps(surface)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       aria-pressed={toggle ? selected : undefined}
@@ -100,7 +99,6 @@ export const Token = ({ size, character: id, alignment, name, printName, ability
       style={(state) => [
         styles.box,
         box,
-        focusStyle(p, !disabled && isFocused(state) && focusVisible, surface),
         { transform: [{ scale: !disabled && !reduced && state.pressed ? pressedScale : 1 }] },
         !disabled && reduced && state.pressed ? { opacity: motion.pressedOpacity } : dimStyle,
         style,
@@ -130,7 +128,7 @@ interface TokenFaceProps {
 // dimming leaves the art, the markers and the printed name alone.
 const TokenFace = memo(function TokenFace({ size, id, alignment, name, named, showMarkers, ability, emptyStyle, add, faceDown, sideless }: TokenFaceProps) {
   const p = palette
-  useHomebrew()
+  useHomebrew(id === undefined || id in characterArt)
   const record = id !== undefined ? character(asCharacterId(id)) : undefined
   const longAbility = (ability?.length ?? 0) > 180
   const abilityKey = String(size) + ':' + (ability ?? '')

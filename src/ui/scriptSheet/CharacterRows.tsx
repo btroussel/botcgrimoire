@@ -1,10 +1,9 @@
 import { memo } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { AbilityText } from '../AbilityText'
-import { IconButton, focusStyle, isFocused, isHovered } from '../Button'
+import { IconButton, focusRingProps, isHovered } from '../Button'
 import { CharacterIcon } from '../CharacterIcon'
 import { Icon } from '../icons'
-import { useFocusVisible } from '../focus'
 import { PaperTexture } from '../PaperTexture'
 import type { Palette } from '../theme'
 import { motion, palette, tabular, type } from '../theme'
@@ -55,21 +54,18 @@ export const Band = ({ group, color, deal, p }: { readonly group: ScriptSheetTea
 
 // A ringed plus, so it reads as a button and not as part of the tally beside it. The ring is
 // smaller than the touch target, which the press area keeps.
-const BandAdd = ({ label, onPress, p }: { readonly label: string; readonly onPress: () => void; readonly p: Palette }) => {
-  const focusVisible = useFocusVisible()
-  return (
-    <div title={label} style={{ display: 'contents' }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-        style={(state) => [styles.bandAdd, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-        {(state) => (
-          <View style={[styles.bandAddRing, { borderColor: p.fieldEdge, backgroundColor: isHovered(state) ? p.paperPressed : p.paperInset }]}>
-            <Icon name="add" color={p.wine} size={20} />
-          </View>
-        )}
-      </Pressable>
-    </div>
-  )
-}
+const BandAdd = ({ label, onPress, p }: { readonly label: string; readonly onPress: () => void; readonly p: Palette }) => (
+  <div title={label} style={{ display: 'contents' }}>
+    <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+      style={(state) => [styles.bandAdd, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+      {(state) => (
+        <View style={[styles.bandAddRing, { borderColor: p.fieldEdge, backgroundColor: isHovered(state) ? p.paperPressed : p.paperInset }]}>
+          <Icon name="add" color={p.wine} size={20} />
+        </View>
+      )}
+    </Pressable>
+  </div>
+)
 
 // ---------------------------------------------------------------------------------------------
 // One character: the icon (its own tap), the name in the team's colour, the ability. In the deal
@@ -96,12 +92,11 @@ interface RowProps extends ScriptSheetRow {
 // Group counts change on every pick. Individual row fields let unchanged rows skip that render.
 export const Row = memo(function Row({ color, jinxPartners, mode, selected, onTap, onTapIcon, onLongPress, onRemove, removeLabel, onEdit, editLabel, ...row }: RowProps) {
   const p = palette
-  const focusVisible = useFocusVisible()
   const inBag = mode === 'deal' && row.inBag !== undefined && row.inBag >= 2 ? row.inBag : undefined
   const compact = mode !== 'deal'
   const dim = mode !== 'read' && !selected
   const longPress = onLongPress ? { onLongPress: () => onLongPress(row.id) } : {}
-  const portrait = <Portrait row={row} size={compact ? readRowIcon : rowIcon * 0.9} lazy={mode === 'compose'} dim={dim} />
+  const portrait = <Portrait row={row} size={compact ? readRowIcon : rowIcon * 0.9} lazy={mode !== 'read'} dim={dim} />
   // A homebrew row's words open its record: the pencil after the name says so, and the row keeps
   // one control at its end, so it stands no taller than the rows around it.
   const edit = onEdit && row.homebrew ? () => onEdit(row.id) : undefined
@@ -132,11 +127,12 @@ export const Row = memo(function Row({ color, jinxPartners, mode, selected, onTa
   return (
     <View style={[styles.row, compact ? styles.readRow : null]}>
       {onTapIcon ? <Pressable
+        {...focusRingProps('paper')}
         accessibilityRole="button"
         accessibilityLabel={row.name}
         onPress={() => onTapIcon?.(row.id)}
         {...longPress}
-        style={(state) => [styles.iconHit, compact ? styles.readIconHit : null, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}
+        style={(state) => [styles.iconHit, compact ? styles.readIconHit : null, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}
       >
         {portrait}
       </Pressable> : (
@@ -145,19 +141,21 @@ export const Row = memo(function Row({ color, jinxPartners, mode, selected, onTa
       <View style={[styles.rowBody, compact ? styles.readRowBody : null]}>
         <View style={styles.rowText}>
           {onTap ? <Pressable
+            {...focusRingProps('paper')}
             accessibilityRole="button"
             accessibilityLabel={`${row.name}. ${row.ability}`}
             aria-pressed={selected}
             onPress={() => onTap?.(row.id)}
             {...longPress}
-            style={(state) => [styles.rowAction, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}
+            style={(state) => [styles.rowAction, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}
           >
             {details}
           </Pressable> : edit ? <Pressable
+            {...focusRingProps('paper')}
             accessibilityRole="button"
             accessibilityLabel={editLabel ?? row.name}
             onPress={edit}
-            style={(state) => [styles.rowAction, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}
+            style={(state) => [styles.rowAction, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}
           >
             {details}
           </Pressable> : <View style={styles.rowAction}>{details}</View>}

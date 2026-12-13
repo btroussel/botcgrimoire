@@ -1,21 +1,31 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { HTMLAttributes } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { HTMLAttributes, RefObject } from 'react'
 import { boardLayoutFor, referenceCompactWidth, referenceMaximumWidth, referenceSettledWidth } from './boardLayout'
 import { useReducedMotion } from '../../ui/motion'
 import { motion } from '../../ui/theme'
 
 // Pointer capture keeps a horizontal drag attached when it leaves the drawer.
 // Coalescing pointer events avoids rendering every hardware sample.
-// `onReserve` hears the width the board yields in the same update as the drawer's own width,
-// so a screen wide enough to yield redraws once per frame.
-export const useReferenceDrawer = (open: boolean, viewport: number, upright: boolean, onOpen: () => void, onClose: () => void,
-  onReserve: (width: number) => void) => {
+// Width updates write straight to the drawer's DOM through `onFrame` so React only redraws
+// when crossing the open or compact threshold, or when the board itself reserves a new width.
+export const useReferenceDrawer = (
+  open: boolean,
+  viewport: number,
+  upright: boolean,
+  onOpen: () => void,
+  onClose: () => void,
+  onReserve: (width: number) => void,
+  onFrame: RefObject<((width: number) => void) | undefined>,
+) => {
   const maximum = referenceMaximumWidth(viewport)
-  const compact = Math.min(referenceCompactWidth(viewport), maximum)
+  const compactWidth = Math.min(referenceCompactWidth(viewport), maximum)
   const reduced = useReducedMotion()
-  const [width, setWidth] = useState(0)
+  const [hasWidth, setHasWidth] = useState(false)
+  const [compact, setCompact] = useState(true)
   const [dragging, setDragging] = useState(false)
   const current = useRef(0)
+  const widthRef = useRef(0)
+  const lastReserved = useRef<number | undefined>(undefined)
   const preferred = useRef<'compact' | 'full'>('compact')
   const frame = useRef<number | undefined>(undefined)
   const pending = useRef<number | undefined>(undefined)
@@ -26,22 +36,40 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
     frame.current = undefined
     pending.current = undefined
   }, [])
-  const board = useRef({ viewport, upright, onReserve })
+  const state = useRef({ open, viewport, upright, maximum, compactWidth, onOpen, onClose, onReserve })
   useLayoutEffect(() => {
-    board.current = { viewport, upright, onReserve }
-    onReserve(boardLayoutFor(viewport, current.current, upright).reservedWidth)
-  }, [viewport, upright, onReserve])
+    state.current = { open, viewport, upright, maximum, compactWidth, onOpen, onClose, onReserve }
+    const layout = boardLayoutFor(viewport, current.current, upright)
+    widthRef.current = layout.referenceWidth
+    onFrame.current?.(layout.referenceWidth)
+    setHasWidth(layout.referenceWidth > 0)
+    setCompact(layout.referenceWidth <= compactWidth || maximum <= compactWidth)
+    if (layout.reservedWidth !== lastReserved.current) {
+      lastReserved.current = layout.reservedWidth
+      onReserve(layout.reservedWidth)
+    }
+  }, [open, viewport, upright, maximum, compactWidth, onOpen, onClose, onReserve, onFrame])
   const write = useCallback((value: number) => {
     current.current = value
-    setWidth(value)
-    board.current.onReserve(boardLayoutFor(board.current.viewport, value, board.current.upright).reservedWidth)
-  }, [])
+    const s = state.current
+    const layout = boardLayoutFor(s.viewport, value, s.upright)
+    widthRef.current = layout.referenceWidth
+    onFrame.current?.(layout.referenceWidth)
+    const nextOpen = layout.referenceWidth > 0
+    const nextCompact = layout.referenceWidth <= s.compactWidth || s.maximum <= s.compactWidth
+    setHasWidth(previous => previous === nextOpen ? previous : nextOpen)
+    setCompact(previous => previous === nextCompact ? previous : nextCompact)
+    if (layout.reservedWidth !== lastReserved.current) {
+      lastReserved.current = layout.reservedWidth
+      s.onReserve(layout.reservedWidth)
+    }
+  }, [onFrame])
   const animate = useCallback((target: number) => {
     stop()
     const from = current.current
     if (reduced || Math.abs(target - from) < 1) { write(target); return }
     // A small correction after a drag should settle sooner than a whole opening.
-    const duration = motion.duration.drawer * Math.min(1, 0.5 + Math.abs(target - from) / (2 * compact))
+    const duration = motion.duration.drawer * Math.min(1, 0.5 + Math.abs(target - from) / (2 * Math.max(1, state.current.compactWidth)))
     const started = performance.now()
     const tick = (now: number) => {
       const time = Math.max(0, Math.min(1, (now - started) / duration))
@@ -50,18 +78,19 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
       else frame.current = undefined
     }
     frame.current = requestAnimationFrame(tick)
-  }, [compact, reduced, stop, write])
+  }, [reduced, stop, write])
   useLayoutEffect(() => {
-    if (!drag.current?.moved) animate(open ? preferred.current === 'full' ? maximum : compact : 0)
-  }, [open, maximum, compact, animate])
+    if (!drag.current?.moved) animate(open ? preferred.current === 'full' ? maximum : compactWidth : 0)
+  }, [open, maximum, compactWidth, animate])
   useEffect(() => stop, [stop])
 
-  const settle = (value: number) => {
-    const target = referenceSettledWidth(value, maximum, compact)
-    if (target === 0) { onClose(); animate(0) }
-    else { preferred.current = target > compact ? 'full' : 'compact'; onOpen(); animate(target) }
-  }
-  const handlers: HTMLAttributes<HTMLDivElement> = {
+  const settle = useCallback((value: number) => {
+    const s = state.current
+    const target = referenceSettledWidth(value, s.maximum, s.compactWidth)
+    if (target === 0) { s.onClose(); animate(0) }
+    else { preferred.current = target > s.compactWidth ? 'full' : 'compact'; s.onOpen(); animate(target) }
+  }, [animate])
+  const handlers = useMemo<HTMLAttributes<HTMLDivElement>>(() => ({
     onPointerDown: event => {
       if (event.button !== 0 || !event.isPrimary) return
       suppressClick.current = false
@@ -85,10 +114,10 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
         start.moved = true
         event.currentTarget.setPointerCapture(event.pointerId)
         setDragging(true)
-        onOpen()
+        state.current.onOpen()
       }
       suppressClick.current = true
-      pending.current = Math.max(0, Math.min(maximum, start.width + delta))
+      pending.current = Math.max(0, Math.min(state.current.maximum, start.width + delta))
       if (frame.current === undefined) {
         frame.current = requestAnimationFrame(() => {
           frame.current = undefined
@@ -101,7 +130,7 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
     onPointerUp: event => {
       const start = drag.current
       if (!start) return
-      const next = Math.max(0, Math.min(maximum, start.width + start.x - event.clientX))
+      const next = Math.max(0, Math.min(state.current.maximum, start.width + start.x - event.clientX))
       drag.current = undefined
       setDragging(false)
       if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
@@ -126,16 +155,17 @@ export const useReferenceDrawer = (open: boolean, viewport: number, upright: boo
     onClickCapture: event => {
       if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false }
     },
-  }
-  const keyboard: HTMLAttributes<HTMLDivElement>['onKeyDown'] = event => {
+  }), [settle, stop, write])
+  const keyboard = useCallback<NonNullable<HTMLAttributes<HTMLDivElement>['onKeyDown']>>(event => {
+    const s = state.current
     let next: number
-    if (event.key === 'ArrowLeft') next = open ? maximum : compact
-    else if (event.key === 'ArrowRight') next = open && preferred.current === 'full' ? compact : 0
+    if (event.key === 'ArrowLeft') next = s.open ? s.maximum : s.compactWidth
+    else if (event.key === 'ArrowRight') next = s.open && preferred.current === 'full' ? s.compactWidth : 0
     else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = maximum
+    else if (event.key === 'End') next = s.maximum
     else return
     event.preventDefault()
     settle(next)
-  }
-  return { width, maximum, dragging, handlers, keyboard }
+  }, [settle])
+  return { hasWidth, compact, widthRef, maximum, compactWidth, dragging, handlers, keyboard }
 }

@@ -108,8 +108,8 @@
 .home-cover footer svg { color: var(--gold) }
 .home-cover footer img + button:not(:last-child) { margin-left: auto }
 .home-cover .motes i {
-  position: absolute; width: 2px; height: 2px; border-radius: 50%; opacity: .62;
-  background: #ffe4a4; box-shadow: 0 0 5px 1px #ff9a42, 0 0 12px 2px #ff813b44;
+  position: absolute; width: 20px; height: 20px; margin: -9px; border-radius: 50%; opacity: .62;
+  background: radial-gradient(circle, #ffe4a4 0 .9px, #ff9a424c 1.2px, #ff944026 3.2px, #ff8b3d0d 5.5px, transparent 10px);
 }
 @media (hover: hover) {
   .home-cover button:not(.play):hover { background-color: #fff1d611 }
@@ -125,11 +125,12 @@
 @keyframes home-fan { from { opacity: 0; translate: var(--deal) 12px; scale: .86 } }
 @keyframes home-invite { from { opacity: 0; translate: 0 -7px } }
 @keyframes home-drift {
-  0%,95%,100% { opacity: 0 }
+  0% { opacity: 0; transform: translate(0, 0) }
   20% { opacity: .85; transform: translate(-8px,-15px) }
   59% { opacity: .28; transform: translate(11px,-36px) }
   73% { opacity: .7; transform: translate(3px,-46px) }
-  99% { transform: translate(9px,-67px) }
+  95% { opacity: 0 }
+  99%,100% { opacity: 0; transform: translate(9px,-67px) }
 }
 
 /* The original two spires sit either side of the game. A narrow street opens beneath it. */
@@ -223,7 +224,6 @@
 }
 .cover-woodland .wood {
   background: url(/board/woodland.svg) center/100% 100% no-repeat;
-  filter: hue-rotate(172deg) saturate(.74) brightness(.99);
 }
 .cover-woodland .glow {
   background: radial-gradient(ellipse at 50% 62%, #80eddc38, transparent 62%),

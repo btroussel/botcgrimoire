@@ -156,17 +156,19 @@ export const returnToPresent = (s: Session): Session => {
 // The board, derived from the log and the cursor, so no two screens can disagree. Reducing is a
 // left fold, so a board already reduced over the same leading events is continued rather than
 // recomputed: an append applies one event, and stepping a replay forward applies the step. A
-// whole log keeps its board while the log lives; only the last cursor looked at keeps one, so
-// scrubbing a replay holds one board rather than one per position.
+// whole log keeps its board while the log lives; replay also keeps periodic checkpoints for the
+// one log being inspected so scrubbing backwards stays bounded instead of replaying from event 0.
 interface Reduced {
   readonly script: Script
   readonly log: readonly Event[]
   readonly upTo: number
   readonly board: Grimoire
 }
+const checkpointStep = 16
 const whole = new WeakMap<readonly Event[], Reduced>()
 let latest: Reduced | undefined // the last whole log reduced: the next append extends it
 let looked: Reduced | undefined // the last cursor reduced
+let replayCheckpoints: { readonly script: Script; readonly log: readonly Event[]; readonly points: Map<number, Grimoire> } | undefined
 
 // Events are immutable, so a log holding the same objects in the same places has the same prefix.
 const continues = (from: Reduced | undefined, script: Script, log: readonly Event[], upTo: number): from is Reduced => {
@@ -182,24 +184,50 @@ export const boardOf = (s: Session): Grimoire => {
   const atEnd = upTo === log.length
   const known = atEnd ? whole.get(log) : looked?.log === log && looked.upTo === upTo ? looked : undefined
   if (known) return known.board
-  let from: Reduced | undefined
+  let fromUpTo = 0
+  let board: Grimoire | undefined
   for (const candidate of [latest, looked]) {
-    if (continues(candidate, script, log, upTo) && candidate.upTo > (from?.upTo ?? -1)) from = candidate
+    if (continues(candidate, script, log, upTo) && candidate.upTo > fromUpTo) {
+      fromUpTo = candidate.upTo
+      board = candidate.board
+    }
   }
-  let board = from?.board ?? emptyGrimoire(script)
-  for (let i = from?.upTo ?? 0; i < upTo; i++) board = apply(board, log[i]!)
-  const reduced = { script, log, upTo, board }
+  if (!atEnd) {
+    if (!replayCheckpoints || replayCheckpoints.script !== script || replayCheckpoints.log !== log) {
+      replayCheckpoints = { script, log, points: new Map() }
+    }
+    const exact = replayCheckpoints.points.get(upTo)
+    if (exact) {
+      looked = { script, log, upTo, board: exact }
+      return exact
+    }
+    for (let at = Math.floor(upTo / checkpointStep) * checkpointStep; at > fromUpTo; at -= checkpointStep) {
+      const point = replayCheckpoints.points.get(at)
+      if (point) {
+        fromUpTo = at
+        board = point
+        break
+      }
+    }
+  }
+  let current = board ?? emptyGrimoire(script)
+  for (let i = fromUpTo; i < upTo; i++) {
+    current = apply(current, log[i]!)
+    if (!atEnd && (i + 1) % checkpointStep === 0) replayCheckpoints!.points.set(i + 1, current)
+  }
+  const reduced = { script, log, upTo, board: current }
   if (atEnd) {
     whole.set(log, reduced)
     latest = reduced
   } else looked = reduced
-  return board
+  return current
 }
 
 // Drop module-level strong references when closing a game or leaving replay so old logs and
 // reduced boards can be collected.
 export const releaseSessionCache = (scope: 'all' | 'looked' = 'all'): void => {
   looked = undefined
+  replayCheckpoints = undefined
   if (scope === 'all') latest = undefined
 }
 

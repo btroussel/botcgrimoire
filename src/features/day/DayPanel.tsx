@@ -6,10 +6,9 @@ import { asEventId, exileThreshold, nominationThresholds, onTheBlock, today } fr
 import { useStore } from '../../store'
 import { readOpenBallot, writeOpenBallot } from '../../store/openBallot'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
-import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
+import { Button, IconButton, focusRingProps } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
 import { Icon, NominationArrow } from '../../ui/icons'
-import { useFocusVisible } from '../../ui/focus'
 import { palette, radius, space, type } from '../../ui/theme'
 import { DayTimerControls } from './DayTimer'
 import { askedSeats, countOrder, votingOrder } from './votes'
@@ -201,14 +200,13 @@ const NominationRow = ({ by, of, exile, count, voters, onBlock, expanded, t, onT
   readonly t: Translate
   readonly onToggle: () => void
   readonly onCancel: () => void
-}) => {
-  const focusVisible = useFocusVisible()
-  return <View style={styles.row}>
+}) => (
+  <View style={styles.row}>
     <View style={styles.rowLine}>
-      <Pressable accessibilityRole="button" aria-expanded={expanded}
+      <Pressable {...focusRingProps('paper')} accessibilityRole="button" aria-expanded={expanded}
         accessibilityLabel={[t(exile ? 'day.manualExile' : 'day.manualNomination', { by, of, count }), onBlock ? t('board.onBlock') : ''].filter(Boolean).join('. ')}
         onPress={onToggle}
-        style={state => [styles.summary, (expanded || state.pressed) && styles.summaryOpen, focusStyle(palette, focusVisible && isFocused(state), 'paper')]}>
+        style={state => [styles.summary, (expanded || state.pressed) && styles.summaryOpen]}>
         <View style={styles.names}>
           <Text style={[type.text.strong, styles.ink]}>
             {exile ? t('day.exileOf', { of }) : <>{by} <NominationArrow color={palette.wine} /> {of}</>}
@@ -231,7 +229,7 @@ const NominationRow = ({ by, of, exile, count, voters, onBlock, expanded, t, onT
         : <Text style={[type.text.small, styles.muted]}>{t('day.noVoters')}</Text>}
     </View> : null}
   </View>
-}
+)
 
 const styles = StyleSheet.create({
   row: { borderBottomWidth: 1, borderColor: palette.parchmentShade },

@@ -12,7 +12,7 @@ import { useStore } from '../../store'
 import type { Listed } from '../../store/scriptSheet'
 import { sheetTeams } from '../../store/scriptSheet'
 import { AbilityText } from '../../ui/AbilityText'
-import { Button, IconButton, focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { Button, IconButton, focusRingProps, focusStyle, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
@@ -42,7 +42,7 @@ interface Props {
   readonly onCreate: (name?: string) => void // write a new homebrew character, named as the search that found nothing
 }
 
-export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight, roster, selected, counts, target, team, onTeamChange, onToggle, onCreate }: Props) => {
+export const ScriptCharacterPicker = memo(function ScriptCharacterPicker({ stop, onStop, wide, heights, onBarHeight, roster, selected, counts, target, team, onTeamChange, onToggle, onCreate }: Props) {
   const { t, settings } = useStore()
   const { teams } = useSheetWords()
   const p = palette
@@ -258,9 +258,9 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
   // Keep the search, filters and Done on one line. The closed bar has room for the
   // shortfall. Its description stays available on the chevron while the drawer is open.
   const head = (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
+    <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={t('scripts.addCharacters')} aria-expanded={visible} aria-describedby={lackId}
       onPress={() => onStop(tapStop(stop, heights))}
-      style={state => [visible ? styles.resize : styles.open, focusStyle(p, isFocused(state) && focusVisible, 'paper'),
+      style={state => [visible ? styles.resize : styles.open,
         isHovered(state) && { backgroundColor: hoverWash.paper }, state.pressed && { opacity: motion.pressedOpacity }]}>
       {visible ? <Icon name={stop === 'half' ? 'chevronUp' : 'chevronDown'} color={p.wine} size={24} /> : (
         <View style={styles.titleRow}>
@@ -279,7 +279,7 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
       <Icon name="filter" color={filters ? p.text : p.wine} size={23} />
       {active && <span aria-hidden>{activeFilters.length}</span>}
     </button>
-    <Pressable accessibilityRole="button" onPress={onClose} style={state => [styles.done, focusStyle(p, isFocused(state) && focusVisible, 'paper'),
+    <Pressable {...focusRingProps('paper')} accessibilityRole="button" onPress={onClose} style={state => [styles.done,
       isHovered(state) && { backgroundColor: hoverWash.paper }, state.pressed && { opacity: motion.pressedOpacity }]}>
       <Text style={[type.text.strong, { color: p.wine }]}>{t('common.done')}</Text>
     </Pressable>
@@ -291,13 +291,16 @@ export const ScriptCharacterPicker = ({ stop, onStop, wide, heights, onBarHeight
       </CatalogueDrawer>
     </div>
   )
-}
+})
 
 // Only pin the side panel filters if there is still room to scroll past two characters.
 const pinFrom = 340
 
 // The native selects cover their labels. Long names wrap inside each button.
-const MenuStyles = () => <style href="grimoire-picker-menus" precedence="default">{`
+const MenuStyles = () => <style href="grimoire-picker-menus" precedence="default">{menuCss}</style>
+
+const menuCss = `
+  #script-character-picker [role="checkbox"] { content-visibility: auto; contain-intrinsic-size: auto 72px; }
   .picker-filter-button {
     position: relative; flex: none; display: grid; place-items: center; padding: 0; cursor: pointer;
     width: ${touch}px; height: ${touch}px; margin: 0 ${space.xs}px;
@@ -334,7 +337,7 @@ const MenuStyles = () => <style href="grimoire-picker-menus" precedence="default
     color: ${palette.inkMuted}; white-space: nowrap;
   }
   @media (prefers-reduced-motion: reduce) { .picker-menu { transition: none; } }
-`}</style>
+`
 
 const PickerRow = memo(function PickerRow({ character, selected, label, onToggle }: {
   readonly character: Listed
@@ -343,9 +346,8 @@ const PickerRow = memo(function PickerRow({ character, selected, label, onToggle
   readonly onToggle: (id: string) => void
 }) {
   const p = palette
-  const focusVisible = useFocusVisible()
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selected} onPress={() => onToggle(character.id)} style={state => [styles.row, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { backgroundColor: selected ? p.paperPressed : 'transparent', opacity: state.pressed ? 0.7 : 1 }]}>
+    <Pressable {...focusRingProps('paper')} accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={selected} onPress={() => onToggle(character.id)} style={state => [styles.row, { backgroundColor: selected ? p.paperPressed : 'transparent', opacity: state.pressed ? 0.7 : 1 }]}>
       <CharacterIcon id={character.id} team={character.team} size={48} lazy />
       <View style={styles.grow}>
         <Text style={[type.text.strong, { color: p.teamOnPaper[character.team] }]}>{character.name}</Text>

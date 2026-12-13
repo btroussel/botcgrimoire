@@ -6,8 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { Translate } from '../../content'
 import { Appear } from '../../ui/Appear'
-import { Button, focusStyle, isFocused, isHovered } from '../../ui/Button'
-import { useFocusVisible } from '../../ui/focus'
+import { Button, focusRingProps, isHovered } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { hoverWash, motion, palette, radius, space, touch, type, voteDock } from '../../ui/theme'
@@ -51,15 +50,14 @@ export const GameOverActions = ({ t, docked, hint, onPlayAgain, onReplay, onHome
   </View>
 }
 
-const DockButton = ({ icon, label, onPress }: { readonly icon: IconName; readonly label: string; readonly onPress: () => void }) => {
-  const focusVisible = useFocusVisible()
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+const DockButton = ({ icon, label, onPress }: { readonly icon: IconName; readonly label: string; readonly onPress: () => void }) => (
+  <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
     style={(state) => [styles.small, { backgroundColor: isHovered(state) ? hoverWash.felt : 'transparent',
-      opacity: state.pressed ? motion.pressedOpacity : 1 }, focusStyle(palette, isFocused(state) && focusVisible)]}>
+      opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
     <Icon name={icon} color={palette.text} size={20} />
     <Text numberOfLines={1} style={[type.text.small, { color: palette.text }]}>{label}</Text>
   </Pressable>
-}
+)
 
 const styles = StyleSheet.create({
   under: { width: actionsRoom.width, gap: space.xs, paddingTop: space.md },

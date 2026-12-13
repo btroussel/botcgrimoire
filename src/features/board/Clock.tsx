@@ -5,9 +5,8 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { Appear } from '../../ui/Appear'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { focusRingProps, isHovered } from '../../ui/Button'
 import { formatElapsed, untilNextSecond } from '../../ui/elapsed'
-import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
@@ -54,7 +53,6 @@ const ElapsedReading = memo(function ElapsedReading({ startedAt, elapsedMs }: {
 
 export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', aliveLabel, startedAt, elapsedMs, timer, onPress, expanded }: ClockProps) {
   const p = palette
-  const focusVisible = useFocusVisible()
   const [pressed, setPressed] = useState(false)
   const reduced = useReducedMotion()
   // Track crossing the one-hour mark once so Clock does not re-render every second.
@@ -106,10 +104,9 @@ export const Clock = memo(function Clock({ width, phase, phaseIcon = 'setup', al
         </View> : null}
         {/* A button's children are hidden from assistive technology, so the readings stay beside it
             and the press surface lies over them. */}
-        {onPress ? <Pressable accessibilityRole="button" accessibilityLabel={phase} aria-expanded={expanded}
+        {onPress ? <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={phase} aria-expanded={expanded}
           onPress={onPress} onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
-          style={state => [styles.press, isHovered(state) || expanded ? { backgroundColor: hoverWash.felt } : null,
-            focusStyle(p, isFocused(state) && focusVisible)]} /> : null}
+          style={state => [styles.press, isHovered(state) || expanded ? { backgroundColor: hoverWash.felt } : null]} /> : null}
         {!onPress ? timer : null}
       </View>
       {onPress ? timer : null}

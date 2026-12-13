@@ -10,7 +10,7 @@ import type { TextInputInstance, TextStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { CardSpec, PrintedCharacter } from '../../ui/BoardInteraction'
-import { IconButton, focusStyle, isFocused } from '../../ui/Button'
+import { IconButton, focusRingProps, focusStyle } from '../../ui/Button'
 import { usePhone } from '../../ui/breakpoint'
 import { Enter } from '../../ui/Enter'
 import { fieldCount } from '../../ui/fieldCount'
@@ -404,16 +404,13 @@ const Presets = ({ answers, presets, onPick }: {
   </View>
 )
 
-const Preset = ({ label, short = false, onPress, children }: { readonly label: string; readonly short?: boolean; readonly onPress: () => void; readonly children: ReactNode }) => {
-  const focusVisible = useFocusVisible()
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={(state) => [short ? styles.answer : styles.preset, { backgroundColor: palette.feltRaised },
-        focusStyle(palette, isFocused(state) && focusVisible), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-      {children}
-    </Pressable>
-  )
-}
+const Preset = ({ label, short = false, onPress, children }: { readonly label: string; readonly short?: boolean; readonly onPress: () => void; readonly children: ReactNode }) => (
+  <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={(state) => [short ? styles.answer : styles.preset, { backgroundColor: palette.feltRaised },
+      { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+    {children}
+  </Pressable>
+)
 
 // The keys come up from the foot, or in from the side, as a device's keyboard does.
 const KeysDock = ({ side, onLayout, children }: {

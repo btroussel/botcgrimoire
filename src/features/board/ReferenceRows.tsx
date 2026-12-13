@@ -8,7 +8,7 @@ import type { CharacterId, NightMarker, Team, Translate } from '../../content'
 import { character } from '../../content'
 import { AbilityText } from '../../ui/AbilityText'
 import { Art } from '../../ui/Art'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { focusRingProps, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { nightMarkerArt } from '../../ui/scriptSheet/Reference'
 import { RuleList } from '../../ui/scriptSheet/Rules'
@@ -22,8 +22,9 @@ type ObserveResize = (elements: readonly HTMLElement[], onResize: () => void) =>
 const ResizeRegistryContext = createContext<ObserveResize | undefined>(undefined)
 
 // Descriptions begin beyond the compact opening, so the paper's edge reveals them naturally.
-const ReferenceDescription = ({ expansion, width, children }: {
-  readonly expansion: number; readonly width: number; readonly children: ReactNode
+// The drawer drives `--ref-expansion` directly on its root so rows never re-render while sliding.
+const ReferenceDescription = ({ compact, width, children }: {
+  readonly compact: boolean; readonly width: number; readonly children: ReactNode
 }) => {
   const content = useRef<HTMLDivElement>(null)
   const observe = useContext(ResizeRegistryContext)
@@ -33,9 +34,9 @@ const ReferenceDescription = ({ expansion, width, children }: {
     const identity = text?.parentElement?.previousElementSibling
     if (!text || !(identity instanceof HTMLElement)) return
     const measure = () => {
-      const compact = Math.max(42, identity.offsetHeight)
-      const full = Math.max(compact, text.offsetHeight)
-      setHeights(previous => previous.compact === compact && previous.full === full ? previous : { compact, full })
+      const nextCompact = Math.max(42, identity.offsetHeight)
+      const full = Math.max(nextCompact, text.offsetHeight)
+      setHeights(previous => previous.compact === nextCompact && previous.full === full ? previous : { compact: nextCompact, full })
     }
     measure()
     if (observe) return observe([text, identity], measure)
@@ -45,23 +46,24 @@ const ReferenceDescription = ({ expansion, width, children }: {
     return () => observer.disconnect()
   }, [observe])
   // Start at the space the identity already needs. Only the extra description height grows.
-  const height = heights.compact + (heights.full - heights.compact) * expansion
-  return <div aria-hidden={expansion === 0} style={{ width, boxSizing: 'border-box', flexShrink: 0, minWidth: 0, height,
+  const height = heights.full === heights.compact
+    ? heights.compact
+    : `calc(${heights.compact}px + ${heights.full - heights.compact}px * var(--ref-expansion, 0))`
+  return <div aria-hidden={compact} style={{ width, boxSizing: 'border-box', flexShrink: 0, minWidth: 0, height,
     position: 'relative', overflow: 'hidden' }}>
     {/* A row that takes taps is a button, which centres its text unless told otherwise. */}
     <div ref={content} style={{ position: 'absolute', top: 0, left: space.sm, right: 0, textAlign: 'start' }}>{children}</div>
   </div>
 }
 
-// What every row shares: its place on the fixed sheet and how far the paper has opened.
+// What every row shares: its place on the fixed sheet and whether the paper is still compact.
 export interface RowLayout {
   readonly phone: boolean
   readonly nameColumnWidth: number
   readonly artSize: number
-  readonly expansion: number
+  readonly compact: boolean
   readonly descriptionWidth: number
   readonly foldWidth: number // the text's width when it unfolds under a compact row
-  readonly focusVisible: boolean
 }
 
 export interface SeatLocator {
@@ -96,19 +98,19 @@ export const Row = ({ layout, identity, text, picked, onPress, rowLabel }: {
   readonly picked: boolean
   readonly onPress: () => void
 }) => {
-  const compact = layout.expansion === 0
+  const compact = layout.compact
   const line = <>
     <View style={[styles.identity, { width: layout.nameColumnWidth }]}>{identity}</View>
-    {text ? <ReferenceDescription expansion={layout.expansion} width={layout.descriptionWidth}>{text(type.text.body)}</ReferenceDescription> : null}
+    {text ? <ReferenceDescription compact={compact} width={layout.descriptionWidth}>{text(type.text.body)}</ReferenceDescription> : null}
   </>
   return <View>
     {picked ? <View pointerEvents="none" style={styles.here} /> : null}
     {/* A player name needs its own button. Put the row's button behind the paper in that case,
         leaving the full column of artwork and the title available to open the instruction. */}
     <View>
-      <Pressable accessibilityRole="button" onPress={onPress} accessibilityLabel={rowLabel}
+      <Pressable {...focusRingProps('paper')} accessibilityRole="button" onPress={onPress} accessibilityLabel={rowLabel}
         aria-expanded={compact && text ? picked : undefined} aria-current={picked ? 'true' : undefined}
-        style={state => [rowLabel ? StyleSheet.absoluteFill : styles.rowLine, focusStyle(palette, layout.focusVisible && isFocused(state), 'paper')]}>
+        style={rowLabel ? StyleSheet.absoluteFill : styles.rowLine}>
         {rowLabel ? null : line}
       </Pressable>
       {rowLabel ? <View style={[styles.rowLine, styles.linked]}>{line}</View> : null}
@@ -183,10 +185,10 @@ export const NightRow = memo(function NightRow({ layout, locator, t, id: entry, 
   const art = marker !== undefined ? nightMarkerArt[marker] : undefined
   const { artSize } = layout
   const links = locator && players.length ? players.map(player =>
-    <Pressable key={player.id} accessibilityRole="button"
+    <Pressable {...focusRingProps('paper')} key={player.id} accessibilityRole="button"
       accessibilityLabel={t('board.findSeat', { name: player.alive ? player.name : `${player.name}, ${deadLabel}` })}
       onPress={() => locator.find(player.id)}
-      style={state => [styles.find, focusStyle(palette, layout.focusVisible && isFocused(state), 'paper')]}>
+      style={styles.find}>
       {state => <Text style={[type.text.small, styles.muted, { lineHeight: artSize / 2 }, (isHovered(state) || state.pressed) && styles.hover,
         !player.alive && styles.crossed]}>{player.name}</Text>}
     </Pressable>) : null

@@ -170,11 +170,25 @@ describe('the chronicle of a game', () => {
       table().night(1, [token('Ann', 'poisoner/Poisoned', 'Cat'), removeToken('Cat', 'poisoner/Poisoned')]).build(),
       table().night(1).day([mark(null), nominate('Cat', 'Dan'), cancel]).build(),
       table().night(1, [token('Ann', 'poisoner/Poisoned', 'Dan')]).build(),
+      table().night(1, [token('Ann', 'poisoner/Poisoned', 'Dan')]).day([removeToken('Dan', 'poisoner/Poisoned')]).build(),
       table().night(1, [kill('Cat', 'storyteller')]).build(),
+      table().night(1, [kill('Cat', 'storyteller')]).day([kill('Dan', 'storyteller')]).build(),
       table().night(1).day([addTraveller('Fay', 'beggar', 5, 'good')]).build(),
+      table().night(1).day([mark(null), nominate('Cat', 'Dan'), hand('Cat')]).build(),
+      table().night(1).day([mark(null), nominate('Cat', 'Dan'), hand('Cat'), cancel]).build(),
+      game().seat('Ann', 'imp').seat('Bob', '_empty').night(1, [setCharacter('Bob', 'spy', 'evil')]).build(),
     ]
     for (const b of cases) {
       expect(hasRecordedHistory(b.log, 'tb')).toBe(chronicleOf(b.log, 'tb').chapters.length > 0)
     }
+    // Appending after an unsettled reminder and then retracting it before the phase ends stays false.
+    const placed = table().night(1, [token('Ann', 'poisoner/Poisoned', 'Cat')]).build()
+    expect(hasRecordedHistory(placed.log, 'tb')).toBe(true)
+    const retracted = table().night(1, [token('Ann', 'poisoner/Poisoned', 'Cat'), removeToken('Cat', 'poisoner/Poisoned')]).build()
+    expect(hasRecordedHistory(retracted.log, 'tb')).toBe(false)
+    // Undoing past a settled fact falls back cleanly to false.
+    const killed = table().night(1, [kill('Cat', 'storyteller')]).build()
+    expect(hasRecordedHistory(killed.log, 'tb')).toBe(true)
+    expect(hasRecordedHistory(killed.log.slice(0, -1), 'tb')).toBe(false)
   })
 })

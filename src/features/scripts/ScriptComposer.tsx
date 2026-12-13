@@ -110,16 +110,21 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   }
 
   const own = useMemo(() => characters.map((c) => c.character), [characters])
-  const carried = draft.homebrew
+  const { ids: draftCharacterIds, rules: draftRules, homebrew: carried } = draft
   const records = useMemo(() => recordsOf(carried, own), [carried, own])
   const openEditor = useCallback((id: string) => {
     const initial = records.get(id)
     if (initial) setWriting({ initial })
   }, [records])
   const roster = useMemo(() => composeRoster(locale, records), [locale, records])
+  // Isolate character and rule membership from name, author and logo edits so typing in those
+  // fields never rebuilds the roster selection, jinx list or character picker.
+  const membership = useMemo<Draft>(() => ({
+    name: '', author: '', ids: draftCharacterIds, ...(draftRules ? { rules: draftRules } : {}), ...(carried ? { homebrew: carried } : {}),
+  }), [draftCharacterIds, draftRules, carried])
   // Homebrew characters or rules bring the Bootlegger, which stays while they do.
-  const shown = useMemo(() => draftIds(draft, records), [draft, records])
-  const bootlegged = draftNeedsBootlegger(draft, records)
+  const shown = useMemo(() => draftIds(membership, records), [membership, records])
+  const bootlegged = useMemo(() => draftNeedsBootlegger(membership, records), [membership, records])
   // The script's homebrew characters in the order its file lists them, which a character written
   // here can wake after.
   const onSheet = useMemo(() => orderIds(shown, records).flatMap((id) => records.get(id) ?? []), [shown, records])
@@ -145,7 +150,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   )
   const jinxes = useMemo(() => jinxesAmong(chosen, locale), [chosen, locale])
   const djinn = useMemo(() => djinnText(locale), [locale])
-  const unknown = useMemo(() => unknownNotice(fileOf(draft, own), t), [draft, own, t])
+  const unknown = useMemo(() => unknownNotice(fileOf(membership, own), t), [membership, own, t])
+  const removeLabel = useCallback((name: string) => t('scripts.removeCharacter', { name }), [t])
+  const editLabel = useCallback((name: string) => t('scripts.editCharacterNamed', { name }), [t])
   const conjunction = useMemo(() => new Intl.ListFormat(locale, { type: 'conjunction' }), [locale])
 
   const namedDraft = { ...draft, name: draft.name.trim() || defaultName }
@@ -271,9 +278,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           selected={shown}
           labels={words.labels}
           onRemoveCharacter={remove}
-          removeLabel={name => t('scripts.removeCharacter', { name })}
+          removeLabel={removeLabel}
           onEditCharacter={openEditor}
-          editLabel={name => t('scripts.editCharacterNamed', { name })}
+          editLabel={editLabel}
           onBack={back}
           backLabel={t('common.back')}
           {...(!saveFailed ? { toolbarTitle: t('scripts.compose') } : {})}

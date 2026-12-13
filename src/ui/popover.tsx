@@ -3,8 +3,7 @@
 import type { CSSProperties } from 'react'
 import { Pressable, StyleSheet, Text } from 'react-native'
 
-import { focusStyle, isFocused, isHovered } from './Button'
-import { useFocusVisible } from './focus'
+import { focusRingProps, isHovered } from './Button'
 import { Icon } from './icons'
 import type { IconName } from './icons'
 import { durationFor } from './motion'
@@ -38,18 +37,16 @@ export const MenuItem = ({ icon, label, onPress, disabled = false, armed = false
   readonly onPress: () => void
   readonly disabled?: boolean | undefined
   readonly armed?: boolean // its mode is on, as Arrange the seats while arranging
-}) => {
-  const focusVisible = useFocusVisible()
-  return <><style href="grimoire-menu-row" precedence="default">{rowCss}</style>
-  <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} accessibilityState={{ disabled }} onPress={onPress}
+}) => (
+  <><style href="grimoire-menu-row" precedence="default">{rowCss}</style>
+  <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} accessibilityState={{ disabled }} onPress={onPress}
     style={state => [menuStyles.row,
       isHovered(state) && !disabled ? { backgroundColor: hoverWash.felt } : null,
-      focusStyle(palette, isFocused(state) && focusVisible),
       { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 }]}>
     <Icon name={icon} size={18} color={armed ? palette.accent : palette.text} />
     <Text style={menuStyles.label}>{label}</Text>
   </Pressable></>
-}
+)
 
 // Opens a menu against the edge of its control nearest the board's centre: below a
 // toolbar button, above the status plaque. Both align to the control's right edge; a control at

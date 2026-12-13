@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import type { Alignment, Translate } from '../../content'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
-import { useFocusVisible } from '../../ui/focus'
+import { focusRingProps, isHovered } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { durationFor, useReducedMotion } from '../../ui/motion'
@@ -61,7 +60,6 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     const next = draft.trim()
     if (next && next !== name) onRename(next)
   }
-  const focusVisible = useFocusVisible()
   const reduced = useReducedMotion()
   useLayoutEffect(() => {
     if (!turned.current) { turned.current = true; return }
@@ -167,10 +165,9 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
           }
         }}
         style={[type.text.strong, styles.nameInput]} />
-        : <Pressable accessibilityRole="button" accessibilityLabel={t('board.renamePlayer')}
+        : <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={t('board.renamePlayer')}
           onPress={() => { setDraft(name); editing.current = true; setRenaming(true) }}
-          style={state => [menuStyles.row, isHovered(state) ? { backgroundColor: hoverWash.felt } : null,
-            focusStyle(palette, isFocused(state) && focusVisible)]}>
+          style={state => [menuStyles.row, isHovered(state) ? { backgroundColor: hoverWash.felt } : null]}>
           <Text numberOfLines={1} style={[type.text.strong, styles.heading]}>{name}</Text>
           <Icon name="edit" size={16} color={palette.parchmentShade} />
         </Pressable>}

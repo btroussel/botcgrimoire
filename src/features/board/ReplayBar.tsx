@@ -114,7 +114,9 @@ export const ReplayBar = ({ steps, at, width, bottom, focused }: Props) => {
   )
 }
 
-const ReplayStyles = () => <style href="grimoire-replay" precedence="default">{`
+const ReplayStyles = () => <style href="grimoire-replay" precedence="default">{replayCss}</style>
+
+const replayCss = `
   .replay-bar {
     position: relative; flex: none; box-sizing: border-box; display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto minmax(180px, 25%);
     column-gap: 12px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
@@ -150,4 +152,4 @@ const ReplayStyles = () => <style href="grimoire-replay" precedence="default">{`
   .replay-position time { color: ${palette.muted}; font-family: ${font.body.regular}; }
   .replay-change { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .replay-caption button { position: absolute; inset: 0; width: 100%; justify-content: flex-end; padding-right: 4px; }
-`}</style>
+`

@@ -25,7 +25,13 @@ export const useBoardPanels = (b: ReturnType<typeof useBoard>, interaction: Retu
   const [hovered, setHovered] = useState<readonly SeatId[]>(none)
   const [located, setLocated] = useState<readonly SeatId[]>(none)
   const locator = useMemo(() => ({
-    preview: setHovered,
+    preview: (ids: readonly SeatId[]) => {
+      setHovered(previous => {
+        if (ids.length === 0) return previous.length === 0 ? previous : none
+        if (previous.length === ids.length && previous.every((id, index) => id === ids[index])) return previous
+        return ids
+      })
+    },
     find: (id: SeatId) => {
       setReferenceTab(null)
       setLocated([id])

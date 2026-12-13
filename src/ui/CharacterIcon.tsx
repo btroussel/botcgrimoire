@@ -7,7 +7,8 @@ import type { StyleProp, ViewStyle } from 'react-native'
 
 import type { Team } from '../content'
 import { asCharacterId, character, homebrewVersion, subscribeHomebrew } from '../content'
-import { evilCopiesVersion, subscribeEvilCopies } from './evilTint'
+import { characterArt } from '../content/generated/art'
+import { evilCopiesVersion, subscribeEvilCopies } from './evilCopies'
 import type { IconImage, IconTint } from './iconArt'
 import { artFor } from './iconArt'
 import { durationFor, useReducedMotion } from './motion'
@@ -24,15 +25,22 @@ export interface CharacterIconProps {
   readonly style?: StyleProp<ViewStyle>
 }
 
+const subscribeNothing = () => () => {}
+const zero = () => 0
+
 // A saved homebrew character can change its image under the same id, so the registry is read here.
-export const useHomebrew = (): number => useSyncExternalStore(subscribeHomebrew, homebrewVersion, homebrewVersion)
+// Bundled official characters never come from homebrew or generated evil tints, so they skip both.
+export const useHomebrew = (skip = false): number =>
+  useSyncExternalStore(skip ? subscribeNothing : subscribeHomebrew, skip ? zero : homebrewVersion, zero)
 
 // An evil copy that becomes ready redraws whoever asked for it.
-export const useEvilCopies = (): number => useSyncExternalStore(subscribeEvilCopies, evilCopiesVersion, evilCopiesVersion)
+export const useEvilCopies = (skip = false): number =>
+  useSyncExternalStore(skip ? subscribeNothing : subscribeEvilCopies, skip ? zero : evilCopiesVersion, zero)
 
 export const CharacterIcon = memo(function CharacterIcon({ id, size, tint = 'own', team, sideless = false, lazy = false, style }: CharacterIconProps) {
-  useHomebrew()
-  useEvilCopies()
+  const bundled = id in characterArt
+  useHomebrew(bundled)
+  useEvilCopies(bundled)
   const resolvedTeam = team ?? character(asCharacterId(id)).team
   const source = artFor(id, resolvedTeam, tint)
   const reduced = useReducedMotion()

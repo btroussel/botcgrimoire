@@ -193,11 +193,33 @@ export const importLink = async (link: string): Promise<Imported | Unread> => {
 // Case and accents fold away, so "legionnaire" finds the Légionnaire.
 const folded = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
+interface FoldedSearch {
+  readonly name: string
+  readonly englishName: string
+  readonly ability: string
+  readonly names: string
+  readonly full: string
+}
+
+// Cache folded search text per character object so typing in the picker never normalises the
+// entire roster on every keystroke.
+const foldedCache = new WeakMap<object, FoldedSearch>()
+const foldedOf = (character: { readonly name: string; readonly englishName: string; readonly ability?: string }): FoldedSearch => {
+  const ability = character.ability ?? ''
+  const hit = foldedCache.get(character)
+  if (hit && hit.name === character.name && hit.englishName === character.englishName && hit.ability === ability) return hit
+  const names = `${folded(character.name)} ${folded(character.englishName)}`
+  const entry: FoldedSearch = { name: character.name, englishName: character.englishName, ability, names, full: ability ? `${names} ${folded(ability)}` : names }
+  foldedCache.set(character, entry)
+  return entry
+}
+
 // The picker's search: the name in the UI locale or in English, since players often learn
 // the English names first. Every word of the query has to appear.
 export const matchesSearch = (character: { readonly name: string; readonly englishName: string }, query: string): boolean => {
   const words = folded(query).split(/\s+/).filter(word => word !== '')
-  const names = `${folded(character.name)} ${folded(character.englishName)}`
+  if (words.length === 0) return true
+  const { names } = foldedOf(character)
   return words.every(word => names.includes(word))
 }
 
@@ -212,16 +234,18 @@ export interface CharacterSearch<T> {
 export const searchCharacters = <T extends { readonly name: string; readonly englishName: string; readonly ability: string }>(
   roster: readonly T[], query: string,
 ): CharacterSearch<T> => {
-  const named = roster.filter(c => matchesSearch(c, query))
-  if (folded(query).trim().length < 3) return { shown: named, named: named.length }
-  const words = folded(query).split(/\s+/).filter(word => word !== '')
-  const byName = new Set(named)
-  const byAbility = roster.filter(c => {
-    if (byName.has(c)) return false
-    const text = `${folded(c.name)} ${folded(c.englishName)} ${folded(c.ability)}`
-    return words.every(word => text.includes(word))
-  })
-  return { shown: [...named, ...byAbility], named: named.length }
+  const normalized = folded(query).trim()
+  if (normalized === '') return { shown: roster, named: roster.length }
+  const words = normalized.split(/\s+/)
+  const searchAbilities = normalized.length >= 3
+  const named: T[] = []
+  const byAbility: T[] = []
+  for (const c of roster) {
+    const entry = foldedOf(c)
+    if (words.every(word => entry.names.includes(word))) named.push(c)
+    else if (searchAbilities && words.every(word => entry.full.includes(word))) byAbility.push(c)
+  }
+  return { shown: byAbility.length > 0 ? [...named, ...byAbility] : named, named: named.length }
 }
 
 // What Enter adds: the one name match, else the one result, so typing a name and Enter still

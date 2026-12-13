@@ -10,9 +10,8 @@ import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } fro
 import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native'
 
 import type { Team } from '../content'
-import { IconButton, focusStyle, isFocused, isHovered } from './Button'
+import { IconButton, focusRingProps, isHovered } from './Button'
 import { CharacterIcon } from './CharacterIcon'
-import { useFocusVisible } from './focus'
 import { Frieze } from './Frieze'
 import { Icon } from './icons'
 import { grain, InkTexture } from './InkTexture'
@@ -41,7 +40,6 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   const teensyville = props.teensyville === true
   const [nameFocused, setNameFocused] = useState(false)
   const [authorFocused, setAuthorFocused] = useState(false)
-  const focusVisible = useFocusVisible()
   const reduced = useReducedMotion()
   const logoButton = useRef<HTMLDivElement>(null)
   const logoMenu = useRef<HTMLDivElement>(null)
@@ -141,9 +139,9 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
       <View style={styles.identity}>
         {logo !== undefined && logoField ? (
           <div ref={logoButton} style={{ flexShrink: 0 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={logoField.label}
+            <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={logoField.label}
               onPress={logoField.own ? () => togglePopover(logoMenu.current, logoButton.current, { left: true, reduced }) : logoField.onPick}
-              style={(state) => [styles.logoButton, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+              style={(state) => [styles.logoButton, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
               <View id="script-sheet-logo"><SheetLogo source={logo} /></View>
               <View id="script-sheet-logo-badge" style={[styles.logoBadge, { backgroundColor: p.parchment, borderColor: p.fieldEdge }]}>
                 <Icon name="edit" color={p.wine} size={14} />
@@ -274,8 +272,8 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   if (offered.length > 0) children.push(
     <View key="offered" id="script-sheet-offered" style={[styles.offered, { borderTopColor: p.parchmentShade }]}>
       {offered.map((group) => (
-        <Pressable key={group.team} accessibilityRole="button" accessibilityLabel={group.add!.label} onPress={group.add!.onPress}
-          style={(state) => [styles.offer, isHovered(state) ? { backgroundColor: hoverWash.paper } : null, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+        <Pressable {...focusRingProps('paper')} key={group.team} accessibilityRole="button" accessibilityLabel={group.add!.label} onPress={group.add!.onPress}
+          style={(state) => [styles.offer, isHovered(state) ? { backgroundColor: hoverWash.paper } : null, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
           <Icon name="add" color={p.ink} size={20} />
           <Text style={[type.text.strong, { color: p.teamOnPaper[group.team] }]}>{group.label}</Text>
         </Pressable>

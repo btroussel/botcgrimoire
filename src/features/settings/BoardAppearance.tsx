@@ -98,8 +98,7 @@ const css = `
     radial-gradient(ellipse at 74% 62%,#bc9750,#205245 42%,#071619);
 }
 [data-landscape=woodland] .theme-art::before {
-  background: url(/board/woodland.svg) center top / 100% 210% no-repeat;
-  filter: hue-rotate(172deg) saturate(.72); opacity: .76;
+  background: url(/board/woodland.svg) center top / 100% 210% no-repeat; opacity: .76;
 }
 .theme-art .lamp { left: 70%; --length: 54%; --light-width: 94cqh; }
 .theme-art .lamp.far { left: 87%; --length: 38%; --light-width: 65cqh; }
