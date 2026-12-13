@@ -449,12 +449,16 @@ const draw = (stats) => {
     for (const id of ['tile-towns', 'tile-links']) tile(id, '', failed(stats.counts))
   }
   const errors = stats.errors
-  if (current) {
+  // The tile counts the app's own errors. What browsers and extensions threw in the page is left to
+  // a line under it, and to the folded part of the Errors card.
+  if (errors && errors.error === undefined) {
     const detail = []
-    if (errors && errors.error === undefined && errors.newest && errors.fresh > 0) detail.push(el('span', 'tag', errors.fresh + ' new'), ' in build ' + errors.newest)
-    else if (errors && errors.error === undefined && errors.newest) detail.push('none new in build ' + errors.newest)
-    else detail.push(change(current.errors, before && before.errors, stats.days))
-    tile('tile-errors', count(current.errors), detail, current.errors > 0)
+    if (errors.newest && errors.fresh > 0) detail.push(el('span', 'tag', errors.fresh + ' new'), ' in build ' + errors.newest)
+    else if (errors.newest) detail.push('none new in build ' + errors.newest)
+    if (errors.outside > 0) detail.push((detail.length > 0 ? ' · ' : '') + count(errors.outside) + ' from browsers')
+    tile('tile-errors', count(errors.app), detail, errors.app > 0)
+  } else if (current) {
+    tile('tile-errors', count(current.errors), [change(current.errors, before && before.errors, stats.days)], current.errors > 0)
   } else tile('tile-errors', '', failed(daily))
 
   fill('card-languages', stats.languages, (into, section) => {
@@ -547,13 +551,26 @@ const draw = (stats) => {
     const seenOn = (seen) => seen.slice(0, 3).map((on) => [plain[on.browser] || on.browser, plain[on.system] || on.system,
       (plain[on.device] || on.device).toLowerCase(), (plain[on.mode] || on.mode).toLowerCase(), countryLabel(on.country)].join(', ') + ': ' + count(on.n))
       .concat(seen.length > 3 ? ['and ' + (seen.length - 3) + ' more'] : []).join('; ')
-    table(into, [['Message', 'message'], ['Class', ''], ['Where', 'code'], ['Seen on', 'message'], ['Build', 'code'], ['Count', 'n']], section.rows.map((row) => {
+    const errorTable = (to, rows) => table(to, [['Message', 'message'], ['Class', ''], ['Where', 'code'], ['Seen on', 'message'], ['Build', 'code'], ['Count', 'n']], rows.map((row) => {
       const build = el('span', '', row.build)
       const where = row.area + (row.at ? ' ' + row.at : '')
       const kind = row.kind === 'rejection' ? row.name + ' (rejection)' : row.name
       if (row.build === section.newest) build.append(el('span', 'tag', 'newest'))
       return [row.message, kind, where, seenOn(row.seen), build, row.n]
     }))
+    const own = section.rows.filter((row) => row.app)
+    const theirs = section.rows.filter((row) => !row.app)
+    if (own.length > 0) errorTable(into, own)
+    else into.append(el('p', 'empty', 'The app threw no error'))
+    // An in-app browser or an extension runs its own code in the page, and its errors reach the
+    // app's listener too. They are kept, folded away.
+    if (theirs.length > 0) {
+      const more = el('details')
+      more.append(el('summary', '', count(section.outside) + ' from a browser or an extension, not the app'))
+      more.append(el('p', 'hint', 'Thrown by code the app does not ship: an in-app browser such as Zalo, or a wallet or translation extension.'))
+      errorTable(more, theirs)
+      into.append(more)
+    }
   })
   fill('card-shelf', stats.shelf, (into, section) => {
     const figures = el('div', 'figures')

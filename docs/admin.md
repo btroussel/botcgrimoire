@@ -82,6 +82,12 @@ assumptions:
 - An error is counted per device context, its browser, system, device, mode and country, so the
   page can say who hits it: an in-app browser on iOS sends no Safari version and counts as Other.
   The Worker folds those splits back into one row per error and shows 100 at most, the newest build's first.
+- An error is the app's when it was thrown from one of the app's bundles, named for their content
+  (`entry-<32 hex>.js`, `NewGameScreen-<32 hex>.js`), or from no known place. Anything else was
+  thrown by code the app does not ship and reached its listener anyway: an in-app browser runs its
+  own at the page's address (Zalo's `zaloJSV2` at `scripts:1:2`), an extension at its own file
+  (MetaMask's `inpage.js`). The app still sends every error; the page counts only the app's on the
+  Errors tile and in what is new, and folds the others, 50 at most, under the card's table.
 - Only the range and a locale that matches `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$` reach the SQL;
   everything else in it is fixed or computed from the server's clock. The language menu filters
   every card but Languages, which always shows the split.

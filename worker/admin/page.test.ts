@@ -142,6 +142,21 @@ describe('the page drawing the overview', () => {
     for (const section of body.querySelectorAll('section')) expect(section.textContent).not.toMatch(/Loading|Could not load/)
   })
 
+  it('counts the app\'s errors on the tile and folds away what browsers threw', async () => {
+    const stats = sample()
+    if ('error' in stats.errors) throw new Error(stats.errors.error)
+    const { text, body } = await run(stats)
+    expect(text('tile-errors')).toMatch(new RegExp('^' + stats.errors.app + '.*' + stats.errors.outside + ' from browsers'))
+    const folded = body.querySelector('#card-errors details')!
+    expect(folded.querySelector('summary')!.textContent).toBe(stats.errors.outside + ' from a browser or an extension, not the app')
+    expect(folded.textContent).toContain('zaloJSV2 is not defined')
+    expect(folded.textContent).toContain('Failed to connect to MetaMask')
+    expect(folded.textContent).not.toContain("reading 'seat'")
+    const shown = body.querySelectorAll('#card-errors .table')[0]!
+    expect(shown.textContent).toContain("reading 'seat'")
+    expect(shown.textContent).not.toContain('zaloJSV2')
+  })
+
   it('scales percentages to the total and counts to the largest row', async () => {
     const { body } = await run(sample({
       places: { country: [{ key: 'FR', n: 6 }, { key: 'ES', n: 4 }], colour: [] },
@@ -158,7 +173,7 @@ describe('the page drawing the overview', () => {
     const stats = sample()
     if ('error' in stats.errors || 'error' in stats.characters) throw new Error('the sample failed')
     const { made, text } = await run(sample({
-      errors: { ...stats.errors, rows: [{ name: 'TypeError', message: hostile, at: '', area: 'game', kind: 'error', build: 'bef17b8', n: 1,
+      errors: { ...stats.errors, rows: [{ name: 'TypeError', message: hostile, at: '', area: 'game', kind: 'error', build: 'bef17b8', n: 1, app: true,
         seen: [{ device: 'phone', mode: 'tab', browser: hostile, system: 'ios', country: 'XX', n: 1 }] }] },
       characters: { rows: [{ key: '<b>imp</b>', n: 3 }] },
     }))
