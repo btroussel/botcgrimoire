@@ -9,18 +9,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Script, Translate } from '../../content'
 import { scriptName } from '../../content'
 import type { SeatId } from '../../engine'
-import { reduce } from '../../engine'
 import type { GameId } from '../../store'
 import { countUse, townJoined, useStore } from '../../store'
 import { isWeb } from '../../store/browser'
 import { elapsedClockStart, elapsedPlayTime, gameClock } from '../../store/gameTiming'
 import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
+import { boardOf, openSession } from '../../store/session'
 import type { HostedTown, TownConnection, TownStatus } from '../../store/town'
 import { connectTown, forgetHostedTown, readHostedTown, startHostedTown } from '../../store/town'
 import type { HostMessage, TownSeat } from '../../store/townProtocol'
 import { townLimits, townPagePath } from '../../store/townProtocol'
-import { Button, focusStyle, isFocused } from '../../ui/Button'
-import { useFocusVisible } from '../../ui/focus'
+import { Button, focusRingProps } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
@@ -45,38 +44,42 @@ export interface TownShare {
 }
 
 const noBallot = () => undefined
+const noWatch = () => () => {}
 
 // Keeps the shared town in step with the game while the board is open. Whatever the Storyteller
-// does, replay included, the town shows the game as it stands.
+// does, replay included, the town shows the game as it stands. When the game is not shared,
+// skip all derived views so normal board edits pay nothing for sharing.
 export const useTownShare = (id: GameId): TownShare => {
   const store = useStore()
   const [town, setTown] = useState(() => readHostedTown(id))
   const [status, setStatus] = useState<TownStatus>('connecting')
   const [presence, setPresence] = useState<Pick<TownShare, 'watching' | 'seats'>>({ watching: 0, seats: [] })
+  const active = town !== undefined
 
   const session = store.session?.game.id === id ? store.session : undefined
   const game = session?.game
-  const live = useMemo(() => !game ? undefined : session?.lookingAt === undefined && store.board ? store.board : reduce(game.script, game.log),
-    [game, session?.lookingAt, store.board])
+  const live = useMemo(() => !active || !game ? undefined : session?.lookingAt === undefined && store.board ? store.board : boardOf(openSession(game)),
+    [active, game, session?.lookingAt, store.board])
   const locale = store.settings.locale
   const colour = store.settings.boardColour
-  const watchBallot = useCallback((changed: () => void) => watchOpenBallot(id, changed), [id])
-  const ballot = useSyncExternalStore(watchBallot, () => readOpenBallot(id), noBallot)
-  const seats = useMemo(() => (live && game ? boardView(live, game.log, locale).seats : undefined), [live, game, locale])
+  const watchBallot = useCallback((changed: () => void) => (active ? watchOpenBallot(id, changed) : noWatch()), [active, id])
+  const readBallot = useCallback(() => (active ? readOpenBallot(id) : undefined), [active, id])
+  const ballot = useSyncExternalStore(watchBallot, readBallot, noBallot)
+  const seats = useMemo(() => (active && live && game ? boardView(live, game.log, locale).seats : undefined), [active, live, game, locale])
   // The play clock as the Storyteller's plaque runs it: from a start while it runs, a total once paused.
-  const playStart = game ? elapsedClockStart(game, store.playStartedAt) : undefined
-  const playTotal = useMemo(() => (game ? elapsedPlayTime(game, game.log, gameClock(game.log).endedAt) ?? 0 : 0), [game])
+  const playStart = active && game ? elapsedClockStart(game, store.playStartedAt) : undefined
+  const playTotal = useMemo(() => (active && game ? elapsedPlayTime(game, game.log, gameClock(game.log).endedAt) ?? 0 : 0), [active, game])
 
   // What is sent, made at the moment of sending so the clocks in it read right.
   const make = useCallback((now: number): TownView | undefined => {
-    if (!live || !game || !seats) return undefined
+    if (!active || !live || !game || !seats) return undefined
     return townView({ board: live, log: game.log, seats, revealed: game.revealed ?? [],
       bluffsRevealed: game.bluffsRevealed ?? false, ballot, name: scriptName(live.script, locale), colour,
       played: playStart !== undefined ? { ms: now - playStart, running: true } : { ms: playTotal, running: false },
       timer: game.dayTimer, now })
-  }, [live, game, seats, ballot, colour, playStart, playTotal, locale])
-  const owns = useMemo(() => (live && game && seats ? playerTokens(live, game.log, seats, game.revealed ?? []) : undefined), [live, game, seats])
-  const script: Script | undefined = game?.script
+  }, [active, live, game, seats, ballot, colour, playStart, playTotal, locale])
+  const owns = useMemo(() => (active && live && game && seats ? playerTokens(live, game.log, seats, game.revealed ?? []) : undefined), [active, live, game, seats])
+  const script: Script | undefined = active ? game?.script : undefined
 
   // The latest of each, for a socket that opens or reopens to catch the relay up.
   const latest = useRef({ make, owns, script })
@@ -122,8 +125,9 @@ export const useTownShare = (id: GameId): TownShare => {
   // script when the game's changes, and an own token when that seat's does.
   useEffect(() => {
     const link = connection.current
+    if (!link) return
     const view = make(Date.now())
-    if (!link || !view) return
+    if (!view) return
     const key = stable(view)
     if (key === sent.current.town) return
     sent.current.town = key
@@ -272,20 +276,19 @@ const Fact = ({ icon, text }: { readonly icon: IconName; readonly text: string }
 
 // A seat a player holds from their phone: who, whether their screen is connected, and a way to
 // free the seat for someone else, such as a player who swapped phones.
-const SeatRow = ({ name, online, t, onRelease }: { readonly name: string; readonly online: boolean; readonly t: Translate; readonly onRelease: () => void }) => {
-  const focusVisible = useFocusVisible()
-  return <View style={styles.seatRow}>
+const SeatRow = ({ name, online, t, onRelease }: { readonly name: string; readonly online: boolean; readonly t: Translate; readonly onRelease: () => void }) => (
+  <View style={styles.seatRow}>
     <View aria-hidden style={[styles.dot, { backgroundColor: online ? palette.aliveOnPaper : palette.inkMuted }]} />
     <Text style={[type.text.body, styles.seatName, { color: palette.ink }]} numberOfLines={1}>
       {name}
     </Text>
     <Text style={[type.text.small, { color: palette.inkMuted }]}>{online ? t('town.online') : t('town.away')}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('town.releaseSeat', { name })} onPress={onRelease}
-      style={state => [styles.release, focusStyle(palette, focusVisible && isFocused(state), 'paper')]}>
+    <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={t('town.releaseSeat', { name })} onPress={onRelease}
+      style={styles.release}>
       <Text style={[type.text.small, { color: palette.ink, fontFamily: font.body.bold }]}>{t('town.release')}</Text>
     </Pressable>
   </View>
-}
+)
 
 const styles = StyleSheet.create({
   code: { fontFamily: font.body.bold, fontSize: 40, lineHeight: 48, letterSpacing: 6, textAlign: 'center' },

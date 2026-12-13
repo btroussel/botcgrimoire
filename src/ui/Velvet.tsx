@@ -37,7 +37,7 @@ const vignetteStyle: CSSProperties = {
 export const Velvet = memo(function Velvet({ colour }: { readonly colour: BoardColour }) {
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: cloth[colour] }]} pointerEvents="none" aria-hidden>
-      <Art source={velvetArt[colour]} fit="cover" style={{ position: 'absolute', inset: 0, opacity: 0.42 }} />
+      <Art source={velvetArt[colour]} fit="cover" decoding="async" style={{ position: 'absolute', inset: 0, opacity: 0.42 }} />
       <div style={vignetteStyle} />
     </View>
   )

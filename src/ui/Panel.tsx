@@ -95,9 +95,9 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
           maxHeight: Math.max(120, height - insets.top - insets.bottom - margin * 2) },
       ]}>
         <PanelContents closing={!open && mounted}>
-          <PaperTexture radius={radius.sheet} />
+          {mounted ? <PaperTexture radius={radius.sheet} /> : null}
           <View style={[styles.header, headerSurface]}>
-            <Frieze />
+            {mounted ? <Frieze /> : null}
             <View style={styles.heading}>
               <Text accessibilityRole="header" style={[type.display.title, styles.light]}>{title}</Text>
               {status ? <Text style={[type.text.small, styles.muted]}>{status}</Text> : null}
@@ -111,7 +111,7 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
             contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
-          {footer ? <View style={styles.footer}><PaperTexture />{footer}</View> : null}
+          {footer ? <View style={styles.footer}>{mounted ? <PaperTexture /> : null}{footer}</View> : null}
         </PanelContents>
       </View>
     </View>

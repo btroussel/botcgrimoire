@@ -120,6 +120,8 @@ const useFollowTown = (code: string) => {
           return
         case 'unknown':
         case 'closed':
+          writeHeldSeat(code, undefined)
+          writeTownGrimoire(code, { log: [] })
           setEnded(message.t)
           return
         default:
@@ -180,7 +182,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   // written into it as the Storyteller's edits, and the player edits it as the Storyteller edits
   // theirs, with the same menu, pickers and notes.
   const [grimoire, setGrimoire] = useState(() => readTownGrimoire(code))
-  useEffect(() => writeTownGrimoire(code, grimoire), [code, grimoire])
+  useEffect(() => { if (!town.ended) writeTownGrimoire(code, grimoire) }, [code, grimoire, town.ended])
   const [followed, setFollowed] = useState<{ readonly view: TownView; readonly own: SeatView | undefined }>()
   if (script && received && (followed?.view !== received.view || followed.own !== own)) {
     setFollowed({ view: received.view, own })
@@ -206,6 +208,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const [reminderTarget, setReminderTarget] = useState<SeatId>()
   const [noteTarget, setNoteTarget] = useState<NoteTarget>()
   const closeReminder = useCallback(() => setReminderTarget(undefined), [])
+  const closeNote = useCallback(() => setNoteTarget(undefined), [])
   const writeNote = useCallback((at: SeatId) => { setReminderTarget(undefined); setNoteTarget({ kind: 'new', seat: at }) }, [])
 
   const text = useMemo(() => gameText(locale), [locale])
@@ -222,8 +225,9 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const reference = useMemo(() => (script && told ? { script, seats: told } : undefined), [script, told])
   const lit = useMemo(() => (seat ? [seat] : []), [seat])
   // The player's grimoire as the board draws it. A seat they have given no character shows its
-  // back, as the town does, and the day's nominations are the town's.
-  const ring = useMemo(() => {
+  // back, as the town does, and the day's nominations are the town's. Keep the expensive view
+  // calculation independent of the reminder picker's highlighted seat.
+  const ringBase = useMemo(() => {
     if (!board || !received) return undefined
     const shown = new Map(received.view.seats.map(each => [each.id, each]))
     const seats = boardView(board, grimoire.log, locale).seats.map((each): SeatView => {
@@ -232,13 +236,14 @@ const FollowTown = ({ code }: { readonly code: string }) => {
         ...(now?.nominee ? { nominee: true } : {}), ...(now?.nominator ? { nominator: true } : {}) }
     })
     return {
-      seats, ...(reminderTarget ? { ringed: reminderTarget } : {}),
+      seats,
       onAddReminder: setReminderTarget,
       onRemoveReminder: (placedBy: EventId) => append(edits.removeToken(placedBy)),
       onMoveReminder: (placedBy: EventId, to: SeatId) => appendAll(edits.moveToken(board, placedBy, to)),
       onEditNote: (placedBy: EventId) => setNoteTarget({ kind: 'placed', placedBy }),
     }
-  }, [board, received, grimoire.log, locale, reminderTarget, append, appendAll])
+  }, [board, received, grimoire.log, locale, append, appendAll])
+  const ring = useMemo(() => (ringBase ? { ...ringBase, ...(reminderTarget ? { ringed: reminderTarget } : {}) } : undefined), [ringBase, reminderTarget])
 
   const another = () => router.replace(joinPath(locale))
   if (town.ended) return <TownMessage>
@@ -270,7 +275,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
         onClaim={town.claim} onWatch={() => { town.watch(); setChoosing(false) }} onClose={() => setChoosing(false)} />
       {local ? <>
         <ReminderPicker target={reminderTarget} onClose={closeReminder} onWriteNote={writeNote} />
-        <NoteEditor target={noteTarget} onClose={() => setNoteTarget(undefined)} />
+        <NoteEditor target={noteTarget} onClose={closeNote} />
       </> : null}
     </View>
   </LocalGrimoireContext.Provider>

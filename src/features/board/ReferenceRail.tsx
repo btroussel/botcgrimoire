@@ -7,11 +7,11 @@ import type { CharacterId, Script } from '../../content'
 import { asCharacterId, gameText, scriptName, scriptRules } from '../../content'
 import { useStore } from '../../store'
 import { jinxesAmong, listed, nightOrders, sheetTeams, teamLabels } from '../../store/scriptSheet'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
+import { focusRingProps, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import type { SeatView } from './board'
-import { boardLayoutFor, referenceCompactWidth, referenceTabWidth } from './boardLayout'
-import { domElement, layerAbove, useFocusVisible } from '../../ui/focus'
+import { referenceTabWidth } from './boardLayout'
+import { domElement, layerAbove } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { Segment } from './Segment'
@@ -27,8 +27,12 @@ export interface ReferenceRailProps {
   readonly locator?: SeatLocator | undefined
   readonly tab: ReferenceTab | null
   readonly onTabChange: (tab: ReferenceTab | null) => void
-  readonly width: number
+  readonly hasWidth: boolean
+  readonly compact: boolean
+  readonly widthRef: RefObject<number>
+  readonly frameRef: RefObject<((width: number) => void) | undefined>
   readonly height: number
+  readonly compactWidth: number
   readonly maximumWidth: number
   readonly dragging: boolean
   readonly dragHandlers: HTMLAttributes<HTMLDivElement>
@@ -92,14 +96,13 @@ const noPlayers: readonly Player[] = []
 
 type Filter = 'inPlay' | 'all'
 
-export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, dragging, dragHandlers, onResizeKey, bottomClearance, town, locator }: ReferenceRailProps) => {
+export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, hasWidth, compact, widthRef, frameRef, height, compactWidth, maximumWidth, dragging, dragHandlers, onResizeKey, bottomClearance, town, locator }: ReferenceRailProps) {
   const store = useStore()
   const { t, settings } = store
   // A shared town's screen cannot know what is in play, so its sheets list the whole script.
   const board = town ? undefined : store.board
   const viewport = useWindowDimensions().width
   const phone = viewport <= 480
-  const compactWidth = referenceCompactWidth(viewport)
   // A tab is as tall as its own label needs, so a long word in one language neither runs out of
   // its tab nor stretches the other two.
   const [labelLengths, setLabelLengths] = useState<readonly number[]>([])
@@ -115,17 +118,52 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
   const [picked, setPicked] = useState<{ readonly [sheet in ReferenceTab]?: string | undefined }>({})
   const [pickedIn, setPickedIn] = useState('')
   const [gripFocused, setGripFocused] = useState(false)
-  const focusVisible = useFocusVisible()
+  const regionRef = useRef<HTMLDivElement>(null)
+  const separatorRef = useRef<HTMLDivElement>(null)
   const tabElements = useRef<HTMLDivElement>(null)
   const tabId = useId()
   const [lastTab, setLastTab] = useState<ReferenceTab>('characters')
   if (tab && tab !== lastTab) setLastTab(tab)
   const shownTab = tab ?? lastTab
-  const open = tab !== null || width > 0
+  const open = tab !== null || hasWidth
   const close = useCallback(() => {
     if (tab) tabElements.current?.querySelector<HTMLElement>(`[id="${tabId}-${tab}"]`)?.focus()
     onTabChange(null)
   }, [tab, tabId, onTabChange])
+  useLayoutEffect(() => {
+    let lastTuck = NaN
+    let lastHeading = NaN
+    let lastExpansion = NaN
+    let lastAria = NaN
+    const apply = (value: number) => {
+      const region = regionRef.current
+      if (!region) return
+      region.style.width = `${value}px`
+      const tuck = Math.min(tabTuck, value)
+      if (tuck !== lastTuck) {
+        lastTuck = tuck
+        tabElements.current?.style.setProperty('--ref-tuck', `${tuck}px`)
+      }
+      const expansion = maximumWidth <= compactWidth ? 0 : Math.max(0, Math.min(1, (value - compactWidth) / (maximumWidth - compactWidth)))
+      if (expansion !== lastExpansion) {
+        lastExpansion = expansion
+        region.style.setProperty('--ref-expansion', String(expansion))
+      }
+      const heading = Math.max(0, Math.min(maximumWidth, Math.max(compactWidth, value)) - 2 * space.md - 2)
+      if (heading !== lastHeading) {
+        lastHeading = heading
+        region.style.setProperty('--ref-heading', `${heading}px`)
+      }
+      const aria = Math.round(value)
+      if (aria !== lastAria) {
+        lastAria = aria
+        separatorRef.current?.setAttribute('aria-valuenow', String(aria))
+      }
+    }
+    frameRef.current = apply
+    apply(widthRef.current)
+    return () => { if (frameRef.current === apply) frameRef.current = undefined }
+  }, [compactWidth, maximumWidth, frameRef, widthRef])
   useEffect(() => {
     if (!tab) return
     const dismiss = (event: KeyboardEvent) => {
@@ -184,36 +222,35 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
     setPickedIn(moment)
     setPicked(previous => ({ characters: previous.characters }))
   }
-  if (!script) return null
-
+  const tabLabels = useMemo(() => tabs.map(value => t(tabKeys[value])), [t])
   // Pull out a fixed sheet: only its visible portion changes, never its typesetting.
   const artSize = phone ? 36 : 42
   const nameColumnWidth = phone ? 144 : identityWidth
-  const row: RowLayout = { phone, nameColumnWidth, artSize, focusVisible,
-    expansion: Math.max(0, Math.min(1, (width - compactWidth) / Math.max(1, maximumWidth - compactWidth))),
+  const row = useMemo<RowLayout>(() => ({
+    phone, nameColumnWidth, artSize, compact,
     descriptionWidth: Math.max(0, maximumWidth - 2 * space.md - nameColumnWidth - space.sm - 2),
     foldWidth: Math.max(0, Math.min(compactWidth, maximumWidth) - space.md - space.sm - 1),
-  }
+  }), [phone, nameColumnWidth, artSize, compact, maximumWidth, compactWidth])
+  if (!script) return null
+
   const pickedRow = picked[shownTab]
   const sheet = shownTab === 'characters' ? 'characters' : 'night'
-  const headingWidth = Math.max(0, Math.min(maximumWidth, Math.max(compactWidth, width)) - 2 * space.md - 2)
   const playersOf = (id: CharacterId): readonly Player[] => playersByChar.get(id) ?? noPlayers
 
-  return <View style={styles.root}>
+  return <div style={railRoot}>
     <div ref={tabElements} data-tour="tabs" {...dragHandlers} style={{ display: 'flex', touchAction: 'none', userSelect: 'none', cursor: dragging ? 'grabbing' : 'ew-resize' }}>
     <View style={[styles.tabs, compactTabs ? styles.compactTabs : { paddingBottom: bottomClearance }]}>
-      <TabLabelRuler labels={tabs.map(value => t(tabKeys[value]))} onMeasure={setLabelLengths} />
+      <TabLabelRuler labels={tabLabels} onMeasure={setLabelLengths} />
       {tabs.map((value, index) => {
         // The sheet is still out while it slides shut, so its tab stays joined until the paper is gone.
-        const joined = width > 0 && shownTab === value
-        return <Pressable key={value}
+        const joined = hasWidth && shownTab === value
+        return <Pressable {...focusRingProps()} key={value}
           nativeID={`${tabId}-${value}`}
           hitSlop={{ left: 2, right: 2 }}
           accessibilityRole="button" accessibilityLabel={t(tabKeys[value])} aria-expanded={tab === value}
           onPress={() => onTabChange(tab === value ? null : value)}
-          style={state => [styles.tab, compactTabs ? styles.compactTab : { height: tabHeights[index] },
-            focusStyle(palette, focusVisible && isFocused(state))]}>
-          {state => <View style={[styles.tabFace, joined ? styles.joinedFace : { left: Math.min(tabTuck, width) }]}>
+          style={[styles.tab, compactTabs ? styles.compactTab : { height: tabHeights[index] }]}>
+          {state => <div style={{ ...tabFaceStyle, right: joined ? -1 : 0, left: joined ? 0 : 'var(--ref-tuck, 0px)' }}>
             <View style={styles.tabPaper}>
               <PaperTexture />
               {joined ? null : <View style={[StyleSheet.absoluteFill,
@@ -227,7 +264,7 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
             </span> : <span style={{ ...tabLabel, transform: 'rotate(180deg)', color: palette.wine }}>
               {t(tabKeys[value])}
             </span>}
-          </View>}
+          </div>}
         </Pressable>
       })}
     </View>
@@ -235,19 +272,19 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
     {/* A pointer drags the drawer by its tabs or its paper, which look like things to pull, so
         the separator is for the keyboard alone: it takes no pointer and draws its bar only
         while focused. */}
-    <div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('board.referenceResize')}
+    <div ref={separatorRef} role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('board.referenceResize')}
       onFocus={() => setGripFocused(true)} onBlur={() => setGripFocused(false)}
-      aria-valuemin={0} aria-valuemax={Math.round(maximumWidth)} aria-valuenow={Math.round(width)}
+      aria-valuemin={0} aria-valuemax={Math.round(maximumWidth)} aria-valuenow={0}
       onKeyDown={onResizeKey}
       style={{ position: 'absolute', left: referenceTabWidth - 6, top: '50%', transform: 'translateY(-50%)', width: 12, height: 68, zIndex: 3,
         display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8, pointerEvents: 'none' }}>
       {gripFocused ? <div style={{ width: 4, height: 52, borderRadius: 4, background: palette.accent, boxShadow: '0 0 0 3px #2c211b80' }} /> : null}
     </div>
-    <div role="region" aria-label={shownTab === 'characters' ? scriptName(script, locale) : t(tabKeys[shownTab])}
+    <div ref={regionRef} role="region" aria-label={shownTab === 'characters' ? scriptName(script, locale) : t(tabKeys[shownTab])}
       inert={!tab} aria-hidden={!tab} {...dragHandlers}
       // The paper is wider than its opening, and focus on a row would scroll the rest into view.
       onScroll={event => { event.currentTarget.scrollLeft = 0 }}
-      style={{ width, display: 'flex', overflow: 'hidden', minHeight: 0, touchAction: 'pan-y', userSelect: 'none' }}>
+      style={{ display: 'flex', overflow: 'hidden', minHeight: 0, touchAction: 'pan-y', userSelect: 'none' }}>
     {open ? <ReferenceRows>
     <View style={[styles.paper, { width: maximumWidth }]}>
       <PaperTexture />
@@ -255,11 +292,11 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
           words and stays in place while the rows scroll. The open tab names the sheet. A shared
           town has the whole script alone, so it has no filter. */}
       {town ? null : <View style={styles.header}>
-        <View style={[styles.filter, { width: headingWidth }]}>
+        <div style={filterHeading}>
           <Segment accessibilityLabel={t('board.referenceFilter')}
             value={filters[sheet]} onChange={value => setFilters(previous => ({ ...previous, [sheet]: value }))}
             options={[{ value: 'inPlay', label: t('board.referenceInPlay') }, { value: 'all', label: t('board.referenceAll') }]} />
-        </View>
+        </div>
       </View>}
       <ScrollView key={shownTab} style={styles.scroll} contentContainerStyle={[styles.content, { paddingBottom: bottomClearance }]} showsVerticalScrollIndicator={false}>
         {shownTab === 'characters' ? <>
@@ -268,7 +305,9 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
             if (!rows.length) return null
             return <View key={team} style={styles.team}>
               {/* The word alone: its colour and the gap above it already set the team apart. */}
-              <Text accessibilityRole="header" style={[type.text.label, styles.teamHeading, { color: palette.teamOnPaper[team], width: headingWidth }]}>{teams[team]}</Text>
+              <div style={headingFrame}>
+                <Text accessibilityRole="header" style={[type.text.label, styles.teamHeading, { color: palette.teamOnPaper[team] }]}>{teams[team]}</Text>
+              </div>
               {rows.map(entry => <CharacterRow key={entry.id} layout={row} id={entry.id} team={entry.team} name={entry.name} ability={entry.ability}
                 players={playersOf(entry.id)} deadLabel={t('board.dead')} picked={pickedRow === entry.id} onPick={pick}
                 {...(entry.id === 'bootlegger' ? { rules, rulesLabel: t('scripts.rules') } : {})} />)}
@@ -292,29 +331,32 @@ export const ReferenceRail = ({ tab, onTabChange, width, height, maximumWidth, d
     </View>
     </ReferenceRows> : null}
     </div>
-  </View>
-}
+  </div>
+})
+
+const railRoot = { display: 'flex', flex: 1, minHeight: 0, flexDirection: 'row' } as const
+const headingFrame = { width: 'var(--ref-heading, 100%)' } as const
+const filterHeading = { display: 'flex', flexDirection: 'row', width: 'var(--ref-heading, 100%)' } as const
+// The tab keeps its whole touch area. The face is the paper it draws, which tucks under the
+// sheet's edge while another tab is open.
+const tabFaceStyle = {
+  position: 'absolute', top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+  boxSizing: 'border-box', backgroundColor: palette.parchment, borderColor: palette.ink, borderStyle: 'solid',
+  borderWidth: 1, borderRightWidth: 0,
+  borderTopLeftRadius: paperRadius, borderBottomLeftRadius: paperRadius, boxShadow: indexTab.shadow,
+} as const
 
 const styles = StyleSheet.create({
-  root: { flex: 1, minHeight: 0, flexDirection: 'row' },
   // Above the sheet, so the open tab can cover the sheet's border where the two join.
   tabs: { width: referenceTabWidth, alignSelf: 'stretch', justifyContent: 'center', gap: space.xs, zIndex: 1 },
   // The icon tabs start below the sheet's rounded corner, so the top one joins a straight edge.
   compactTabs: { justifyContent: 'flex-start', paddingTop: paperRadius },
   tab: { width: referenceTabWidth },
   compactTab: { width: touch, height: touch, marginLeft: referenceTabWidth - touch },
-  // The tab keeps its whole touch area. The face is the paper it draws, which tucks under the
-  // sheet's edge while another tab is open.
-  tabFace: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: palette.parchment, borderColor: palette.ink, borderWidth: 1, borderRightWidth: 0,
-    borderTopLeftRadius: paperRadius, borderBottomLeftRadius: paperRadius, boxShadow: indexTab.shadow },
-  // One point over the sheet's own border, so no line runs between the open tab and its paper.
-  joinedFace: { right: -1 },
   tabPaper: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderTopLeftRadius: paperRadius - 1, borderBottomLeftRadius: paperRadius - 1, overflow: 'hidden' },
   paper: { minHeight: 0, flexShrink: 0, backgroundColor: palette.parchment, borderColor: palette.ink, borderWidth: 1,
     borderTopLeftRadius: paperRadius, borderBottomLeftRadius: paperRadius, overflow: 'hidden', boxShadow: '-4px 2px 16px #0006' },
   header: { paddingLeft: space.md, paddingVertical: space.sm, borderBottomColor: palette.parchmentShade, borderBottomWidth: 1 },
-  filter: { flexDirection: 'row' },
   scroll: { flex: 1, minHeight: 0 },
   content: { paddingLeft: space.md, paddingRight: space.md, width: '100%', maxWidth: 760, alignSelf: 'center' },
   team: { gap: space.xxs, marginBottom: space.sm },
@@ -350,9 +392,10 @@ interface ReferenceDrawerProps {
 // that never changes, so the ring and the corners are left alone while the paper moves.
 export const ReferenceDrawer = memo(function ReferenceDrawer({ shown, tab, viewport, upright, seatsRight, board, seatTapsAct, top, right, bottom, height,
   bottomClearance, onTabChange, onOpen, onClose, onReserve, town, locator }: ReferenceDrawerProps) {
-  const drawer = useReferenceDrawer(tab !== null, viewport, upright, onOpen, onClose, onReserve)
-  const { referenceWidth } = boardLayoutFor(viewport, drawer.width, upright)
-  const overlapsSeats = seatsRight > viewport - referenceWidth
+  const frameRef = useRef<((width: number) => void) | undefined>(undefined)
+  const drawer = useReferenceDrawer(tab !== null, viewport, upright, onOpen, onClose, onReserve, frameRef)
+  const overlap = useRef({ seatsRight, viewport })
+  useLayoutEffect(() => { overlap.current = { seatsRight, viewport } }, [seatsRight, viewport])
   // While the paper covers seats, a tap on the board closes it. A plain tap on a seat, the reason
   // to reach past the paper, also opens that seat's menu, so it is not spent on the drawer. Any
   // other tap only closes it: a reminder, a gap, a panel's button or a seat while a vote, a pick,
@@ -360,13 +403,14 @@ export const ReferenceDrawer = memo(function ReferenceDrawer({ shown, tab, viewp
   // the paper away must not. The click is heard on the way down, since a pressable stops its
   // bubbling, and the drawer closes after its dispatch, so the seat cannot move under the finger
   // first. A pan, a pinch or a dragged reminder ends far from where it began and leaves it open.
-  const closing = shown && tab !== null && !drawer.dragging && overlapsSeats
+  const closing = shown && tab !== null && !drawer.dragging
   useEffect(() => {
     if (!closing) return
     let pending: ReturnType<typeof setTimeout> | undefined
     let down = { x: 0, y: 0 }
     const press = (event: PointerEvent) => { down = { x: event.clientX, y: event.clientY } }
     const close = (event: MouseEvent) => {
+      if (overlap.current.seatsRight <= overlap.current.viewport - drawer.widthRef.current) return
       const table = domElement(board.current)
       const target = event.target as Element
       if (!table?.contains(target)) return
@@ -385,12 +429,13 @@ export const ReferenceDrawer = memo(function ReferenceDrawer({ shown, tab, viewp
       document.removeEventListener('click', close, true)
       clearTimeout(pending)
     }
-  }, [closing, seatTapsAct, board, onClose])
+  }, [closing, seatTapsAct, board, onClose, drawer.widthRef])
   if (!shown) return null
   return <>
     <View style={[drawerStyles.rail, { top, right, zIndex: 5, bottom }]}>
-      <ReferenceRail tab={tab} width={referenceWidth} bottomClearance={bottomClearance} town={town} locator={locator}
-        height={height} maximumWidth={drawer.maximum}
+      <ReferenceRail tab={tab} hasWidth={drawer.hasWidth} compact={drawer.compact} widthRef={drawer.widthRef} frameRef={frameRef}
+        bottomClearance={bottomClearance} town={town} locator={locator}
+        height={height} compactWidth={drawer.compactWidth} maximumWidth={drawer.maximum}
         dragging={drawer.dragging} dragHandlers={drawer.handlers} onResizeKey={drawer.keyboard}
         onTabChange={onTabChange} />
     </View>

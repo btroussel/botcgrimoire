@@ -2,6 +2,7 @@
 // offers while empty and its labels. It is mounted only while a card is up, so none of that is
 // built for a board that shows none. The Storyteller's board and a player's screen of a shared
 // town bring up the same card.
+import { useMemo } from 'react'
 import { Modal } from 'react-native'
 
 import type { CharacterId } from '../../content'
@@ -26,12 +27,15 @@ export const PlayerCard = ({ spec }: { readonly spec: CardSpec }) => <CardDialog
 const CardDialog = ({ spec, offers }: { readonly spec: CardSpec; readonly offers: ReturnType<typeof useCardOffers> }) => {
   const e = useEdits()
   const { closeCard } = useBoardInteraction()
+  const script = e.board?.script
+  const keyGroups = e.keyGroups
+  const keys = useMemo(() => (script ? keyGroups(characterGroups(script)) : []), [script, keyGroups])
   if (!e.board) return null
   const t = e.t
   return (
     // A card's words and tokens change as they are typed, so the dialog is named for the action.
     <Modal visible animationType="none" onRequestClose={closeCard} aria-label={t('board.show')}>
-      <Card spec={spec} keys={e.keyGroups(characterGroups(e.board.script))} answers={offers.answers} presets={offers.presets}
+      <Card spec={spec} keys={keys} answers={offers.answers} presets={offers.presets}
         onDismiss={closeCard}
         labels={{
           close: t('common.close'), placeholder: t('board.notePlaceholder'), message: t('board.noteMessage'),

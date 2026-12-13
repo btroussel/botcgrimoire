@@ -119,7 +119,10 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const geometry = useMemo(() => boardGeometry({ width, height, landscape, live: false, reserved, toolbar: controls,
     bluffs: hasBluffs ? bluffsSize : noControl, clockHeight, seats: seats.length, strip: 0 }),
   [width, height, landscape, reserved, controls, hasBluffs, bluffsSize, clockHeight, seats.length])
-  const places = useMemo(() => seats.map(seat => seat.place), [seats])
+  const placesKey = seats.map(seat => (seat.place ? `${seat.place.x},${seat.place.y}` : '')).join(';')
+  const places = useMemo(() => seats.map(seat => seat.place),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [placesKey])
   const free = isFree(places)
   const ring = useMemo(() => free ? { ...geometry.ring, positions: layoutPositions(geometry.ring, places, seatMetrics) } : geometry.ring,
     [free, geometry.ring, places])
@@ -129,8 +132,9 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const name = (seat: SeatId | 'storyteller') => seat === 'storyteller' ? t('board.storyteller') : seats.find(s => s.id === seat)?.name ?? ''
   // The count goes in the middle of the ring, or where a laid-out room leaves space, or at the foot.
   const voteWidth = centrePanelWidth(ring.band.width, ring.size)
-  const voteAt = vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
-    : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined
+  const voteAt = useMemo(() => vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
+    : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined, [vote, free, ring, voteWidth])
+  const resultBoxes = useMemo(() => winner ? centreBoxes(ring, seatMetrics, resultWidth) : undefined, [winner, ring])
   const alive = seats.filter(seat => !seat.dead).length
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
   const sheet = useMemo(() => (reference ? { ...reference, moment: `${view.night}:${status}` } : undefined), [reference, view.night, status])
@@ -153,8 +157,8 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
                   : { readOnly: true })}
                 {...(vote ? { hands: vote.hands } : {})} />
             </View>
-            {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
-              boxes={centreBoxes(ring, seatMetrics, resultWidth)} band={ring.band} left={left} top={top} /> : null}
+            {winner && resultBoxes ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
+              boxes={resultBoxes} band={ring.band} left={left} top={top} /> : null}
             {vote ? <VoteCount vote={vote} name={name} width={voteWidth} t={t}
               style={voteAt ? { left: left + voteAt.x - voteWidth / 2, top: top + voteAt.y - voteHeight / 2 }
                 : { left: (geometry.columnWidth - voteWidth) / 2, bottom: space.md }} /> : null}

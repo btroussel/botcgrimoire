@@ -28,8 +28,11 @@ export const Navigator = () => {
   useEffect(() => followPwaRoute(pathname), [pathname])
   const script = pathname.startsWith('/game/') ? store.session?.game.script : undefined
   useEffect(() => {
-    // The neutral back is needed before any private face, including the discovery introduction.
-    if (script && tokenArt.character_back) void preloadImage(tokenArt.character_back.uri)
+    // Token discs and the neutral back are needed as soon as the board or discovery opens.
+    if (!script) return
+    for (const art of [tokenArt.character_back, tokenArt.character_bg, tokenArt.reminder_bg]) {
+      if (art) void preloadImage(art.uri)
+    }
   }, [script])
   const { locale, boardColour, boardMotion } = store.settings
   // The dialog layer sits outside the stack, so the document owns the theme.

@@ -6,6 +6,7 @@ import { grain } from './InkTexture'
 import { BellTower, FallingLeaves, Fireflies, Flock, Lantern, Scenery, Starlight } from './Scenery'
 import { Velvet } from './Velvet'
 import { VillageMotion } from './Village'
+import { motion } from './theme'
 
 // Only the small details move. Pause in place so the birds resume where the count left them.
 export const BoardBackground = memo(function BoardBackground({
@@ -43,7 +44,10 @@ export const BoardBackground = memo(function BoardBackground({
 })
 
 const css = `
-.board-scene { background-repeat: no-repeat; opacity: .89; }
+.board-scene {
+  background-repeat: no-repeat; opacity: .89;
+  transition: opacity ${motion.duration.tint}ms ${motion.css.ease};
+}
 .board-scene::before {
   content: ''; position: absolute; inset: 0; background-image: ${grain}; opacity: .42;
 }
@@ -66,6 +70,7 @@ const css = `
 .board-scene .bell-tower {
   width: min(105cqw,60cqh); bottom: 25%;
   mask-image: linear-gradient(transparent,black 6% 49%,transparent 100%); opacity: .39;
+  transition: opacity ${motion.duration.tint}ms ${motion.css.ease};
 }
 .board-scene[data-scene=belfry]::after {
   background: radial-gradient(ellipse 75% 72% at 50% 46%, transparent 28%, #07091c40 65%,#05081d9c),
@@ -76,9 +81,11 @@ const css = `
 }
 .board-scene[data-paused=true] .bell-tower { opacity: .22 }
 .board-scene[data-paused=true] { opacity: .75 }
+@media (prefers-reduced-motion: reduce) {
+  .board-scene, .board-scene .bell-tower { transition-duration: ${motion.duration.fade}ms; }
+}
 .board-scene[data-scene=woodland] .table-sky {
-  background: url(/board/woodland.svg) center / 100% 100% no-repeat;
-  filter: hue-rotate(172deg) saturate(.72); opacity: .99;
+  background: url(/board/woodland.svg) center / 100% 100% no-repeat; opacity: .99;
 }
 .table-trees {
   background: radial-gradient(ellipse at 44% 88%,#ffb44d29,transparent 35%), url(/board/firs.svg) center bottom/100% 37% no-repeat,

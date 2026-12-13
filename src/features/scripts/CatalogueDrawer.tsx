@@ -85,6 +85,8 @@ export const CatalogueDrawer = ({ stop, heights, onStop, onHeadHeight, insets, l
   const release = useRef<(() => void) | undefined>(undefined)
   useEffect(() => () => {
     release.current?.()
+    running.current?.stop()
+    running.current = undefined
     cancelFrame()
   }, [cancelFrame])
   const handlers: HTMLAttributes<HTMLDivElement> = {

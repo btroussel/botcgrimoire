@@ -7,8 +7,7 @@ import { editionArt } from '../content/generated/art'
 import type { ArtSource } from './Art'
 import { Art } from './Art'
 import { useWindowWidth } from './breakpoint'
-import { focusStyle, isFocused, isHovered } from './Button'
-import { useFocusVisible } from './focus'
+import { focusRingProps, isHovered } from './Button'
 import { Icon } from './icons'
 import { hoverWash, motion, palette, scriptListLogo, space, tabular, type } from './theme'
 
@@ -42,11 +41,10 @@ export const ScriptListRow = ({ divided, logo, leading, name, team, detail, deta
   readonly right?: ReactNode
 }) => {
   const compact = useWindowWidth() < 480
-  const focusVisible = useFocusVisible()
   return <View style={[styles.row, divided && styles.divider]}>
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}
+    <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}
       {...(onLongPress ? { onLongPress } : {})}
-      style={state => [styles.body, compact && styles.compact, focusStyle(palette, focusVisible && isFocused(state), 'paper'),
+      style={state => [styles.body, compact && styles.compact,
         isHovered(state) && { backgroundColor: hoverWash.paper }, state.pressed && { opacity: motion.pressedOpacity }]}>
       <View style={[styles.logo, compact && styles.compactLogo]}>
         {leading ?? (logo !== undefined ? <Art source={logo} /> : null)}

@@ -22,6 +22,8 @@ interface Press {
   readonly id: number
   readonly startX: number
   readonly startY: number
+  readonly baseLeft: number
+  readonly baseTop: number
   readonly target: Disc | undefined
   readonly offX: number
   readonly offY: number
@@ -142,17 +144,18 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
 
   // Pointer capture keeps a finger on the same token all the way out of the bag. The browser
   // picks the topmost visible button, including its tilt and any overlap with its neighbours.
-  const local = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect()
-    return { x: (event.clientX - box.left) / scale - R, y: (event.clientY - box.top) / scale - R }
-  }
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (leaving || press.current || !event.isPrimary || event.button !== 0) return
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
-    const { x, y } = local(event)
+    const box = event.currentTarget.getBoundingClientRect()
+    const l = loop.current
+    const baseLeft = box.left - l.swayX
+    const baseTop = box.top - l.swayY
+    const x = (event.clientX - box.left) / scale - R
+    const y = (event.clientY - box.top) / scale - R
     const target = pile.discs.find(d => discs.current.get(d.at) === event.target)
-    press.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y, target, moved: false, outside: false,
+    press.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, baseLeft, baseTop, x, y, target, moved: false, outside: false,
       offX: target ? target.x - x : 0, offY: target ? target.y - y : 0 }
     if (target) {
       discs.current.get(target.at)!.dataset.held = 'in'
@@ -165,7 +168,9 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
     if (!p || p.id !== event.pointerId) return
     // Measure intent against the screen, even if the bag is still swaying from a shake.
     if (!p.moved && Math.hypot(event.clientX - p.startX, event.clientY - p.startY) <= slop) return
-    const { x, y } = local(event)
+    const l = loop.current
+    const x = (event.clientX - (p.baseLeft + l.swayX)) / scale - R
+    const y = (event.clientY - (p.baseTop + l.swayY)) / scale - R
     p.moved = true
     if (p.target) {
       const outside = Math.hypot(x, y) > R + 5
@@ -189,6 +194,8 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
     letGo(pile)
     kick()
   }
+  const cancelRef = useRef(cancel)
+  useLayoutEffect(() => { cancelRef.current = cancel })
   const up = (event: PointerEvent<HTMLDivElement>) => {
     const p = press.current
     if (!p || p.id !== event.pointerId) return
@@ -197,16 +204,17 @@ export const OpenBag = ({ room, free, taken, t, onTake, onPull, onMotion }: Spre
     if (p.target && (!p.moved || p.outside)) take(p.target, p.outside)
   }
   useEffect(() => {
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') cancel() }
+    const stop = () => cancelRef.current()
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') stop() }
     document.addEventListener('keydown', escape)
-    document.addEventListener('visibilitychange', cancel)
-    window.addEventListener('blur', cancel)
+    document.addEventListener('visibilitychange', stop)
+    window.addEventListener('blur', stop)
     return () => {
       document.removeEventListener('keydown', escape)
-      document.removeEventListener('visibilitychange', cancel)
-      window.removeEventListener('blur', cancel)
+      document.removeEventListener('visibilitychange', stop)
+      window.removeEventListener('blur', stop)
     }
-  })
+  }, [])
 
   return <div ref={sway} style={{ position: 'absolute', inset: 0 }}>
     <style href="draw-disc" precedence="default">{discCss}</style>

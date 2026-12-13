@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
 import { Clock } from './Clock'
@@ -24,15 +24,19 @@ export const PhasePlaque = memo(function PhasePlaque({ t, clock, onPhase, onStar
   const [menuOpen, setMenuOpen] = useState(false)
   const reduced = useReducedMotion()
   useEffect(() => { menu.current?.hidePopover() }, [clock.phase])
-  const startDay = () => {
+  const startDay = useCallback(() => {
     menu.current?.hidePopover()
     anchor.current?.querySelector<HTMLButtonElement>('[role="button"]')?.focus()
     onStartDay?.()
-  }
+  }, [onStartDay])
+  const handlePress = useCallback(() => {
+    if (onStartDay) togglePopover(menu.current, anchor.current, { above: true, reduced })
+    else onPhase?.()
+  }, [onStartDay, onPhase, reduced])
   return <>
     <div ref={anchor}>
       <Clock {...clock} {...(onStartDay || onPhase ? {
-        onPress: () => onStartDay ? togglePopover(menu.current, anchor.current, { above: true, reduced }) : onPhase?.(),
+        onPress: handlePress,
         expanded: onStartDay ? menuOpen : windowOpen } : {})} />
     </div>
     <div ref={menu} popover="auto" aria-label={clock.phase} className={menuClass}

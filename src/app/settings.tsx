@@ -1,3 +1,7 @@
-import { SettingsScreen } from '../features/settings/SettingsScreen'
+import { lazy, Suspense } from 'react'
 
-export default SettingsScreen
+const SettingsScreen = lazy(() => import('../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
+
+export default function SettingsRoute() {
+  return <Suspense fallback={null}><SettingsScreen /></Suspense>
+}

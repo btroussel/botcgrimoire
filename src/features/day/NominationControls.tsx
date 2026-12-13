@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Translate } from '../../content'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
-import { layerAbove, useFocusVisible } from '../../ui/focus'
+import { focusRingProps, isHovered } from '../../ui/Button'
+import { layerAbove } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { Enter } from '../../ui/Enter'
@@ -28,7 +28,6 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
   readonly onEscape: () => void
   readonly t: Translate
 }) => {
-  const focusVisible = useFocusVisible()
   // The card in the ring can be too narrow for the count between the keys.
   const [width, setWidth] = useState<number>(voteDock.rowFrom)
   const wide = width >= voteDock.rowFrom
@@ -74,8 +73,8 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
         {between ? null : counting ? <View style={styles.voterLine}>{voter}{tally}</View> : tally}
       </View>
       {keys.kind === 'count' ? <View style={[between && styles.endRoom, styles.endCorner]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('day.endVote')} onPress={keys.onEnd}
-          style={state => [styles.end, { opacity: state.pressed ? motion.pressedOpacity : 1 }, focusStyle(palette, focusVisible && isFocused(state))]}>
+        <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={t('day.endVote')} onPress={keys.onEnd}
+          style={state => [styles.end, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
           <Icon name="endVote" size={20} color={palette.muted} />
         </Pressable>
       </View> : null}
@@ -133,12 +132,10 @@ const VoteButton = ({ label, spoken, icon, primary, wide, waiting, onPress }: {
   readonly waiting?: boolean // drawn as ready, but not yet taking a tap
   readonly onPress: () => void
 }) => {
-  const focusVisible = useFocusVisible()
   const ink = primary ? palette.wine : palette.text
-  return <Pressable accessibilityRole="button" {...(spoken ? { accessibilityLabel: spoken } : {})} disabled={waiting} onPress={onPress}
+  return <Pressable {...focusRingProps()} accessibilityRole="button" {...(spoken ? { accessibilityLabel: spoken } : {})} disabled={waiting} onPress={onPress}
     style={state => [styles.key, primary && styles.primary, wide && styles.wide,
-      isHovered(state) && { opacity: 0.88 }, state.pressed && { opacity: motion.pressedOpacity, boxShadow: shadows.ticketPressed },
-      focusStyle(palette, focusVisible && isFocused(state))]}>
+      isHovered(state) && { opacity: 0.88 }, state.pressed && { opacity: motion.pressedOpacity, boxShadow: shadows.ticketPressed }]}>
     <InkTexture radius={radius.tile} />
     {icon ? <Icon name={icon} size={wide ? 22 : 30} color={ink} /> : null}
     <Text numberOfLines={!icon ? 3 : wide ? 2 : 1} style={[type.text.strong, styles.keyLabel, !icon && styles.undo, { color: ink }]}>{label}</Text>

@@ -238,10 +238,44 @@ export const chronicleOf = (log: readonly Event[], script: Script): Chronicle =>
   }
 }
 
+const historyCache = new WeakMap<readonly Event[], { readonly script: Script; readonly value: boolean }>()
+let settledTrue: { readonly script: Script; readonly prefix: readonly Event[] } | undefined
+
+const matchesPrefix = (log: readonly Event[], prefix: readonly Event[]): boolean => {
+  if (log.length < prefix.length) return false
+  for (let i = 0; i < prefix.length; i++) if (log[i] !== prefix[i]) return false
+  return true
+}
+
+const chapterHasDeferredRecord = (
+  g: Grimoire,
+  phase: 'night' | 'day',
+  nominated: ReadonlySet<EventId>,
+  touched: ReadonlySet<EventId>,
+): boolean => {
+  if (phase === 'day') {
+    const block = onTheBlock(g)
+    if (block !== undefined && seatById(g, block)) return true
+    if (nominated.size > 0 && (today(g)?.nominations.some(n => nominated.has(n.opened)) ?? false)) return true
+  }
+  if (touched.size > 0) {
+    for (const seat of g.seats) {
+      for (const token of seat.tokens) if (touched.has(token.placedBy)) return true
+    }
+  }
+  return false
+}
+
 // Whether the log contains at least one chapter with a recorded fact or surviving reminder,
-// short-circuiting during setup or on the first unambiguous in-play fact so the live board
+// short-circuiting during setup or on the first settled fact/chapter so the live board
 // avoids running a full chronicle reduction on every edit while History is closed.
 export const hasRecordedHistory = (log: readonly Event[], script: Script): boolean => {
+  const cached = historyCache.get(log)
+  if (cached && cached.script === script) return cached.value
+  if (settledTrue && settledTrue.script === script && matchesPrefix(log, settledTrue.prefix)) {
+    historyCache.set(log, { script, value: true })
+    return true
+  }
   let inChapter = false
   let maybe = false
   for (const event of log) {
@@ -257,7 +291,6 @@ export const hasRecordedHistory = (log: readonly Event[], script: Script): boole
     switch (event.kind) {
       case 'addSeat':
       case 'removeSeat':
-        return true
       case 'kill':
       case 'revive':
       case 'setCharacter':
@@ -279,5 +312,53 @@ export const hasRecordedHistory = (log: readonly Event[], script: Script): boole
         break
     }
   }
-  return maybe && chronicleOf(log, script).chapters.length > 0
+  if (!maybe) {
+    historyCache.set(log, { script, value: false })
+    return false
+  }
+  let board = emptyGrimoire(script)
+  let chapterPhase: 'night' | 'day' | undefined
+  let nominated = new Set<EventId>()
+  let touched = new Set<EventId>()
+  const settle = (at: number): true => {
+    settledTrue = { script, prefix: log.slice(0, at) }
+    historyCache.set(log, { script, value: true })
+    return true
+  }
+  for (let i = 0; i < log.length; i++) {
+    const event = log[i]!
+    const before = board
+    const after = apply(before, event)
+    board = after
+    if (event.kind === 'phase' || event.kind === 'endGame') {
+      if (event.kind === 'phase' && after.clock.phase === before.clock.phase && after.clock.night === before.clock.night) continue
+      if (chapterPhase !== undefined && chapterHasDeferredRecord(before, chapterPhase, nominated, touched)) return settle(i + 1)
+      const { phase } = after.clock
+      chapterPhase = phase === 'night' || phase === 'day' ? phase : undefined
+      nominated = new Set()
+      touched = new Set()
+      continue
+    }
+    if (chapterPhase === undefined) continue
+    if (after.seats !== before.seats) {
+      for (const seat of after.seats) {
+        const was = seatById(before, seat.id)
+        if (!was) return settle(i + 1)
+        if (was !== seat) {
+          if (was.name !== seat.name || was.alive !== seat.alive) return settle(i + 1)
+          if (was.character !== seat.character) {
+            if (!isEmptySeat(was.character) && !isEmptySeat(seat.character)) return settle(i + 1)
+          } else if (was.alignment !== seat.alignment) return settle(i + 1)
+        }
+      }
+      for (const seat of before.seats) if (!seatById(after, seat.id)) return settle(i + 1)
+      if (event.kind === 'placeToken') touched.add(event.id)
+      if (event.kind === 'setNote') touched.add(event.placedBy)
+    }
+    if (event.kind === 'nominate' && sideOf(after, event.by) && sideOf(after, event.of)) nominated.add(event.id)
+    if ((event.kind === 'execute' || event.kind === 'exile') && event.seat !== undefined && seatById(before, event.seat)) return settle(i + 1)
+  }
+  const value = chapterPhase !== undefined && chapterHasDeferredRecord(board, chapterPhase, nominated, touched)
+  historyCache.set(log, { script, value })
+  return value
 }

@@ -3,9 +3,10 @@ import { memo } from 'react'
 import type { ArtSource } from './Art'
 import { artUri } from './Art'
 
-// The same fibres show through the ink and the unprinted paper. Repeat a single small
-// SVG at its natural size so the grain stays fine even on a sheet several screens tall.
-const source: ArtSource = require('../../assets/art/paper/grain.svg')
+// The same fibres show through the ink and the unprinted paper. Repeat a single small tile
+// baked from grain.svg at its natural size so the grain stays fine without running SVG filters
+// during paint and scroll rasterisation.
+const source: ArtSource = require('../../assets/art/paper/grain.png')
 export const grain = `url("${typeof source === 'string' ? source : artUri(source)}")`
 
 const stamp = `${grain}, var(--stamp)`

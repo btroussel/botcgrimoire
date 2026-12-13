@@ -3,8 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { Locale, Translate } from '../../content'
 import { countUse } from '../../store'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
-import { useFocusVisible } from '../../ui/focus'
+import { focusRingProps, isHovered } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import { TextLink } from '../../ui/TextLink'
 import { hoverWash, palette, radius, space, type } from '../../ui/theme'
@@ -23,7 +22,6 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
 }) => {
   // The bug form's link learns the device once the page is live, so it hydrates as exported.
   const device = useLive() ? thisDevice(locale, version) : undefined
-  const focusVisible = useFocusVisible()
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no')
   useEffect(() => {
     if (copied !== 'yes') return
@@ -46,10 +44,9 @@ export const FeedbackSection = ({ t, locale, languageName, version }: {
   }
   return (
     <View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} onPress={send}
+      <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={t('common.sendFeedback')} onPress={send}
         style={(state) => [styles.row, isHovered(state) && { backgroundColor: hoverWash.paper },
-          state.pressed && { backgroundColor: palette.paperPressed },
-          focusStyle(palette, isFocused(state) && focusVisible, 'paper')]}>
+          state.pressed && { backgroundColor: palette.paperPressed }]}>
         <Icon name="mail" color={palette.wine} size={24} />
         <View style={styles.words}>
           <Text style={[type.text.strong, styles.ink]}>{t('common.sendFeedback')}</Text>

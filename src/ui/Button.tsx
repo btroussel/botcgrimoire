@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native'
 
-import { useFocusVisible } from './focus'
 import { Icon } from './icons'
 import type { IconName } from './icons'
 import { InkTexture } from './InkTexture'
@@ -70,11 +69,16 @@ export const isHovered = (state: PressableStateCallbackType): boolean =>
   (state as { readonly hovered?: boolean }).hovered === true
 
 // The outline a keyboard user sees, and nothing under a thumb. Brass is too faint on vellum,
-// so paper takes an ink one.
+// so paper takes an ink one. Standard focusable controls use native :focus-visible through
+// `focusRingProps`; wrapper rings over text inputs still call `focusStyle`.
 export const focusStyle = (p: Palette, visible: boolean, surface: Surface = 'felt'): ViewStyle =>
   visible
     ? { outlineStyle: 'solid', outlineWidth: focusRing.width, outlineColor: surface === 'paper' ? p.ink : p.accent, outlineOffset: focusRing.offset }
     : { outlineWidth: 0 }
+
+const feltFocus = { dataSet: { focus: 'felt' } }
+const paperFocus = { dataSet: { focus: 'paper' } }
+export const focusRingProps = (surface: Surface = 'felt'): object => surface === 'paper' ? paperFocus : feltFocus
 
 export const Button = ({
   label,
@@ -99,7 +103,6 @@ export const Button = ({
     : lookOf(p, variant, surface, tone)
   const outlined = variant !== 'text' && variant !== 'dangerText'
   const filled = !blocked && (variant === 'primary' || variant === 'danger')
-  const focusVisible = useFocusVisible()
   const [hintAttempt, setHintAttempt] = useState(0)
   useEffect(() => {
     if (!hintAttempt) return
@@ -109,6 +112,7 @@ export const Button = ({
   return (
     <View style={style}>
       <Pressable
+        {...focusRingProps(surface)}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         disabled={disabled && !hintOnPress}
@@ -127,7 +131,6 @@ export const Button = ({
           icon && { paddingHorizontal: space.md },
           filled ? { boxShadow: state.pressed ? shadows.ticketPressed : shadows.ticket } : null,
           isHovered(state) && !disabled ? filled ? { opacity: 0.88 } : { backgroundColor: hoverWash[surface] } : null,
-          isFocused(state) && focusVisible ? focusStyle(p, true, surface) : null,
           disabled && !blocked ? { opacity: motion.disabledOpacity } : state.pressed && { opacity: motion.pressedOpacity },
         ]}
       >
@@ -165,11 +168,11 @@ export interface IconButtonProps {
 // on a wrapper that takes no box.
 export const IconButton = ({ icon, label, onPress, surface = 'felt', quiet, disabled, style }: IconButtonProps) => {
   const p = palette
-  const focusVisible = useFocusVisible()
   const color = surface === 'paper' ? (quiet ? p.inkMuted : p.wine) : p.text
   return (
     <div title={label} style={{ display: 'contents' }}>
       <Pressable
+        {...focusRingProps(surface)}
         accessibilityRole="button"
         accessibilityLabel={label}
         disabled={disabled}
@@ -177,7 +180,6 @@ export const IconButton = ({ icon, label, onPress, surface = 'felt', quiet, disa
         style={(state) => [
           styles.icon,
           isHovered(state) && !disabled ? { backgroundColor: hoverWash[surface] } : null,
-          focusStyle(p, isFocused(state) && focusVisible, surface),
           { opacity: disabled ? motion.disabledOpacity : state.pressed ? motion.pressedOpacity : 1 },
           style,
         ]}
@@ -194,7 +196,6 @@ const quietGlyph = 18
 const styles = StyleSheet.create({
   outlined: { borderWidth: 1 },
   base: {
-    outlineWidth: 0,
     minHeight: touch,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,

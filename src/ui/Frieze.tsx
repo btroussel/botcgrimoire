@@ -64,8 +64,7 @@ const css = `
     url(/board/stars.svg) center 27%/392px,radial-gradient(ellipse at 51% 80%,#c09351 1%,#1e5548 44%,#0b2728 79%);
 }
 .frieze .branches {
-  position: absolute; inset: 0; background: url(/board/woodland.svg) center top / 100% 265% no-repeat;
-  filter: hue-rotate(172deg) saturate(.72); opacity: .6;
+  position: absolute; inset: 0; background: url(/board/woodland.svg) center top / 100% 265% no-repeat; opacity: .6;
 }
 .frieze .lamp { left: 50%; --length: 56%; --light-width: 81cqh; }
 .frieze:not(.full) .lamp { left: 70%; }

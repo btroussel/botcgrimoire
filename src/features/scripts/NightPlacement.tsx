@@ -14,9 +14,9 @@ import type { ViewInstance } from 'react-native'
 import type { Homebrew, Team } from '../../content'
 import { editions, gameText } from '../../content'
 import { useStore } from '../../store'
-import { Button, focusStyle, IconButton, isFocused, isHovered } from '../../ui/Button'
+import { Button, focusRingProps, IconButton, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
-import { domElement, useFocusVisible } from '../../ui/focus'
+import { domElement } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { nightMarkerArt } from '../../ui/scriptSheet/Reference'
@@ -197,12 +197,11 @@ const StepRow = ({ step, label, tabbable, onPress }: {
   readonly tabbable: boolean
   readonly onPress: () => void
 }) => {
-  const focusVisible = useFocusVisible()
   const art = step.marker ? <Image source={nightMarkerArt[step.marker]} style={styles.markerArt} resizeMode="contain" accessible={false} />
     : step.id ? <CharacterIcon id={step.id} {...(step.team ? { team: step.team } : {})} size={icon} lazy /> : null
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} tabIndex={tabbable ? 0 : -1}
-      style={(state) => [styles.step, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), isHovered(state) ? { backgroundColor: hoverWash.paper } : null,
+    <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} tabIndex={tabbable ? 0 : -1}
+      style={(state) => [styles.step, isHovered(state) ? { backgroundColor: hoverWash.paper } : null,
         { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
       <View style={styles.icon}>{art}</View>
       <Text style={[styles.grow, step.marker ? type.text.small : type.text.body, { color: step.marker ? palette.inkMuted : palette.ink }]}>{step.label}</Text>

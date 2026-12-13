@@ -139,7 +139,7 @@ const motionCss = `
   100% { transform: translate(725%, 66%); opacity: 0; }
 }
 @keyframes village-rise {
-  0% { transform: scale(.33); opacity: 0; }
+  0% { transform: translate(0, 0) scale(.33); opacity: 0; }
   23% { transform: translate(3%, -13%) scale(.65); opacity: .46; }
   57% { transform: translate(20%, -43%) scale(1); opacity: .23; }
   100% { transform: translate(83%, -90%) scale(1.45); opacity: 0; }

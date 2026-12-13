@@ -16,12 +16,11 @@ import type { Listed } from '../../store/scriptSheet'
 import { sheetTeams, teamLabels } from '../../store/scriptSheet'
 import { Art } from '../../ui/Art'
 import { usePhone, useWindowWidth } from '../../ui/breakpoint'
-import { Button, focusStyle, isFocused } from '../../ui/Button'
+import { Button, focusRingProps } from '../../ui/Button'
 import { CharacterIcon, useEvilCopies } from '../../ui/CharacterIcon'
 import { Confirm } from '../../ui/Confirm'
-import { evilCopy } from '../../ui/evilTint'
+import { evilCopy } from '../../ui/evilCopies'
 import { Field } from '../../ui/Field'
-import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { Screen } from '../../ui/Screen'
 import { PrintedName } from '../../ui/Token'
@@ -285,18 +284,15 @@ const ImageButton = ({ children, label, disabled, onPress }: {
   readonly label: string
   readonly disabled: boolean
   readonly onPress: () => void
-}) => {
-  const focusVisible = useFocusVisible()
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
-      style={(state) => [styles.disc, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-      {children}
-      <View style={[styles.badge, { backgroundColor: palette.wine }]}>
-        <Icon name="edit" color={palette.text} size={18} />
-      </View>
-    </Pressable>
-  )
-}
+}) => (
+  <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
+    style={(state) => [styles.disc, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+    {children}
+    <View style={[styles.badge, { backgroundColor: palette.wine }]}>
+      <Icon name="edit" color={palette.text} size={18} />
+    </View>
+  </Pressable>
+)
 
 const ChoiceMark = () => <span className="editor-check"><Icon name="check" color={palette.text} size={16} /></span>
 

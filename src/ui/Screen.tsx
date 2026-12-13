@@ -81,7 +81,7 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
 // runs inside it and the measured layout moves the control from under the finger. So they look
 // disabled and take no taps until the root is marked, while the text keeps its full strength.
 const enterCss = `
-.grimoire-screen { animation: grimoire-screen-in ${motion.duration.mark}ms ${motion.css.ease} both; }
+.grimoire-screen { animation: grimoire-screen-in ${motion.duration.mark}ms ${motion.css.ease} backwards; }
 @keyframes grimoire-screen-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .grimoire-screen { animation-duration: ${motion.duration.fade}ms; } }
 @media print { .grimoire-screen { animation: none; } }

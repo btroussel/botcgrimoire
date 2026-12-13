@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react'
 
 import { homeLocalePayload, homeLocaleScriptId, t as translate } from '../../content'
 import type { Translate } from '../../content'
-import { defaultFelt, motion, palette } from '../../ui/theme'
+import { defaultFelt, focusRing, motion, palette } from '../../ui/theme'
 import { homeOf } from './homePages'
 import { pageTags } from './pageTags'
 
@@ -59,6 +59,11 @@ const popoverCss = `
 [popover] { transition: opacity ${fade}, overlay ${fade} allow-discrete, display ${fade} allow-discrete; }
 [popover]:not(:popover-open) { opacity: 0; pointer-events: none; }
 `
+const focusCss = `
+[data-focus] { outline: none; }
+[data-focus="felt"]:focus-visible { outline: ${focusRing.width}px solid ${palette.accent}; outline-offset: ${focusRing.offset}px; }
+[data-focus="paper"]:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
+`
 
 // Chrome on Android draws a page that asks for cover under the gesture bar, and with its keyboard
 // up it then reports the visible view too tall by that bar's height, so whatever stands on the
@@ -106,7 +111,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
           * { scrollbar-width: none !important; }
           *::-webkit-scrollbar { display: none; }
           :where([role="button"], button, label, input, select, textarea, a) { touch-action: manipulation; }
-        ${pressCss}${windowCss}${popoverCss}`}</style>
+        ${pressCss}${windowCss}${popoverCss}${focusCss}`}</style>
         {pageTags(pathname, t).map((tag) => cloneElement(tag, { 'data-rh': 'true' }))}
         {embeddedLocale ? <script id={homeLocaleScriptId} type="application/json" dangerouslySetInnerHTML={{ __html: embeddedLocale }} /> : null}
         {headNodes}
