@@ -1,0 +1,158 @@
+[data-scenery] {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size;
+}
+/* Sheets can open over the focused route, outside the navigation stack. */
+:root:not([data-animate=true]) [data-scenery] *,
+[data-scenery][data-paused=true] *,
+body:has(dialog[open], [aria-modal=true]) [data-scenery]:not([aria-modal=true] *) * {
+  animation-play-state: paused !important;
+}
+
+.clock-hand { position: absolute; aspect-ratio: 1; translate: -50% -50%; }
+.flock { position: absolute; aspect-ratio: 3; fill: #270f1a; }
+.flock > span { position: absolute; width: 35%; left: 65%; top: 20%; }
+.flock > span:nth-child(2) { width: 26%; left: 34%; top: -12%; }
+.flock > span:nth-child(3) { width: 20%; left: 11%; top: 64%; }
+.flock svg { position: absolute; width: 100%; }
+.high-flight { width: min(16cqw,90px); left: 3%; top: 16%; }
+@media (prefers-reduced-motion: no-preference) {
+  .clock-hand { animation: clock-tick 60s -13s steps(60) infinite; }
+  .high-flight { animation: sky-cross 32s -4s linear infinite; }
+  .flock .wings { animation: wing-beat 2.4s -.4s ease-in-out infinite; }
+  .flock > :nth-child(2) .wings { animation-delay: -1.6s; animation-duration: 2.1s; }
+  .flock > :nth-child(3) .wings { animation-delay: -1s; animation-duration: 2.6s; }
+}
+@keyframes clock-tick { to { transform: rotate(1turn); } }
+@keyframes sky-cross {
+  0%, 90%, 100% { opacity: 0; }
+  12%, 70% { opacity: .76; }
+  35% { transform: translate(32cqw, -5cqh); }
+  64% { transform: translate(67cqw, 3cqh); }
+  90% { transform: translate(93cqw, -2cqh); }
+}
+@keyframes wing-beat {
+  0%, 19%, 38%, 100% { transform: scaleY(1); }
+  10%, 29% { transform: scaleY(-.74); }
+  57%, 84% { transform: scaleY(.5); }
+}
+
+/* The face is at (0, 422) in the tower's square, centred on x = 0. */
+.bell-tower {
+  position: absolute; aspect-ratio: 1; translate: -50% 0;
+  background: url(/board/tower.svg) center/100% no-repeat;
+}
+.bell-tower .clock-hand { top: 42.2%; left: 50%; width: 13.2%; }
+.bell-light, .bell-windows {
+  position: absolute; left: 50%; translate: -50% -50%; opacity: .25;
+  background: radial-gradient(ellipse, #fff4bdab, #ffbc565c 34%, transparent 70%);
+}
+.bell-light { top: 42.2%; width: 25%; height: 25%; }
+.bell-windows { top: 60.5%; width: 21%; height: 22%; }
+.bell-flight { left: 13%; top: 20%; width: 22%; fill: #15162c; }
+.frieze .bell-flight, .theme-art .bell-flight { left: 3%; width: 33%; }
+.shooting-star {
+  position: absolute; left: 29%; top: 7%; width: 16%; height: 2px; opacity: 0; rotate: -25deg;
+  background: linear-gradient(90deg, #fff5c3, #ffe09a63 30%, transparent);
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shooting-star { animation: falling-star 23s -19s linear infinite; }
+  .bell-light { animation: bell-glow 5s ease-in-out infinite alternate; }
+  .bell-windows { animation: candlelight 6s -3s ease-in-out infinite; }
+  .bell-flight { animation: bell-cross 18s -5s linear infinite; }
+}
+@keyframes bell-glow { from { opacity: .04; } to { opacity: .67; } }
+@keyframes falling-star {
+  0%, 91% { transform: translateX(0) scaleX(.2); opacity: 0; }
+  93% { transform: translateX(-51%); opacity: .9; }
+  98%, 100% { transform: translateX(-200%) scaleX(.3); opacity: 0; }
+}
+@keyframes bell-cross {
+  0% { transform: translate(-87%, 76%) scale(.6); opacity: 0; }
+  16% { opacity: .92; }
+  34% { transform: translate(17%, -15%) scale(.73); }
+  60% { transform: translate(103%, 29%); }
+  85% { opacity: .83; }
+  100% { transform: translate(236%, -108%) scale(.65); opacity: 0; }
+}
+
+/* The cord turns at the branch. The glass and flame move with its lower end. */
+.lamp { position: absolute; top: 0; height: var(--length); width: 0; transform-origin: top; }
+.lamp::before {
+  content: ''; position: absolute; inset: 0 -1px calc(var(--light-width)*.16);
+  background: #11131c; box-shadow: .9px 0 #fef5b157;
+}
+.lantern {
+  position: absolute; width: var(--light-width); aspect-ratio: 1; top: 100%; left: 50%; translate: -50% -50%;
+  background: url(/board/lantern.svg) center/contain no-repeat;
+}
+.flame {
+  position: absolute; inset: 0; opacity: .6;
+  background: radial-gradient(#ffface, #ffbc556e 9%, #ff8a3829 28%,transparent 57%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lamp { animation: lamp-sway 7s -1.4s ease-in-out infinite; }
+  .lamp.far { animation-duration: 5.4s; animation-delay: -3.1s; }
+  .flame { animation: candlelight 4s ease-in-out infinite; }
+  .far .flame { animation-duration: 4.7s; animation-delay: -1.3s; }
+}
+@keyframes lamp-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes candlelight {
+  0%, 100% { opacity: .38; transform: scale(.71); }
+  20%, 61%, 78% { opacity: .89; transform: scale(1.05); }
+  28%, 69% { opacity: .56; transform: scale(.91); }
+  42% { opacity: .71; transform: scale(.82); }
+}
+
+.fireflies, .falling-leaves, .starlight { position: absolute; inset: 0; }
+.fireflies span {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%; opacity: 0;
+  background: #fff3a9; box-shadow: 0 0 4px 1px #ffb650, 0 0 11px 3px #ff893d88;
+}
+.fireflies :nth-child(1) { left: 6%; top: 42%; animation-delay: -4s; }
+.fireflies :nth-child(2) { right: 9%; top: 41%; animation-delay: -7s; animation-duration: 13s; }
+.fireflies :nth-child(3) { left: 32%; top: 79%; animation-delay: -2s; animation-duration: 16s; }
+.fireflies :nth-child(4) { left: 12%; top: 87%; animation-delay: -8s; animation-duration: 14s; }
+.fireflies :nth-child(5) { right: 8%; top: 86%; animation-delay: -5s; }
+.fireflies :nth-child(6) { right: 32%; top: 62%; animation-delay: -8s; animation-duration: 12s; }
+.falling-leaves svg {
+  position: absolute; top: 8%; width: clamp(8px,2.4cqw,17px); fill: #de9e50; opacity: 0;
+}
+.falling-leaves :first-child { left: 7%; animation-delay: -4s; }
+.falling-leaves :nth-child(2) { right: 10%; animation-duration: 19s; animation-delay: -11s; fill: #f9ce79; }
+.falling-leaves :last-child { left: 19%; animation-duration: 23s; animation-delay: -17s; fill: #ada958; }
+.starlight span {
+  position: absolute; width: 8px; height: 11px; opacity: .35; background: #ffeabb;
+  clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.starlight :first-child { left: 14%; top: 22%; animation-delay: -3s; }
+.starlight :nth-child(2) { left: 36%; top: 10%; animation-duration: 7s; }
+.starlight :nth-child(3) { right: 9%; top: 31%; animation-delay: -1s; animation-duration: 6s; }
+.starlight :last-child { left: 62%; top: 18%; animation-delay: -6s; animation-duration: 8s; }
+@media (prefers-reduced-motion: no-preference) {
+  .fireflies span { animation: firefly-drift 11s ease-in-out infinite; }
+  .falling-leaves svg { animation: leaf-fall 16s linear infinite; }
+  .starlight span { animation: twinkle 5s ease-in-out infinite; }
+}
+@keyframes firefly-drift {
+  0%, 87%, 100% { opacity: 0; }
+  20% { transform: translate(-12px,-13px); opacity: .76; }
+  39% { transform: translate(8px,-24px); opacity: .29; }
+  61% { transform: translate(19px,-18px); opacity: .98; }
+  87% { transform: translate(26px,-41px); }
+}
+@keyframes leaf-fall {
+  0%, 86%, 100% { opacity: 0; }
+  12% { transform: translate(2cqw,9cqh) rotate(60deg); opacity: .68; }
+  31% { transform: translate(-4cqw,28cqh) rotate(-35deg) scaleX(.55); }
+  46% { transform: translate(-3cqw,42cqh) rotate(15deg); opacity: .45; }
+  62% { transform: translate(3cqw,56cqh) rotate(120deg) scaleX(.38); opacity: .77; }
+  86% { transform: translate(-2cqw,78cqh) rotate(210deg); }
+}
+@keyframes twinkle {
+  0%, 60%, 100% { opacity: .12; transform: scale(.45); }
+  78% { opacity: .93; transform: scale(1.17); }
+}

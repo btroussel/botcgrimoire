@@ -3,10 +3,11 @@ import { useId } from 'react'
 import { boardColours, themes } from '../../content'
 import { Icon } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
+import { BellTower, Fireflies, Lantern, Scenery, Starlight } from '../../ui/Scenery'
 import { SectionTitle } from '../../ui/Section'
 import { Switch } from '../../ui/Switch'
 import { font, motion, space } from '../../ui/theme'
-import { villageArt } from '../../ui/Village'
+import { Village } from '../../ui/Village'
 import type { SettingsView } from './useSettings'
 
 export function BoardAppearance({ settings }: { readonly settings: SettingsView }) {
@@ -23,7 +24,11 @@ export function BoardAppearance({ settings }: { readonly settings: SettingsView 
         {boardColours.map(colour => (
           <label key={colour} data-landscape={themes[colour]}>
             <input type="radio" name={name} value={colour} checked={boardColour === colour} onChange={() => setBoardColour(colour)} />
-            <span className="theme-art" aria-hidden />
+            <Scenery className="theme-art">
+              {themes[colour] === 'village' && <Village cover />}
+              {themes[colour] === 'belfry' && <><Starlight /><BellTower /></>}
+              {themes[colour] === 'woodland' && <><Lantern /><Lantern far /><Fireflies /></>}
+            </Scenery>
             <span className="theme-mark" aria-hidden>
               {boardColour === colour && <Icon name="check" size={18} color="currentColor" />}
             </span>
@@ -65,28 +70,27 @@ const css = `
 }
 .theme-list :checked ~ .theme-mark { background: #ffe3a7; }
 .theme-name { font: clamp(22px,7cqw,30px)/1.07 ${font.display.semibold}; text-shadow: 0 2px 4px #100713; overflow-wrap: anywhere; }
-.theme-art, .theme-art::before, .theme-art::after, .theme-list label::before {
+.theme-art::before, .theme-art::after, .theme-list label::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
 }
 .theme-list label::before { z-index: -1; background: linear-gradient(90deg, var(--shade) 2%, transparent 76%),
   linear-gradient(90deg, var(--shade) 16%, transparent 62%); }
-.theme-art { z-index: -2; container-type: size; transition: filter ${motion.duration.tint}ms ease; }
+.theme-art { z-index: -2; transition: filter ${motion.duration.tint}ms ease; }
 @media (hover: hover) { .theme-list label:hover .theme-art { filter: brightness(1.16); } }
 @media (prefers-reduced-motion: reduce) { .theme-art { transition: none; } }
 [data-landscape=village] { --shade: #3b0d1f; }
-[data-landscape=village] .theme-art::before {
-  background: url("${villageArt('clocktower')}") calc(73cqw - 752cqh) -3cqh / auto 115% no-repeat;
+/* The clock at x = 340 is 145 units right of the panorama's centre. */
+.theme-art .village-panorama {
+  inset: -3% auto auto calc(73% - 145 * 115cqh / 266); width: 160%; height: 115%; translate: -50% 0;
 }
 [data-landscape=belfry] { --shade: #101531; }
 [data-landscape=belfry] .theme-art {
   background: url(/board/stars.svg) left top/330px, url(/board/hills.svg) center bottom / 100% 58% no-repeat,
     linear-gradient(#101831,#474d81 40%,#e89279 79%);
 }
-[data-landscape=belfry] .theme-art::before {
-  background: url(/board/tower.svg) calc(76% + 40cqh) -4cqh / auto 154% no-repeat;
-}
+.theme-art .bell-tower { left: 76%; top: -4%; width: 154cqh; }
 [data-landscape=belfry] .theme-art::after {
-  background: url(/board/birds.svg) 62% 35% / auto 34% no-repeat, url(/board/street.svg) center bottom / 210px 32% repeat-x;
+  background: url(/board/street.svg) calc(76cqw - 105px) bottom / 210px 32% repeat-x;
 }
 [data-landscape=woodland] { --shade: #06241f; }
 [data-landscape=woodland] .theme-art {
@@ -97,10 +101,7 @@ const css = `
   background: url(/board/woodland.svg) center top / 100% 210% no-repeat;
   filter: hue-rotate(172deg) saturate(.72); opacity: .76;
 }
-[data-landscape=woodland] .theme-art::after {
-  background: url(/board/lantern.svg) calc(70cqw - 47cqh) 7cqh / auto 94% no-repeat,
-    url(/board/lantern.svg) calc(87cqw - 32.5cqh) 5.5cqh / auto 65% no-repeat,
-    linear-gradient(#101713,#101713) 70% top / 1px 41% no-repeat,
-    linear-gradient(#101713,#101713) 87% top / 1px 31% no-repeat;
-}
+.theme-art .lamp { left: 70%; --length: 54%; --light-width: 94cqh; }
+.theme-art .lamp.far { left: 87%; --length: 38%; --light-width: 65cqh; }
+.theme-art .fireflies { left: 54%; }
 `

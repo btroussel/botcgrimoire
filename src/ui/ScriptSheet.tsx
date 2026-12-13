@@ -13,6 +13,7 @@ import type { Team } from '../content'
 import { IconButton, focusStyle, isFocused, isHovered } from './Button'
 import { CharacterIcon } from './CharacterIcon'
 import { useFocusVisible } from './focus'
+import { Frieze } from './Frieze'
 import { Icon } from './icons'
 import { grain, InkTexture } from './InkTexture'
 import { durationFor, useReducedMotion } from './motion'
@@ -369,6 +370,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
       </style>
       {hasToolbar ? (
         <View id="script-sheet-toolbar" style={styles.masthead} {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
+          <Frieze />
           <InkTexture />
           <View style={styles.toolbar}>
             {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}

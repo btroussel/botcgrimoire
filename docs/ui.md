@@ -116,10 +116,12 @@ Changes of state animate instead of snapping. Animation never delays an accepted
 the current state, and a closing window takes no taps. Three moments get a real show: revealing a
 token to a player, dealing the tokens and the win.
 
-Reduced motion removes all movement and keeps only short fades. The landscapes on Home, headers and the board
-stay still in that mode and when another page covers them, since Home can stay mounted throughout
-a game. The background motion switch applies to all three. The board pauses during votes and while seats
-are being arranged so the only movement to follow is the count or the seat in hand.
+Reduced motion removes all movement and keeps only short fades. The background motion switch
+controls the scenery on Home, in headers, in the Settings previews and on the board. Move small
+details within the illustration and keep the controls and words still. Pause the scenery behind
+another page or a dialog, since Home can stay mounted throughout a game. The board pauses during
+votes and while seats are being arranged so the only movement to follow is the count or the seat
+in hand.
 
 ## The device
 

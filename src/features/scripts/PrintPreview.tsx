@@ -10,6 +10,7 @@ import type { Settings } from '../../store/settings'
 import { artUri } from '../../ui/Art'
 import { usePhone } from '../../ui/breakpoint'
 import { Button, IconButton } from '../../ui/Button'
+import { Frieze } from '../../ui/Frieze'
 import { Icon } from '../../ui/icons'
 import { grain, InkTexture } from '../../ui/InkTexture'
 import { PaperTexture } from '../../ui/PaperTexture'
@@ -129,6 +130,7 @@ export function PrintPreview({ sheet, onClose }: { sheet: PrintableScript; onClo
     <div id="print-preview" style={{ padding: `${insets.top}px ${insets.right}px ${insets.bottom}px ${insets.left}px` }}>
       <style>{printPaper + previewStyle}</style>
       <div className="print-bar">
+        <Frieze />
         <InkTexture />
         <IconButton label={t('common.back')} icon="back" onPress={onClose} />
         <h1>{preview}</h1>

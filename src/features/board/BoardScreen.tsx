@@ -434,7 +434,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: p.felt }]} accessibilityLabel={scriptName(board.script, b.locale)}>
-        <BoardBackground colour={b.boardColour} animate={store.settings.boardMotion !== false}
+        <BoardBackground colour={b.boardColour}
           paused={!boardClear || tour.steps.length > 0} centreX={insets.left + columnWidth / 2} />
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}

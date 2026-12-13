@@ -17,7 +17,7 @@
   overflow: auto; container-type: size; overscroll-behavior: contain;
 }
 .home-cover, .home-cover *, .home-cover ::before, .home-cover ::after { box-sizing: border-box }
-.home-cover :is(.landscape,.texture,.heavens,.haze,.motes,.wood,.glow) {
+.home-cover :is(.texture,.heavens,.haze,.motes,.wood,.glow) {
   position: absolute; inset: 0; overflow: hidden; pointer-events: none;
 }
 .home-cover .landscape { z-index: -2 }
@@ -135,7 +135,7 @@
 /* The original two spires sit either side of the game. A narrow street opens beneath it. */
 .home-cover.cover-village { background: #260c1c; --fan-height: clamp(132px, 25dvh, 286px) }
 .cover-village .panorama { position: absolute; inset: 0; max-height: 73vw; top: auto; height: 100%; bottom: 0 }
-.cover-village .panorama .home-village { mask-image: linear-gradient(transparent,black 16%) }
+.cover-village .panorama .village-panorama { mask-image: linear-gradient(transparent,black 16%) }
 .cover-village .haze {
   background: radial-gradient(ellipse min(43vw,620px) 65% at 50% 63%, #210918f5 4%,#310e20d9 35%,#3b0f2040 73%,transparent 93%),
     radial-gradient(ellipse at 50% 44%,transparent 40%,#19091666 94%);
@@ -161,7 +161,7 @@
   }
   .cover-village .sheet, .cover-village .identity { min-height: 0 }
   .cover-village .panorama { max-height: min(70vw,32dvh); bottom: -1dvh }
-  .cover-village .panorama .home-village { mask-image: linear-gradient(transparent,black 27%) }
+  .cover-village .panorama .village-panorama { mask-image: linear-gradient(transparent,black 27%) }
   .cover-village .haze { background: radial-gradient(ellipse 67% 57% at 50% 34%,#33081744,transparent),linear-gradient(0deg,#180611a8,transparent 10%) }
   .cover-village .key:not(.play) { text-shadow: 0 1px 2px #210c1c,0 1px 5px #210c1c }
   .cover-village footer { position: absolute; bottom: calc(11px + env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--inset)); padding: 0 }
@@ -174,12 +174,8 @@
   --rule: #a6a8ce55; --fan-height: min(16dvh, 166px); --gap: 1.25dvh;
   background: linear-gradient(180deg,#0d132d,#20345f 28%,#625784 51%,#e08779 71%,#e7a075 85%,#121a33);
 }
-.cover-belfry .tower, .cover-belfry .swifts, .cover-belfry .roofs { position: absolute; left: var(--x); translate: -50% 0 }
-.cover-belfry .tower { height: var(--tower); top: 0; aspect-ratio: 1; background: url(/board/tower.svg) center/100% no-repeat }
-.cover-belfry .swifts {
-  top: calc(.165 * var(--tower)); margin-left: calc(-.196 * var(--tower));
-  width: calc(.36 * var(--tower)); aspect-ratio: 390/160; background: url(/board/birds.svg) center/contain no-repeat;
-}
+.cover-belfry .bell-tower, .cover-belfry .roofs { position: absolute; left: var(--x); translate: -50% 0 }
+.cover-belfry .bell-tower { width: var(--tower); top: 0 }
 .cover-belfry .roofs {
   top: calc(.61 * var(--tower)); width: calc(1.1 * var(--tower)); height: max(42dvh, .44 * var(--tower));
   background: url(/board/street.svg) center top / 100% auto no-repeat;
@@ -213,14 +209,6 @@
 .cover-belfry .intro { left: 26.5%; translate: -50% 0 }
 .cover-belfry .key:not(.play) svg:first-child { width: 27px; height: 27px }
 .cover-belfry footer { padding-inline: 5px }
-@media (prefers-reduced-motion: no-preference) {
-  .cover-belfry .swifts { animation: home-glide 17s -6s linear infinite }
-}
-@keyframes home-glide {
-  0%,100% { opacity: 0 }
-  8%,80% { opacity: 1 }
-  from { transform: translate(-45%,16%) } to { transform: translate(32%,-30%) }
-}
 @media (max-aspect-ratio: 21/20) {
   .home-cover.cover-belfry { --x: 85%; --tower: min(95dvh,160vw); --fan-height: min(31vw,17dvh); --gap: 1.55dvh }
   .cover-belfry .haze {
@@ -237,7 +225,7 @@
   .cover-belfry .key:not(.play) svg:first-child { width: 24px; height: 24px }
   .cover-belfry .key small { font-size: 14px }
   .cover-belfry .roofs { top: calc(.675 * var(--tower)); background-size: 100% 100% }
-  .cover-belfry .tower { top: 0; mask-image: linear-gradient(transparent, black 3% 86%, transparent 100%) }
+  .cover-belfry .bell-tower { mask-image: linear-gradient(transparent, black 3% 86%, transparent 100%) }
 }
 
 /* A narrow parchment suspended between the two lanterns. */
@@ -261,32 +249,12 @@
 }
 .cover-woodland .lamp {
   --length: 32dvh; --light-width: min(31vw,36dvh);
-  position: absolute; top: 0; left: min(14vw,17dvh); height: var(--length); width: 0;
-  transform-origin: 50% 0;
+  left: min(14vw,17dvh);
 }
 .cover-woodland .lamp.far {
   --length: 24dvh; --light-width: min(27vw,29dvh);
   left: auto; right: min(15vw,19dvh);
 }
-.cover-woodland .lamp::before {
-  content: ''; position: absolute; inset: 0 -1px calc(var(--light-width)*.17);
-  background: #11131c; box-shadow: .9px 0 #fef5b157;
-}
-.cover-woodland .lamp span, .cover-woodland .lamp span::after {
-  position: absolute; width: var(--light-width); aspect-ratio: 1; top: 100%; left: 50%; translate: -50% -50%;
-}
-.cover-woodland .lamp span { background: url(/board/lantern.svg) center/contain no-repeat }
-.cover-woodland .lamp span::after {
-  content: ''; top: 50%; background: radial-gradient(#fff4a8, #ffae456b 8%, #ff8a3819 28%,transparent 56%);
-}
-.cover-woodland .motes i { width: 3px; height: 3px; box-shadow: 0 0 5px 1px #ffcb61,0 0 18px 3px #ffd14999 }
-@media (prefers-reduced-motion: no-preference) {
-  .cover-woodland .lamp { animation: home-sway 7s -3s infinite ease-in-out alternate }
-  .cover-woodland .lamp.far { animation-duration: 5.4s; animation-delay: -7s }
-  .cover-woodland .lamp span::after { animation: home-flicker 4s infinite ease-in-out alternate }
-}
-@keyframes home-sway { from { rotate: -4deg } to { rotate: 4deg } }
-@keyframes home-flicker { 25%,50%,93% { opacity: .7 } 16%,39%,70% { opacity: 1 } }
 .cover-woodland .sheet {
   width: min(444px,83vw); padding: 0 clamp(20px,3vw,39px) min(8.5dvh,80px);
   --gold: var(--wine); color: var(--ink); isolation: isolate;
@@ -429,17 +397,22 @@
 .home-cover.side footer { position: absolute; width: min(320px,44%); left: max(25%,50% - 212px); bottom: 8px; translate: -50% 0; padding: 0 }
 .home-cover.side .landscape { overflow: clip }
 
+/* On a short screen the two spires frame the fan in the left column. */
+.home-cover.side.cover-village .panorama { left: max(-48%, -414px); max-height: min(34vw,288px); bottom: 0 }
+.home-cover.side.cover-village .haze { display: none }
 .home-cover.side.cover-village nav .key:not(.join) { font-size: 18px; padding: 7px 3px 4px; min-height: 58px }
 .home-cover.side.cover-village .join { min-height: 45px }
-.home-cover.side.cover-belfry { --x: 48% }
+.home-cover.side.cover-belfry { --x: 45.5%; --tower: min(100dvh,54vw) }
+.home-cover.side.cover-belfry .bell-tower { top: auto; bottom: 0; mask-image: linear-gradient(transparent, black 7%) }
+.home-cover.side.cover-belfry .roofs { top: calc(100% - .39 * var(--tower)) }
 .home-cover.side.cover-belfry h1 { font-size: min(16dvh,10vw) }
-.home-cover.side.cover-belfry .haze { background: linear-gradient(90deg, #0b0c21dc 17%, transparent 46% 50%, #11132be6 68%), linear-gradient(0deg,#0c0d21, transparent 15%) }
+.home-cover.side.cover-belfry .haze { background: linear-gradient(90deg, #0b0c21dc 17%, transparent 42% 48%, #11132be6 60%), linear-gradient(0deg,#0c0d21, transparent 15%) }
 .home-cover.side.cover-woodland .sheet { filter: none }
 .home-cover.side.cover-woodland .sheet::before, .home-cover.side.cover-woodland .sheet::after { display: none }
 .home-cover.side.cover-woodland .controls { padding: 10px 12px; background: var(--fiber),#f6e2c2; box-shadow: inset 0 0 0 5px #f7ddb5,inset 0 0 0 6px #a95f40; clip-path: var(--button-edge) }
 .home-cover.side.cover-woodland .landscape::after, .home-cover.side.cover-belfry .landscape::after { display: none }
-.home-cover.side.cover-woodland .lamp { --length: 28dvh; left: 7% }
-.home-cover.side.cover-woodland .lamp.far { right: 4% }
+.home-cover.side.cover-woodland .lamp { --length: 28dvh; --light-width: 36dvh; left: 7% }
+.home-cover.side.cover-woodland .lamp.far { --length: 23dvh; --light-width: 29dvh; left: 44%; right: auto }
 @media (max-width: 725px) {
   .home-cover.side .key:not(.play) { font-size: 18px; gap: 5px }
   .home-cover.side .key:not(.play) svg:last-child { display: none !important }
@@ -462,8 +435,3 @@
   .cover-woodland:not(.side) .wood { background-size: 100% 128%; background-position: top }
   .cover-woodland:not(.side) .glow { background: radial-gradient(ellipse 75% 55% at 50% 88%,#ffc87170, transparent 90%), linear-gradient(transparent 46%,#69d2b63d 68%,#082124 97%) }
 }
-
-.home-cover[data-focused=false] .landscape *,
-:root[data-animate=false] .home-cover .landscape * { animation-play-state: paused }
-.home-cover[data-focused=false] .landscape .lamp span::after,
-:root[data-animate=false] .home-cover .landscape .lamp span::after { animation-play-state: paused }
