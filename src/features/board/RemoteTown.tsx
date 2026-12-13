@@ -23,7 +23,7 @@ import { Button } from '../../ui/Button'
 import { EdgeButton } from '../../ui/EdgeButton'
 import { formatElapsed } from '../../ui/elapsed'
 import { Field } from '../../ui/Field'
-import { homePath, joinPath } from '../../ui/homePath'
+import { joinPath, toHome } from '../../ui/homePath'
 import { Icon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
 import { boardBlock, hairline, palette, radius, shadows, space, tabular, type } from '../../ui/theme'
@@ -244,7 +244,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   if (town.ended) return <TownMessage>
     <Text style={townMessageText}>{t(town.ended === 'unknown' ? 'town.unknown' : 'town.closed')}</Text>
     <Button label={t('town.otherCode')} onPress={another} />
-    <Button label={t('common.home')} icon="home" onPress={() => router.replace(homePath(locale))} variant="text" />
+    <Button label={t('common.home')} icon="home" onPress={() => toHome(router, locale)} variant="text" />
   </TownMessage>
   if (!received || !view) return <TownMessage>
     <Text style={townMessageText}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
@@ -257,7 +257,7 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const toolbar = <View style={styles.toolbar}>
     {local ? <ShowButton label={t('board.show')} /> : null}
     {town.seated ? null : <EdgeButton icon="player" label={t('town.chooseSeat')} onPress={() => setChoosing(true)} expanded={choosing} />}
-    <EdgeButton icon="home" label={t('common.home')} onPress={() => router.replace(homePath(locale))} />
+    <EdgeButton icon="home" label={t('common.home')} onPress={() => toHome(router, locale)} />
   </View>
   return <LocalGrimoireContext.Provider value={local}>
     <View style={styles.root}>

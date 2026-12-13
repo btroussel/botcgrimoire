@@ -16,7 +16,7 @@ import { elapsedClockStart, elapsedPlayTime, gameClock } from '../../store/gameT
 import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
 import { announceSpectator } from '../../store/spectators'
 import { EdgeButton } from '../../ui/EdgeButton'
-import { homePath } from '../../ui/homePath'
+import { toHome } from '../../ui/homePath'
 import { hairline, palette, radius, shadows, space } from '../../ui/theme'
 import { boardView } from './board'
 import { playerTokens } from './spectator'
@@ -102,7 +102,7 @@ const Spectator = ({ id, timer, player }: { readonly id: GameId; readonly timer:
   if (!view) return <TownMessage><Text style={townMessageText}>{t('common.loading')}</Text></TownMessage>
   // The way home sits where the Storyteller's toolbar does, as on a shared town's screen.
   const toolbar = <View style={styles.toolbar}>
-    <EdgeButton icon="home" label={t('common.home')} onPress={() => router.replace(homePath(locale))} />
+    <EdgeButton icon="home" label={t('common.home')} onPress={() => toHome(router, locale)} />
   </View>
   return <TownBoard view={view.town} t={t} lit={lit} timer={timer} toolbar={toolbar} reference={reference}
     clock={playingSince !== undefined ? { startedAt: playingSince } : { elapsedMs: played ?? 0 }} />

@@ -39,6 +39,15 @@ features.
 | `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the screen is sent to Home, which asks for it |
 | any other address | `shell` | Page not found, in the chosen language, with the way back to Home; Expo's `/_sitemap` shows it too |
 
+A first visit downloads only what its page shows. Every route but Home, Settings and the missing
+page loads its screen when opened, and Expo's granular chunking (`experiments.chunking` in
+`app.json`) groups the code those screens share by the screens that use it. Without it, all of that
+code went into one common file that every page loaded, Home included.
+
+Home stays mounted under the pages opened from it, so every way back to Home goes down to it
+(`toHome` in `ui/homePath.ts`). Replacing the page with a new Home left one more mounted under each
+later game.
+
 ## The Storyteller's path
 
 The screen stays awake while a game is open.
