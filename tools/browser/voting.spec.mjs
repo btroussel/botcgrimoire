@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open, reload } from './app.mjs'
+import { choosePlayers, open, reload } from './app.mjs'
 import { editionName, longestIn, stringsIn } from './locales.mjs'
 
 const english = { script: 'Trouble Brewing', more: 'More players', fewer: 'Fewer players', count: /^\d+ players?$/,
@@ -23,14 +23,7 @@ const labelsIn = locale => {
 const openDay = async (page, players, text = english) => {
   await open(page, '/new')
   await page.getByRole('button', { name: text.script, exact: true }).click()
-  const count = page.getByText(text.count).first()
-  await expect(async () => {
-    const current = Number((await count.textContent()).match(/\d+/)[0])
-    if (current !== players) {
-      await page.getByRole('button', { name: current < players ? text.more : text.fewer, exact: true }).click()
-    }
-    expect(Number((await count.textContent()).match(/\d+/)[0])).toBe(players)
-  }).toPass()
+  await choosePlayers(page, players, text)
   await page.getByRole('button', { name: text.shuffle, exact: true }).click()
   await page.getByRole('button', { name: text.open, exact: true }).click()
   await page.getByRole('button', { name: text.deal, exact: true }).click()
@@ -56,10 +49,15 @@ const nominate = async (page, by, of, hands = []) => {
 // Where the hands tapped stop short of the nominee, No hand answers for every seat left.
 const finish = async page => {
   const noHand = page.getByRole('button', { name: /^No hand\. / })
-  await expect(async () => {
-    if (await noHand.count()) await noHand.tap({ timeout: 2000 })
-    await expect(noHand).toHaveCount(0, { timeout: 500 })
-  }).toPass()
+  // Each answer renames the key for the next seat asked, and the last one closes the vote. The key
+  // can show for a moment as the count closes, so a key gone before its tap counts as answered.
+  while (await noHand.count()) {
+    const asked = await noHand.getAttribute('aria-label', { timeout: 1000 }).catch(() => null)
+    if (asked === null) continue
+    const key = page.getByRole('button', { name: asked, exact: true })
+    await key.tap({ timeout: 2000 }).catch(() => {})
+    await expect(key).toHaveCount(0)
+  }
 }
 const asked = page => page.locator('[data-seat-context-target]').evaluateAll(seats => seats
   .map((seat, index) => seat.querySelector('[aria-label]')?.getAttribute('aria-label')?.includes('Voting now') ? index + 1 : undefined)

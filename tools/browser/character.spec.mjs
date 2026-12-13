@@ -32,7 +32,8 @@ test('a homebrew character keeps its own image for the other side, or is drawn r
   expect(red).toMatch(/^data:image\//)
   await choose(page, 'Choose the image for the evil side', 'chef_e.webp')
   // The editor decodes and re-encodes a picked file, so its image shows a moment after the pick.
-  await expect.poll(async () => (await sideImages(page))[1]).not.toBe(good)
+  // Until then the evil side still shows the red copy.
+  await expect.poll(async () => (await sideImages(page))[1]).not.toBe(red)
   const [kept, evil] = await sideImages(page)
   expect(kept).toBe(good)
 

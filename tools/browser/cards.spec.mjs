@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { choosePlayers, open } from './app.mjs'
 
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
 
@@ -532,12 +532,7 @@ for (const [name, ids, players] of [['Tiny', ['washerwoman', 'empath', 'monk', '
 
     await open(page, '/new')
     await page.getByRole('button', { name, exact: true }).click()
-    const count = page.getByText(/^\d+ players?$/).first()
-    await expect(async () => {
-      const current = Number((await count.textContent()).match(/\d+/)[0])
-      if (current !== players) await page.getByRole('button', { name: current < players ? 'More players' : 'Fewer players', exact: true }).click()
-      expect(Number((await count.textContent()).match(/\d+/)[0])).toBe(players)
-    }).toPass()
+    await choosePlayers(page, players)
     await page.getByRole('button', { name: 'Shuffle characters', exact: true }).click()
     await page.getByRole('button', { name: 'Open grimoire', exact: true }).click()
     await page.getByRole('button', { name: 'Deal at random', exact: true }).click()

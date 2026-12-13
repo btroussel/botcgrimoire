@@ -1,18 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-import { open, reload } from './app.mjs'
+import { choosePlayers, open, reload } from './app.mjs'
 
 const openBoard = async (page, players) => {
   await open(page, '/new')
   await page.getByRole('button', { name: 'Trouble Brewing', exact: true }).click()
-  const count = page.getByText(/^\d+ players?$/).first()
-  await expect(async () => {
-    const current = Number((await count.textContent()).match(/\d+/)[0])
-    if (current !== players) {
-      await page.getByRole('button', { name: current < players ? 'More players' : 'Fewer players', exact: true }).click()
-    }
-    expect(Number((await count.textContent()).match(/\d+/)[0])).toBe(players)
-  }).toPass()
+  await choosePlayers(page, players)
   await page.getByRole('button', { name: 'Shuffle characters', exact: true }).click()
   await page.getByRole('button', { name: 'Open grimoire', exact: true }).click()
   await page.getByRole('button', { name: 'Deal at random', exact: true }).click()
@@ -42,6 +35,8 @@ test('a mouse drags a seat onto another to swap them and into a gap to move it, 
   const { names, token } = await openBoard(page, 7)
   const start = await names()
 
+  // The seats are still moving into the arrangement when it opens.
+  await settled(page)
   const from = centre(await token(0).boundingBox())
   const onto = centre(await token(2).boundingBox())
   await page.mouse.move(from.x, from.y)
