@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { open, storedSettings } from './app.mjs'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -237,6 +237,7 @@ test('a language\'s Home opens in its language and keeps it until another is cho
   await french.click()
   await page.getByRole('button', { name: 'English (en)', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Language, English', exact: true })).toBeVisible()
+  await expect.poll(async () => (await storedSettings(page))?.locale).toBe('en')
   await open(page, '/de')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await open(page, '/fr')
