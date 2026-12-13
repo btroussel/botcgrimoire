@@ -1,4 +1,3 @@
-import { useIsFocused } from 'expo-router'
 import { memo, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -11,6 +10,7 @@ import { artUri } from '../../ui/Art'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { grain } from '../../ui/InkTexture'
+import { BellTower, FallingLeaves, Fireflies, Flock, Lantern, Scenery, Starlight } from '../../ui/Scenery'
 import { PageEnter } from '../../ui/Screen'
 import { Token } from '../../ui/Token'
 import { useLayoutViewport } from '../../ui/Viewport'
@@ -25,29 +25,31 @@ import './home.css'
 type Scene = (typeof themes)[keyof typeof themes]
 
 const Landscape = memo(function Landscape({ scene }: { scene: Scene }) {
-  return <div aria-hidden className="landscape">
-    <div className="heavens" />
+  return <Scenery className="landscape">
+    <span className="heavens" />
     {scene === 'village' && <>
-      <div className="panorama"><Village cover /></div>
-      <div className="haze" />
+      <Starlight />
+      <Flock className="high-flight" />
+      <span className="panorama"><Village cover /></span>
     </>}
     {scene === 'belfry' && <>
-      <div className="tower" />
-      <div className="roofs" />
-      <div className="swifts" />
-      <div className="haze" />
+      <Starlight />
+      <BellTower />
+      <span className="roofs" />
     </>}
     {scene === 'woodland' && <>
-      <div className="wood" />
-      <div className="glow" />
-      <div className="lamp"><span /></div>
-      <div className="lamp far"><span /></div>
-      <div className="haze" />
+      <span className="wood" />
+      <span className="glow" />
+      <Lantern />
+      <Lantern far />
+      <FallingLeaves />
+      <Fireflies />
     </>}
-    <div className="motes">{Array.from({ length: 28 }, (_, i) =>
+    <span className="haze" />
+    {scene !== 'woodland' && <span className="motes">{Array.from({ length: 18 }, (_, i) =>
       <i key={i} style={{ left: (i * 47.31 % 100) + '%', top: (26 + i * 31.7 % 74) + '%',
-        animationDelay: -i * .71 + 's', animationDuration: (6 + i % 7) + 's' }} />)}</div>
-  </div>
+        animationDelay: -i * .71 + 's', animationDuration: (6 + i % 7) + 's' }} />)}</span>}
+  </Scenery>
 })
 
 // A translation or a long script name can take another line. Only the fan
@@ -107,11 +109,11 @@ export function HomeScreen() {
   const scene = themes[useContext(VelvetColourContext)]
   const home = useHome()
   const { t, current, ready, artwork, newcomer } = home
-  const focused = useIsFocused()
   const { width, height } = useLayoutViewport()
   const insets = useSafeAreaInsets()
   const available = height - insets.top - insets.bottom
   const side = width >= 520 && available < 590 && width > height
+  const wide = !side && width >= 900
   const join = !width || available >= (current ? (side ? 382 : 578) : (side ? 344 : 530))
   const badge = !width || available >= (side ? 554 : 702)
   const about = useRef<HTMLDialogElement>(null)
@@ -124,8 +126,8 @@ export function HomeScreen() {
   const newGame = <MenuKey kind={current ? 'another' : 'play'} icon={current ? 'add' : 'play'} name={t('common.newGame')} action={home.newGame} />
   const visible = width > 0 && ready && dealt !== undefined
   return <PageEnter>
-    <div className={'home-cover cover-' + scene + (visible ? ' is-ready' : '') + (side ? ' side' : '')}
-      data-current={!!current} data-focused={focused} data-dealt={dealt !== undefined && dealt === artwork?.visit}
+    <div className={'home-cover cover-' + scene + (visible ? ' is-ready' : '') + (side ? ' side' : wide ? ' wide' : '')}
+      data-current={!!current} data-dealt={dealt !== undefined && dealt === artwork?.visit}
       style={{ '--fiber': grain } as CSSProperties}>
       <Landscape scene={scene} />
       <div className="texture" aria-hidden />
@@ -139,7 +141,7 @@ export function HomeScreen() {
           {current && <MenuKey kind="play" icon="play" name={resume} aria={resume + ', ' + current.a11y}
             action={home.resume} hint={current.detail} />}
           {newGame}
-          <nav>
+          <nav className={wide || scene === 'village' ? 'shortcuts' : undefined}>
             {join && <MenuKey kind="join" icon="village" name={t('town.joinTitle')} hint={t('town.joinHint')} action={home.joinTown} dialog />}
             <MenuKey kind="library" icon="scroll" name={t('common.scripts')} hint={t('common.scriptsHint')} action={home.openScripts} />
             <MenuKey kind="past" icon="archive" name={t('common.history')} action={home.openHistory} />

@@ -4,6 +4,11 @@ import { open } from './app.mjs'
 
 test.use({ serviceWorkers: 'block' })
 
+// A hover can still brighten a preview when the scenery is stopped.
+const movingScenes = page => page.locator('[data-scenery]').evaluateAll(scenes => scenes.filter(scene =>
+  scene.getAnimations({ subtree: true }).some(run => run.playState === 'running' && run.effect.getTiming().iterations === Infinity)
+).map(scene => scene.className))
+
 test('one illustrated choice changes the whole grimoire and respects reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 650 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -14,6 +19,7 @@ test('one illustrated choice changes the whole grimoire and respects reduced mot
   const woodland = group.getByRole('radio', { name: 'The woodland' })
   await expect(group.getByRole('radio')).toHaveCount(3)
   await expect(village).toBeChecked()
+  await expect.poll(() => movingScenes(page)).toEqual(['frieze full', 'theme-art', 'theme-art', 'theme-art'])
   await village.press('ArrowDown')
   await expect(group.getByRole('radio', { name: 'The bell tower' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'belfry')
@@ -21,6 +27,7 @@ test('one illustrated choice changes the whole grimoire and respects reduced mot
   await expect(group.getByRole('radio', { checked: true })).toHaveCount(1)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'woodland')
   await motion.uncheck()
+  await expect.poll(() => movingScenes(page)).toEqual([])
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   const lamps = page.locator('.home-cover .lamp')
   await expect(lamps).toHaveCount(2)
@@ -30,6 +37,7 @@ test('one illustrated choice changes the whole grimoire and respects reduced mot
   await motion.check()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(motion).toBeDisabled()
+  await expect.poll(() => movingScenes(page)).toEqual([])
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(lamps.first()).toHaveCSS('animation-name', 'none')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -75,24 +83,75 @@ test('About keeps the shop and coffee side by side with source and credits in re
   await expect(shop).toBeInViewport()
 })
 
-test('only the village in view moves, and reduced motion keeps it still', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await open(page, '/')
-  const scene = page.locator('.village-motion')
-  const moving = () => scene.evaluate(el => el.getAnimations({ subtree: true }).length)
-  await expect(scene).toBeVisible()
-  await expect.poll(moving).toBeGreaterThan(0)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect.poll(moving).toBe(0)
-  await page.getByRole('button', { name: 'New game', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Trouble Brewing', exact: true })).toBeVisible()
-  await expect(scene).toHaveCount(1)
-  await expect.poll(moving).toBe(0)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect.poll(moving).toBeGreaterThan(0)
-  await page.getByRole('button', { name: 'Trouble Brewing', exact: true }).click()
-  await expect(scene).toHaveCount(0)
+for (const [theme, detail] of [
+  ['The village', '.village-light'],
+  ['The bell tower', '.bell-flight'],
+  ['The woodland', '.flame'],
+]) {
+  test(`${theme} moves only in the foreground, from Home to the board`, async ({ page }) => {
+    const press = name => page.getByRole('button', { name, exact: true }).click()
+    const moving = () => movingScenes(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await open(page, '/settings')
+    await page.getByRole('radio', { name: theme, exact: true }).check()
+    await press('Back')
+    await expect.poll(moving).toEqual(['landscape'])
+    await expect(page.locator('.landscape ' + detail).first()).toBeVisible()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(moving).toEqual([])
+
+    // On a short phone the clock or second lantern fits between the tokens and the menu.
+    await page.setViewportSize({ width: 568, height: 320 })
+    const home = page.locator('.home-cover.side')
+    await expect(home.locator('.fan')).toBeVisible()
+    const fan = await home.locator('.fan').boundingBox()
+    const menu = await home.locator('.controls').boundingBox()
+    const light = await home.locator('.clock-hand, .lamp.far .lantern').boundingBox()
+    expect(light.x + light.width / 2).toBeGreaterThan(fan.x + fan.width)
+    expect(light.x + light.width / 2).toBeLessThan(menu.x)
+    await page.setViewportSize({ width: 390, height: 844 })
+
+    await press('New game')
+    await expect(page.getByRole('button', { name: 'Trouble Brewing', exact: true })).toBeVisible()
+    await expect.poll(moving).toEqual([])
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect.poll(moving).toEqual(['frieze full'])
+    await press('Trouble Brewing')
+    await expect.poll(moving).toEqual(['frieze'])
+    await press('Shuffle characters')
+    await press('Open grimoire')
+    await expect(page.getByRole('button', { name: 'Deal at random' })).toBeVisible()
+    await expect.poll(moving).toEqual(['frieze'])
+    await press('Deal at random')
+    await expect.poll(moving).toEqual(['board-scene'])
+    await expect(page.locator('.board-scene ' + detail).first()).toBeVisible()
+    await press('More')
+    await press('Arrange the seats')
+    await expect.poll(moving).toEqual([])
+  })
+}
+
+test('every theme centres the game actions above three evenly spaced shortcuts on a wide Home', async ({ page }) => {
+  const button = name => page.getByRole('button', { name, exact: true })
+  const centre = box => box.x + box.width / 2
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, '/settings')
+  for (const theme of ['The village', 'The bell tower', 'The woodland']) {
+    await page.getByRole('radio', { name: theme, exact: true }).check()
+    await button('Back').click()
+    await expect(button('New game')).toBeInViewport()
+    const [play, join, scripts, history, settings] = await Promise.all(
+      ['New game', 'Join a town', 'Scripts', 'History', 'Settings'].map(name => button(name).boundingBox()),
+    )
+    for (const box of [play, join, history]) expect(centre(box)).toBeCloseTo(640, 1)
+    expect(join.y).toBeGreaterThanOrEqual(play.y + play.height)
+    expect(history.y).toBeGreaterThanOrEqual(join.y + join.height)
+    expect(scripts.y).toBeCloseTo(history.y)
+    expect(settings.y).toBeCloseTo(history.y)
+    expect(centre(history) - centre(scripts)).toBeCloseTo(centre(settings) - centre(history), 1)
+    await button('Settings').click()
+  }
 })
 
 test('a direct load on a wide window draws the wide layout', async ({ page }) => {

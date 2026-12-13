@@ -1,5 +1,5 @@
 // A single sheet from edge to edge. Only the text column has a maximum width.
-// The navigation pages have room for the village. Editors keep just the title bar.
+// The navigation pages have room for the full landscape. Editors keep just the title bar.
 import { useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -35,9 +35,9 @@ export const Screen = ({ title, children, onBack, backLabel, right, scroll = tru
   const hasHeader = title !== undefined || onBack !== undefined || right !== undefined
   const safe = { paddingLeft: insets.left, paddingRight: insets.right }
   const header = hasHeader ? (
-    <View style={[safe, { paddingTop: insets.top, backgroundColor: paper ? palette.masthead : 'transparent' }]}>
-      {paper && <Frieze full={village} actions={!!right} />}
-      {paper && <InkTexture />}
+    <View style={[safe, { paddingTop: insets.top, backgroundColor: palette.masthead }]}>
+      <Frieze full={village} actions={!!right} />
+      <InkTexture />
       <View style={[styles.header, { maxWidth: contentMax, paddingHorizontal: space.sm }, village && styles.skyline]}>
         {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}
         <Text accessibilityRole={title ? 'header' : undefined} style={[village ? type.display.page : type.display.title,

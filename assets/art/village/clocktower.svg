@@ -169,10 +169,6 @@
   <circle cx="58" cy="191" r="15" fill="url(#halo)" opacity=".55"/>
   <path fill="#230d19" d="M52 189l6-5 6 5-2 7h-8Z"/>
   <path fill="#ffb765" d="M54 189h3v5h-2Zm5 0h3l-1 5h-2Z"/>
-  <g transform="translate(19 137)" fill="#2a0f1d">
-    <path d="M-5 0Q-6-4-3-7l-.5-5L-1-10h2l2-2v5l-1 1Q4-2 2 0Z"/>
-    <path d="M-4-2C-10-3-10 6-14 3q-2-2 0-3" stroke="#2a0f1d" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-  </g>
   <path fill="#200e19" d="M-1400 230H-121Q-28 177 74 212T202 226Q280 228 338 207T480 230H1790V266H-1400Z"/>
   <rect x="-1400" y="189" width="3190" height="77" fill="url(#dusk)"/>
 </svg>

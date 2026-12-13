@@ -116,10 +116,12 @@ Changes of state animate instead of snapping. Animation never delays an accepted
 the current state, and a closing window takes no taps. Three moments get a real show: revealing a
 token to a player, dealing the tokens and the win.
 
-Reduced motion removes all movement and keeps only short fades. The landscapes on Home, headers and the board
-stay still in that mode and when another page covers them, since Home can stay mounted throughout
-a game. The background motion switch applies to all three. The board pauses during votes and while seats
-are being arranged so the only movement to follow is the count or the seat in hand.
+Reduced motion removes all movement and keeps only short fades. The background motion switch
+controls the scenery on Home, in headers, in the Settings previews and on the board. Move small
+details within the illustration and keep the controls and words still. Pause the scenery behind
+another page or a dialog, since Home can stay mounted throughout a game. The board pauses during
+votes and while seats are being arranged so the only movement to follow is the count or the seat
+in hand.
 
 ## The device
 
@@ -179,6 +181,9 @@ marks the main action. With a game to resume, its script and phase sit under the
 game takes a plus on the next line. Only Join a town and Scripts have a line of explanation when
 there is room.
 [App](app.md#search-and-sharing) owns when the prompt and the About card appear and what they say.
+
+On wide screens every theme centres the menu in the window. Scripts, History and Settings
+share one row beneath the game actions. Keep the clock and lanterns clear of the buttons.
 
 Join a town leads the navigation rows where the window has the height for one more row, laid out
 as a window that much shorter would be. It opens a window over Home that asks for the town's code

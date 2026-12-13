@@ -24,7 +24,7 @@ export const previewStyle = `
     display: flex; align-items: center; padding: 8px 18px 8px 8px; position: relative; gap: 8px;
     color: ${p.text}; border-bottom: 1px solid ${p.fieldEdge};
   }
-  .print-bar h1 { margin: 0; flex: 1; font: 26px/1.1 ${font.display.semibold}; overflow-wrap: anywhere; }
+  .print-bar h1 { position: relative; margin: 0; flex: 1; font: 26px/1.1 ${font.display.semibold}; overflow-wrap: anywhere; }
   .print-main { display: flex; flex: 1; min-height: 0; }
   .print-options { position: relative; isolation: isolate; width: 278px; overflow: auto; background-color: ${p.parchment}; }
   .print-options .paper-texture { z-index: -1; }

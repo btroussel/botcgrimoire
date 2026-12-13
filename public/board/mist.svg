@@ -9,15 +9,7 @@
       <use href="#cloud" transform="translate(-43 359) scale(.7 .4)"/>
       <use href="#cloud" transform="translate(-61 514) scale(.89 .65)"/>
     </g>
-    <path id="swallow" d="M-14-4Q-7-6 0-1Q6-8 14-7Q5-5 1 1L0 2Q-8-4-14-4"/>
   </defs>
   <use href="#east"/>
   <use href="#east" transform="translate(390 -24) scale(-1 1)"/>
-  <g fill="#18091a" opacity=".8">
-    <use href="#swallow" transform="translate(61 144) rotate(7) scale(.82)"/>
-    <use href="#swallow" transform="translate(40 134) rotate(-6) scale(.6)"/>
-    <use href="#swallow" transform="translate(27 145) rotate(-12) scale(.4)"/>
-    <use href="#swallow" transform="translate(329 212) rotate(3) scale(-.64 .64)"/>
-    <use href="#swallow" transform="translate(346 204) rotate(23) scale(.48)"/>
-  </g>
 </svg>
