@@ -118,7 +118,8 @@ const ReplayStyles = () => <style href="grimoire-replay" precedence="default">{`
   .replay-bar {
     position: relative; flex: none; box-sizing: border-box; display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto minmax(180px, 25%);
     column-gap: 12px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
-    background: ${grain}, linear-gradient(${palette.feltRaised}, ${palette.felt}); border-top: 1px solid ${palette.line};
+    background: linear-gradient(to top, ${palette.felt}, transparent 24px), ${grain}, linear-gradient(${palette.feltRaised}, ${palette.felt});
+    border-top: 1px solid ${palette.line};
     box-shadow: 0 -3px 14px #12060b55; color: ${palette.text}; font: 16px/20px ${font.body.regular};
   }
   .replay-bar[data-stacked="true"] { grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }

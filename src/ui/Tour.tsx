@@ -124,7 +124,7 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
   return (
     <Modal visible transparent animationType="none" onRequestClose={end} aria-label={title}>
       {/* Taps on the board wait until the card is answered; the light only shows where to look. */}
-      <View style={[styles.fill, styles.clip]}>
+      <View {...({ dataSet: { shade: scrim.tour } } as object)} style={[styles.fill, styles.clip]}>
         {/* The shade is the light's own shadow spread over the whole screen, so the hole is exact. */}
         {light ? <div aria-hidden style={{ position: 'absolute', left: light.x, top: light.y, width: light.width, height: light.height,
           borderRadius: light.radius, border: `2px solid ${palette.accent}`, boxSizing: 'border-box', pointerEvents: 'none',

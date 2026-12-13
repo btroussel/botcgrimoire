@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Modal } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { editionArt } from '../../content/generated/art'
 import { countUse, useStore } from '../../store'
@@ -45,7 +44,6 @@ function Options<T extends Choice>({ label, items, value, change, sample }: {
 
 export function PrintPreview({ sheet, onClose }: { sheet: PrintableScript; onClose: () => void }) {
   const { t, settings, setSettings } = useStore()
-  const insets = useSafeAreaInsets()
   const phone = usePhone()
   const { printStyle: design = 'village', printBorder: border = 'ornate', printBack: back = 'aid' } = settings
   const [zoom, setZoom] = useState(false)
@@ -127,7 +125,7 @@ export function PrintPreview({ sheet, onClose }: { sheet: PrintableScript; onClo
   const zoomLabel = zoom ? t('scripts.printFit') : t('scripts.printZoom')
   const duplex = back === 'cover' || (back === 'aid' && pages === 2)
   return <Modal visible transparent animationType="none" aria-label={preview} onRequestClose={onClose}>
-    <div id="print-preview" style={{ padding: `${insets.top}px ${insets.right}px ${insets.bottom}px ${insets.left}px` }}>
+    <div id="print-preview">
       <style>{printPaper + previewStyle}</style>
       <div className="print-bar">
         <Frieze />

@@ -113,7 +113,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
 
   // The words wrap differently in every locale, so the block is laid out from their measured
   // height, starting from one line until the first measure arrives under the token's rise.
-  const [box, setBox] = useState<Size>({ width: page.width, height: page.height - insets.top - insets.bottom })
+  const [box, setBox] = useState<Size>({ width: page.width - insets.left - insets.right, height: page.height - insets.top - insets.bottom })
   const [wordsHeight, setWordsHeight] = useState<number>(wordsStyle.lineHeight ?? 0)
   const [belowHeight, setBelowHeight] = useState(0)
   const tokens = cardTokens({
@@ -226,10 +226,11 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
       {/* A long press on a phone would start a drag of the art. */}
       <div ref={root} onPointerDown={(event) => { pressed.current = event.target instanceof Element ? event.target : null }} onClick={tapFelt} onDragStart={(event: DragEvent<HTMLDivElement>) => event.preventDefault()}
         style={{ ...frame, display: 'flex', flexDirection: side ? 'row' : 'column', minHeight: 0, backgroundColor: p.felt }}>
-        <View style={[styles.root, { paddingTop: insets.top, paddingBottom: keysUp && !side ? 0 : insets.bottom }]}>
+        <View style={[styles.root, { paddingLeft: insets.left, paddingRight: side ? 0 : insets.right,
+          paddingTop: insets.top, paddingBottom: keysUp && !side ? 0 : insets.bottom }]}>
           {/* Leaves the card; a tap is enough, since nothing on it is kept. First in the card, so
               the focus lands here as it comes up. */}
-          <View style={[styles.corner, { top: insets.top + space.md, left: space.md }]}>
+          <View style={[styles.corner, { top: insets.top + space.md, left: insets.left + space.md }]}>
             <IconButton icon="close" label={labels.close} onPress={onDismiss} />
           </View>
           <ScrollView

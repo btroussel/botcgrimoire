@@ -2,7 +2,7 @@
 // text and the confirm as a filled button whose label says the thing that will happen, never OK.
 // The rule it keeps: the scrim, Escape and the cancel all cancel, and nothing here decides what
 // confirming does.
-import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
 import { Button } from './Button'
 import { usePresence } from './motion'
@@ -31,9 +31,7 @@ export const Confirm = ({ page = false, visible, title, message, confirmLabel, c
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onCancel} aria-label={title}>
-      <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.dialog }]}>
-        <Pressable accessible={false} focusable={false} onPress={onCancel} style={styles.fill} />
-      </View>
+      <div {...backdrop} onClick={onCancel} style={{ backgroundColor: scrim.dialog }} />
       {/* Once confirmed or cancelled, the card fades without taking a second press. */}
       <View style={[styles.centre, visible ? styles.passThrough : styles.inert]}>
         <View ref={windowRef} {...surface}
@@ -56,7 +54,6 @@ export const Confirm = ({ page = false, visible, title, message, confirmLabel, c
 }
 
 const styles = StyleSheet.create({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   // box-none needs a child rule, which only a compiled style carries; inline it becomes none.
   passThrough: { pointerEvents: 'box-none' },
   inert: { pointerEvents: 'none' },

@@ -19,10 +19,9 @@ import { artIds } from '../../store/scriptSheet'
 import { backOrHome } from '../../ui/homePath'
 import { Button, IconButton } from '../../ui/Button'
 import { Confirm } from '../../ui/Confirm'
-import { Enter } from '../../ui/Enter'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { preloadArt } from '../../ui/preloadArt'
-import { Screen } from '../../ui/Screen'
+import { PageEnter, Screen } from '../../ui/Screen'
 import { SectionTitle } from '../../ui/Section'
 import { ScriptListRow, scriptDetails } from '../../ui/ScriptListRow'
 import { Token } from '../../ui/Token'
@@ -209,7 +208,7 @@ export const ScriptsScreen = () => {
       scripts.keep(shared).then(forgetLink, () => setKeepFailed(true)).finally(() => setKeeping(false))
     }
     return (
-      <Enter key="received">
+      <PageEnter key="received">
         <ScriptReader
           script={same?.script ?? shared}
           onBack={leave}
@@ -222,7 +221,7 @@ export const ScriptsScreen = () => {
               }
             : keeping ? {} : { onSave: keep, saveFailed: keepFailed })}
         />
-      </Enter>
+      </PageEnter>
     )
   }
 
@@ -230,7 +229,7 @@ export const ScriptsScreen = () => {
     const saved = open.saved
     const copy = copyFrom(open)
     return (
-      <Enter key={`read-${saved?.id ?? String(open.script)}`}>
+      <PageEnter key={`read-${saved?.id ?? String(open.script)}`}>
         <ScriptReader
           script={open.script}
           onBack={list}
@@ -238,7 +237,7 @@ export const ScriptsScreen = () => {
           {...(saved ? { onExport: () => scripts.exportFile(saved), onEdit: () => edit(saved, true) } : {})}
           {...(copy ? { onCopy: copy } : {})}
         />
-      </Enter>
+      </PageEnter>
     )
   }
 
@@ -265,22 +264,22 @@ export const ScriptsScreen = () => {
   if (open.kind === 'character') {
     const editing = open.character
     return (
-      <Enter key={`character-${editing?.id ?? 'new'}`}>
-        <CharacterEditor
+      <>
+        <CharacterEditor key={editing?.id ?? 'new'}
           {...(editing ? { initial: editing, onDelete: () => setDeletingCharacter(editing) } : {})}
           {...(open.resume ? { resume: open.resume } : {})}
           onBack={list}
           onSave={(character) => scripts.saveCharacter(character).then(list)}
         />
         {confirmCharacterDelete}
-      </Enter>
+      </>
     )
   }
 
   if (open.kind === 'compose') {
     const from = open.from
     return (
-      <Enter key="compose">
+      <PageEnter key="compose">
         <ScriptComposer
           initial={open.draft}
           {...(open.resume ? { resume: open.resume } : {})}
@@ -288,12 +287,12 @@ export const ScriptsScreen = () => {
           onBack={from ? () => show(from) : list}
           onSave={(draft) => scripts.save(draft).then(readSaved)}
         />
-      </Enter>
+      </PageEnter>
     )
   }
 
   return (
-    <Enter key="list">
+    <>
       <Screen surface="village" title={t('scripts.title')} onBack={back} backLabel={t('common.back')}>
         <SectionTitle label={t('scripts.editions')} />
         <View>
@@ -376,7 +375,6 @@ export const ScriptsScreen = () => {
             setDeleting(undefined)
           }}
         />
-        {confirmCharacterDelete}
         <ImportScript
           // Never on the first render of a direct load, which has to match the exported page.
           visible={importOpen && ready}
@@ -394,7 +392,8 @@ export const ScriptsScreen = () => {
           }}
         />
       </Screen>
-    </Enter>
+      {confirmCharacterDelete}
+    </>
   )
 }
 

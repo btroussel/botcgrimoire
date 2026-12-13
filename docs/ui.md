@@ -140,6 +140,9 @@ same layout.
   Android. Chrome there draws such a page under the gesture bar, and with its keyboard up reports
   the visible viewport too tall by that bar's height, so a control standing on the keyboard was cut
   off behind it. Without the request the page ends above the bar and the viewport is right.
+- Let the paper and scenery reach the edges. Only text and controls need the safe area. Fade
+  a page and its header together so the paper never flashes behind the status icons. Where the
+  phone paints its own bars, the theme colour follows the felt as a window dims it.
 - Scrollbars are hidden, and text outside text fields cannot be selected.
 
 The exported page paints before its script runs, and a tap before React has hydrated it is lost:
