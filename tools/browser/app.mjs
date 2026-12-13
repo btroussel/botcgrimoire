@@ -50,3 +50,16 @@ export const storedGame = (page) => page.evaluate(async () => {
 // page on a write still on its way, which loses the change. Nothing on a window's own screen says
 // when its write has landed, so a spec that reloads right after an edit waits for it here.
 export const lastStored = async (page) => (await storedGame(page))?.log.at(-1)
+
+// The settings as the database holds them. A choice shows on screen before its write has landed,
+// so a spec that loads another page right after one waits for it here.
+export const storedSettings = (page) => page.evaluate(async () => {
+  const [{ name }] = await indexedDB.databases()
+  const request = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error) })
+  const db = await request(indexedDB.open(name))
+  try {
+    return await request(db.transaction('settings').objectStore('settings').get('settings'))
+  } finally {
+    db.close()
+  }
+})

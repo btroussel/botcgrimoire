@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { open } from './app.mjs'
+import { open, storedSettings } from './app.mjs'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -237,6 +237,7 @@ test('a language\'s Home opens in its language and keeps it until another is cho
   await french.click()
   await page.getByRole('button', { name: 'English (en)', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Language, English', exact: true })).toBeVisible()
+  await expect.poll(async () => (await storedSettings(page))?.locale).toBe('en')
   await open(page, '/de')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await open(page, '/fr')
@@ -273,6 +274,7 @@ test('an address with no page says so in the chosen language, and leads back to 
   await page.getByRole('button', { name: 'Language, English', exact: true }).click()
   await page.getByRole('button', { name: 'Français (fr)', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Langue, Français', exact: true })).toBeVisible()
+  await expect.poll(async () => (await storedSettings(page))?.locale).toBe('fr')
   for (const address of ['/nowhere', '/fr/nowhere', '/_sitemap']) {
     await open(page, address)
     await expect(page.getByRole('heading', { name: 'Page introuvable', exact: true })).toBeVisible()
