@@ -155,6 +155,7 @@ export interface ErrorRow {
   readonly kind: string
   readonly build: string
   readonly n: number
+  readonly app: boolean // thrown from the app's own code, or from somewhere that cannot be told
   // The devices it happened on, most first.
   readonly seen: readonly ErrorSeen[]
 }
@@ -226,7 +227,9 @@ export interface Stats {
   readonly errors: Section<{
     readonly rows: readonly ErrorRow[]
     readonly newest: string | null // the build that appeared last
-    readonly fresh: number // different errors in the newest build that no older build had
+    readonly fresh: number // different errors of the app's in the newest build that no older build had
+    readonly app: number // how many times the app's own code threw
+    readonly outside: number // how many times a browser or an extension threw in the page
   }>
   readonly shelf: Section<ShelfStats>
 }
@@ -250,6 +253,14 @@ const ordered = (totals: ReadonlyMap<string, number>, list: readonly string[]): 
 ]
 const largest = (totals: ReadonlyMap<string, number>): Bar[] =>
   [...totals].map(([key, n]) => ({ key, n })).filter(bar => bar.n > 0).sort((a, b) => b.n - a.n || a.key.localeCompare(b.key))
+
+// The app's code is the bundle and its chunks, each named for its content: a name, a dash and 32
+// hex digits. A browser's or an extension's script is named otherwise: an in-app browser's code is
+// run at the page's own address ("scripts:1:2", Zalo's zaloJSV2), a wallet extension's at its own
+// file (MetaMask's inpage.js). An error with no place cannot be told, so it stays the app's. The app
+// sends every error as it was thrown; telling them apart is this page's call.
+const appBundle = /^[A-Za-z][\w]*-[0-9a-f]{32}\.js:\d+:\d+$/
+export const thrownByApp = (at: string): boolean => at === '' || appBundle.test(at)
 
 const section = <T>(result: Result, shape: (rows: readonly Row[]) => T): Section<T> => 'error' in result ? { error: result.error } : shape(result.rows)
 
@@ -358,7 +369,7 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
   const recency = new Map(buildRows.map((row, place) => [row.build, place]))
   const newest = buildRows.find(row => row.build !== 'none')?.build ?? null
   const errors = section(results.errors, rows => {
-    const folded = new Map<string, Omit<ErrorRow, 'seen'> & { seen: ErrorSeen[] }>()
+    const folded = new Map<string, Omit<ErrorRow, 'seen' | 'app'> & { seen: ErrorSeen[] }>()
     for (const row of rows) {
       const error = { name: text(row.blob12), message: text(row.blob13), at: text(row.blob14), area: text(row.blob15), kind: text(row.blob16), build: text(row.blob17) }
       const key = JSON.stringify(Object.values(error))
@@ -367,12 +378,15 @@ export const shapeStats = (query: StatsQuery, today: string, results: Results, s
       if (before) folded.set(key, { ...before, n: before.n + seen.n, seen: [...before.seen, seen] })
       else folded.set(key, { ...error, n: seen.n, seen: [seen] })
     }
-    const list: ErrorRow[] = [...folded.values()].map(row => ({ ...row, seen: [...row.seen].sort((a, b) => b.n - a.n) }))
+    const list: ErrorRow[] = [...folded.values()].map(row => ({ ...row, app: thrownByApp(row.at), seen: [...row.seen].sort((a, b) => b.n - a.n) }))
     list.sort((a, b) => (recency.get(a.build) ?? recency.size) - (recency.get(b.build) ?? recency.size) || b.n - a.n)
+    const own = list.filter(row => row.app)
+    const theirs = list.filter(row => !row.app)
     const signature = (row: ErrorRow) => `${row.name}\n${row.message}`
-    const older = new Set(list.filter(row => row.build !== newest).map(signature))
-    const fresh = newest === null ? 0 : new Set(list.filter(row => row.build === newest && !older.has(signature(row))).map(signature)).size
-    return { rows: list.slice(0, 100), newest, fresh }
+    const older = new Set(own.filter(row => row.build !== newest).map(signature))
+    const fresh = newest === null ? 0 : new Set(own.filter(row => row.build === newest && !older.has(signature(row))).map(signature)).size
+    const times = (rows: readonly ErrorRow[]) => rows.reduce((all, row) => all + row.n, 0)
+    return { rows: [...own.slice(0, 100), ...theirs.slice(0, 50)], newest, fresh, app: times(own), outside: times(theirs) }
   })
 
   return {

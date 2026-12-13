@@ -1,7 +1,7 @@
 import { usageCounters } from '../../src/store/usageProtocol'
 import { sampleResults, sampleShelf } from './sample'
 import type { AnalyticsApi, QueryName, Result, Row, StatsQuery } from './stats'
-import { analyticsApi, periodOf, queryNames, readStatsQuery, runQuery, runStats, shapeStats, statsQueries } from './stats'
+import { analyticsApi, periodOf, queryNames, readStatsQuery, runQuery, runStats, shapeStats, statsQueries, thrownByApp } from './stats'
 
 const today = '2026-12-07'
 const account = '0123456789abcdef0123456789abcdef'
@@ -207,6 +207,31 @@ describe('the overview', () => {
     ])
     expect(stats.errors.rows.map(row => [row.build, row.message])).toEqual([['bbbbbbb', 'old'], ['bbbbbbb', 'new'], ['aaaaaaa', 'old']])
     expect(stats.errors).toMatchObject({ newest: 'bbbbbbb', fresh: 1 })
+  })
+
+  it('tells the app\'s errors from what a browser or an extension threw in the page', () => {
+    const error = (blob13: string, blob14: string, blob17: string, n: number) => ({ blob12: 'Error', blob13, blob14, blob15: 'home', blob16: 'error', blob17, n })
+    expect(thrownByApp('entry-1f347026d67431ba3d3b6483d134d8ef.js:1172:487')).toBe(true)
+    expect(thrownByApp('NewGameScreen-79ca2a17e2b8fd5296a472e8f0579c96.js:1:20')).toBe(true)
+    expect(thrownByApp('')).toBe(true)
+    expect(thrownByApp('scripts:1:2')).toBe(false)
+    expect(thrownByApp('inpage.js:9:5362')).toBe(false)
+    const stats = shapeStats(query({ days: 7 }), today, {
+      ...none(),
+      builds: { rows: [{ blob2: 'aaaaaaa', blob1: '2026-12-01', n: 2 }, { blob2: 'bbbbbbb', blob1: today, n: 5 }] },
+      errors: { rows: [
+        error('zaloJSV2 is not defined', 'scripts:1:2', 'bbbbbbb', 253),
+        error('Failed to connect to MetaMask', 'inpage.js:9:5362', 'bbbbbbb', 2),
+        error('Minified React error #418', 'entry-dab93ca852cd7ddd569b67f988d6d410.js:1257:40198', 'aaaaaaa', 22),
+        error('Load failed', '', 'bbbbbbb', 1),
+      ] },
+    }, shelf, 'now')
+    if ('error' in stats.errors) throw new Error(stats.errors.error)
+    expect(stats.errors.rows.map(row => [row.message, row.app])).toEqual([
+      ['Load failed', true], ['Minified React error #418', true], ['zaloJSV2 is not defined', false], ['Failed to connect to MetaMask', false],
+    ])
+    // A browser's error in the newest build is not new to the app.
+    expect(stats.errors).toMatchObject({ newest: 'bbbbbbb', fresh: 1, app: 23, outside: 255 })
   })
 
   it('folds an error\'s devices into one row, the most first', () => {
