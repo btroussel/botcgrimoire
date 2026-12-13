@@ -274,6 +274,7 @@ test('an address with no page says so in the chosen language, and leads back to 
   await page.getByRole('button', { name: 'Language, English', exact: true }).click()
   await page.getByRole('button', { name: 'Français (fr)', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Langue, Français', exact: true })).toBeVisible()
+  await expect.poll(async () => (await storedSettings(page))?.locale).toBe('fr')
   for (const address of ['/nowhere', '/fr/nowhere', '/_sitemap']) {
     await open(page, address)
     await expect(page.getByRole('heading', { name: 'Page introuvable', exact: true })).toBeVisible()
