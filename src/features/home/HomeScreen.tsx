@@ -113,6 +113,7 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets()
   const available = height - insets.top - insets.bottom
   const side = width >= 520 && available < 590 && width > height
+  const wide = !side && width >= 900
   const join = !width || available >= (current ? (side ? 382 : 578) : (side ? 344 : 530))
   const badge = !width || available >= (side ? 554 : 702)
   const about = useRef<HTMLDialogElement>(null)
@@ -125,7 +126,7 @@ export function HomeScreen() {
   const newGame = <MenuKey kind={current ? 'another' : 'play'} icon={current ? 'add' : 'play'} name={t('common.newGame')} action={home.newGame} />
   const visible = width > 0 && ready && dealt !== undefined
   return <PageEnter>
-    <div className={'home-cover cover-' + scene + (visible ? ' is-ready' : '') + (side ? ' side' : '')}
+    <div className={'home-cover cover-' + scene + (visible ? ' is-ready' : '') + (side ? ' side' : wide ? ' wide' : '')}
       data-current={!!current} data-dealt={dealt !== undefined && dealt === artwork?.visit}
       style={{ '--fiber': grain } as CSSProperties}>
       <Landscape scene={scene} />
@@ -140,7 +141,7 @@ export function HomeScreen() {
           {current && <MenuKey kind="play" icon="play" name={resume} aria={resume + ', ' + current.a11y}
             action={home.resume} hint={current.detail} />}
           {newGame}
-          <nav>
+          <nav className={wide || scene === 'village' ? 'shortcuts' : undefined}>
             {join && <MenuKey kind="join" icon="village" name={t('town.joinTitle')} hint={t('town.joinHint')} action={home.joinTown} dialog />}
             <MenuKey kind="library" icon="scroll" name={t('common.scripts')} hint={t('common.scriptsHint')} action={home.openScripts} />
             <MenuKey kind="past" icon="archive" name={t('common.history')} action={home.openHistory} />

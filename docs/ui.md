@@ -182,6 +182,9 @@ game takes a plus on the next line. Only Join a town and Scripts have a line of 
 there is room.
 [App](app.md#search-and-sharing) owns when the prompt and the About card appear and what they say.
 
+On wide screens every theme centres the menu in the window. Scripts, History and Settings
+share one row beneath the game actions. Keep the clock and lanterns clear of the buttons.
+
 Join a town leads the navigation rows where the window has the height for one more row, laid out
 as a window that much shorter would be. It opens a window over Home that asks for the town's code
 ([App](app.md#the-shared-town)). The shortest windows leave the row out, as they do the badge: a

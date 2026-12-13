@@ -132,6 +132,28 @@ for (const [theme, detail] of [
   })
 }
 
+test('every theme centres the game actions above three evenly spaced shortcuts on a wide Home', async ({ page }) => {
+  const button = name => page.getByRole('button', { name, exact: true })
+  const centre = box => box.x + box.width / 2
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, '/settings')
+  for (const theme of ['The village', 'The bell tower', 'The woodland']) {
+    await page.getByRole('radio', { name: theme, exact: true }).check()
+    await button('Back').click()
+    await expect(button('New game')).toBeInViewport()
+    const [play, join, scripts, history, settings] = await Promise.all(
+      ['New game', 'Join a town', 'Scripts', 'History', 'Settings'].map(name => button(name).boundingBox()),
+    )
+    for (const box of [play, join, history]) expect(centre(box)).toBeCloseTo(640, 1)
+    expect(join.y).toBeGreaterThanOrEqual(play.y + play.height)
+    expect(history.y).toBeGreaterThanOrEqual(join.y + join.height)
+    expect(scripts.y).toBeCloseTo(history.y)
+    expect(settings.y).toBeCloseTo(history.y)
+    expect(centre(history) - centre(scripts)).toBeCloseTo(centre(settings) - centre(history), 1)
+    await button('Settings').click()
+  }
+})
+
 test('a direct load on a wide window draws the wide layout', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await open(page, '/scripts')

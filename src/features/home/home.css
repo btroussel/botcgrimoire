@@ -102,7 +102,6 @@
   background: linear-gradient(90deg,transparent 0%,var(--rule) 17% 83%,transparent);
 }
 .home-cover .another { margin-top: 5px; min-height: 46px; justify-content: center; gap: 8px }
-.home-cover .another svg:last-child { display: none }
 .home-cover .another + nav { position: relative; margin-top: 2px }
 .home-cover footer {
   flex: none; display: flex; justify-content: space-between; align-items: center;
@@ -146,18 +145,6 @@
     radial-gradient(ellipse at 50% 44%,transparent 40%,#19091666 94%);
 }
 .cover-village .sheet { width: min(100%, 416px) }
-.cover-village nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px 0 }
-.cover-village .join { grid-column: 1/-1; justify-content: center; gap: 13px; margin: 2px 0; min-height: clamp(56px,8.5dvh,84px) }
-.cover-village .join span { text-align: center }
-.cover-village .join svg:last-child { margin-left: 0 }
-.cover-village nav .key:not(.join) {
-  flex-direction: column; justify-content: center; gap: 7px; padding: 15px 3px 8px; text-align: center;
-  font-size: clamp(18px, 5.3vw, 22px); min-height: 78px;
-}
-.cover-village nav .key:not(.join) svg:first-child { width: 29px; height: 29px }
-.cover-village nav .key:not(.join) :is(small, svg:last-child) { display: none }
-.cover-village nav .library::before { width: 300% !important }
-.cover-village nav :is(.past,.options)::before { top: 25% !important; width: 1px !important; height: 60% !important; background: var(--rule) !important }
 .cover-village footer { width: 100%; padding: 0 min(2vw,24px) }
 @media (max-aspect-ratio: 11/10) {
   .home-cover.cover-village {
@@ -171,7 +158,6 @@
   .cover-village .key:not(.play) { text-shadow: 0 1px 2px #210c1c,0 1px 5px #210c1c }
   .cover-village footer { position: absolute; bottom: calc(11px + env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--inset)); padding: 0 }
 }
-.home-cover .another svg:last-child, .cover-village nav .key:not(.join) svg:last-child { display: none !important }
 
 /* A skyline in perspective, lit behind the clock. */
 .home-cover.cover-belfry {
@@ -300,6 +286,21 @@
   .cover-woodland .play { font-size: clamp(21px,6.6vw,27px); padding-inline: 12px }
 }
 
+/* Keep the play and join actions above the three shortcuts. */
+nav.shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px 0 }
+nav.shortcuts .join { grid-column: 1/-1; justify-content: center; gap: 13px; margin: 2px 0; min-height: clamp(56px,8.5dvh,84px) }
+nav.shortcuts .join span { text-align: center }
+nav.shortcuts .join svg:last-child { margin-left: 0 }
+nav.shortcuts .key:not(.join) {
+  flex-direction: column; justify-content: center; gap: 7px; padding: 15px 3px 8px; text-align: center;
+  font-size: clamp(18px, 5.3vw, 22px); min-height: 78px;
+}
+nav.shortcuts .key:not(.join) svg:first-child { width: 29px; height: 29px }
+nav.shortcuts .key:not(.join) small { display: none }
+.home-cover nav.shortcuts .library::before { width: 300% }
+.home-cover nav.shortcuts :is(.past,.options)::before { top: 25%; width: 1px; height: 60%; background: var(--rule) }
+.home-cover .another svg:last-child, nav.shortcuts .key:not(.join) svg:last-child { display: none !important }
+
 /* The fan yields space before a second line or a saved game pushes an action out. */
 .home-cover .sheet, .home-cover .identity { min-height: 0 }
 .home-cover .identity { flex-shrink: 1 }
@@ -313,8 +314,8 @@
 @media (max-height: 800px), (max-width: 364px) {
   .home-cover nav small { display: none }
   .home-cover nav .key { min-height: clamp(44px,7dvh,56px) }
-  .cover-village nav .key:not(.join) { padding-block: 9px 5px; gap: 3px; min-height: 68px }
-  .cover-village nav .key:not(.join) svg:first-child { width: 25px; height: 25px }
+  nav.shortcuts .key:not(.join) { padding-block: 9px 5px; gap: 3px; min-height: 68px }
+  nav.shortcuts .key:not(.join) svg:first-child { width: 25px; height: 25px }
   .home-cover .another { min-height: 44px; margin-top: 2px }
   .home-cover .play { padding-block: 6px }
   .home-cover .play small { font-size: 13px }
@@ -368,6 +369,21 @@
   .home-cover.cover-woodland[data-current=true]:not(.side) { --fan-height: 11dvh }
 }
 
+/* Centre the menu in the window. Leave room for the parchment and move the clock clear of the buttons. */
+.home-cover.wide { --menu: clamp(416px,36vw,488px) }
+.home-cover.wide .sheet, .home-cover.wide footer { width: var(--menu); margin-right: 0; align-self: center }
+.home-cover.wide footer { padding: 0 }
+.home-cover.wide .play { min-height: clamp(56px,8.4dvh,78px); font-size: clamp(25px,3.8dvh,33px) }
+.wide.cover-woodland .sheet { width: calc(var(--menu) + 84px); padding-inline: 42px }
+.wide.cover-belfry { --x: min(86%,50% + 480px); --tower: min(100dvh,72vw); --fan-height: min(20dvh,218px) }
+.wide.cover-belfry :is(.news,.intro) { left: 50%; right: auto; translate: -50% 0 }
+.cover-belfry:is(.wide,.side) .bell-tower { top: auto; bottom: 0; mask-image: linear-gradient(transparent,black 7%) }
+.cover-belfry:is(.wide,.side) .roofs { top: calc(100% - .39 * var(--tower)) }
+.wide.cover-belfry .haze {
+  background: radial-gradient(ellipse 42% 70% at 50% 63%, #0c1028f5 10%,#101630cf 38%, transparent 86%),
+    linear-gradient(0deg,#0c0d21,transparent 23%),linear-gradient(90deg,#0b0c2166,transparent 76%);
+}
+
 /* A phone on its side keeps two touch-sized columns. */
 .home-cover.side {
   --inset: max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
@@ -408,8 +424,6 @@
 .home-cover.side.cover-village nav .key:not(.join) { font-size: 18px; padding: 7px 3px 4px; min-height: 58px }
 .home-cover.side.cover-village .join { min-height: 45px }
 .home-cover.side.cover-belfry { --x: 45.5%; --tower: min(100dvh,54vw) }
-.home-cover.side.cover-belfry .bell-tower { top: auto; bottom: 0; mask-image: linear-gradient(transparent, black 7%) }
-.home-cover.side.cover-belfry .roofs { top: calc(100% - .39 * var(--tower)) }
 .home-cover.side.cover-belfry h1 { font-size: min(16dvh,10vw) }
 .home-cover.side.cover-belfry .haze { background: linear-gradient(90deg, #0b0c21dc 17%, transparent 42% 48%, #11132be6 60%), linear-gradient(0deg,#0c0d21, transparent 15%) }
 .home-cover.side.cover-woodland .sheet { filter: none }
