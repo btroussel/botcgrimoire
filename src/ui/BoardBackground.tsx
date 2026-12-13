@@ -50,6 +50,7 @@ export const BoardBackground = memo(function BoardBackground({
         </>}
       </>}
     </div>
+    <div aria-hidden className="board-edges" />
   </>
 })
 
@@ -160,6 +161,13 @@ const css = `
   .board-flame { animation: board-flicker 3.8s ease-in-out infinite; }
   .board-far .board-flame { animation-delay: -2s; animation-duration: 4.6s; }
   .board-firefly { animation: board-drift 11s ease-in-out infinite; }
+}
+/* The scene sinks into the cloth at the top and the foot, so it meets the phone's own bars, which
+   take the cloth's colour, without a seam, whether the page runs under them or stops at them. */
+.board-edges {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(var(--felt), transparent calc(env(safe-area-inset-top) + 110px),
+    transparent calc(100% - env(safe-area-inset-bottom) - 90px), var(--felt));
 }
 .board-scene[data-paused="true"] * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
