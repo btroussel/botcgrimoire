@@ -29,6 +29,11 @@ const css = `
 .frieze {
   background: url(/board/stars.svg) left top/434px,linear-gradient(112deg,var(--felt),var(--masthead) 58%,var(--wine));
 }
+/* The art sinks into the cloth at the top, so it meets the phone's status bar without a seam. */
+.frieze::before {
+  content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: calc(env(safe-area-inset-top) + 34px);
+  background: linear-gradient(var(--felt), transparent);
+}
 .frieze::after {
   content: ''; position: absolute; inset: auto 0 0; height: 3px;
   background: linear-gradient(90deg,#845035,#f0bc76 23%,#875331 40%,#ffe4a8 75%,#925332);

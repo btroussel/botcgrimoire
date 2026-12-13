@@ -15,6 +15,7 @@ import { artIds } from '../../store/scriptSheet'
 import { preloadArt, preloadImage } from '../../ui/preloadArt'
 import { palette } from '../../ui/theme'
 import '../../ui/themes.css'
+import { followShades } from './barColour'
 import { followPwaRoute, registerPwa } from './pwa'
 import { VelvetColourContext } from '../../ui/Velvet'
 import { pageTags } from './pageTags'
@@ -36,8 +37,8 @@ export const Navigator = () => {
     const root = document.documentElement
     root.dataset.theme = themes[boardColour]
     root.dataset.animate = String(boardMotion !== false)
-    const felt = getComputedStyle(root).getPropertyValue('--felt').trim()
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', felt)
+    // The phone's bars take the cloth, dimmed under any open shade.
+    return followShades(getComputedStyle(root).getPropertyValue('--felt').trim())
   }, [boardColour, boardMotion])
   // Warm only the active game's sheet (including Travellers) instead of decoding the full catalogue.
   useEffect(() => (script ? preloadArt(artIds(script, locale)) : undefined), [script, locale])
