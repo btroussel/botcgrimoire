@@ -1,4 +1,5 @@
 {
+  "2026-12-14.fix.phoneFoot": "Dans l’application installée sur un téléphone Android, la barre en bas de l’écran se fond dans le plateau, quel que soit le thème.",
   "2026-12-13.better.phoneBars": "Sur téléphone, le plateau, l’accueil et le haut des pages se fondent dans la barre d’état, qui s’assombrit avec une fenêtre ouverte : plus de bande d’une autre couleur.",
   "2026-12-12.new.themes": "Dans Réglages, choisissez un thème pour l’accueil, les menus et le plateau. Vous pouvez aussi désactiver les animations du décor.",
   "2026-12-12.new.printPreview": "Dans les scripts, prévisualisez la fiche avant de l’imprimer. Choisissez la bordure et placez une aide de jeu ou votre illustration au verso.",

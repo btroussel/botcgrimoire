@@ -1,4 +1,5 @@
 {
+  "2026-12-14.fix.phoneFoot": "W aplikacji zainstalowanej na telefonie z Androidem pasek u dołu ekranu przechodzi płynnie w planszę, niezależnie od motywu.",
   "2026-12-13.better.phoneBars": "Na telefonie plansza, strona główna i nagłówki stron przechodzą płynnie w pasek stanu, który ciemnieje przy otwartym oknie. Nie ma już paska w innym kolorze.",
   "2026-12-12.new.themes": "W ustawieniach możesz wybrać wspólny motyw ekranu głównego, menu i planszy oraz włączyć lub wyłączyć animacje tła.",
   "2026-12-12.new.printPreview": "W podglądzie wydruku skryptu wybierz ramkę i umieść na odwrocie pomoc gracza lub własną ilustrację.",

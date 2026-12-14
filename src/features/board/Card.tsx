@@ -223,9 +223,10 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
   return (
     // The felt reaches behind the device's keyboard, under the card that stays above it.
     <div style={{ flex: 1, position: 'relative', backgroundColor: p.felt }}>
+      <div aria-hidden className="felt-edges" />
       {/* A long press on a phone would start a drag of the art. */}
       <div ref={root} onPointerDown={(event) => { pressed.current = event.target instanceof Element ? event.target : null }} onClick={tapFelt} onDragStart={(event: DragEvent<HTMLDivElement>) => event.preventDefault()}
-        style={{ ...frame, display: 'flex', flexDirection: side ? 'row' : 'column', minHeight: 0, backgroundColor: p.felt }}>
+        style={{ ...frame, display: 'flex', flexDirection: side ? 'row' : 'column', minHeight: 0 }}>
         <View style={[styles.root, { paddingLeft: insets.left, paddingRight: side ? 0 : insets.right,
           paddingTop: insets.top, paddingBottom: keysUp && !side ? 0 : insets.bottom }]}>
           {/* Leaves the card; a tap is enough, since nothing on it is kept. First in the card, so

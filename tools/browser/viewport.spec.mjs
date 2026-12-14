@@ -238,6 +238,30 @@ test.describe('on Android', () => {
     await open(page, '/')
     expect(await viewportMeta(page)).toBe('width=device-width, initial-scale=1, minimum-scale=1, interactive-widget=resizes-visual')
   })
+
+  // Chrome paints the bar under the installed app with the manifest's colour, whatever the theme,
+  // and the bar under a tab with the page's own background.
+  const foot = page => page.locator('.felt-edges').first().evaluate(edges => getComputedStyle(edges).backgroundImage.match(/rgb\([^)]+\)\)$/)?.[0])
+
+  test('a tab sinks into the chosen cloth at its foot', async ({ page }) => {
+    await open(page, '/settings')
+    await page.getByRole('radio', { name: 'The bell tower' }).check()
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect.poll(() => foot(page)).toBe('rgb(16, 21, 46))')
+  })
+
+  test('the installed app sinks into the colour of its bar, whatever the theme', async ({ page }) => {
+    await page.addInitScript(() => {
+      const matchMedia = window.matchMedia.bind(window)
+      window.matchMedia = query => query === '(display-mode: browser)' ? { ...matchMedia(query), matches: false } : matchMedia(query)
+    })
+    const { theme_color: bar } = await (await page.request.get('/manifest.webmanifest')).json()
+    expect(bar).toBe('#0c0a10')
+    await open(page, '/settings')
+    await page.getByRole('radio', { name: 'The bell tower' }).check()
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect.poll(() => foot(page)).toBe('rgb(12, 10, 16))')
+  })
 })
 
 test('the script and print preview fill the phone while their controls clear the notch', async ({ page, context }) => {

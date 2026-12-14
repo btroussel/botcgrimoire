@@ -40,6 +40,9 @@ export interface Palette {
 }
 
 export const defaultFelt = '#29101a'
+// What a felt surface ends in at the foot of the screen: the colour of the phone's bar where the
+// phone keeps one for every theme (shell/barColour.ts), the cloth elsewhere.
+export const feltFoot = 'var(--ground, var(--felt))'
 
 export const palette: Palette = {
   felt: 'var(--felt)',
