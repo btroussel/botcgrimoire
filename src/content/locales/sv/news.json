@@ -1,4 +1,5 @@
 {
+  "2026-12-14.fix.phoneFoot": "I appen som är installerad på en Android-mobil smälter fältet längst ned på skärmen ihop med brädet, oavsett tema.",
   "2026-12-13.better.phoneBars": "På mobilen smälter brädet, startsidan och sidhuvudena ihop med statusfältet, som mörknar när ett fönster är öppet. Ingen rand i en annan färg längre.",
   "2026-12-12.new.themes": "I Inställningar kan du välja ett tema för startskärmen, menyerna och brädet och slå på eller av bakgrundsanimeringar.",
   "2026-12-12.new.printPreview": "Förhandsgranska manuset före utskrift. Välj en ram och lägg till spelarhjälp eller en egen bild på baksidan.",

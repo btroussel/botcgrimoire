@@ -143,6 +143,10 @@ same layout.
 - Let the paper and scenery reach the edges. Only text and controls need the safe area. Fade
   a page and its header together so the paper never flashes behind the status icons. Where the
   phone paints its own bars, the theme colour follows the felt as a window dims it.
+- The installed app on Android ends above a bar that Chrome paints with the manifest's theme
+  colour, read once at installation, so it cannot follow the chosen theme. The manifest gives it
+  one near-black, `phoneBar`, and there every felt surface sinks into that colour at its foot,
+  through `--ground`. A browser tab's bar takes the page's background, so it keeps the cloth.
 - Scrollbars are hidden, and text outside text fields cannot be selected.
 
 The exported page paints before its script runs, and a tap before React has hydrated it is lost:

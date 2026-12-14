@@ -3,6 +3,14 @@
 // does, would leave them at full brightness above a dimmed page. So while a shade is open the
 // theme colour is the cloth seen through it, and it returns to the cloth when the shade goes.
 
+// The installed app on Android ends above a bar that Chrome paints with the manifest's theme
+// colour, read once when the app is installed, so it cannot follow the chosen theme or the page's
+// own theme colour. A browser tab there takes the page's background for it, and an iPhone lets
+// the page run under its home indicator. The manifest names this near-black, the night every
+// theme's foot sinks into there, dark enough that a shade over the page leaves no seam.
+export const phoneBar = '#0c0a10'
+export const keepsOneBar = (userAgent: string, installed: boolean): boolean => installed && /Android/.test(userAgent)
+
 type Rgb = readonly [number, number, number]
 
 const parse = (colour: string): readonly [number, number, number, number] | undefined => {

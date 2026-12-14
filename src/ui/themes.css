@@ -28,9 +28,10 @@
 }
 
 /* The scene sinks into the cloth at the top and the foot, so it meets the phone's own bars, which
-   take the cloth's colour, without a seam, whether the page runs under them or stops at them. */
+   take the cloth's colour, without a seam, whether the page runs under them or stops at them.
+   Under the installed app on Android the bar keeps one colour for every theme, the ground. */
 .felt-edges {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(var(--felt), transparent calc(env(safe-area-inset-top) + var(--sky-fade, 110px)),
-    transparent calc(100% - env(safe-area-inset-bottom) - var(--foot-fade, 90px)), var(--felt));
+    transparent calc(100% - env(safe-area-inset-bottom) - var(--foot-fade, 90px)), var(--ground, var(--felt)));
 }

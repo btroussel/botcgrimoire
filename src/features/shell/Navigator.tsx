@@ -15,7 +15,7 @@ import { artIds } from '../../store/scriptSheet'
 import { preloadArt, preloadImage } from '../../ui/preloadArt'
 import { palette } from '../../ui/theme'
 import '../../ui/themes.css'
-import { followShades } from './barColour'
+import { followShades, keepsOneBar, phoneBar } from './barColour'
 import { followPwaRoute, registerPwa } from './pwa'
 import { VelvetColourContext } from '../../ui/Velvet'
 import { pageTags } from './pageTags'
@@ -40,6 +40,8 @@ export const Navigator = () => {
     const root = document.documentElement
     root.dataset.theme = themes[boardColour]
     root.dataset.animate = String(boardMotion !== false)
+    // Where the phone keeps one bar colour under the page, every theme's foot sinks into it.
+    if (keepsOneBar(navigator.userAgent, !window.matchMedia('(display-mode: browser)').matches)) root.style.setProperty('--ground', phoneBar)
     // The phone's bars take the cloth, dimmed under any open shade.
     return followShades(getComputedStyle(root).getPropertyValue('--felt').trim())
   }, [boardColour, boardMotion])
