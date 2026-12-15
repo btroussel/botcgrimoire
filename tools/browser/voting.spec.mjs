@@ -270,6 +270,31 @@ test('No execution starts the night with the player on the block alive', async (
   await expect(page.getByText('7 / 7 alive')).toBeVisible()
 })
 
+// The Storyteller's own call puts a player on the block with no vote, takes them off again, and
+// Undo puts the block back as it was.
+test('a seat\'s menu by day puts a player on the block and takes them off, with no vote', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openDay(page, 7)
+  const menu = page.getByRole('group', { name: 'Seat 4', exact: true })
+  await seat(page, 3).tap()
+  await menu.getByRole('button', { name: 'Put on the block', exact: true }).tap()
+  await expect(menu).toHaveCount(0)
+  await expect.poll(() => onTheBlock(page)).toEqual([4])
+
+  await seat(page, 3).tap()
+  await menu.getByRole('button', { name: 'Take off the block', exact: true }).tap()
+  await expect.poll(() => onTheBlock(page)).toEqual([])
+  await page.getByRole('button', { name: 'Undo', exact: true }).tap()
+  await expect.poll(() => onTheBlock(page)).toEqual([4])
+
+  await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
+  await page.getByRole('button', { name: 'Execute Seat 4', exact: true }).tap()
+  await expect(page.getByText('6 / 7 alive')).toBeVisible()
+  // By night the menu offers no block.
+  await seat(page, 0).tap()
+  await expect(page.getByRole('group', { name: 'Seat 1', exact: true }).getByRole('button', { name: 'Put on the block', exact: true })).toHaveCount(0)
+})
+
 test('by day a tap on another seat moves the menu, a tap off the seats lets a nomination go, and the nominator may pick themselves', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)

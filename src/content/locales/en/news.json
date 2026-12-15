@@ -1,4 +1,7 @@
 {
+  "2026-12-15.new.putOnBlock": "By day, a player's menu puts them on the block or takes them off, with no vote counted.",
+  "2026-12-15.better.shareQr": "Share the town: the QR code is larger and the board is hidden behind it, so players who scan it never see the grimoire.",
+  "2026-12-15.better.backCloses": "On a phone, Back closes the open card, window or menu before it leaves the board.",
   "2026-12-14.fix.phoneFoot": "In the app installed on an Android phone, the bar at the foot of the screen now blends into the board, whatever the theme.",
   "2026-12-13.better.phoneBars": "On a phone, the board, Home and page headers now blend into the status bar, and the bar darkens with an open window, so no band of another colour shows.",
   "2026-12-12.new.themes": "In Settings, choose a theme for Home, menus and the board. You can turn background animations on or off.",

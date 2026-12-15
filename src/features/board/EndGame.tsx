@@ -8,6 +8,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Translate } from '../../content'
+import { useBackCloses } from '../../ui/back'
 import { IconButton, focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { durationFor, useReducedMotion } from '../../ui/motion'
@@ -37,6 +38,7 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
   const stage = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(visible)
   const [picked, setPicked] = useState<Winner>()
+  useBackCloses(visible)
   if (visible && !mounted) {
     setMounted(true)
     setPicked(undefined)

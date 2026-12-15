@@ -59,6 +59,7 @@ import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 import { Tour } from '../../ui/Tour'
+import { useBackCloses } from '../../ui/back'
 import { useTour } from '../../ui/useTour'
 import { arrangeTour, boardTour, drawerTour } from '../../ui/tourSteps'
 
@@ -359,6 +360,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
   // on screen and active, and release it once the game ends, enters replay or loses focus.
   useWakeLock(b.focused && !b.missing && !!b.board && !b.lookingBack && b.board.clock.phase !== 'over')
+  // Back ends what Escape ends on the board itself: a pick, the arrangement, a vote, the reference.
+  // Windows, drawers, the card and a seat's menu hold Back on their own.
+  useBackCloses(live && (!!pick || arranging || hasCenterPanel || referenceTab !== null))
 
   if (b.missing) {
     return (

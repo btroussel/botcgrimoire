@@ -6,6 +6,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native'
 
 import type { Translate } from '../content'
 import { Appear } from './Appear'
+import { useBackCloses } from './back'
 import { Button } from './Button'
 import { PaperTexture } from './PaperTexture'
 import { hairline, palette, radius, scrim, shadows, space, type } from './theme'
@@ -86,6 +87,7 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
   const [mouse] = useState(() => globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true)
   const step = steps[at]
   const target = step ? tourSteps[step].target : undefined
+  useBackCloses(!!step && !!target)
   if (steps.length === 0 && at !== 0) setAt(0)
 
   // The control is measured once the board has drawn, again for each step, since two steps can

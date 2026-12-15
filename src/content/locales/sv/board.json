@@ -108,6 +108,8 @@
   "endGame": "Avsluta spelet",
   "playAgain": "Spela igen",
   "onBlock": "Dömd",
+  "putOnBlock": "Markera som dömd",
+  "takeOffBlock": "Häv domen",
   "nominatorToday": "Har nominerat i dag",
   "nomineeToday": "Har nominerats i dag",
   "referenceCharacters": "Roller",

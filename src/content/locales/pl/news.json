@@ -1,4 +1,7 @@
 {
+  "2026-12-15.new.putOnBlock": "W dzień menu gracza wysyła go na szafot lub z niego zdejmuje, bez liczenia głosów.",
+  "2026-12-15.better.shareQr": "Udostępnij wioskę: kod QR jest większy i zasłania planszę, więc gracze, którzy go skanują, nigdy nie widzą grimuaru.",
+  "2026-12-15.better.backCloses": "Na telefonie Wstecz najpierw zamyka otwartą kartę, okno lub menu, a dopiero potem opuszcza planszę.",
   "2026-12-14.fix.phoneFoot": "W aplikacji zainstalowanej na telefonie z Androidem pasek u dołu ekranu przechodzi płynnie w planszę, niezależnie od motywu.",
   "2026-12-13.better.phoneBars": "Na telefonie plansza, strona główna i nagłówki stron przechodzą płynnie w pasek stanu, który ciemnieje przy otwartym oknie. Nie ma już paska w innym kolorze.",
   "2026-12-12.new.themes": "W ustawieniach możesz wybrać wspólny motyw ekranu głównego, menu i planszy oraz włączyć lub wyłączyć animacje tła.",

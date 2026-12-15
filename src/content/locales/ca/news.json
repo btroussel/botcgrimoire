@@ -1,4 +1,7 @@
 {
+  "2026-12-15.new.putOnBlock": "De dia, el menú d’un jugador el porta al patíbul o el treu, sense comptar cap votació.",
+  "2026-12-15.better.shareQr": "Comparteix el poble: el codi QR és més gran i amaga el tauler, perquè els jugadors que l’escanegen no vegin mai el grimori.",
+  "2026-12-15.better.backCloses": "En un mòbil, Enrere tanca la carta, la finestra o el menú obert abans de sortir del tauler.",
   "2026-12-14.fix.phoneFoot": "A l’aplicació instal·lada en un telèfon Android, la barra del peu de la pantalla es fon amb el tauler, sigui quin sigui el tema.",
   "2026-12-13.better.phoneBars": "Al telèfon, el tauler, l’inici i la capçalera de les pàgines es fonen amb la barra d’estat, que s’enfosqueix amb una finestra oberta: ja no hi ha cap franja d’un altre color.",
   "2026-12-12.new.themes": "A Configuració pots triar un tema per a l’inici, els menús i el tauler, i activar o desactivar les animacions del fons.",

@@ -113,6 +113,8 @@ export const edits = {
   // A death the Storyteller records by hand has no cause the engine could name.
   kill: (seat: SeatId): Payload => ({ kind: 'kill', seat, cause: 'storyteller' }),
   revive: (seat: SeatId): Payload => ({ kind: 'revive', seat }),
+  // The Storyteller's own call, as when an ability overrules the count: the day ends with Execute.
+  markForExecution: (seat: SeatId | null): Payload => ({ kind: 'markForExecution', seat }),
   removeToken: (placedBy: EventId): Payload => ({ kind: 'removeToken', placedBy }),
   // A reminder dragged to another seat comes off and goes on again as one action, so one undo
   // puts it back where it was. The copy keeps the source's tint and a note's text.

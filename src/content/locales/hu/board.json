@@ -108,6 +108,8 @@
   "endGame": "Játék befejezése",
   "playAgain": "Még egy játék",
   "onBlock": "Kivégzésre vár",
+  "putOnBlock": "Kivégzésre jelölés",
+  "takeOffBlock": "Kivégzés visszavonása",
   "nominatorToday": "Ma már gyanúsított",
   "nomineeToday": "Ma már gyanúsították",
   "referenceCharacters": "Karakterek",

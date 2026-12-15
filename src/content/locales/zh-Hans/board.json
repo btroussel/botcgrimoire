@@ -108,6 +108,8 @@
   "endGame": "结束游戏",
   "playAgain": "再来一局",
   "onBlock": "待处决",
+  "putOnBlock": "设为待处决",
+  "takeOffBlock": "取消待处决",
   "nominatorToday": "今天已提名",
   "nomineeToday": "今天已被提名",
   "referenceCharacters": "角色",

@@ -108,6 +108,8 @@
   "endGame": "Avslutt spillet",
   "playAgain": "Spill igjen",
   "onBlock": "På skafottet",
+  "putOnBlock": "Sett på skafottet",
+  "takeOffBlock": "Ta av skafottet",
   "nominatorToday": "Har nominert i dag",
   "nomineeToday": "Er nominert i dag",
   "referenceCharacters": "Roller",

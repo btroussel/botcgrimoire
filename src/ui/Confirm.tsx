@@ -4,6 +4,7 @@
 // confirming does.
 import { Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
+import { useBackCloses } from './back'
 import { Button } from './Button'
 import { usePresence } from './motion'
 import { PaperTexture } from './PaperTexture'
@@ -26,6 +27,7 @@ export const Confirm = ({ page = false, visible, title, message, confirmLabel, c
   const p = palette
   const { width } = useWindowDimensions()
   const { mounted, windowRef, surface, backdrop } = usePresence(visible)
+  useBackCloses(visible)
 
   if (!mounted) return null
 

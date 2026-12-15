@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useBackCloses } from './back'
 import { IconButton } from './Button'
 import { domElement, layerAbove } from './focus'
 import { usePresence } from './motion'
@@ -45,6 +46,8 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
   const open = visibility?.open ?? true
   const margin = width < 600 ? space.md : space.xl
   const { mounted, windowRef, surface, backdrop } = usePresence(open)
+  // Only a window that can close takes Back, as only it hears Escape.
+  useBackCloses(open && !!visibility)
   useEffect(() => {
     if (!open) return
     const element = domElement(windowRef.current)

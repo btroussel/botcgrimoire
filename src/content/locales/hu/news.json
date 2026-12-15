@@ -1,4 +1,7 @@
 {
+  "2026-12-15.new.putOnBlock": "Nappal egy játékos menüje kivégzésre jelöli, vagy visszavonja ezt, szavazás nélkül.",
+  "2026-12-15.better.shareQr": "Falu megosztása: a QR-kód nagyobb, és eltakarja a táblát, így a beolvasó játékosok sosem látják a grimoárt.",
+  "2026-12-15.better.backCloses": "Telefonon a Vissza előbb bezárja a nyitott kártyát, ablakot vagy menüt, és csak utána hagyja el a táblát.",
   "2026-12-14.fix.phoneFoot": "Az Android-telefonra telepített alkalmazásban a képernyő alján lévő sáv beleolvad a táblába, bármelyik téma mellett.",
   "2026-12-13.better.phoneBars": "Telefonon a tábla, a kezdőlap és az oldalak teteje beleolvad az állapotsorba, amely nyitott ablaknál elsötétül. Nincs többé eltérő színű sáv.",
   "2026-12-12.new.themes": "A Beállításokban közös témát választhatsz a kezdőképernyőhöz, a menükhöz és a táblához, és kikapcsolhatod a háttér animációit.",

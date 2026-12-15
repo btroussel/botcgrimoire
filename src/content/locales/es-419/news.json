@@ -1,4 +1,7 @@
 {
+  "2026-12-15.new.putOnBlock": "De día, el menú de un jugador lo lleva al patíbulo o lo quita, sin contar votos.",
+  "2026-12-15.better.shareQr": "Compartir el pueblo: el código QR es más grande y tapa el tablero, para que quienes lo escanean nunca vean el grimorio.",
+  "2026-12-15.better.backCloses": "En un celular, Atrás cierra la carta, la ventana o el menú abierto antes de salir del tablero.",
   "2026-12-14.fix.phoneFoot": "En la aplicación instalada en un celular Android, la barra del pie de la pantalla se funde con el tablero, sea cual sea el tema.",
   "2026-12-13.better.phoneBars": "En el celular, el tablero, el inicio y el encabezado de las páginas se funden con la barra de estado, que se oscurece con una ventana abierta: ya no hay una franja de otro color.",
   "2026-12-12.new.themes": "En Ajustes puedes elegir un tema para el inicio, los menús y el tablero y activar o desactivar las animaciones del fondo.",

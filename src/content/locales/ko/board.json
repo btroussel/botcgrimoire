@@ -108,6 +108,8 @@
   "endGame": "게임 끝내기",
   "playAgain": "다시 하기",
   "onBlock": "처형 대상",
+  "putOnBlock": "처형 대상으로 지정",
+  "takeOffBlock": "처형 대상에서 빼기",
   "nominatorToday": "오늘 지목함",
   "nomineeToday": "오늘 지목됨",
   "referenceCharacters": "캐릭터",

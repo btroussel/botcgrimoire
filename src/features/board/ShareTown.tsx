@@ -234,7 +234,8 @@ export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
     : status === 'connecting' ? t('town.connecting') : t('town.offline')
 
   return (
-    <Sheet visible={visible} title={t('town.share')} onClose={close} closeLabel={t('common.close')}>
+    // Turned to the table for the players to scan, the window hides the grimoire behind it.
+    <Sheet visible={visible} title={t('town.share')} onClose={close} closeLabel={t('common.close')} hideBehind>
       {/* Stopping closes the window, so it is empty only while it fades. */}
       {!town ? null : stopping ? <>
         {/* Asking turns the whole window into the question: the code it ends, who loses the town, then the two answers. */}
@@ -252,7 +253,7 @@ export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
         <Text accessibilityLabel={t('town.codeLabel', { code: town.code.split('').join(' ') })}
           selectable style={[styles.code, tabular, { color: p.ink }]}>{town.code}</Text>
         {visible && link ? <Suspense fallback={null}>
-          <ShareQr link={link} label={t('town.qrLabel')} tooLong="" />
+          <ShareQr link={link} label={t('town.qrLabel')} tooLong="" fill />
         </Suspense> : null}
         <Button label={copied === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={copied === 'yes' ? 'check' : 'link'} onPress={copy} surface="paper" />
         {onOpenWindow ? <Button label={t('town.openWindow')} icon="screen" onPress={() => { close(); onOpenWindow() }} surface="paper" /> : null}
