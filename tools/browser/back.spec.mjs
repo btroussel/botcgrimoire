@@ -16,7 +16,8 @@ test.beforeEach(async ({ page }) => {
     globalThis.backPressed = () => {
       const watcher = watchers.filter(each => each.live).at(-1)
       if (watcher) watcher.close()
-      else history.back()
+      // After the call returns, so the test's evaluate is not cut off by the navigation.
+      else setTimeout(() => history.back(), 0)
     }
   })
 })
