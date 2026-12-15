@@ -327,8 +327,9 @@ it through the shared town.
 
 Share the town, in More, works on any device and puts the spectator view on other screens
 ([Model](model.md#the-shared-town)). Asking for its window is asking to share, so it opens on the
-town's code with no step before it, over an opaque backdrop, since it is turned to the table to be
-scanned and the grimoire must not show around it: the code, a QR code as wide as the window, Copy link, Open a window where a second
+town's code with no step before it. It is turned to the table to be scanned, so it fills the screen
+and the grimoire never shows around it: on the board's own sky and village, Join a town over a QR
+code as large as the screen allows (beside the rest when the screen lies on its side), the code, Copy link, Open a window where a second
 window can be had, how many screens are connected, the seats players hold with whether each is
 connected and a way to free one, and Stop sharing. Stop sharing asks first by turning the window
 into the question: the code struck through, how many screens lose the town, which seats are freed,

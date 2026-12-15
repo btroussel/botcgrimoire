@@ -1,5 +1,5 @@
 {
-  "2026-12-15.better.shareQr": "Kylän jakaminen: QR-koodi on suurempi ja peittää pelilaudan, joten sen skannaavat pelaajat eivät koskaan näe grimoirea.",
+  "2026-12-15.better.shareQr": "Kylän jakaminen täyttää näytön koodilla ja suurella QR-koodilla kylän taivasta vasten: skannaavat pelaajat eivät koskaan näe grimoirea.",
   "2026-12-15.better.backCloses": "Puhelimessa Takaisin sulkee avoimen kortin, ikkunan tai valikon ennen kuin se poistuu pelilaudalta.",
   "2026-12-14.fix.phoneFoot": "Android-puhelimeen asennetussa sovelluksessa näytön alareunan palkki sulautuu pelilautaan teemasta riippumatta.",
   "2026-12-13.better.phoneBars": "Puhelimessa pelilauta, aloitussivu ja sivujen yläosat sulautuvat tilapalkkiin, joka tummuu avoimen ikkunan kanssa. Eriväristä raitaa ei enää näy.",

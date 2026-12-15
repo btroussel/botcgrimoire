@@ -548,7 +548,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         <BluffPicker board={board} bluffs={view.bluffs} canEdit={live} showFirst={bluffsToShow} visible={bluffsOpen} onClose={closeBluffs} />
         <LooseCharacters board={board} disabled={b.lookingBack} visible={looseOpen} onClose={closeLoose} />
         <History visible={historyOpen && live} chapters={b.chapters} onClose={closeHistory} />
-        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} t={t}
+        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} colour={b.boardColour} t={t}
           onOpenWindow={secondWindow ? openSpectators : undefined} onClose={closeShare} />
         <EndGame visible={endOpen} t={t} window={window}
           onClose={closeEnd} onEnd={winner => {
