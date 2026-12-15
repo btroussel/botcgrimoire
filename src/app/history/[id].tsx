@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from 'expo-router'
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 
-const GameScreen = lazy(() => import('../../features/history/GameScreen').then((m) => ({ default: m.GameScreen })))
+import { preloadable } from '../../features/shell/preloadable'
+
+export const GameScreen = preloadable(() => import('../../features/history/GameScreen').then((m) => m.GameScreen))
 
 // One saved game on its own page, at the address older detail links already use.
 export default function GameRoute() {
