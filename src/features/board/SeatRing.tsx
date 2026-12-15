@@ -374,11 +374,7 @@ export const SeatRing = memo(function SeatRing(props: SeatRingProps) {
           onAlignment={() => e.append(edits.setAlignment(contextPlayer.id, contextPlayer.alignment === 'good' ? 'evil' : 'good'))}
           {...(interaction.nominate ? { onNominate: () => startNomination(contextPlayer.id) } : {})}
           {...(interaction.exile && character(asCharacterId(contextPlayer.character)).team === 'traveller'
-            ? { onCallExile: () => { interaction.exile?.(contextPlayer.id); closeContext() } } : {})}
-          {...(!seatsFixed && e.board?.clock.phase === 'day' && character(asCharacterId(contextPlayer.character)).team !== 'traveller' ? {
-            blocked: contextPlayer.onBlock === true,
-            onBlock: () => { e.append(edits.markForExecution(contextPlayer.onBlock ? null : contextPlayer.id)); closeContext() },
-          } : {})} /> : null}
+            ? { onCallExile: () => { interaction.exile?.(contextPlayer.id); closeContext() } } : {})} /> : null}
       </View>
     {dialog && !readOnly ? <SeatActionDialog action={dialog} visible={dialogOpen} onClose={() => setDialogOpen(false)} /> : null}
     </div>

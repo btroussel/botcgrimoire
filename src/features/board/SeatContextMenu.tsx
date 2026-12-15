@@ -14,7 +14,7 @@ import { MenuItem, menuClass, menuFrame, menuStyles } from '../../ui/popover'
 import type { Point, SeatMenuPlace, SeatMenuRoom } from './seatMenu'
 import type { SeatCard } from './show'
 
-export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anchor, place, width, t, onClose, onShowCard, onReminder, onCharacter, onAlignment, onSwapCharacters, onMove, onNominate, onCallExile, onRemove, onRename, onLife, onGhostVote, onBlock, blocked = false }: {
+export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anchor, place, width, t, onClose, onShowCard, onReminder, onCharacter, onAlignment, onSwapCharacters, onMove, onNominate, onCallExile, onRemove, onRename, onLife, onGhostVote }: {
   readonly seatId: string // the seat whose token takes focus back when the menu closes
   readonly name: string
   readonly alignment: Alignment
@@ -39,9 +39,6 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   readonly onRename: (name: string) => void
   readonly onLife?: () => void // none on a player's own grimoire, whose deaths are the Storyteller's
   readonly onGhostVote?: () => void
-  // By day the Storyteller can put a player on the block, or take them off, with no vote counted.
-  readonly onBlock?: () => void
-  readonly blocked?: boolean
 }) => {
   const menu = useRef<HTMLDivElement>(null)
   useBackCloses(true)
@@ -79,7 +76,6 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   const hasReminder = !!onReminder
   const hasNominate = !!onNominate
   const hasExile = !!onCallExile
-  const hasBlock = !!onBlock
   useLayoutEffect(() => {
     if (cards) return
     const element = menu.current
@@ -97,7 +93,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     const inside = (value: number, length: number) => Math.max(0, Math.min(length, value))
     element.style.transformOrigin = `${inside(anchor.x - left, size.width)}px ${inside(anchor.y - top, size.height)}px`
   }, [cards, viewport.left, viewport.top, viewport.width, viewport.height, width, anchor.x, anchor.y,
-    name, dead, ghostVote, alignment, renaming, hasShow, hasReminder, hasNominate, hasExile, hasBlock, blocked, t])
+    name, dead, ghostVote, alignment, renaming, hasShow, hasReminder, hasNominate, hasExile, t])
   useLayoutEffect(() => {
     const element = menu.current
     element?.animate?.(reduced ? [{ opacity: 0 }, { opacity: 1 }]
@@ -140,7 +136,6 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
     // By day the next most repeated, and the only way to a nomination.
     ...(onNominate ? [{ label: t('board.nominate'), icon: 'nominate' as const, run: onNominate }] : []),
     ...(onCallExile ? [{ label: t('board.callExile'), icon: 'nominate' as const, run: onCallExile }] : []),
-    ...(onBlock ? [{ label: t(blocked ? 'board.takeOffBlock' : 'board.putOnBlock'), icon: 'skull' as const, run: onBlock }] : []),
   ]
   const edits: Action[] = [
     ...(onCharacter ? [{ label: t('board.changeCharacter'), icon: 'character' as const, run: onCharacter }] : []),

@@ -258,11 +258,6 @@ night. The app draws no line between an execution and a death: a player an execu
 Zombuul or Tea Lady can, is revived like any other correction. With nobody on the block the day
 ends with Start the next night.
 
-By day a seat's menu, a Traveller's aside, also puts its player on the block, or takes the one there off, with no vote
-counted: the Storyteller's own call, for a table that does not count every hand or an ability that
-overrules the count. It is one undo step, and a later vote that reaches the threshold moves the
-skull as usual.
-
 A Traveller's seat menu calls for their exile, which anyone may do, so it names no caller. The
 exile opens the same vote, where every hand counts and none spends a ghost vote. Its threshold is
 half the living players, rounded up, and it never sets or reaches the execution's threshold or the

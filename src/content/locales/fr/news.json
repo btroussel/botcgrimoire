@@ -1,5 +1,4 @@
 {
-  "2026-12-15.new.putOnBlock": "Le jour, le menu d’un joueur le met sur le billot ou l’en retire, sans compter de vote.",
   "2026-12-15.better.shareQr": "Partager le village : le QR code est plus grand et cache le plateau, pour que les joueurs qui le scannent ne voient jamais le grimoire.",
   "2026-12-15.better.backCloses": "Sur un téléphone, Retour ferme la carte, la fenêtre ou le menu ouvert avant de quitter le plateau.",
   "2026-12-14.fix.phoneFoot": "Dans l’application installée sur un téléphone Android, la barre en bas de l’écran se fond dans le plateau, quel que soit le thème.",
