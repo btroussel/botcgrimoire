@@ -22,14 +22,14 @@ import { connectTown, forgetHostedTown, readHostedTown, startHostedTown } from '
 import type { HostMessage, TownSeat } from '../../store/townProtocol'
 import { townLimits, townPagePath } from '../../store/townProtocol'
 import { useBackCloses } from '../../ui/back'
-import { BoardBackground } from '../../ui/BoardBackground'
 import { Button, IconButton, focusRingProps } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { usePresence } from '../../ui/motion'
 import { Sheet } from '../../ui/Sheet'
+import { TableGround, tableWords } from '../../ui/TableGround'
 import { useViewport } from '../../ui/Viewport'
-import { font, hairline, palette, radius, scrim, space, tabular, type } from '../../ui/theme'
+import { font, hairline, palette, radius, space, tabular, type } from '../../ui/theme'
 import { boardView } from './board'
 import type { SeatView } from './board'
 import { edits } from './seat'
@@ -262,7 +262,7 @@ export const ShareTown = ({ visible, share, seats, colour, t, onOpenWindow, onCl
         <View style={styles.tile}><ShareQr link={link} label={t('town.qrLabel')} tooLong="" fill /></View>
       </Suspense> : null}>
       {town ? <Text accessibilityLabel={t('town.codeLabel', { code: town.code.split('').join(' ') })}
-        selectable style={[styles.code, styles.codeLarge, tabular, styles.lit]}>{town.code}</Text> : null}
+        selectable style={[styles.code, styles.codeLarge, tabular, tableWords]}>{town.code}</Text> : null}
       <View style={styles.foot}>
         <View style={styles.keys}>
           <Button label={copied === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={copied === 'yes' ? 'check' : 'link'} onPress={copy} />
@@ -282,8 +282,7 @@ export const ShareTown = ({ visible, share, seats, colour, t, onOpenWindow, onCl
 }
 
 // The share screen is turned to the table for the players to scan, so it fills the screen and the
-// grimoire never shows around it. The code stands on the board's own sky and village, with a
-// shade toward the foot where the scenery would fight the words.
+// grimoire never shows around it. The code stands on the ground of every such screen.
 const barHeight = 52
 
 const TableScreen = ({ visible, colour, title, closeLabel, onClose, heading, qr: code, children }: {
@@ -312,8 +311,7 @@ const TableScreen = ({ visible, colour, title, closeLabel, onClose, heading, qr:
   return <Modal visible transparent animationType="none" onRequestClose={onClose} aria-label={title}>
     <View style={[styles.screen, viewport, { pointerEvents: visible ? 'auto' : 'none' }]}>
       <div {...backdrop} style={{ backgroundColor: palette.felt, overflow: 'hidden' }}>
-        <BoardBackground colour={colour} paused centreX={viewport.width / 2} />
-        <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to bottom, transparent 45%, ${scrim.table} 78%)` }} />
+        <TableGround colour={colour} centreX={viewport.width / 2} />
       </div>
       <View ref={windowRef} {...surface} style={[styles.screen, viewport]}>
         <View style={[styles.bar, { minHeight: barHeight + insets.top, paddingTop: insets.top + space.xs, paddingLeft: insets.left + space.md, paddingRight: insets.right + space.xs }]}>
@@ -326,11 +324,11 @@ const TableScreen = ({ visible, colour, title, closeLabel, onClose, heading, qr:
           {sideways ? <View style={styles.sideways}>
             <View style={{ width: qr }}>{code}</View>
             <View style={[styles.column, height < 500 ? styles.tight : null, { width: Math.min(360, width / 2 - space.xl) }]}>
-              <Text accessibilityRole="header" style={[height < 500 ? type.display.title : type.display.hero, styles.centred, styles.lit]}>{heading}</Text>
+              <Text accessibilityRole="header" style={[height < 500 ? type.display.title : type.display.hero, styles.centred, tableWords]}>{heading}</Text>
               {children}
             </View>
           </View> : <View style={[styles.column, { width: qr }]}>
-            <Text accessibilityRole="header" style={[type.display.hero, styles.centred, styles.lit]}>{heading}</Text>
+            <Text accessibilityRole="header" style={[type.display.hero, styles.centred, tableWords]}>{heading}</Text>
             {code}
             {children}
           </View>}
@@ -378,7 +376,6 @@ const styles = StyleSheet.create({
   // Black on white for the camera, as every QR code in the app.
   tile: { alignSelf: 'stretch', borderRadius: radius.sheet, overflow: 'hidden', backgroundColor: '#fff', boxShadow: '0 6px 28px #000b' } as object,
   codeLarge: { fontSize: 48, lineHeight: 56, letterSpacing: 10 },
-  lit: { color: palette.text, textShadow: '0 2px 8px #000a' } as object,
   foot: { alignSelf: 'stretch', gap: space.sm, alignItems: 'center' },
   keys: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
   seatRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40 },

@@ -1,4 +1,5 @@
 {
+  "2026-12-16.better.cardSky": "Show a card now stands on the town's sky, like Share the town, in place of the plain dark screen.",
   "2026-12-15.better.shareQr": "Share the town fills the screen with the code and a large QR code over the town's sky, so players who scan it never see the grimoire.",
   "2026-12-15.better.backCloses": "On a phone, Back closes the open card, window or menu before it leaves the board.",
   "2026-12-14.fix.phoneFoot": "In the app installed on an Android phone, the bar at the foot of the screen now blends into the board, whatever the theme.",

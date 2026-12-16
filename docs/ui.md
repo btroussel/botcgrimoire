@@ -385,6 +385,10 @@ for the cross, and a block that cannot fit scrolls. On a card about a player, th
 under the token is set as large as the words: who it is about is half of what the card says. The
 count of a note's length shows only while the letters are up, never on the card a player reads.
 
+The card and Share the town are the two screens turned to the table, and they stand on one
+ground: the board's own scenery, held still so the words are the only thing to look at, under a
+shade that rises from the foot, with a soft shadow under words set straight on it.
+
 The card has no second state for showing: the Storyteller puts the keyboards away with a tap on
 the felt and turns the device round. Its only controls are then the cross in the top corner and
 the keyboard switch at the foot, and neither says anything about the game. The cross closes on a
