@@ -1,4 +1,5 @@
 {
+  "2026-12-16.better.cardSwitch": "On a phone, the Letters and Tokens switch under a shown card now runs the whole width. On a larger screen it sits in the middle.",
   "2026-12-16.new.blockQuestion": "When a vote ends with nobody new on the block, the app asks whether to put the nominee there anyway, and lists who raised a hand.",
   "2026-12-16.fix.backSteps": "On a phone, Back now goes back one screen in Scripts, New game and Draw tokens, instead of jumping to Home.",
   "2026-12-16.better.cardSky": "Show a card now stands on the town's sky, like Share the town, in place of the plain dark screen.",

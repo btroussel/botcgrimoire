@@ -315,7 +315,7 @@ export const card = {
   // The card's keys: docked at the foot of an upright window, at most this share of its
   // height, or a column on the right of a wide one, which has no height to give.
   keys: { heightShare: 0.5, sideShare: 0.5, sideMaximum: 628 },
-  presetWidth: 440, // a written note's presets, one line each, read down a short column
+  presetWidth: 440, // a written note's presets, one line each, read down a short column, and the keyboard switch under them
 } as const
 
 // The token keyboard: printed tokens as keys, laid out for reading (tokenKeysLayout). As many

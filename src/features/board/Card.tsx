@@ -313,8 +313,10 @@ export const Card = ({ spec, colour, keys, answers, presets, onDismiss, labels }
 }
 
 // The two keyboards a note is typed from, one up at a time: native radios drawn as a switch of
-// two, so the pair is one tab stop and the arrows move between them. Each half writes its word
-// beside its glyph: alone, the token glyph was too small and too strange to find at a table. A
+// two, so the pair is one tab stop and the arrows move between them. Centred under the card, its
+// halves share the presets' width, which on a phone is the whole width inside the gutters. Each
+// half writes its word beside its glyph: alone, the token glyph was too small and too strange to
+// find at a table. A
 // checked radio fires no change, so a second press on the one that is up is caught as a click and
 // puts it away. From a keyboard a checked radio sends no click either, so its Space and Enter are
 // read as keys.
@@ -323,12 +325,13 @@ const Keyboards = ({ up, labels, onUp }: { readonly up: Up; readonly labels: Car
   const focusVisible = useFocusVisible()
   const [focused, setFocused] = useState<Up>()
   return (
-    <div role="radiogroup" aria-label={labels.keyboard} style={{ display: 'flex', borderRadius: radius.control, backgroundColor: palette.feltRaised }}>
+    <div role="radiogroup" aria-label={labels.keyboard} style={{ display: 'flex', borderRadius: radius.control, backgroundColor: palette.feltRaised,
+      width: card.presetWidth, maxWidth: '100%' }}>
       {([['letters', 'letters', labels.letters], ['tokens', 'token', labels.tokens]] as const).map(([on, icon, label]) => {
         const checked = up === on
         return (
           <label key={icon} style={{
-            position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.sm,
+            position: 'relative', display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm,
             minWidth: touch, height: keyboardHeight, paddingLeft: space.md, paddingRight: space.lg, boxSizing: 'border-box',
             cursor: 'pointer', borderRadius: radius.control, borderStyle: 'solid', borderWidth: border,
             borderColor: checked ? palette.accent : 'transparent',
@@ -443,8 +446,8 @@ const styles = StyleSheet.create({
   caption: { textAlign: 'center' },
   corner: { position: 'absolute', zIndex: 1 },
   offers: { alignItems: 'center', marginTop: card.wordsGap, gap: space.sm, paddingHorizontal: space.md },
-  // The bar sits on the felt over the keys.
-  bar: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
+  // The bar sits on the felt over the keys, centred under the card.
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm },
   dockFoot: { flexShrink: 0 },
   // The keys lie on the sheet's paper, its top corners and brass edge, where a keyboard lives.
   paper: { overflow: 'hidden', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet,

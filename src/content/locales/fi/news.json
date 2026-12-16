@@ -1,4 +1,5 @@
 {
+  "2026-12-16.better.cardSwitch": "Puhelimessa näytetyn kortin alla oleva Kirjaimet- ja Merkit-valitsin vie koko leveyden. Isolla näytöllä se on keskellä.",
   "2026-12-16.new.blockQuestion": "Kun äänestys päättyy ilman uutta pelaajaa pölkyllä, sovellus kysyy, laitetaanko nimetty sinne silti, ja näyttää, ketkä nostivat kätensä.",
   "2026-12-16.fix.backSteps": "Puhelimessa Takaisin palaa nyt yhden näkymän taaksepäin Kässäreissä, Uudessa pelissä ja Merkkien nostossa sen sijaan, että hyppäisi aloitussivulle.",
   "2026-12-16.better.cardSky": "Näytä kortti näkyy nyt kylän taivasta vasten, kuten Jaa kylä, tasaisen tumman taustan sijaan.",

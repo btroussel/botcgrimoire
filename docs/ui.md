@@ -395,7 +395,8 @@ shade that rises from the foot, with a soft shadow under words set straight on i
 
 The card has no second state for showing: the Storyteller puts the keyboards away with a tap on
 the felt and turns the device round. Its only controls are then the cross in the top corner and
-the keyboard switch at the foot, and neither says anything about the game. The cross closes on a
+the keyboard switch centred at the foot, as wide as the presets, which on a phone is the whole
+width. Neither says anything about the game. The cross closes on a
 tap, as Escape does. The keys are printed tokens grouped under their team's label, a chosen one
 ringed and checked.
 
