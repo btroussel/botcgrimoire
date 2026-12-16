@@ -1,4 +1,5 @@
 {
+  "2026-12-16.better.cardSwitch": "Sur téléphone, l’interrupteur Lettres et Jetons sous une carte montrée prend toute la largeur. Sur un grand écran, il est centré.",
   "2026-12-16.fix.backSteps": "Sur un téléphone, Retour revient d’un écran en arrière dans Scripts, Nouvelle partie et Tirage des jetons, au lieu de sauter à l’accueil.",
   "2026-12-16.better.cardSky": "Montrer une carte s’affiche sur le ciel du village, comme Partager le village, à la place du fond sombre uni.",
   "2026-12-15.better.shareQr": "Partager le village remplit l’écran avec le code et un grand QR code sur le ciel du village : les joueurs qui le scannent ne voient jamais le grimoire.",
