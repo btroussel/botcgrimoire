@@ -8,13 +8,14 @@ import { StyleSheet, Text } from 'react-native'
 import type { GameId } from '../../store'
 import { useStore } from '../../store'
 import { listed } from '../../store/scriptSheet'
+import { useBackStep } from '../../ui/back'
 import { Button } from '../../ui/Button'
 import { useReducedMotion } from '../../ui/motion'
 import { Screen } from '../../ui/Screen'
 import { palette, type } from '../../ui/theme'
 import { useWakeLock } from '../../ui/wakeLock'
 import { discoveryName } from './discovery'
-import { Handoff, Player } from './DiscoveryScreen'
+import { Handoff, Player, stay } from './DiscoveryScreen'
 import { bagContents, dealDraw, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
 import { askForShakes } from './shake'
 
@@ -46,6 +47,11 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
   const player = permitted ? drawPlayer(permitted.board, permitted.draw, cursor, locale, roles) : undefined
   const first = permitted ? nextDrawer(permitted.board, permitted.draw) : undefined
   const short = permitted ? drawRunsShort(permitted.board, permitted.draw) : false
+  // Back on the phone goes where each screen's way back goes, and does nothing where a player may
+  // still hold the device. A turn holds Back itself.
+  const ready = !!permitted && cursor === 'ready' && !!first
+  const warning = !!permitted && (cursor === 'done' || (cursor === 'ready' && !first) || returning)
+  useBackStep(ready ? leave : warning ? stay : !permitted || !player ? leave : undefined)
   const deal = () => {
     if (!permitted) return
     store.deal(dealDraw(permitted.board, permitted.draw, Math.random, roles))

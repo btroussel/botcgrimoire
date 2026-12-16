@@ -12,6 +12,7 @@ import { useStore } from '../../store'
 import type { Listed } from '../../store/scriptSheet'
 import { sheetTeams } from '../../store/scriptSheet'
 import { AbilityText } from '../../ui/AbilityText'
+import { useBackCloses } from '../../ui/back'
 import { Button, IconButton, focusRingProps, focusStyle, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { layerAbove, useFocusVisible } from '../../ui/focus'
@@ -50,6 +51,7 @@ export const ScriptCharacterPicker = memo(function ScriptCharacterPicker({ stop,
   const viewport = useViewport()
   const visible = stop !== 'closed'
   const onClose = () => onStop('closed')
+  useBackCloses(visible)
   // The drawer's list is built on its first opening, not with the composer, and kept after.
   const [mounted, setMounted] = useState(visible)
   if (visible && !mounted) setMounted(true)

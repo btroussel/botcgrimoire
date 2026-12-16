@@ -17,6 +17,7 @@ import { editionArt } from '../../content/generated/art'
 import { useStore } from '../../store'
 import { pickFile } from '../../store/browser'
 import { isTeensyville, composeTarget, djinnText, jinxesAmong, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
+import { useBackStep } from '../../ui/back'
 import { Button } from '../../ui/Button'
 import { Confirm } from '../../ui/Confirm'
 import { PaperTexture } from '../../ui/PaperTexture'
@@ -168,6 +169,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   // A draft with no saved script behind it, a new one or a copy, has something to save from the start.
   const unsaved = changed || initial.id === undefined
   const back = () => (changed ? setLeaving(true) : onBack())
+  useBackStep(back)
   // Saved, the kept draft goes; failed, it stays, and so does the screen, saying so.
   const save = () => {
     if (saving) return

@@ -9,6 +9,7 @@ import { character } from '../../content'
 import { tokenArt } from '../../content/generated/art'
 import type { GameId } from '../../store'
 import { useStore } from '../../store'
+import { useBackStep } from '../../ui/back'
 import { Button, focusRingProps } from '../../ui/Button'
 import { artFor } from '../../ui/iconArt'
 import { Enter } from '../../ui/Enter'
@@ -27,6 +28,9 @@ import { canDiscover, discoveryName, discoveryPlayer } from './discovery'
 import type { DiscoveryPlayer } from './discovery'
 import { BagPreview, Spread } from './Spread'
 import type { Lift } from './Spread'
+
+// Back where it must do nothing.
+export const stay = () => {}
 
 export const DiscoveryScreen = ({ id, cursor }: { readonly id: string; readonly cursor: string }) => {
   const store = useStore()
@@ -49,6 +53,10 @@ export const DiscoveryScreen = ({ id, cursor }: { readonly id: string; readonly 
   const permitted = board && store.session?.lookingAt === undefined && canDiscover(board)
   useWakeLock(focused && !!permitted)
   const player = permitted ? discoveryPlayer(board, cursor, store.settings.locale) : undefined
+  // Back on the phone goes where each screen's way back goes. Where a player may still hold the
+  // device it does nothing, so only the button that warns them opens the grimoire. A turn holds
+  // Back itself.
+  useBackStep(permitted && cursor === 'ready' ? leave : permitted && (returning || cursor === 'done') ? stay : !player ? leave : undefined)
 
   // Only the Storyteller holds the device here, so this is the one screen with a way straight back.
   if (permitted && cursor === 'ready') return <Screen {...header} onBack={leave} backLabel={t('setup.discoveryBack')}>
@@ -223,6 +231,7 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
     Keyboard.dismiss()
     onBack()
   }
+  useBackStep(back)
   const take = (at: number, from: Lift) => {
     if (turning.current || !choosing) return
     saveName()
