@@ -3,7 +3,7 @@
 // editor, so what the Storyteller sees is what the player will: the words are typed on the card
 // itself, the tokens come from the token keys, where a second tap takes one back off, and a tap on
 // the felt puts the keyboards away before the device is turned round.
-import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, MouseEvent, ReactNode, RefObject } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import type { TextInputInstance, TextStyle } from 'react-native'
@@ -24,8 +24,6 @@ import { Token } from '../../ui/Token'
 import type { TokenKey, TokenKeyGroup } from '../../ui/TokenKeys'
 import { TokenKeys } from '../../ui/TokenKeys'
 import { useLayoutViewport, useViewport } from '../../ui/Viewport'
-import { BoardBackground } from '../../ui/BoardBackground'
-import { PageVelvet, VelvetColourContext } from '../../ui/Velvet'
 import { captionExtra, cardTokens } from './cardLayout'
 import { wholeWords } from './textWidth'
 
@@ -225,7 +223,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
   return (
     // The felt reaches behind the device's keyboard, under the card that stays above it.
     <div style={{ flex: 1, position: 'relative', backgroundColor: p.felt }}>
-      <CardGround width={page.width} />
+      <div aria-hidden className="felt-edges" />
       {/* A long press on a phone would start a drag of the art. */}
       <div ref={root} onPointerDown={(event) => { pressed.current = event.target instanceof Element ? event.target : null }} onClick={tapFelt} onDragStart={(event: DragEvent<HTMLDivElement>) => event.preventDefault()}
         style={{ ...frame, display: 'flex', flexDirection: side ? 'row' : 'column', minHeight: 0 }}>
@@ -309,19 +307,6 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
       </div>
     </div>
   )
-}
-
-// MOCKUP: the card's ground, picked by localStorage 'card-variant'.
-const CardGround = ({ width }: { readonly width: number }) => {
-  const colour = useContext(VelvetColourContext)
-  const v = typeof localStorage === 'undefined' ? null : localStorage.getItem('card-variant')
-  if (v === 'A') return <PageVelvet />
-  if (v === 'B' || v === 'C' || v === 'D') return <>
-    <BoardBackground colour={colour} paused={false} centreX={width / 2} />
-    {v === 'C' ? <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundColor: 'var(--felt)', opacity: 0.55 }} /> : null}
-    {v === 'D' ? <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(color-mix(in srgb, var(--felt) 74%, transparent) 0% 48%, transparent 80%)' }} /> : null}
-  </>
-  return <div aria-hidden className="felt-edges" />
 }
 
 // The two keyboards a note is typed from, one up at a time: native radios drawn as a switch of
