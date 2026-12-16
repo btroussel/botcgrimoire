@@ -29,6 +29,15 @@ const blockEdit = (board: Grimoire, nomination: Nomination): readonly Payload[] 
   return nomination.weight === tie ? [{ kind: 'markForExecution', seat: null }] : []
 }
 
+// A vote that closed with the skull elsewhere, or nowhere, can still put its nominee on the block by
+// the Storyteller's word, for tables that call the block out loud instead of counting every hand.
+// Nothing to offer for an exile, the Storyteller, or a nominee already there.
+export const blockByHand = (board: Grimoire, nomination: Nomination): readonly Payload[] => {
+  const nominee = board.seats.find(seat => seat.id === nomination.of)?.id
+  if (nomination.exile || !nominee || onTheBlock(board) === nominee) return []
+  return [{ kind: 'markForExecution', seat: nominee }]
+}
+
 export const confirmNomination = (board: Grimoire, log: readonly Event[], nomination: Nomination): readonly Payload[] => {
   const spent = nominationGhostVotes(log, nomination.opened)
   const ghostEdits: Payload[] = []

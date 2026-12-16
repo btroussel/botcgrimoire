@@ -4,7 +4,7 @@ import { game, kill } from '../../engine/testing/board'
 import { append, appendAll, boardOf, openSession, redo, undo } from '../../store/session'
 import { deserialize, mintGameId, SAVED_VERSION, serialize } from '../../store/saved'
 import { chronicleOf } from '../../store/chronicle'
-import { cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
+import { blockByHand, cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
 import { askedSeats, countOrder } from './votes'
 
 const prepare = () => {
@@ -207,4 +207,22 @@ test('No execution starts the night and kills nobody, and an execution of a dead
     { kind: 'execute', seat: id('Ghost'), cause: 'vote' },
     { kind: 'phase', to: 'night', night: 2 },
   ])
+})
+
+test('a vote that ends short can still put its nominee on the block, as one undo step', () => {
+  const fixture = game().seat('Alice', 'chef').seat('Bob', 'imp').seat('Cleo', 'monk').seat('Dan', 'empath').seat('Eve', 'saint').day().build()
+  const session = openSession({ version: SAVED_VERSION, id: mintGameId(), createdAt: 1, updatedAt: 1,
+    script: 'tb', content: contentPin, mode: 'free', playTime: [], log: fixture.log })
+  const nominated = appendAll(session, [
+    { kind: 'markForExecution', seat: null },
+    { kind: 'nominate', by: fixture.id('Alice'), of: fixture.id('Bob') },
+  ], 2)
+  const ended = appendAll(nominated, confirmNomination(place(nominated).board, nominated.game.log, place(nominated).nomination), 3)
+  const { board, nomination } = place(ended)
+  expect(countResult(ended.game.log, nomination)).toEqual({ onBlock: false, before: null })
+  expect(onTheBlock(board)).toBeUndefined()
+  const marked = appendAll(ended, blockByHand(board, nomination), 4)
+  expect(onTheBlock(place(marked).board)).toBe(fixture.id('Bob'))
+  expect(blockByHand(place(marked).board, place(marked).nomination)).toEqual([])
+  expect(onTheBlock(place(undo(marked, 5)).board)).toBeUndefined()
 })
