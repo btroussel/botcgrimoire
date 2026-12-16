@@ -573,7 +573,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           onCancel={cancelHome}
         />
         {live ? <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} /> : null}
-        {interaction.card ? <BoardCard spec={interaction.card} bluffs={view.bluffs} onBluffs={openBluffsToShow} /> : null}
+        {interaction.card ? <BoardCard spec={interaction.card} colour={b.boardColour} bluffs={view.bluffs} onBluffs={openBluffsToShow} /> : null}
       </View>
     </PageEnter>
   )

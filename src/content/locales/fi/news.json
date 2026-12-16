@@ -1,4 +1,5 @@
 {
+  "2026-12-16.better.cardSky": "Näytä kortti näkyy nyt kylän taivasta vasten, kuten Jaa kylä, tasaisen tumman taustan sijaan.",
   "2026-12-15.better.shareQr": "Kylän jakaminen täyttää näytön koodilla ja suurella QR-koodilla kylän taivasta vasten: skannaavat pelaajat eivät koskaan näe grimoirea.",
   "2026-12-15.better.backCloses": "Puhelimessa Takaisin sulkee avoimen kortin, ikkunan tai valikon ennen kuin se poistuu pelilaudalta.",
   "2026-12-14.fix.phoneFoot": "Android-puhelimeen asennetussa sovelluksessa näytön alareunan palkki sulautuu pelilautaan teemasta riippumatta.",

@@ -1,4 +1,5 @@
 {
+  "2026-12-16.better.cardSky": "Mostrar tarjeta aparece sobre el cielo del pueblo, como Compartir el pueblo, en lugar del fondo oscuro liso.",
   "2026-12-15.better.shareQr": "Compartir el pueblo llena la pantalla con el código y un código QR grande sobre el cielo del pueblo: quien lo escanea nunca ve el grimorio.",
   "2026-12-15.better.backCloses": "En un móvil, Atrás cierra la carta, la ventana o el menú abierto antes de salir del tablero.",
   "2026-12-14.fix.phoneFoot": "En la aplicación instalada en un móvil Android, la barra del pie de la pantalla se funde con el tablero, sea cual sea el tema.",
