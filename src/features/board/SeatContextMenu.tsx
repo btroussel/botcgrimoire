@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import type { Alignment, Translate } from '../../content'
+import { useBackCloses } from '../../ui/back'
 import { focusRingProps, isHovered } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
@@ -40,6 +41,7 @@ export const SeatContextMenu = ({ seatId, name, alignment, dead, ghostVote, anch
   readonly onGhostVote?: () => void
 }) => {
   const menu = useRef<HTMLDivElement>(null)
+  useBackCloses(true)
   const viewport = useViewport()
   const [renaming, setRenaming] = useState(false)
   const [draft, setDraft] = useState(name)

@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 import { Modal } from 'react-native'
 
 import type { CharacterId } from '../../content'
+import { useBackCloses } from '../../ui/back'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import type { CardSpec } from '../../ui/BoardInteraction'
 import { Card } from './Card'
@@ -27,6 +28,7 @@ export const PlayerCard = ({ spec }: { readonly spec: CardSpec }) => <CardDialog
 const CardDialog = ({ spec, offers }: { readonly spec: CardSpec; readonly offers: ReturnType<typeof useCardOffers> }) => {
   const e = useEdits()
   const { closeCard } = useBoardInteraction()
+  useBackCloses(true)
   const script = e.board?.script
   const keyGroups = e.keyGroups
   const keys = useMemo(() => (script ? keyGroups(characterGroups(script)) : []), [script, keyGroups])

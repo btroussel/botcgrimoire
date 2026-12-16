@@ -7,6 +7,7 @@ import { countUse, useStore } from '../../store'
 import { printBacks, printBorders, printStyles } from '../../store/settings'
 import type { Settings } from '../../store/settings'
 import { artUri } from '../../ui/Art'
+import { useBackCloses } from '../../ui/back'
 import { usePhone } from '../../ui/breakpoint'
 import { Button, IconButton } from '../../ui/Button'
 import { Frieze } from '../../ui/Frieze'
@@ -47,6 +48,7 @@ export function PrintPreview({ sheet, onClose }: { sheet: PrintableScript; onClo
   const phone = usePhone()
   const { printStyle: design = 'village', printBorder: border = 'ornate', printBack: back = 'aid' } = settings
   const [zoom, setZoom] = useState(false)
+  useBackCloses(true)
   const [pages, setPages] = useState(0)
   const [logo, setLogo] = useState<string>()
   const [image, setImage] = useState<string>()

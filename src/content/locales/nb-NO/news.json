@@ -1,4 +1,6 @@
 {
+  "2026-12-15.better.shareQr": "Del landsbyen fyller skjermen med koden og en stor QR-kode over landsbyens himmel, så de som skanner den aldri ser grimoiret.",
+  "2026-12-15.better.backCloses": "På en telefon lukker Tilbake det åpne kortet, vinduet eller menyen før den forlater brettet.",
   "2026-12-14.fix.phoneFoot": "I appen installert på en Android-mobil glir linjen nederst på skjermen over i brettet, uansett tema.",
   "2026-12-13.better.phoneBars": "På mobil glir brettet, startsiden og sidetoppene over i statuslinjen, som blir mørkere når et vindu er åpent. Ingen stripe i en annen farge lenger.",
   "2026-12-12.new.themes": "I Innstillinger kan du velge et tema for startskjermen, menyene og brettet og slå bakgrunnsanimasjoner av eller på.",

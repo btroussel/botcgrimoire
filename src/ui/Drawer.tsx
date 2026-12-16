@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useBackCloses } from './back'
 import { IconButton } from './Button'
 import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
@@ -44,6 +45,7 @@ export const Drawer = ({ page = false, visible, title, onClose, closeLabel, chil
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { mounted, windowRef, surface, backdrop } = usePresence(visible, 'drawer')
+  useBackCloses(visible)
   if (!mounted) return null
 
   const width = Math.min(drawer.maximum, viewport.width)

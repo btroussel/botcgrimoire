@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useBackCloses } from './back'
 import { IconButton } from './Button'
 import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
@@ -25,9 +26,10 @@ export interface SheetProps {
   readonly footer?: ReactNode
   readonly right?: ReactNode
   readonly contentPaddingHorizontal?: number
+  readonly hideBehind?: boolean // for a window turned to the table: nothing behind it shows
 }
 
-export const Sheet = ({ page = false, visible, title, onClose, closeLabel, children, width = 440, onBack, backLabel, footer, right, contentPaddingHorizontal = space.lg }: SheetProps) => {
+export const Sheet = ({ page = false, visible, title, onClose, closeLabel, children, width = 440, onBack, backLabel, footer, right, contentPaddingHorizontal = space.lg, hideBehind = false }: SheetProps) => {
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { height: windowHeight, width: windowWidth } = viewport
@@ -37,6 +39,7 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
     maxHeight: Math.max(0, windowHeight - insets.top - insets.bottom - margin * 2),
   }
   const { mounted, windowRef, surface, backdrop } = usePresence(visible)
+  useBackCloses(visible)
 
   if (!mounted) return null
 
@@ -48,7 +51,7 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
         paddingTop: insets.top + margin, paddingBottom: insets.bottom + margin,
         paddingLeft: insets.left + margin, paddingRight: insets.right + margin,
       }]}>
-        <div {...backdrop} onClick={onClose} style={{ backgroundColor: scrim.sheet }} />
+        <div {...backdrop} onClick={onClose} style={{ backgroundColor: hideBehind ? scrim.hide : scrim.sheet }} />
         <View ref={windowRef} {...surface} style={[styles.paper, windowBounds]}>
           <PaperTexture page={page} radius={radius.sheet} />
           <View style={headerSurface}>

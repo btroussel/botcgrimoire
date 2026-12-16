@@ -1,4 +1,6 @@
 {
+  "2026-12-15.better.shareQr": "Dorf teilen füllt den Bildschirm mit dem Code und einem großen QR-Code über dem Dorfhimmel: Wer ihn scannt, sieht nie das Grimoire.",
+  "2026-12-15.better.backCloses": "Auf dem Handy schließt Zurück zuerst die offene Karte, das Fenster oder das Menü, bevor es das Spielbrett verlässt.",
   "2026-12-14.fix.phoneFoot": "In der auf einem Android-Handy installierten App geht die Leiste am unteren Bildschirmrand in das Spielbrett über, egal bei welchem Design.",
   "2026-12-13.better.phoneBars": "Auf dem Handy gehen Spielbrett, Startseite und Seitenköpfe in die Statusleiste über, die bei offenem Fenster dunkler wird. Kein andersfarbiger Streifen mehr.",
   "2026-12-12.new.themes": "In den Einstellungen kannst du ein Design für Startseite, Menüs und Spielbrett wählen und die Hintergrundanimationen ein- oder ausschalten.",
