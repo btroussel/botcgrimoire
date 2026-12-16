@@ -33,6 +33,13 @@
   "noHand": "Ei kättä",
   "handUp": "Käsi ylös",
   "undoBlock": "Kumoa vaihto pölkyllä",
+  "blockQuestion": "Laitetaanko {name} pölkylle?",
+  "blockHands": {
+    "one": "{count} ääni: {names}.",
+    "other": "{count} ääntä: {names}."
+  },
+  "blockReplaces": "{name} pois pölkyltä.",
+  "blockNo": "Ei",
   "endVote": "Lopeta äänestys",
   "asked": "Äänestää nyt",
   "votesToExecute": {

@@ -33,6 +33,13 @@
   "noHand": "Ingen hånd",
   "handUp": "Hånd opp",
   "undoBlock": "Angre bytte på skafottet",
+  "blockQuestion": "Sette {name} på skafottet?",
+  "blockHands": {
+    "one": "{count} stemme: {names}.",
+    "other": "{count} stemmer: {names}."
+  },
+  "blockReplaces": "{name} går av skafottet.",
+  "blockNo": "Nei",
   "endVote": "Avslutt avstemningen",
   "asked": "Stemmer nå",
   "votesToExecute": {
