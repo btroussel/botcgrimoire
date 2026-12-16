@@ -56,6 +56,10 @@ is read from the brackets.
 - Keyboard focus always shows: a brass outline on felt, an ink outline on paper.
 - Escape closes only the topmost layer. A phone's Back does the same while anything is open, and
   leaves the page only once nothing is: where the browser has a CloseWatcher, Back plays Escape.
+  A screen drawn inside its route with its own back arrow, such as a script open over the
+  library, New game's second step or a turn of the draw, takes Back to where that arrow goes
+  (useBackStep). Where a player may still hold the phone, Back does nothing, so it never opens
+  the grimoire. A window with a way back, such as scanning a code, steps back on Escape too.
 - Icon buttons carry a translated name, for hover and for screen readers.
 - Selection never relies on colour alone: a selected token gets a check as well as an outline.
 - A choice among a few options is a set of native radios under a group label, one tab stop.

@@ -7,6 +7,7 @@ import { editionArt } from '../../content/generated/art'
 import type { SavedGame } from '../../store'
 import { boardOf, countUse, useStore } from '../../store'
 import { artIds, listed, scriptCharacterCount } from '../../store/scriptSheet'
+import { useBackStep } from '../../ui/back'
 import { Button } from '../../ui/Button'
 import { Enter } from '../../ui/Enter'
 import { backOrHome } from '../../ui/homePath'
@@ -60,6 +61,8 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
   const text = gameText(store.settings.locale)
   // Back from a script chosen here returns to the list; from one the script sheet named, to that sheet.
   const back = () => { if (script && !preset) { setScript(undefined); setBag([]); setShows(new Map()); setError(false) } else backOrHome(router, locale) }
+  // Back on the phone does the same, so the second step returns to the list, not to Home.
+  useBackStep(script && !preset ? back : undefined)
   const show = (character: CharacterId, shown: CharacterId | undefined) => setShows(current => {
     const next = new Map(current)
     if (shown) next.set(character, shown)

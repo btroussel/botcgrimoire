@@ -13,6 +13,7 @@ import { editionArt } from '../../content/generated/art'
 import { useStore } from '../../store'
 import { isWeb } from '../../store/browser'
 import { isTeensyville, countTable, djinnText, jinxesAmong, listed, nightOrders, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
+import { useBackStep } from '../../ui/back'
 import { usePhone } from '../../ui/breakpoint'
 import { Button, IconButton } from '../../ui/Button'
 import type { IconName } from '../../ui/icons'
@@ -47,6 +48,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   const words = useSheetWords()
   const [sharing, setSharing] = useState(false)
   const [printing, setPrinting] = useState(false)
+  useBackStep(onBack)
   const trigger = useRef<HTMLDivElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()

@@ -44,8 +44,9 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
   if (!mounted) return null
 
   return (
-    // The Modal is the one dialog node, so it carries the window's name.
-    <Modal visible transparent animationType="none" onRequestClose={onClose} aria-label={title}>
+    // The Modal is the one dialog node, so it carries the window's name. Escape, and so Back, takes a
+    // window with a way back one step back, as its arrow does.
+    <Modal visible transparent animationType="none" onRequestClose={onBack ?? onClose} aria-label={title}>
       {/* A closing window fades without taking a second tap on its rows or buttons. */}
       <View style={[styles.centre, viewport, { pointerEvents: visible ? 'auto' : 'none',
         paddingTop: insets.top + margin, paddingBottom: insets.bottom + margin,
