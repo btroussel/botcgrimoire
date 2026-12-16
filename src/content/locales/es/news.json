@@ -1,5 +1,6 @@
 {
   "2026-12-16.better.cardSwitch": "En el móvil, el selector Letras y Fichas bajo una tarjeta mostrada ocupa todo el ancho. En una pantalla grande queda centrado.",
+  "2026-12-16.new.blockQuestion": "Cuando una votación termina sin nadie nuevo en el patíbulo, la app pregunta si quieres poner igualmente al nominado y muestra quién levantó la mano.",
   "2026-12-16.fix.backSteps": "En un móvil, Atrás ahora vuelve una pantalla en Guiones, Nueva partida y Sacar fichas, en lugar de saltar al inicio.",
   "2026-12-16.better.cardSky": "Mostrar tarjeta aparece sobre el cielo del pueblo, como Compartir el pueblo, en lugar del fondo oscuro liso.",
   "2026-12-15.better.shareQr": "Compartir el pueblo llena la pantalla con el código y un código QR grande sobre el cielo del pueblo: quien lo escanea nunca ve el grimorio.",

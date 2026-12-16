@@ -65,6 +65,12 @@ const asked = page => page.locator('[data-seat-context-target]').evaluateAll(sea
 const onTheBlock = page => page.locator('[data-seat-context-target]').evaluateAll(seats => seats
   .map((seat, index) => seat.querySelector('[aria-label]')?.getAttribute('aria-label')?.includes('On the block') ? index + 1 : undefined)
   .filter(Boolean))
+// A vote that closes without its nominee on the block asks whether to put them there: No leaves it.
+const blockQuestion = page => page.getByRole('alertdialog', { name: /^Put .+ on the block\?$/ })
+const answerNo = async page => {
+  await blockQuestion(page).getByRole('button', { name: 'No', exact: true }).tap()
+  await expect(blockQuestion(page)).toHaveCount(0)
+}
 
 test.use({ isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
 
@@ -83,7 +89,7 @@ test('the day plaque starts, pauses and extends discussion without opening the d
   await expect(key('Pause')).toBeVisible()
   const vote = await nominate(page, 0, 2)
   await vote.getByRole('button', { name: 'End vote' }).tap()
-  await vote.getByRole('button', { name: 'Done' }).tap()
+  await answerNo(page)
   await key('Resume').tap()
   await expect(key('Pause')).toBeVisible()
   await page.clock.fastForward(211000)
@@ -123,7 +129,7 @@ test('the board keeps its theme, and the birds wait for the vote to close', asyn
   const controls = await nominate(page, 0, 2)
   await expect(birds).toHaveCSS('animation-play-state', 'paused')
   await controls.getByRole('button', { name: 'End vote', exact: true }).tap()
-  await controls.getByRole('button', { name: 'Done', exact: true }).tap()
+  await answerNo(page)
   await expect(birds).toHaveCSS('animation-play-state', 'running')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect.poll(() => scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
@@ -194,7 +200,8 @@ test('a failed vote leaves the leader on the block, and History tells that day',
   const failed = await nominate(page, 1, 5, [6])
   await finish(page)
   await expect(failed.getByRole('button', { name: 'Undo block change', exact: true })).toHaveCount(0)
-  await failed.getByRole('button', { name: 'Done', exact: true }).tap()
+  await expect(blockQuestion(page)).toHaveAccessibleName('Put Seat 6 on the block?')
+  await answerNo(page)
   await expect(failed).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([3])
   // Each seat says whether it nominated or was nominated today, without the list open.
@@ -217,6 +224,25 @@ test('a failed vote leaves the leader on the block, and History tells that day',
   await expect(vote.locator('xpath=..').locator('.history-hand')).toHaveText(['Seat 4', 'Seat 5', 'Seat 6', 'Seat 7', 'Seat 3'])
   await expect(day).toContainText('Seat 3 is on the block')
   await expect(day.getByLabel('Seat 2 → Seat 6: 1 vote', { exact: true })).toBeVisible()
+})
+
+test('a vote that ends short asks whether to put the nominee on the block, with the hands raised', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openDay(page, 7)
+  await nominate(page, 0, 2, [3, 4, 5, 6, 2])
+  await page.getByRole('button', { name: 'Seat 3 is on the block', exact: true }).tap()
+  // A vote that reaches the block asks nothing; one that ends short asks, naming who stands there now.
+  const controls = await nominate(page, 1, 5, [6])
+  await controls.getByRole('button', { name: 'End vote', exact: true }).tap()
+  const question = blockQuestion(page)
+  await expect(question).toHaveAccessibleName('Put Seat 6 on the block?')
+  await expect(question).toContainText('1 vote: Seat 7. Seat 3 comes off the block.')
+  await question.getByRole('button', { name: 'On the block', exact: true }).tap()
+  await expect(controls).toHaveCount(0)
+  expect(await onTheBlock(page)).toEqual([6])
+  await page.getByRole('button', { name: 'Undo', exact: true }).tap()
+  await expect.poll(() => onTheBlock(page)).toEqual([3])
+  await expect(controls).toHaveCount(0)
 })
 
 test('hands are numbered in counting order, Execute ends the day, and dawn lists the night\'s deaths', async ({ page }) => {
@@ -328,7 +354,7 @@ test('a seat nominates again and a dead player with no ghost vote still raises a
   for (const nominee of [2, 3]) {
     const controls = await nominate(page, 0, nominee, [4])
     await finish(page)
-    await page.getByRole('button', { name: 'Done', exact: true }).tap()
+    await answerNo(page)
     await expect(controls).toHaveCount(0)
   }
   await page.getByRole('button', { name: 'Day 1', exact: true }).tap()
