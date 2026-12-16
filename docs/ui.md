@@ -54,7 +54,8 @@ is read from the brackets.
 - A quick second tap never zooms the page.
 - A press shows at once, without moving the control. Labels may wrap.
 - Keyboard focus always shows: a brass outline on felt, an ink outline on paper.
-- Escape closes only the topmost layer.
+- Escape closes only the topmost layer. A phone's Back does the same while anything is open, and
+  leaves the page only once nothing is: where the browser has a CloseWatcher, Back plays Escape.
 - Icon buttons carry a translated name, for hover and for screen readers.
 - Selection never relies on colour alone: a selected token gets a check as well as an outline.
 - A choice among a few options is a set of native radios under a group label, one tab stop.

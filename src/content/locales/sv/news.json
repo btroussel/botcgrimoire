@@ -1,4 +1,6 @@
 {
+  "2026-12-15.better.shareQr": "Dela byn fyller skärmen med koden och en stor QR-kod mot byns himmel, så spelarna som skannar den aldrig ser grimoiren.",
+  "2026-12-15.better.backCloses": "På en telefon stänger Tillbaka det öppna kortet, fönstret eller menyn innan den lämnar brädet.",
   "2026-12-14.fix.phoneFoot": "I appen som är installerad på en Android-mobil smälter fältet längst ned på skärmen ihop med brädet, oavsett tema.",
   "2026-12-13.better.phoneBars": "På mobilen smälter brädet, startsidan och sidhuvudena ihop med statusfältet, som mörknar när ett fönster är öppet. Ingen rand i en annan färg längre.",
   "2026-12-12.new.themes": "I Inställningar kan du välja ett tema för startskärmen, menyerna och brädet och slå på eller av bakgrundsanimeringar.",
