@@ -5,7 +5,7 @@
 // closes the card, puts the paper away and lets the ring take the tap that says where it goes,
 // then brings the paper back to the same row. It only places a token, as the seat menu does.
 import { memo, useEffect, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { CharacterId, Translate } from '../../content'
 import { character, gameText } from '../../content'
@@ -14,6 +14,7 @@ import { AbilityText } from '../../ui/AbilityText'
 import { CharacterIcon } from '../../ui/CharacterIcon'
 import { ReminderChip } from '../../ui/ReminderChip'
 import { Sheet } from '../../ui/Sheet'
+import { focusRingProps } from '../../ui/Button'
 import { TextLink } from '../../ui/TextLink'
 import { palette, space, type } from '../../ui/theme'
 import { readWiki, wikiPage } from './wikiPage'
@@ -62,6 +63,9 @@ export const CharacterCard = memo(function CharacterCard({ id, board, text, t, d
   const wiki = id ? wikiPage(id) : undefined
   const role = id ? text.role(id) : undefined
   const sections = useWiki(id)
+  // The wiki's parts stay folded to one line each, and one opens at a time.
+  const [unfolded, setUnfolded] = useState<{ readonly id: CharacterId | null; readonly key: WikiSection['key'] } | null>(null)
+  const open = unfolded?.id === id ? unfolded.key : null
   return <Sheet visible={id !== null} title={role?.name ?? ''} onClose={onClose} closeLabel={t('common.close')} width={400}>
     {id && shown && role ? <View style={styles.card}>
       <View style={styles.head}>
@@ -85,12 +89,21 @@ export const CharacterCard = memo(function CharacterCard({ id, board, text, t, d
           })}
         </View>
       </View> : null}
-      {sections.map(section => <View key={section.key} style={styles.section}>
-        <Text accessibilityRole="header" style={[type.text.label, styles.heading]}>{t(sectionTitle[section.key])}</Text>
-        {section.lines.map((line, at) => <Text key={at} style={[type.text.small, styles.ink, line.bullet && styles.bullet]}>
-          {line.bullet ? `• ${line.text}` : line.text}
-        </Text>)}
-      </View>)}
+      {sections.length ? <View style={styles.folds}>
+        {sections.map(section => {
+          const unfold = open === section.key
+          return <View key={section.key} style={styles.fold}>
+            <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityState={{ expanded: unfold }}
+              onPress={() => setUnfolded(unfold ? null : { id, key: section.key })} style={styles.foldHead}>
+              <Text style={[type.text.label, styles.heading]}>{t(sectionTitle[section.key])}</Text>
+              <Text style={[type.text.label, styles.heading]}>{unfold ? '▾' : '›'}</Text>
+            </Pressable>
+            {unfold ? section.lines.map((line, at) => <Text key={at} style={[type.text.small, styles.ink, line.bullet && styles.bullet]}>
+              {line.bullet ? `• ${line.text}` : line.text}
+            </Text>) : null}
+          </View>
+        })}
+      </View> : null}
       {wiki ? <Text style={[type.text.body, styles.ink]}>
         {sections.length ? <Text style={[type.text.small, styles.muted]}>{`${t('board.wikiSource')} · `}</Text> : null}
         <TextLink surface="paper" href={wiki} external>{t('board.officialWiki')}</TextLink>
@@ -112,5 +125,8 @@ const styles = StyleSheet.create({
   ink: { color: palette.ink },
   muted: { color: palette.inkMuted },
   bullet: { paddingLeft: space.sm },
+  folds: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.inkMuted },
+  fold: { gap: space.xs, paddingBottom: space.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: palette.inkMuted },
+  foldHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 40 },
   centred: { textAlign: 'center' },
 })
