@@ -14,11 +14,12 @@ import type { Grimoire, Payload } from '../../engine'
 import { evilLearnsTeam, firstNightTokens } from '../../store/firstNight'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button, focusRingProps } from '../../ui/Button'
-import { CharacterIcon } from '../../ui/CharacterIcon'
 import { ReminderChip } from '../../ui/ReminderChip'
+import { Token } from '../../ui/Token'
 import { palette, space, type } from '../../ui/theme'
 
 const chipSize = 48
+const bluffSize = 72
 
 export const FirstNightTokens = memo(function FirstNightTokens({ board, bluffs, locale, live, t, append, appendAll, onBluffs }: {
   readonly board: Grimoire
@@ -61,8 +62,7 @@ export const FirstNightTokens = memo(function FirstNightTokens({ board, bluffs, 
         accessibilityLabel={`${t('board.bluffsTitle')}: ${bluffs.map(id => text.role(id).name).join(', ')}`}
         onPress={onBluffs} style={styles.bluffs}>
         {bluffs.map(id => <View key={id} style={styles.bluff}>
-          <CharacterIcon id={id} size={40} />
-          <Text numberOfLines={2} style={[type.text.small, styles.ink, styles.centred]}>{text.role(id).name}</Text>
+          <Token size={bluffSize} character={id} name={text.role(id).name} printName />
         </View>)}
       </Pressable> : <Button surface="paper" icon="character" label={t('board.setBluffs')} disabled={!live} onPress={() => onBluffs?.()} />}
     </View> : null}
@@ -90,8 +90,8 @@ const styles = StyleSheet.create({
   root: { gap: space.md, marginTop: space.xs },
   section: { gap: space.sm },
   heading: { color: palette.inkMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
-  bluffs: { flexDirection: 'row', gap: space.sm, borderRadius: 8 },
-  bluff: { flex: 1, alignItems: 'center', gap: space.xxs },
+  bluffs: { flexDirection: 'row', gap: space.sm, borderRadius: 8, alignSelf: 'flex-start' },
+  bluff: { alignItems: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: { alignItems: 'center', width: 64, gap: space.xxs },
   placed: { opacity: 0.4 },
