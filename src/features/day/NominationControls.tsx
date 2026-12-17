@@ -11,10 +11,12 @@ import { motion, palette, radius, shadows, space, tabular, touch, type, voteDock
 
 // What the dock offers under its heading. While the count runs, the two answers for the seat being
 // asked, and a button that ends the vote where it stands. Once it has closed, the result: the
-// nominee on the block, with a way to take the skull back off, or nothing more to say.
+// nominee on the block, with a way to take the skull back off, the question whether to put them
+// there by hand when the count stopped short, or nothing more to say.
 export type VoteKeys =
   | { readonly kind: 'count'; readonly asked: string; readonly onAnswer: (up: boolean) => void; readonly onEnd: () => void }
   | { readonly kind: 'block'; readonly onKeep: () => void; readonly onCancel: () => void }
+  | { readonly kind: 'ask'; readonly onNo: () => void; readonly onBlock: () => void }
   | { readonly kind: 'done'; readonly onDone: () => void }
 
 export const NominationControls = ({ title, by, of, exile, count, thresholds, keys, onEscape, t }: {
@@ -69,7 +71,7 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
       {between ? <View style={styles.endRoom} /> : null}
       <View style={[styles.heading, !wide && styles.stackedHeading]}>
         {exile ? <Text numberOfLines={wide ? 1 : 2} style={styles.who}>{title}</Text>
-          : <NominationNames by={by} of={of} template={t('day.nominationArrow')} wide={wide} />}
+          : <NominationNames by={by} of={of} template={t(keys.kind === 'ask' ? 'day.blockQuestion' : 'day.nominationArrow')} wide={wide} />}
         {between ? null : counting ? <View style={styles.voterLine}>{voter}{tally}</View> : tally}
       </View>
       {keys.kind === 'count' ? <View style={[between && styles.endRoom, styles.endCorner]}>
@@ -91,14 +93,18 @@ export const NominationControls = ({ title, by, of, exile, count, thresholds, ke
 
 // Keep the verb where the language puts it. Only the names shorten, each able to take the
 // space the other leaves. Splitting the template also works when a player nominates themselves.
+// The question about the block names its one player as {name}, the nominee. Its words are most of
+// the sentence, so they take the room they need and fold only once the name has none left to give.
 const NominationNames = ({ by, of, template, wide }: {
   readonly by: string; readonly of: string; readonly template: string; readonly wide: boolean
 }) => {
-  const parts = template.split(/(\{by\}|\{of\})/).filter(Boolean).map(part => ({
-    name: part === '{by}' || part === '{of}',
-    text: part === '{by}' ? by : part === '{of}' ? of : part.trim(),
+  const parts = template.split(/(\{by\}|\{of\}|\{name\})/).filter(Boolean).map(part => ({
+    name: part === '{by}' || part === '{of}' || part === '{name}',
+    // French sets a space before its question mark, which must not go to a line of its own.
+    text: part === '{by}' ? by : part === '{of}' || part === '{name}' ? of : part.trim().replace(/ ([?!:;])/g, '\u00a0$1'),
   }))
-  const columns = parts.map(part => part.name ? 'minmax(0, max-content)' : 'fit-content(40%)')
+  const words = template.includes('{name}') ? 'auto' : 'fit-content(40%)'
+  const columns = parts.map(part => part.name ? 'minmax(0, max-content)' : words)
   return <div style={{ display: 'grid', alignItems: 'center', minWidth: 0, maxWidth: '100%', gap: wide ? space.sm : space.xs,
     gridTemplateColumns: columns.join(' ') }}>
     {parts.map(({ name, text }, i) => <Text key={i} numberOfLines={name && wide ? 1 : 2}
@@ -115,6 +121,10 @@ const Result = ({ keys, of, t }: { readonly keys: Exclude<VoteKeys, { kind: 'cou
     return () => clearTimeout(timer)
   }, [])
   if (keys.kind === 'done') return <VoteButton label={t('common.done')} icon="check" waiting={waiting} onPress={keys.onDone} />
+  if (keys.kind === 'ask') return <>
+    <VoteButton label={t('day.blockNo')} icon="close" waiting={waiting} onPress={keys.onNo} />
+    <VoteButton label={t('board.onBlock')} icon="skull" primary waiting={waiting} onPress={keys.onBlock} />
+  </>
   return <>
     <VoteButton label={t('day.undoBlock')} waiting={waiting} onPress={keys.onCancel} />
     <VoteButton label={t('history.onBlock', { name: of })} icon="skull" primary wide waiting={waiting} onPress={keys.onKeep} />

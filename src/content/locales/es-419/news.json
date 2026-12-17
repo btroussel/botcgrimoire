@@ -3,7 +3,7 @@
   "2026-12-17.better.townAgain": "Volver a jugar mantiene el pueblo compartido: el mismo código y enlace, y el celular de cada jugador conserva su lugar en la siguiente partida.",
   "2026-12-17.new.shareSetup": "La ventana Preparación ahora ofrece Compartir el pueblo, para que los jugadores tomen su lugar en el celular antes de repartir las fichas.",
   "2026-12-16.better.cardSwitch": "En el celular, el selector Letras y Fichas bajo una carta mostrada ocupa todo el ancho. En una pantalla grande queda centrado.",
-  "2026-12-16.new.blockQuestion": "Cuando una votación termina sin nadie nuevo en el patíbulo, la app pregunta si quieres poner igual al nominado y muestra quién levantó la mano.",
+  "2026-12-16.new.blockQuestion": "Cuando una votación termina sin nadie nuevo en el patíbulo, la app pregunta si quieres poner igual al nominado.",
   "2026-12-16.fix.backSteps": "En un celular, Atrás ahora vuelve una pantalla en Escenarios, Nueva partida y Sacar fichas, en lugar de saltar al inicio.",
   "2026-12-16.better.cardSky": "Mostrar una carta aparece sobre el cielo del pueblo, como Compartir el pueblo, en lugar del fondo oscuro liso.",
   "2026-12-15.better.shareQr": "Compartir el pueblo llena la pantalla con el código y un código QR grande sobre el cielo del pueblo: quien lo escanea nunca ve el grimorio.",

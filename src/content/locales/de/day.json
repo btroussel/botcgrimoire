@@ -34,11 +34,6 @@
   "handUp": "Hand oben",
   "undoBlock": "Richtblock zurücksetzen",
   "blockQuestion": "{name} auf den Richtblock setzen?",
-  "blockHands": {
-    "one": "{count} Stimme: {names}.",
-    "other": "{count} Stimmen: {names}."
-  },
-  "blockReplaces": "{name} kommt vom Richtblock.",
   "blockNo": "Nein",
   "endVote": "Abstimmung beenden",
   "asked": "Stimmt jetzt ab",

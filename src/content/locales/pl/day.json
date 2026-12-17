@@ -40,13 +40,6 @@
   "handUp": "Ręka w górze",
   "undoBlock": "Cofnij zmianę na szafocie",
   "blockQuestion": "Czy {name} trafia na szafot?",
-  "blockHands": {
-    "one": "{count} głos: {names}.",
-    "few": "{count} głosy: {names}.",
-    "many": "{count} głosów: {names}.",
-    "other": "{count} głosu: {names}."
-  },
-  "blockReplaces": "{name} schodzi z szafotu.",
   "blockNo": "Nie",
   "endVote": "Zakończ głosowanie",
   "asked": "Głosuje teraz",

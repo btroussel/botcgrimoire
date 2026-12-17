@@ -31,10 +31,6 @@
   "handUp": "ยกมือ",
   "undoBlock": "ยกเลิกการเปลี่ยนตัวผู้รอประหาร",
   "blockQuestion": "ให้ {name} ขึ้นแท่นประหารไหม",
-  "blockHands": {
-    "other": "{count} โหวต: {names}"
-  },
-  "blockReplaces": "{name} ลงจากแท่นประหาร",
   "blockNo": "ไม่",
   "endVote": "จบการโหวต",
   "asked": "กำลังโหวต",
