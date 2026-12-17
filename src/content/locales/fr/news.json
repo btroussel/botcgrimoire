@@ -1,4 +1,6 @@
 {
+  "2026-12-17.better.townAgain": "Rejouer garde le village partagé : même code, même lien, et le téléphone de chaque joueur garde sa place pour la partie suivante.",
+  "2026-12-17.new.shareSetup": "La fenêtre Préparation propose maintenant Partager le village, pour que les joueurs prennent leur place sur leur téléphone avant la distribution des jetons.",
   "2026-12-16.better.cardSwitch": "Sur téléphone, l’interrupteur Lettres et Jetons sous une carte montrée prend toute la largeur. Sur un grand écran, il est centré.",
   "2026-12-16.new.blockQuestion": "Quand un vote se termine sans nouveau joueur sur le billot, l’app demande s’il faut quand même y mettre le nominé et montre qui a levé la main.",
   "2026-12-16.fix.backSteps": "Sur un téléphone, Retour revient d’un écran en arrière dans Scripts, Nouvelle partie et Tirage des jetons, au lieu de sauter à l’accueil.",

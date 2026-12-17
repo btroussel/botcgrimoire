@@ -1,4 +1,6 @@
 {
+  "2026-12-17.better.townAgain": "Play again keeps a shared town: the same code and link, and each player's phone keeps its seat in the next game.",
+  "2026-12-17.new.shareSetup": "The Setup window now offers Share the town, so players can take their seats on their phones before the tokens go out.",
   "2026-12-16.better.cardSwitch": "On a phone, the Letters and Tokens switch under a shown card now runs the whole width. On a larger screen it sits in the middle.",
   "2026-12-16.new.blockQuestion": "When a vote ends with nobody new on the block, the app asks whether to put the nominee there anyway, and lists who raised a hand.",
   "2026-12-16.fix.backSteps": "On a phone, Back now goes back one screen in Scripts, New game and Draw tokens, instead of jumping to Home.",

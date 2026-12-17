@@ -1,4 +1,6 @@
 {
+  "2026-12-17.better.townAgain": "A Még egy játék megtartja a megosztott falut: ugyanaz a kód és link, és minden játékos telefonja megtartja a helyét a következő játékban.",
+  "2026-12-17.new.shareSetup": "Az Előkészítés ablakban mostantól ott a Falu megosztása, így a játékosok a telefonjukon elfoglalhatják a helyüket a jelzők kiosztása előtt.",
   "2026-12-16.better.cardSwitch": "Telefonon a megmutatott lapka alatti Betűk és Jelölők kapcsoló a teljes szélességet kitölti. Nagyobb képernyőn középre kerül.",
   "2026-12-16.new.blockQuestion": "Ha egy szavazás új kivégzésre váró nélkül ér véget, az app megkérdezi, hogy a jelölt mégis kivégzésre várjon-e, és mutatja, ki emelt kezet.",
   "2026-12-16.fix.backSteps": "Telefonon a Vissza most egy képernyőt lép vissza a Szkriptekben, az Új játékban és a Jelölők húzásában, ahelyett hogy a kezdőlapra ugrana.",

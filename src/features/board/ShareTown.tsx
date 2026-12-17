@@ -79,7 +79,7 @@ export const useTownShare = (id: GameId): TownShare => {
   // What is sent, made at the moment of sending so the clocks in it read right.
   const make = useCallback((now: number): TownView | undefined => {
     if (!active || !live || !game || !seats) return undefined
-    return townView({ board: live, log: game.log, seats, revealed: game.revealed ?? [],
+    return townView({ game: game.id, board: live, log: game.log, seats, revealed: game.revealed ?? [],
       bluffsRevealed: game.bluffsRevealed ?? false, ballot, name: scriptName(live.script, locale), colour,
       played: playStart !== undefined ? { ms: now - playStart, running: true } : { ms: playTotal, running: false },
       timer: game.dayTimer, now })
@@ -88,25 +88,28 @@ export const useTownShare = (id: GameId): TownShare => {
   const script: Script | undefined = active ? game?.script : undefined
 
   // The latest of each, for a socket that opens or reopens to catch the relay up.
-  const latest = useRef({ make, owns, script })
-  useEffect(() => { latest.current = { make, owns, script } }, [make, owns, script])
+  const latest = useRef({ make, owns, script, seats })
+  useEffect(() => { latest.current = { make, owns, script, seats } }, [make, owns, script, seats])
   const sent = useRef<{ town?: string; script?: Script; owns: Map<string, string> }>({ owns: new Map() })
   const connection = useRef<TownConnection | undefined>(undefined)
   // Whether another screen has followed this town, for the usage counts, which count it once.
   const joined = useRef(false)
 
   const hello = useCallback((secret: string): HostMessage[] => {
-    const { make, owns, script } = latest.current
+    const { make, owns, script, seats } = latest.current
     const view = make(Date.now())
     sent.current = { owns: new Map(), ...(script !== undefined ? { script } : {}), ...(view ? { town: stable(view) } : {}) }
     return [
       { t: 'host', secret },
       ...(script !== undefined ? [{ t: 'script', script: sharedScript(script) } as const] : []),
-      ...(view ? [{ t: 'town', view } as const] : []),
-      ...[...owns ?? []].map(([seat, token]) => {
-        sent.current.owns.set(seat, JSON.stringify(token))
-        return { t: 'own', seat, token } as const
+      // Each seat's own token before the town, and none where this game has none yet: a town
+      // played again keeps its seats, and the last game's tokens must not reach the new one.
+      ...(seats ?? []).map(({ id }) => {
+        const token = owns?.get(id)
+        if (token !== undefined) sent.current.owns.set(id, JSON.stringify(token))
+        return { t: 'own', seat: id, token: token ?? null } as const
       }),
+      ...(view ? [{ t: 'town', view } as const] : []),
     ]
   }, [])
 
@@ -184,6 +187,20 @@ export const useTownShare = (id: GameId): TownShare => {
     }
     for (const key of [...named.current]) if (!waiting.some(each => `${each.seat}:${each.name}` === key)) named.current.delete(key)
   }, [presence.seats, present, append])
+
+  // A seat held from a phone that is no longer on the board, removed, or left behind by a smaller
+  // table played again, is freed, so its player can choose another.
+  const freed = useRef(new Set<string>())
+  useEffect(() => {
+    const link = connection.current
+    if (!link || !present) return
+    for (const { seat } of presence.seats) {
+      if (freed.current.has(seat) || present.seats.some(each => each.id === seat)) continue
+      freed.current.add(seat)
+      link.send({ t: 'release', seat })
+    }
+    for (const seat of [...freed.current]) if (!presence.seats.some(each => each.seat === seat)) freed.current.delete(seat)
+  }, [presence.seats, present])
 
   const start = useCallback(() => setTown(readHostedTown(id) ?? startHostedTown(id)), [id])
   const stop = useCallback(() => {

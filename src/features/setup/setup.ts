@@ -35,8 +35,10 @@ export const trimBag = (bag: readonly CharacterId[], count: number): readonly Ch
   return bag.filter(id => isLoose(id) || seats++ < count)
 }
 
-export const openingEvents = (names: readonly string[]): readonly Payload[] => names.map((name, at) => ({
-  kind: 'addSeat', seat: mintSeatId(), name, at, character: emptySeat, alignment: 'good',
+// Play again keeps each place's seat from the game before, so a player's phone holding a seat in a
+// shared town still holds it in the next game; a bigger table's extra places are new seats.
+export const openingEvents = (names: readonly string[], kept: readonly SeatId[] = []): readonly Payload[] => names.map((name, at) => ({
+  kind: 'addSeat', seat: kept[at] ?? mintSeatId(), name, at, character: emptySeat, alignment: 'good',
 }))
 
 // Play again seats the players of the game it came from, in their order, the extra seats of a

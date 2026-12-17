@@ -4,7 +4,7 @@ import { isEmptySeat } from '../../content'
 import { countInGame, useStore } from '../../store'
 import { listed } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
-import { Panel, PanelVisibilityContext } from '../../ui/Panel'
+import { Panel, PanelActionsContext, PanelVisibilityContext } from '../../ui/Panel'
 import { BagPicker } from './BagPicker'
 import { canDiscover } from './discovery'
 import { bagContents, dealDraw, dealTaken, drawTurns, nextDrawer, refillBag } from './draw'
@@ -13,6 +13,7 @@ import { looseEvents, seatedCharacters } from './setup'
 export const SetupPanel = () => {
   const { board, session, settings, t, appendAll, deal, setDraw } = useStore()
   const visibility = useContext(PanelVisibilityContext)
+  const actions = useContext(PanelActionsContext)
   const router = useRouter()
   const [picking, setPicking] = useState(false)
   const script = board?.script
@@ -38,6 +39,8 @@ export const SetupPanel = () => {
   return <Panel title={t('board.setup')} status={status}
     footer={<Button surface="paper" variant="primary" label={t('setup.startFirstNight')} disabled={!live}
       onPress={() => deal([...(draw ? dealTaken(board, draw, roles) : []), { kind: 'phase', to: 'night', night: 1 }])} />}>
+    {/* First, so the players can take their seats on their phones before the tokens go out. */}
+    {actions?.shareTown ? <Button surface="paper" icon={actions.sharing ? 'check' : 'share'} label={t('town.share')} onPress={actions.shareTown} /> : null}
     {bag ? <>
       <Button surface="paper" icon="players" label={t(started ? 'setup.drawResume' : 'setup.drawBegin')}
         onPress={() => { countInGame('setup.draw'); router.setParams({ draw: 'ready' }) }} />

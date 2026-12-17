@@ -10,7 +10,7 @@ import { apply, asEventId, asSeatId } from '../../engine'
 import { bluffsOf } from '../../store/bluffs'
 import type { DayTimer } from '../../store/dayTimer'
 import { remainingDayTime } from '../../store/dayTimer'
-import type { TownSeen } from '../../store/town'
+import type { TownGrimoire, TownSeen } from '../../store/town'
 import type { SeatView } from './board'
 import { evilLearnsTeam } from './nightReference'
 import type { PublicVote } from './spectator'
@@ -24,6 +24,9 @@ export interface Reading {
 }
 
 export interface TownView {
+  // The Storyteller's game, which Play again changes while the town and its code stay: a player's
+  // screen then starts its own grimoire again.
+  readonly game?: string
   readonly name: string // the script's
   readonly colour: BoardColour
   readonly seats: readonly SeatView[]
@@ -41,6 +44,7 @@ export interface TownView {
 }
 
 export interface TownInput {
+  readonly game?: string
   readonly board: Grimoire
   readonly log: readonly Event[]
   readonly seats: readonly SeatView[] // the Storyteller's board, as `boardView` draws it
@@ -54,7 +58,7 @@ export interface TownInput {
   readonly now: number
 }
 
-export const townView = ({ board, log, seats, revealed, bluffsRevealed, ballot, name, colour, played, timer, now }: TownInput): TownView => {
+export const townView = ({ game, board, log, seats, revealed, bluffsRevealed, ballot, name, colour, played, timer, now }: TownInput): TownView => {
   const winner = board.clock.phase === 'over' ? board.result?.winner : undefined
   // As on the Storyteller's plaque: the result is on the board, so the plaque keeps the phase the game ended in.
   const ended = winner ? log.findLast(event => event.kind === 'phase' && event.to !== 'over') : undefined
@@ -63,6 +67,7 @@ export const townView = ({ board, log, seats, revealed, bluffsRevealed, ballot, 
   const day = board.clock.phase === 'day' && timer
   const bluffs = board.clock.phase === 'over' && bluffsRevealed ? bluffsOf(board, log) : []
   return {
+    ...(game !== undefined ? { game } : {}),
     name,
     colour,
     seats: spectatorSeats(board, log, seats, revealed),
@@ -134,6 +139,14 @@ export const followTown = (board: Grimoire, before: TownSeen | undefined, after:
 
 const samePlace = (a: Place | undefined, b: Place | undefined) => a?.x === b?.x && a?.y === b?.y
 
+// The player's grimoire as the next view finds it: a new game in the same town, after Play again,
+// starts it clean, so last game's notes and guesses do not stay on the seats. A grimoire kept
+// before views named their game takes the first game it sees.
+export const forGame = (grimoire: TownGrimoire, game: string | undefined): TownGrimoire =>
+  game === undefined || grimoire.game === game ? grimoire
+    : grimoire.game === undefined ? { ...grimoire, game }
+      : { log: [], game }
+
 // Events as the Storyteller's device records them, numbered on from the log they join.
 export const recorded = (log: readonly Event[], payloads: readonly Payload[], recordedAt?: number): readonly Event[] => {
   const batch = payloads.length > 1 ? { batch: asEventId(log.length) } : {}
@@ -156,7 +169,7 @@ export const receivedView = (value: unknown): TownView | undefined => {
   if (typeof value !== 'object' || value === null) return undefined
   const view = value as Partial<TownView>
   const reading = (r: unknown) => typeof r === 'object' && r !== null && typeof (r as Reading).ms === 'number'
-  return typeof view.name === 'string' && Array.isArray(view.seats) && typeof view.night === 'number'
+  return typeof view.name === 'string' && (view.game === undefined || typeof view.game === 'string') && Array.isArray(view.seats) && typeof view.night === 'number'
     && ['setup', 'night', 'day', 'over'].includes(view.status ?? '') && reading(view.played)
     && view.seats.every(seat => typeof seat === 'object' && seat !== null && typeof seat.id === 'string' && Array.isArray(seat.chips))
     && (view.bluffs === undefined || (Array.isArray(view.bluffs) && view.bluffs.every(id => typeof id === 'string')))

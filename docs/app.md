@@ -279,7 +279,8 @@ Play again is how a group plays its next game without typing its names again. It
 on the script list with the finished game's players in the seats, in the order they sat and as
 many seats as they took, so the Storyteller picks a script and goes on as usual. A default name
 is a place rather than a player, so it takes the number of its new seat, and a bigger table
-numbers its extra seats. Nothing carries over from a game the Storyteller did not ask to repeat:
+numbers its extra seats. A shared town goes on to the new game ([The shared
+town](#the-shared-town)). Nothing carries over from a game the Storyteller did not ask to repeat:
 New game alone still starts every seat at its number.
 
 ### The spectator view
@@ -326,7 +327,8 @@ it through the shared town.
 ### The shared town
 
 Share the town, in More, works on any device and puts the spectator view on other screens
-([Model](model.md#the-shared-town)). Asking for its window is asking to share, so it opens on the
+([Model](model.md#the-shared-town)). The setup window offers it too, first, so the players can
+take their seats on their phones before the tokens go out. Asking for its window is asking to share, so it opens on the
 town's code with no step before it. It is turned to the table to be scanned, so it fills the screen
 and the grimoire never shows around it: on the board's own sky and village, Join a town over a QR
 code as large as the screen allows (beside the rest when the screen lies on its side), the code, Copy link, Open a window where a second
@@ -335,7 +337,10 @@ connected and a way to free one, and Stop sharing. Stop sharing asks first by tu
 into the question: the code struck through, how many screens lose the town, which seats are freed,
 then Stop sharing and Keep sharing. Stopping closes the window. The
 code is kept with the game on the device, so a reload or the next
-evening shares under the same code and the players' screens follow on. The town is sent while the
+evening shares under the same code and the players' screens follow on. Play again takes the town
+on to the new game: the same code and link, each place keeping its seat, so a player's phone sits
+them in the same place and each screen starts its grimoire of the town again. A seat held from a
+phone that the board no longer has, removed or left over from a bigger table, is freed. The town is sent while the
 board is open, whatever the Storyteller looks at in it, replay included: it always shows the game
 as it stands. Leaving the board leaves the other screens on the last town they had.
 

@@ -17,7 +17,7 @@ import { BoardCard } from './BoardCard'
 import { Confirm } from '../../ui/Confirm'
 import { Empty } from '../../ui/Empty'
 import type { BoardPanels } from '../../ui/Panel'
-import { PanelVisibilityContext } from '../../ui/Panel'
+import { PanelActionsContext, PanelVisibilityContext } from '../../ui/Panel'
 import { PageEnter, Screen } from '../../ui/Screen'
 import { usePhone } from '../../ui/breakpoint'
 import { hairline, layout, palette, radius, seatMetrics, shadows, space, tokenSize, type, voteDock } from '../../ui/theme'
@@ -226,6 +226,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
   const boardScript = b.board?.script
   const hasLooseChoices = useMemo(() => (boardScript ? looseChoices(boardScript).length > 0 : false), [boardScript])
+  const panelActions = useMemo(() => ({ shareTown: openShare, sharing: shared }), [openShare, shared])
   const panelVisibility = useMemo(
     () => ({ open: !pick && !hasCenterPanel && (phaseOpen || choosingSeats), onClose: closePhase, closeLabel: t('common.close') }),
     [pick, hasCenterPanel, phaseOpen, choosingSeats, closePhase, t],
@@ -531,7 +532,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           height={window.height - insets.top - insets.bottom - toolbarHeight - space.sm} bottomClearance={panelDocked ? layout.statusBand : clockHeight + space.md}
           onTabChange={changeReference} onOpen={openReference} onClose={closeReference} onReserve={setReservedWidth} />
         {live ? <PanelVisibilityContext.Provider value={panelVisibility}>
-          {panels[board.clock.phase]}
+          <PanelActionsContext.Provider value={panelActions}>
+            {panels[board.clock.phase]}
+          </PanelActionsContext.Provider>
         </PanelVisibilityContext.Provider> : null}
         {b.lookingBack ? <>
           <View onLayout={event => {

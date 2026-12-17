@@ -124,6 +124,11 @@ not see, and a screen that only receives has nothing hidden to read.
   grimoire of the town stays on their device: each town that comes in is written into it as the
   Storyteller's edits, but only what the Storyteller changed since the last one, so whatever the
   player set down stays until the Storyteller changes that same thing.
+- Play again keeps the town: the Storyteller's device carries the code and secret to the new
+  game, whose seats keep the ids of the places they repeat, so the relay's claims still hold.
+  On every connection it sends each seat's own token or none before the view, so a token from
+  the game before never reaches the new one, and a view names its game, so a player's grimoire
+  starts again.
 - A clock in a view is a reading when it was made, and the relay adds how long ago that was, so
   another device's clock never has to agree with the Storyteller's.
 
