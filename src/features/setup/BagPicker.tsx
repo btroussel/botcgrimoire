@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
 import type { CharacterId, Script, Translate } from '../../content'
 import { isLoose } from '../../content'
@@ -29,6 +29,7 @@ export const BagPicker = memo(function BagPicker({ script, count, selected, visi
   readonly visible: boolean; readonly onClose: () => void; readonly onFill: (bag: readonly CharacterId[]) => void
 }) {
   const { t, settings } = useStore()
+  const { width } = useWindowDimensions()
   const [bag, setBag] = useState<readonly CharacterId[]>(() => selected.slice(0, count))
   useOnOpen(visible, () => setBag(selected.slice(0, count)))
   const [shownScript, setShownScript] = useState<Script | undefined>(() => (visible ? script : undefined))
@@ -52,12 +53,14 @@ export const BagPicker = memo(function BagPicker({ script, count, selected, visi
     if (next) setBag(next)
   }
   return <Drawer visible={visible} title={t('setup.fillBag')} onClose={onClose} closeLabel={t('common.close')}
-    // Where the bluffs drawer has its shuffle: away from Save, so a shuffle is never a tap meant to keep the bag.
-    right={<IconButton icon="shuffle" label={t('setup.shuffleBag')} disabled={empty} onPress={shuffle} />}
     dock={<View style={styles.dock}>
       {shuffleError ? <Text accessibilityRole="alert" style={[type.text.small, { color: palette.danger }]}>{t('setup.shuffleUnavailable')}</Text> : null}
       <View style={styles.actions}>
         <Text accessibilityLiveRegion="polite" style={[type.text.strong, tabular, { color: palette.ink }]}>{t('setup.ofCount', { have: bag.length, of: count })}</Text>
+        {/* Beside Save, as on the new game sheet's foot: the glyph alone on a phone, labelled where there is room. */}
+        {width < 440
+          ? <IconButton icon="shuffle" label={t('setup.shuffleBag')} surface="paper" style={styles.step} disabled={empty} onPress={shuffle} />
+          : <Button surface="paper" icon="shuffle" label={t('setup.shuffle')} accessibilityLabel={t('setup.shuffleBag')} disabled={empty} onPress={shuffle} />}
         <Button label={t('common.save')} onPress={() => onFill(bag)} variant="primary" surface="paper" disabled={bag.length === 0} style={styles.save} />
       </View>
     </View>}>
@@ -91,5 +94,6 @@ const styles = StyleSheet.create({
   dock: { gap: space.sm },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   save: { flex: 1 },
+  step: { borderWidth: 1, borderColor: palette.fieldEdge },
   empty: { paddingVertical: space.lg, textAlign: 'center' },
 })
