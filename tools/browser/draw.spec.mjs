@@ -224,6 +224,27 @@ test('the bag is filled from the token keys, a long press puts a character in tw
   await expect(button(drawer, 'Poisoner')).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('Shuffle in the bag drawer draws a setup for its seats, as the new game sheet does', async ({ page }) => {
+  await open(page, '/new')
+  await button(page, 'Trouble Brewing').click()
+  const count = page.getByText(/^\d+ players?$/).first()
+  for (let now; (now = Number((await count.textContent()).match(/\d+/)[0])) !== 7;) {
+    await button(page, now < 7 ? 'More players' : 'Fewer players').click()
+  }
+  await button(page, 'Open grimoire').click()
+  await button(page, 'Setup').click()
+  await button(page, 'Fill the bag').click()
+  const drawer = page.getByRole('dialog', { name: 'Fill the bag' })
+  await button(drawer, 'Shuffle characters').click()
+  await expect(drawer.getByText('7 of 7', { exact: true })).toBeVisible()
+  // Seven players take five Townsfolk, no Outsider unless a Baron is in, one Minion and the Imp.
+  await expect(button(drawer, 'Imp')).toHaveAttribute('aria-pressed', 'true')
+  await button(drawer, 'Save').click()
+  await expect(drawer).toBeHidden()
+  await button(page, 'Fill the bag').click()
+  await expect(drawer.getByText('7 of 7', { exact: true })).toBeVisible()
+})
+
 test('the Storyteller chooses the Townsfolk the Drunk sees with the characters, and its player draws it', async ({ page }) => {
   // With full motion the bag's tokens can keep moving, and a click waits for its token to stop.
   await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -6,11 +6,12 @@ import { isLoose } from '../../content'
 import { useStore } from '../../store'
 import type { Listed } from '../../store/scriptSheet'
 import { listed, sheetGroups, teamLabels } from '../../store/scriptSheet'
-import { Button } from '../../ui/Button'
+import { Button, IconButton } from '../../ui/Button'
 import { Drawer, useOnOpen } from '../../ui/Drawer'
 import { palette, space, tabular, type } from '../../ui/theme'
 import type { TokenKeyGroup } from '../../ui/TokenKeys'
 import { TokenKeys } from '../../ui/TokenKeys'
+import { randomBag } from './randomBag'
 
 const emptyGroups: readonly TokenKeyGroup[] = []
 
@@ -32,18 +33,33 @@ export const BagPicker = memo(function BagPicker({ script, count, selected, visi
   useOnOpen(visible, () => setBag(selected.slice(0, count)))
   const [shownScript, setShownScript] = useState<Script | undefined>(() => (visible ? script : undefined))
   if (visible && shownScript !== script) setShownScript(script)
-  const { empty, groups } = useMemo(() => {
-    if (!shownScript) return { empty: true, groups: emptyGroups }
+  const [shuffleError, setShuffleError] = useState(false)
+  useOnOpen(visible, () => setShuffleError(false))
+  const { empty, roles, groups } = useMemo(() => {
+    if (!shownScript) return { empty: true, roles: [], groups: emptyGroups }
     const roles = listed(shownScript, settings.locale).filter(role => !isLoose(role.id))
-    return { empty: roles.length === 0, groups: keyGroups(roles, t) }
+    return { empty: roles.length === 0, roles, groups: keyGroups(roles, t) }
   }, [shownScript, settings.locale, t])
   const full = bag.length >= count
-  const toggle = (id: CharacterId) => setBag(bag.includes(id) ? bag.filter(have => have !== id) : full ? bag : [...bag, id])
-  const addCopy = (id: CharacterId) => { if (!full) setBag([...bag, id]) }
+  const pick = (next: readonly CharacterId[]) => { setShuffleError(false); setBag(next) }
+  const toggle = (id: CharacterId) => pick(bag.includes(id) ? bag.filter(have => have !== id) : full ? bag : [...bag, id])
+  const addCopy = (id: CharacterId) => { if (!full) pick([...bag, id]) }
+  // The same draw as the new game sheet's Shuffle, for the seats this bag fills. The sheet offers
+  // only characters that take a seat, so the draw does too and everything it picks is in sight.
+  const shuffle = () => {
+    const next = randomBag(roles, count)
+    setShuffleError(next === undefined)
+    if (next) setBag(next)
+  }
   return <Drawer visible={visible} title={t('setup.fillBag')} onClose={onClose} closeLabel={t('common.close')}
-    dock={<View style={styles.actions}>
-      <Text accessibilityLiveRegion="polite" style={[type.text.strong, tabular, { color: palette.ink }]}>{t('setup.ofCount', { have: bag.length, of: count })}</Text>
-      <Button label={t('common.save')} onPress={() => onFill(bag)} variant="primary" surface="paper" disabled={bag.length === 0} style={styles.save} />
+    // Where the bluffs drawer has its shuffle: away from Save, so a shuffle is never a tap meant to keep the bag.
+    right={<IconButton icon="shuffle" label={t('setup.shuffleBag')} disabled={empty} onPress={shuffle} />}
+    dock={<View style={styles.dock}>
+      {shuffleError ? <Text accessibilityRole="alert" style={[type.text.small, { color: palette.danger }]}>{t('setup.shuffleUnavailable')}</Text> : null}
+      <View style={styles.actions}>
+        <Text accessibilityLiveRegion="polite" style={[type.text.strong, tabular, { color: palette.ink }]}>{t('setup.ofCount', { have: bag.length, of: count })}</Text>
+        <Button label={t('common.save')} onPress={() => onFill(bag)} variant="primary" surface="paper" disabled={bag.length === 0} style={styles.save} />
+      </View>
     </View>}>
     {empty ? <Text style={[type.text.body, styles.empty, { color: palette.inkMuted }]}>{t('setup.manualEmptyBag')}</Text> : null}
     <TokenKeys groups={groups} chosen={bag} full={full}
@@ -72,6 +88,7 @@ export const ShownPicker = memo(function ShownPicker({ name, choices, chosen, vi
 const styles = StyleSheet.create({
   clear: { alignItems: 'flex-start' },
   // The count keeps its place and Save fills the rest of the row, as the bluffs drawer's buttons do.
+  dock: { gap: space.sm },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   save: { flex: 1 },
   empty: { paddingVertical: space.lg, textAlign: 'center' },
