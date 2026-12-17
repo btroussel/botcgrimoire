@@ -59,7 +59,7 @@ export const SetupPanel = () => {
     {!bag ? <Button surface="paper" icon="show" label={t('setup.discoveryBegin')} disabled={!ready} explanation={t('setup.discoveryUnavailable')}
       onPress={() => { countInGame('setup.discovery'); router.setParams({ discovery: 'ready' }) }} /> : null}
     {/* Once the seats have characters, what the first night wants out before anyone wakes. */}
-    {empty.length < board.seats.length ? <FirstNightTokens board={board} bluffs={bluffs} locale={settings.locale} live={live} t={t}
+    {open && empty.length < board.seats.length ? <FirstNightTokens board={board} bluffs={bluffs} locale={settings.locale} live={live} t={t}
       append={append} appendAll={appendAll} onBluffs={actions?.chooseBluffs} /> : null}
     <BagPicker visible={picking} onClose={() => setPicking(false)} script={board.script} count={room}
       selected={seatedCharacters(inBag)}
