@@ -23,6 +23,8 @@ test('a shared town reaches a player\'s own device with their token alone, and t
   await expect(seats(page)).toHaveCount(7)
   const dealt = await seatLabels(page)
   const characters = dealt.map(label => label.split(', ')[1])
+  // The deal closes the Setup window, whose own Share the town goes with it.
+  await expect(button(page, 'Share the town')).toHaveCount(0)
 
   await button(page, 'More').click()
   // The code is there as the window opens.
