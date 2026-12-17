@@ -144,7 +144,8 @@ export const DayPanel = () => {
   }, [closing])
   const names = useMemo(() => new Intl.ListFormat(settings.locale, { type: 'conjunction' }), [settings.locale])
   const holder = board ? onTheBlock(board) : undefined
-  const question = current ? <Confirm visible={!!closing && questioned === closing}
+  const asking = !!closing && questioned === closing
+  const question = current ? <Confirm visible={asking}
     title={t('day.blockQuestion', { name: name(current.of) })}
     message={[current.votes.length ? t('day.blockHands', { count: current.weight, names: names.format(current.votes.map(name)) }) : t('day.noVoters'),
       holder && holder !== current.of ? t('day.blockReplaces', { name: name(holder) }) : ''].filter(Boolean).join(' ')}
@@ -153,6 +154,10 @@ export const DayPanel = () => {
 
   const controls = useMemo(() => {
     if (!board || !current || !log || replaying) return null
+    // The question takes the dock's place: both of its answers put the vote away, so the dock's
+    // own Done under it would be a second window for the same thing. The vote is still open, so
+    // the board is handed an empty panel and holds its foot, its birds and the tour as they are.
+    if (asking) return <></>
     // Leaving a count early closes it as the last answer would, the seats not reached keeping
     // their hands down. Escape does it on a keyboard; Done does where every seat has answered and
     // the vote is still open, as one left open by an older version can be.
@@ -168,7 +173,7 @@ export const DayPanel = () => {
       : { kind: 'done', onDone: close }
     return <NominationControls title={ballotTitle(current)} by={name(current.by)} of={name(current.of)} exile={!!current.exile} count={current.weight}
       thresholds={current.exile ? { execute: exileThreshold(board) } : nominationThresholds(board, current.opened)} keys={keys} onEscape={close} t={t} />
-  }, [board, current, log, replaying, result, asked, ballotTitle, name, t, closeVoting, append, appendAll])
+  }, [board, current, log, replaying, asking, result, asked, ballotTitle, name, t, closeVoting, append, appendAll])
   useEffect(() => {
     setCenterPanel(controls)
   }, [controls, setCenterPanel])

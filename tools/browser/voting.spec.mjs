@@ -237,6 +237,8 @@ test('a vote that ends short asks whether to put the nominee on the block, with 
   const question = blockQuestion(page)
   await expect(question).toHaveAccessibleName('Put Seat 6 on the block?')
   await expect(question).toContainText('1 vote: Seat 7. Seat 3 comes off the block.')
+  // The question stands alone: the dock and its Done are not left open under it.
+  await expect(controls).toHaveCount(0)
   await question.getByRole('button', { name: 'On the block', exact: true }).tap()
   await expect(controls).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([6])
