@@ -7,7 +7,6 @@ import { useStore } from '../../store'
 import { readOpenBallot, writeOpenBallot } from '../../store/openBallot'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { Button, IconButton, focusRingProps } from '../../ui/Button'
-import { Confirm } from '../../ui/Confirm'
 import { Panel } from '../../ui/Panel'
 import { Icon, NominationArrow } from '../../ui/icons'
 import { palette, radius, space, type } from '../../ui/theme'
@@ -18,7 +17,7 @@ import type { VoteKeys } from './NominationControls'
 import { blockByHand, cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
 
 export const DayPanel = () => {
-  const { board, session, append, appendAll, settings, t } = useStore()
+  const { board, session, append, appendAll, t } = useStore()
   const interaction = useBoardInteraction()
   const [expanded, setExpanded] = useState<EventId>()
   const [activeId, setActiveId] = useState<EventId | undefined>(() => readOpenBallot(session?.game.id))
@@ -131,25 +130,9 @@ export const DayPanel = () => {
   }, [exile, setExile])
 
   // A vote that closes without putting its nominee on the block asks whether to put them there
-  // anyway. The question waits half a second, as the dock's result keys do, so a tap meant for the
-  // count can't answer it. Each closing of the count asks once, so an Undo and a recount ask again.
+  // anyway, in the dock itself where its Done would be, so the board stays in view.
   const byHand = useMemo(() => board && current && result && !result.onBlock && !replaying ? blockByHand(board, current) : [],
     [board, current, result, replaying])
-  const closing = byHand.length && current && log ? `${current.opened}@${log.length}` : undefined
-  const [questioned, setQuestioned] = useState<string>()
-  useEffect(() => {
-    if (!closing) return
-    const timer = setTimeout(() => setQuestioned(closing), 500)
-    return () => clearTimeout(timer)
-  }, [closing])
-  const names = useMemo(() => new Intl.ListFormat(settings.locale, { type: 'conjunction' }), [settings.locale])
-  const holder = board ? onTheBlock(board) : undefined
-  const question = current ? <Confirm visible={!!closing && questioned === closing}
-    title={t('day.blockQuestion', { name: name(current.of) })}
-    message={[current.votes.length ? t('day.blockHands', { count: current.weight, names: names.format(current.votes.map(name)) }) : t('day.noVoters'),
-      holder && holder !== current.of ? t('day.blockReplaces', { name: name(holder) }) : ''].filter(Boolean).join(' ')}
-    confirmLabel={t('board.onBlock')} cancelLabel={t('day.blockNo')}
-    onConfirm={() => { appendAll(byHand); closeVoting() }} onCancel={closeVoting} /> : null
 
   const controls = useMemo(() => {
     if (!board || !current || !log || replaying) return null
@@ -165,10 +148,11 @@ export const DayPanel = () => {
     const keys: VoteKeys = asked ? { kind: 'count', asked: name(asked), onAnswer: up => appendAll(countEdits(board, log, current, asked, up)),
       onEnd: () => appendAll(confirmNomination(board, log, current)) }
       : result?.onBlock ? { kind: 'block', onKeep: closeVoting, onCancel: () => { append({ kind: 'markForExecution', seat: result.before }); closeVoting() } }
+      : byHand.length ? { kind: 'ask', onNo: closeVoting, onBlock: () => { appendAll(byHand); closeVoting() } }
       : { kind: 'done', onDone: close }
     return <NominationControls title={ballotTitle(current)} by={name(current.by)} of={name(current.of)} exile={!!current.exile} count={current.weight}
       thresholds={current.exile ? { execute: exileThreshold(board) } : nominationThresholds(board, current.opened)} keys={keys} onEscape={close} t={t} />
-  }, [board, current, log, replaying, result, asked, ballotTitle, name, t, closeVoting, append, appendAll])
+  }, [board, current, log, replaying, result, asked, byHand, ballotTitle, name, t, closeVoting, append, appendAll])
   useEffect(() => {
     setCenterPanel(controls)
   }, [controls, setCenterPanel])
@@ -200,12 +184,12 @@ export const DayPanel = () => {
         onPress={() => startNight(true)} style={styles.endDayKey} />
     </View>
   </View> : <Button surface="paper" variant="primary" label={t('day.manualNight')} disabled={replaying} onPress={() => startNight(false)} />
-  return <>{question}<Panel title={title} footer={footer}>
+  return <Panel title={title} footer={footer}>
     <DayTimerControls />
     {nominations.map(n => <NominationRow key={n.opened} by={name(n.by)} of={name(n.of)} exile={!!n.exile} count={n.weight}
       voters={n.votes.map(name)} onBlock={n.opened === blockRow} expanded={expanded === n.opened} t={t}
       onToggle={() => setExpanded(expanded === n.opened ? undefined : n.opened)} onCancel={() => cancel(n)} />)}
-  </Panel></>
+  </Panel>
 }
 
 // A ledger line: the names, the count in a column on the right where the eye compares the day's

@@ -1,8 +1,9 @@
 {
+  "2026-12-17.new.bagShuffle": "A Zsák megtöltése ablakban is van véletlen gomb: úgy választja ki a zsák karaktereit, mint a Véletlen az új játék lapján.",
   "2026-12-17.better.townAgain": "A Még egy játék megtartja a megosztott falut: ugyanaz a kód és link, és minden játékos telefonja megtartja a helyét a következő játékban.",
   "2026-12-17.new.shareSetup": "Az Előkészítés ablakban mostantól ott a Falu megosztása, így a játékosok a telefonjukon elfoglalhatják a helyüket a jelzők kiosztása előtt.",
   "2026-12-16.better.cardSwitch": "Telefonon a megmutatott lapka alatti Betűk és Jelölők kapcsoló a teljes szélességet kitölti. Nagyobb képernyőn középre kerül.",
-  "2026-12-16.new.blockQuestion": "Ha egy szavazás új kivégzésre váró nélkül ér véget, az app megkérdezi, hogy a jelölt mégis kivégzésre várjon-e, és mutatja, ki emelt kezet.",
+  "2026-12-16.new.blockQuestion": "Ha egy szavazás új kivégzésre váró nélkül ér véget, az app megkérdezi, hogy a jelölt mégis kivégzésre várjon-e.",
   "2026-12-16.fix.backSteps": "Telefonon a Vissza most egy képernyőt lép vissza a Szkriptekben, az Új játékban és a Jelölők húzásában, ahelyett hogy a kezdőlapra ugrana.",
   "2026-12-16.better.cardSky": "A Lapka mutatása mostantól a falu ege előtt jelenik meg, ahogy a Falu megosztása is, az egyszínű sötét háttér helyett.",
   "2026-12-15.better.shareQr": "A falu megosztása kitölti a képernyőt a kóddal és egy nagy QR-kóddal a falu ege előtt: a beolvasó játékosok sosem látják a grimoárt.",

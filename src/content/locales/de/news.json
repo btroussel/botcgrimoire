@@ -1,8 +1,9 @@
 {
+  "2026-12-17.new.bagShuffle": "Beutel füllen hat jetzt auch einen Zufallsknopf: Er wählt die Charaktere für den Beutel wie Zufällig beim Anlegen einer neuen Partie.",
   "2026-12-17.better.townAgain": "Noch einmal spielen behält das geteilte Dorf: derselbe Code, derselbe Link, und das Handy jedes Spielers behält seinen Platz im nächsten Spiel.",
   "2026-12-17.new.shareSetup": "Das Fenster Aufbau bietet jetzt Dorf teilen an, damit die Spieler ihren Platz auf dem Handy einnehmen, bevor die Marker verteilt werden.",
   "2026-12-16.better.cardSwitch": "Auf dem Handy nimmt der Schalter Buchstaben und Plättchen unter einer gezeigten Karte die ganze Breite ein. Auf großen Bildschirmen steht er mittig.",
-  "2026-12-16.new.blockQuestion": "Endet eine Abstimmung ohne neuen Spieler auf dem Richtblock, fragt die App, ob der Nominierte trotzdem darauf soll, und zeigt, wer die Hand hob.",
+  "2026-12-16.new.blockQuestion": "Endet eine Abstimmung ohne neuen Spieler auf dem Richtblock, fragt die App, ob der Nominierte trotzdem darauf soll.",
   "2026-12-16.fix.backSteps": "Auf dem Handy geht Zurück jetzt in Skripte, Neues Spiel und Plättchen ziehen einen Bildschirm zurück, statt zur Startseite zu springen.",
   "2026-12-16.better.cardSky": "Karte zeigen steht jetzt vor dem Dorfhimmel, wie Dorf teilen, statt vor dem einfarbig dunklen Hintergrund.",
   "2026-12-15.better.shareQr": "Dorf teilen füllt den Bildschirm mit dem Code und einem großen QR-Code über dem Dorfhimmel: Wer ihn scannt, sieht nie das Grimoire.",

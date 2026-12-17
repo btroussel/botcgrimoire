@@ -1,8 +1,9 @@
 {
+  "2026-12-17.new.bagShuffle": "Täytä pussi -näkymässä on nyt myös arvontapainike: se arpoo pussin hahmot kuten Arvo uuden pelin näkymässä.",
   "2026-12-17.better.townAgain": "Pelaa uudelleen säilyttää jaetun kylän: sama koodi ja linkki, ja jokaisen pelaajan puhelin pitää paikkansa seuraavassa pelissä.",
   "2026-12-17.new.shareSetup": "Valmistelu-ikkunassa on nyt Jaa kylä, joten pelaajat voivat ottaa paikkansa puhelimella ennen kuin merkit jaetaan.",
   "2026-12-16.better.cardSwitch": "Puhelimessa näytetyn kortin alla oleva Kirjaimet- ja Merkit-valitsin vie koko leveyden. Isolla näytöllä se on keskellä.",
-  "2026-12-16.new.blockQuestion": "Kun äänestys päättyy ilman uutta pelaajaa pölkyllä, sovellus kysyy, laitetaanko nimetty sinne silti, ja näyttää, ketkä nostivat kätensä.",
+  "2026-12-16.new.blockQuestion": "Kun äänestys päättyy ilman uutta pelaajaa pölkyllä, sovellus kysyy, laitetaanko nimetty sinne silti.",
   "2026-12-16.fix.backSteps": "Puhelimessa Takaisin palaa nyt yhden näkymän taaksepäin Kässäreissä, Uudessa pelissä ja Merkkien nostossa sen sijaan, että hyppäisi aloitussivulle.",
   "2026-12-16.better.cardSky": "Näytä kortti näkyy nyt kylän taivasta vasten, kuten Jaa kylä, tasaisen tumman taustan sijaan.",
   "2026-12-15.better.shareQr": "Kylän jakaminen täyttää näytön koodilla ja suurella QR-koodilla kylän taivasta vasten: skannaavat pelaajat eivät koskaan näe grimoirea.",

@@ -31,10 +31,6 @@
   "handUp": "손 듦",
   "undoBlock": "처형 대상 변경 취소",
   "blockQuestion": "{name}을(를) 처형 대상으로 올릴까요?",
-  "blockHands": {
-    "other": "{count} 표수: {names}."
-  },
-  "blockReplaces": "{name}은(는) 처형 대상에서 빠집니다.",
   "blockNo": "아니요",
   "endVote": "투표 끝내기",
   "asked": "투표 중",

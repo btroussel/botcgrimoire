@@ -34,11 +34,6 @@
   "handUp": "Mano alzada",
   "undoBlock": "Deshacer el cambio de patíbulo",
   "blockQuestion": "¿Poner a {name} en el patíbulo?",
-  "blockHands": {
-    "one": "{count} voto: {names}.",
-    "other": "{count} votos: {names}."
-  },
-  "blockReplaces": "{name} sale del patíbulo.",
   "blockNo": "No",
   "endVote": "Terminar la votación",
   "asked": "Vota ahora",
