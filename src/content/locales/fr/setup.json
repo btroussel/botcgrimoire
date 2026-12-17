@@ -1,6 +1,7 @@
 {
   "addCopy": "Ajouter un jeton {name}",
   "assignedCount": "{have} rôles attribués sur {of}",
+  "firstNightTokens": "Pour la première nuit",
   "createError": "La partie n’a pas pu être enregistrée. Réessayez.",
   "fillBag": "Remplir le sac",
   "defaultSeat": "Place {n}",

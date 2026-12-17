@@ -1,6 +1,7 @@
 {
   "addCopy": "Lisää {name} -merkki",
   "assignedCount": "{have} / {of} hahmoa jaettu",
+  "firstNightTokens": "Ensimmäistä yötä varten",
   "createError": "Pelin tallennus epäonnistui. Yritä uudelleen.",
   "fillBag": "Täytä pussi",
   "defaultSeat": "Paikka {n}",

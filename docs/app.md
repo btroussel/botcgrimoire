@@ -99,7 +99,15 @@ character when one is saved. A seat sitting as the token its player believes in 
 token's side, so a Marionette sitting as the Chef sees a good Chef. A player may hold the device
 on these screens, so they have no close control and the way back warns that it reveals everything.
 
-Start the first night is never blocked, whatever the bag, deal or bluffs.
+Once a seat holds a character, the Setup window also lists what the first night wants out
+before anyone wakes: the Demon's bluffs, from seven players, as a row that opens their drawer, and
+each in-play character's reminders that its first-night text names (the Washerwoman's Townsfolk
+and Wrong, the Fortune Teller's red herring), read from the upstream sheet, never written per
+character. A reminder's tap puts the window aside for a seat pick and places it; one whose every
+copy is out moves instead, as one undo. Each names the seats it lies on. Nothing is chosen for the
+Storyteller, and the list is never a checklist.
+
+Start the first night is never blocked, whatever the bag, deal, bluffs or reminders.
 
 ### Board edits
 
@@ -201,7 +209,10 @@ nothing.
 The character and night references open from the board's edge. Whether they are open is a
 display choice, never a game event ([UI](ui.md#the-board)). The character reference opens on the
 whole script, since a bluff is looked up as often as a seat, and can be narrowed to what is in
-play, counted as the nights count it. Each character names the players who hold it.
+play, counted as the nights count it. Each character names the players who hold it. A tapped row
+also shows all of the character's reminders, each naming the seats it lies on, and a link to its
+page on the official wiki for a bundled character. A reminder's tap closes the drawer for a seat
+pick, places it and opens the drawer again.
 
 ### Night
 

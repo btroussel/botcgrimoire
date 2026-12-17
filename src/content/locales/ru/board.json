@@ -79,6 +79,8 @@
   "moveSeatTo": "Переместить игрока {name} на позицию {n}",
   "playerName": "Имя игрока",
   "setBluffs": "Выбрать блефы",
+  "placeReminderOn": "Положить «{reminder}» на {name}",
+  "officialWiki": "Официальная вики",
   "bluffsTitle": "Блефы Демона",
   "shuffleBluffs": "Перемешать блефы",
   "showBluffsNow": "Показать",

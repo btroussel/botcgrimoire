@@ -1,6 +1,7 @@
 {
   "addCopy": "Добавить жетон: {name}",
   "assignedCount": "Назначено ролей: {have} из {of}",
+  "firstNightTokens": "Для первой ночи",
   "createError": "Не удалось сохранить игру. Попробуйте ещё раз.",
   "fillBag": "Заполнить мешок",
   "defaultSeat": "Место {n}",

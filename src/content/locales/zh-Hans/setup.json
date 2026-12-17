@@ -1,6 +1,7 @@
 {
   "addCopy": "添加一个 {name} 标记",
   "assignedCount": "已分配 {have}/{of} 个角色",
+  "firstNightTokens": "首夜所需",
   "createError": "无法保存游戏。请重试。",
   "fillBag": "放入袋中",
   "defaultSeat": "{n} 号座位",

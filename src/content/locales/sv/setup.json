@@ -1,6 +1,7 @@
 {
   "addCopy": "Lägg till en {name}-bricka",
   "assignedCount": "{have} av {of} roller tilldelade",
+  "firstNightTokens": "Inför första natten",
   "createError": "Spelet kunde inte sparas. Försök igen.",
   "fillBag": "Fyll påsen",
   "defaultSeat": "Plats {n}",

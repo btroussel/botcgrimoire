@@ -79,6 +79,8 @@
   "moveSeatTo": "Mou {name} a la posició {n}",
   "playerName": "Nom del jugador",
   "setBluffs": "Tria les coartades",
+  "placeReminderOn": "Posar {reminder} a {name}",
+  "officialWiki": "Wiki oficial",
   "bluffsTitle": "Coartades del dimoni",
   "shuffleBluffs": "Mescla les coartades",
   "showBluffsNow": "Mostra",

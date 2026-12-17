@@ -79,6 +79,8 @@
   "moveSeatTo": "Przesuń na pozycję {n}: {name}",
   "playerName": "Imię gracza",
   "setBluffs": "Wybierz blefy",
+  "placeReminderOn": "Połóż {reminder} na {name}",
+  "officialWiki": "Oficjalna wiki",
   "bluffsTitle": "Blefy Demona",
   "shuffleBluffs": "Losuj blefy",
   "showBluffsNow": "Pokaż",

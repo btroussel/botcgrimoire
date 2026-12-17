@@ -1,6 +1,7 @@
 {
   "addCopy": "Legg til en {name}-brikke",
   "assignedCount": "{have} av {of} roller tildelt",
+  "firstNightTokens": "Til den første natten",
   "createError": "Spillet kunne ikke lagres. Prøv igjen.",
   "fillBag": "Fyll posen",
   "defaultSeat": "Sete {n}",

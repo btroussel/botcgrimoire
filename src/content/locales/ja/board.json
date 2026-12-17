@@ -79,6 +79,8 @@
   "moveSeatTo": "{name}を{n}番目に移動",
   "playerName": "プレイヤー名",
   "setBluffs": "ブラフを設定",
+  "placeReminderOn": "{name}に{reminder}を置く",
+  "officialWiki": "公式ウィキ",
   "bluffsTitle": "悪魔のブラフ",
   "shuffleBluffs": "ブラフをシャッフル",
   "showBluffsNow": "見せる",

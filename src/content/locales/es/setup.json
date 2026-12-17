@@ -1,6 +1,7 @@
 {
   "addCopy": "Añadir una ficha de {name}",
   "assignedCount": "{have} de {of} personajes asignados",
+  "firstNightTokens": "Para la primera noche",
   "createError": "No se ha podido guardar la partida. Vuelve a intentarlo.",
   "fillBag": "Llenar la bolsa",
   "defaultSeat": "Asiento {n}",

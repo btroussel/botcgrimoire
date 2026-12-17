@@ -79,6 +79,8 @@
   "moveSeatTo": "Siirrä {name} kohtaan {n}",
   "playerName": "Pelaajan nimi",
   "setBluffs": "Valitse bluffit",
+  "placeReminderOn": "Aseta {reminder}: {name}",
+  "officialWiki": "Virallinen wiki",
   "bluffsTitle": "Demonin bluffit",
   "shuffleBluffs": "Sekoita bluffit",
   "showBluffsNow": "Näytä",

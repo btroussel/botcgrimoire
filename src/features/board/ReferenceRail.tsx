@@ -6,6 +6,7 @@ import type { ViewInstance } from 'react-native'
 import type { CharacterId, Script } from '../../content'
 import { asCharacterId, gameText, scriptName, scriptRules } from '../../content'
 import { useStore } from '../../store'
+import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { jinxesAmong, listed, nightOrders, sheetTeams, teamLabels } from '../../store/scriptSheet'
 import { focusRingProps, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
@@ -18,7 +19,9 @@ import { Segment } from './Segment'
 import { font, indexTab, palette, space, touch, type } from '../../ui/theme'
 import { nightEntries, recordedCharacters, seatCharacters } from './nightReference'
 import { useReferenceDrawer } from './useReferenceDrawer'
+import { CharacterDetails } from './ReferenceDetails'
 import { CharacterRow, NightRow, ReferenceRows, Row } from './ReferenceRows'
+import { useEdits } from './useEdits'
 import type { Player, RowLayout, SeatLocator } from './ReferenceRows'
 
 export type ReferenceTab = 'characters' | 'first' | 'other'
@@ -222,6 +225,25 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
     setPickedIn(moment)
     setPicked(previous => ({ characters: previous.characters }))
   }
+  // On the Storyteller's own board, a reminder put out from the row being read goes on the seat
+  // tapped next. The paper steps aside for the tap and comes back to the same sheet.
+  const interaction = useBoardInteraction()
+  const edits = useEdits()
+  const { append, lookingBack } = edits
+  const placeFromSheet = useCallback((id: CharacterId, reminder: string, label: string) => {
+    if (!board || lookingBack) return
+    const back = tab
+    onTabChange(null)
+    interaction.requestSeats({
+      allowed: board.seats.map(seat => seat.id),
+      label: (_, name) => t('board.placeReminderOn', { reminder: label, name }),
+      onDone: chosen => {
+        const seat = board.seats.find(s => s.id === chosen)
+        if (seat) append({ kind: 'placeToken', token: [id, reminder], seat: seat.id })
+        if (back) onTabChange(back)
+      },
+    })
+  }, [board, lookingBack, tab, onTabChange, interaction, append, t])
   const tabLabels = useMemo(() => tabs.map(value => t(tabKeys[value])), [t])
   // Pull out a fixed sheet: only its visible portion changes, never its typesetting.
   const artSize = phone ? 36 : 42
@@ -236,6 +258,9 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
   const pickedRow = picked[shownTab]
   const sheet = shownTab === 'characters' ? 'characters' : 'night'
   const playersOf = (id: CharacterId): readonly Player[] => playersByChar.get(id) ?? noPlayers
+  const detailsOf = (id: CharacterId | undefined, rowPicked: boolean) => rowPicked && id && board && text && !town
+    ? <CharacterDetails id={id} board={board} text={text} t={t} width={row.foldWidth} disabled={lookingBack} onPlace={placeFromSheet} />
+    : undefined
 
   return <div style={railRoot}>
     <div ref={tabElements} data-tour="tabs" {...dragHandlers} style={{ display: 'flex', touchAction: 'none', userSelect: 'none', cursor: dragging ? 'grabbing' : 'ew-resize' }}>
@@ -310,6 +335,7 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
               </div>
               {rows.map(entry => <CharacterRow key={entry.id} layout={row} id={entry.id} team={entry.team} name={entry.name} ability={entry.ability}
                 players={playersOf(entry.id)} deadLabel={t('board.dead')} picked={pickedRow === entry.id} onPick={pick}
+                details={detailsOf(entry.id, pickedRow === entry.id)}
                 {...(entry.id === 'bootlegger' ? { rules, rulesLabel: t('scripts.rules') } : {})} />)}
             </View>
           })}
@@ -326,7 +352,7 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
           </View> : null}
         </> : entries.map(entry => <NightRow key={entry.id} layout={row} locator={locator} t={t} id={entry.id} label={entry.label} character={entry.character} marker={entry.marker}
           instruction={entry.instruction} players={entry.character ? playersOf(entry.character) : noPlayers} deadLabel={t('board.dead')}
-          picked={pickedRow === entry.id} onPick={pick} />)}
+          picked={pickedRow === entry.id} onPick={pick} details={detailsOf(entry.character, pickedRow === entry.id)} />)}
       </ScrollView>
     </View>
     </ReferenceRows> : null}

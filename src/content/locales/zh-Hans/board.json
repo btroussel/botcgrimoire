@@ -79,6 +79,8 @@
   "moveSeatTo": "将 {name} 移到第 {n} 个位置",
   "playerName": "玩家名字",
   "setBluffs": "设置伪装",
+  "placeReminderOn": "将{reminder}放在{name}",
+  "officialWiki": "官方维基",
   "bluffsTitle": "恶魔的伪装",
   "shuffleBluffs": "打乱伪装",
   "showBluffsNow": "展示",

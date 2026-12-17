@@ -90,8 +90,9 @@ const sameRow = <P extends { readonly layout: RowLayout; readonly players: reado
 // and made a table of the open sheet. The row last tapped lies under the wash, and while the paper
 // shows names only its text unfolds under its name: one ability is read without the paper
 // covering the board.
-export const Row = ({ layout, identity, text, picked, onPress, rowLabel }: {
+export const Row = ({ layout, identity, text, picked, onPress, rowLabel, details }: {
   readonly rowLabel?: string | undefined
+  readonly details?: ReactNode // under the row being read, whatever the paper's opening
   readonly layout: RowLayout
   readonly identity: ReactNode
   readonly text: ((style: TextStyle) => ReactNode) | undefined
@@ -116,6 +117,7 @@ export const Row = ({ layout, identity, text, picked, onPress, rowLabel }: {
       {rowLabel ? <View style={[styles.rowLine, styles.linked]}>{line}</View> : null}
     </View>
     {compact && picked && text ? <View style={[styles.fold, { width: layout.foldWidth }]}>{text(type.text.small)}</View> : null}
+    {picked && details ? details : null}
   </View>
 }
 
@@ -149,10 +151,11 @@ interface CharacterRowProps {
   readonly deadLabel: string
   readonly picked: boolean
   readonly onPick: (id: string) => void
+  readonly details?: ReactNode // given to the picked row alone, so the others keep their memo
 }
 
-export const CharacterRow = memo(function CharacterRow({ layout, id, team, name, ability, rules, rulesLabel, players, deadLabel, picked, onPick }: CharacterRowProps) {
-  return <Row layout={layout} picked={picked} onPress={() => onPick(id)}
+export const CharacterRow = memo(function CharacterRow({ layout, id, team, name, ability, rules, rulesLabel, players, deadLabel, picked, onPick, details }: CharacterRowProps) {
+  return <Row layout={layout} picked={picked} onPress={() => onPick(id)} details={details}
     identity={<>
       <View style={[styles.art, { width: layout.artSize }]}>
         <CharacterIcon id={id} team={team} size={layout.artSize} lazy />
@@ -178,9 +181,10 @@ interface NightRowProps {
   readonly deadLabel: string
   readonly picked: boolean
   readonly onPick: (id: string) => void
+  readonly details?: ReactNode // given to the picked row alone, so the others keep their memo
 }
 
-export const NightRow = memo(function NightRow({ layout, locator, t, id: entry, label, character: id, marker, instruction, players, deadLabel, picked, onPick }: NightRowProps) {
+export const NightRow = memo(function NightRow({ layout, locator, t, id: entry, label, character: id, marker, instruction, players, deadLabel, picked, onPick, details }: NightRowProps) {
   const parts = useMemo(() => nightInstruction(instruction).filter(part => part.kind !== 'reminder'), [instruction])
   const art = marker !== undefined ? nightMarkerArt[marker] : undefined
   const { artSize } = layout
@@ -197,7 +201,7 @@ export const NightRow = memo(function NightRow({ layout, locator, t, id: entry, 
   }} onPointerLeave={event => {
     if (event.pointerType === 'mouse') locator?.preview([])
   }}>
-    <Row layout={layout} picked={picked} onPress={() => onPick(entry)} rowLabel={links ? label : undefined}
+    <Row layout={layout} picked={picked} onPress={() => onPick(entry)} rowLabel={links ? label : undefined} details={details}
       identity={<>
         <View style={[styles.art, { width: artSize }]}>
           {id ? <CharacterIcon id={id} size={artSize} lazy /> : art !== undefined ?

@@ -79,6 +79,8 @@
   "moveSeatTo": "{name} an Position {n} setzen",
   "playerName": "Spielername",
   "setBluffs": "Bluffs wählen",
+  "placeReminderOn": "{reminder} auf {name} legen",
+  "officialWiki": "Offizielles Wiki",
   "bluffsTitle": "Bluffs des Dämons",
   "shuffleBluffs": "Bluffs mischen",
   "showBluffsNow": "Zeigen",

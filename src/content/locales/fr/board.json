@@ -79,6 +79,8 @@
   "moveSeatTo": "Déplacer {name} en position {n}",
   "playerName": "Nom du joueur",
   "setBluffs": "Choisir les bluffs",
+  "placeReminderOn": "Placer {reminder} sur {name}",
+  "officialWiki": "Wiki officiel",
   "bluffsTitle": "Les bluffs du Démon",
   "shuffleBluffs": "Mélanger les bluffs",
   "showBluffsNow": "Montrer",

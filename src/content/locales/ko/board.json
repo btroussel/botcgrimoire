@@ -79,6 +79,8 @@
   "moveSeatTo": "{name} 자리를 {n}번 위치로 이동",
   "playerName": "플레이어 이름",
   "setBluffs": "블러핑 설정",
+  "placeReminderOn": "{name}에게 {reminder} 놓기",
+  "officialWiki": "공식 위키",
   "bluffsTitle": "악마의 블러핑",
   "shuffleBluffs": "블러핑 섞기",
   "showBluffsNow": "보여주기",

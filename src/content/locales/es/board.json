@@ -79,6 +79,8 @@
   "moveSeatTo": "Mover a {name} a la posición {n}",
   "playerName": "Nombre del jugador",
   "setBluffs": "Elegir faroles",
+  "placeReminderOn": "Poner {reminder} en {name}",
+  "officialWiki": "Wiki oficial",
   "bluffsTitle": "Faroles del Demonio",
   "shuffleBluffs": "Barajar faroles",
   "showBluffsNow": "Mostrar",

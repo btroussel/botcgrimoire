@@ -1,6 +1,7 @@
 {
   "addCopy": "Afegeix una fitxa de {name}",
   "assignedCount": "{have} de {of} personatges assignats",
+  "firstNightTokens": "Per a la primera nit",
   "createError": "No s’ha pogut desar la partida. Torneu-ho a provar.",
   "fillBag": "Omple la bossa",
   "defaultSeat": "Seient {n}",
