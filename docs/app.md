@@ -209,13 +209,7 @@ nothing.
 The character and night references open from the board's edge. Whether they are open is a
 display choice, never a game event ([UI](ui.md#the-board)). The character reference opens on the
 whole script, since a bluff is looked up as often as a seat, and can be narrowed to what is in
-play, counted as the nights count it. Each character names the players who hold it. A tapped row
-also offers the character's card: its token, team and ability, and all of its reminders, each
-naming the seats it lies on. The sheet steps aside while the card is up, since both say the same
-thing, and comes back when it closes. For a bundled character the card also holds, folded until
-asked for, the official wiki's summary, examples and how to run it when the device is online, in
-English and as plain text, with a link to the page. A reminder's tap closes the card for a seat
-pick, places it and opens the sheet again.
+play, counted as the nights count it. Each character names the players who hold it.
 
 ### Night
 

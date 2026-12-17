@@ -12,10 +12,6 @@ the town, so other screens follow the game, and a custom script's short link.
 [SECURITY.md](SECURITY.md) and [docs/model.md](docs/model.md#the-shared-town) say what each one
 sends and how long it is kept.
 
-Opening a character's card from the Characters sheet while online reads that character's page
-from the official wiki (wiki.bloodontheclocktower.com), so that site sees the request as any
-visit. It is asked for the character's name alone and sends nothing about the game.
-
 ## What is counted
 
 The app counts on the device and sends the counts in bundles. Each day is a date on the device's

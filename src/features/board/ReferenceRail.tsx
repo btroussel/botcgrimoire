@@ -6,7 +6,6 @@ import type { ViewInstance } from 'react-native'
 import type { CharacterId, Script } from '../../content'
 import { asCharacterId, gameText, scriptName, scriptRules } from '../../content'
 import { useStore } from '../../store'
-import { useBoardInteraction } from '../../ui/BoardInteraction'
 import { jinxesAmong, listed, nightOrders, sheetTeams, teamLabels } from '../../store/scriptSheet'
 import { focusRingProps, isHovered } from '../../ui/Button'
 import { CharacterIcon } from '../../ui/CharacterIcon'
@@ -19,9 +18,7 @@ import { Segment } from './Segment'
 import { font, indexTab, palette, space, touch, type } from '../../ui/theme'
 import { nightEntries, recordedCharacters, seatCharacters } from './nightReference'
 import { useReferenceDrawer } from './useReferenceDrawer'
-import { CharacterCard, CharacterCardLink } from './ReferenceDetails'
 import { CharacterRow, NightRow, ReferenceRows, Row } from './ReferenceRows'
-import { useEdits } from './useEdits'
 import type { Player, RowLayout, SeatLocator } from './ReferenceRows'
 
 export type ReferenceTab = 'characters' | 'first' | 'other'
@@ -225,39 +222,6 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
     setPickedIn(moment)
     setPicked(previous => ({ characters: previous.characters }))
   }
-  // On the Storyteller's own board, a reminder put out from the row being read goes on the seat
-  // tapped next. The paper steps aside for the tap and comes back to the same sheet.
-  const interaction = useBoardInteraction()
-  const edits = useEdits()
-  const { append, lookingBack } = edits
-  // The card says again what its row says, so the paper steps aside while the card is up and
-  // comes back to the same sheet when it closes.
-  const [card, setCard] = useState<CharacterId | null>(null)
-  const cardBack = useRef<ReferenceTab | null>(null)
-  const openCard = useCallback((id: CharacterId) => {
-    cardBack.current = tab
-    setCard(id)
-    onTabChange(null)
-  }, [tab, onTabChange])
-  const closeCard = useCallback(() => {
-    setCard(null)
-    if (cardBack.current) onTabChange(cardBack.current)
-  }, [onTabChange])
-  const placeFromSheet = useCallback((id: CharacterId, reminder: string, label: string) => {
-    if (!board || lookingBack) return
-    const back = cardBack.current ?? tab
-    setCard(null)
-    onTabChange(null)
-    interaction.requestSeats({
-      allowed: board.seats.map(seat => seat.id),
-      label: (_, name) => t('board.placeReminderOn', { reminder: label, name }),
-      onDone: chosen => {
-        const seat = board.seats.find(s => s.id === chosen)
-        if (seat) append({ kind: 'placeToken', token: [id, reminder], seat: seat.id })
-        if (back) onTabChange(back)
-      },
-    })
-  }, [board, lookingBack, tab, onTabChange, interaction, append, t])
   const tabLabels = useMemo(() => tabs.map(value => t(tabKeys[value])), [t])
   // Pull out a fixed sheet: only its visible portion changes, never its typesetting.
   const artSize = phone ? 36 : 42
@@ -272,9 +236,6 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
   const pickedRow = picked[shownTab]
   const sheet = shownTab === 'characters' ? 'characters' : 'night'
   const playersOf = (id: CharacterId): readonly Player[] => playersByChar.get(id) ?? noPlayers
-  const detailsOf = (id: CharacterId | undefined, rowPicked: boolean) => rowPicked && id && board && text && !town
-    ? <CharacterCardLink id={id} t={t} width={row.foldWidth} onOpen={openCard} />
-    : undefined
 
   return <div style={railRoot}>
     <div ref={tabElements} data-tour="tabs" {...dragHandlers} style={{ display: 'flex', touchAction: 'none', userSelect: 'none', cursor: dragging ? 'grabbing' : 'ew-resize' }}>
@@ -349,7 +310,6 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
               </div>
               {rows.map(entry => <CharacterRow key={entry.id} layout={row} id={entry.id} team={entry.team} name={entry.name} ability={entry.ability}
                 players={playersOf(entry.id)} deadLabel={t('board.dead')} picked={pickedRow === entry.id} onPick={pick}
-                details={detailsOf(entry.id, pickedRow === entry.id)}
                 {...(entry.id === 'bootlegger' ? { rules, rulesLabel: t('scripts.rules') } : {})} />)}
             </View>
           })}
@@ -366,12 +326,11 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
           </View> : null}
         </> : entries.map(entry => <NightRow key={entry.id} layout={row} locator={locator} t={t} id={entry.id} label={entry.label} character={entry.character} marker={entry.marker}
           instruction={entry.instruction} players={entry.character ? playersOf(entry.character) : noPlayers} deadLabel={t('board.dead')}
-          picked={pickedRow === entry.id} onPick={pick} details={detailsOf(entry.character, pickedRow === entry.id)} />)}
+          picked={pickedRow === entry.id} onPick={pick} />)}
       </ScrollView>
     </View>
     </ReferenceRows> : null}
     </div>
-    {board && !town ? <CharacterCard id={card} board={board} locale={locale} t={t} disabled={lookingBack} onClose={closeCard} onPlace={placeFromSheet} /> : null}
   </div>
 })
 
