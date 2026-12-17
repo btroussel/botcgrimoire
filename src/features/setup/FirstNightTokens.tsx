@@ -2,8 +2,9 @@
 // bluffs, from seven players, and the reminders the first night points at (the Washerwoman's
 // Townsfolk and Wrong, the Fortune Teller's red herring). A reminder's tap puts the window aside
 // and lets the Storyteller tap the seat it goes on; a reminder already out moves instead. Each
-// one names the seats it lies on. Nothing is chosen for the Storyteller and nothing waits on it:
-// Start the first night stays open whatever is left.
+// one names the seats it lies on and greys out once it is out: the board's state, never a tick.
+// Nothing is chosen for the Storyteller and nothing waits on it: Start the first night stays open
+// whatever is left.
 import { memo, useMemo } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
@@ -17,7 +18,7 @@ import { CharacterIcon } from '../../ui/CharacterIcon'
 import { ReminderChip } from '../../ui/ReminderChip'
 import { palette, space, type } from '../../ui/theme'
 
-const chipSize = 52
+const chipSize = 48
 
 export const FirstNightTokens = memo(function FirstNightTokens({ board, bluffs, locale, live, t, append, appendAll, onBluffs }: {
   readonly board: Grimoire
@@ -67,24 +68,20 @@ export const FirstNightTokens = memo(function FirstNightTokens({ board, bluffs, 
     </View> : null}
     {wanted.length ? <View style={styles.section}>
       <Text accessibilityRole="header" style={[type.text.label, styles.heading]}>{t('setup.firstNightTokens')}</Text>
-      {wanted.map(entry => <View key={entry.character} style={styles.row}>
-        <View style={styles.who}>
-          <CharacterIcon id={entry.character} size={32} />
-          <Text style={[type.text.strong, { color: palette.teamOnPaper[character(entry.character).team] }]}>{text.role(entry.character).name}</Text>
-        </View>
-        <View style={styles.chips}>
-          {entry.reminders.map(reminder => {
-            const label = text.reminder(reminder)
-            const on = placedOn(entry.character, reminder).map(placed => placed.seat.name)
-            return <View key={reminder} style={styles.chip}>
+      <View style={styles.chips}>
+        {wanted.flatMap(entry => entry.reminders.map(reminder => {
+          const label = text.reminder(reminder)
+          const on = placedOn(entry.character, reminder).map(placed => placed.seat.name)
+          return <View key={`${entry.character}/${reminder}`} style={styles.chip}>
+            <View style={on.length ? styles.placed : undefined}>
               <ReminderChip size={chipSize} label={label} character={entry.character} disabled={!live}
-                accessibilityLabel={on.length ? `${label}, ${on.join(', ')}` : label}
+                accessibilityLabel={`${text.role(entry.character).name}: ${on.length ? `${label}, ${on.join(', ')}` : label}`}
                 onPress={() => place(entry.character, reminder, label)} />
-              <Text numberOfLines={2} style={[type.text.small, on.length ? styles.ink : styles.muted, styles.centred]}>{on.length ? on.join(', ') : '\u00a0'}</Text>
             </View>
-          })}
-        </View>
-      </View>)}
+            <Text numberOfLines={1} style={[type.text.small, styles.ink, styles.centred]}>{on.length ? on.join(', ') : '\u00a0'}</Text>
+          </View>
+        }))}
+      </View>
     </View> : null}
   </View>
 })
@@ -95,11 +92,9 @@ const styles = StyleSheet.create({
   heading: { color: palette.inkMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
   bluffs: { flexDirection: 'row', gap: space.sm, borderRadius: 8 },
   bluff: { flex: 1, alignItems: 'center', gap: space.xxs },
-  row: { gap: space.xs },
-  who: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingLeft: 32 + space.sm },
-  chip: { alignItems: 'center', width: 76, gap: space.xxs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chip: { alignItems: 'center', width: 64, gap: space.xxs },
+  placed: { opacity: 0.4 },
   ink: { color: palette.ink },
-  muted: { color: palette.inkMuted },
   centred: { textAlign: 'center' },
 })

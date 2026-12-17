@@ -81,6 +81,8 @@
   "setBluffs": "เลือกบลัฟ",
   "placeReminderOn": "วาง {reminder} ที่ {name}",
   "officialWiki": "วิกิทางการ",
+  "remindersAndWiki": "ตัวช่วยจำและวิกิ",
+  "characterReminders": "ตัวช่วยจำ",
   "bluffsTitle": "บลัฟของปีศาจ",
   "shuffleBluffs": "สุ่มบลัฟ",
   "showBluffsNow": "แสดง",

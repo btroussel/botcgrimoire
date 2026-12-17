@@ -81,6 +81,8 @@
   "setBluffs": "블러핑 설정",
   "placeReminderOn": "{name}에게 {reminder} 놓기",
   "officialWiki": "공식 위키",
+  "remindersAndWiki": "기록 토큰과 위키",
+  "characterReminders": "기록 토큰",
   "bluffsTitle": "악마의 블러핑",
   "shuffleBluffs": "블러핑 섞기",
   "showBluffsNow": "보여주기",

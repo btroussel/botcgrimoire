@@ -19,7 +19,7 @@ import { Segment } from './Segment'
 import { font, indexTab, palette, space, touch, type } from '../../ui/theme'
 import { nightEntries, recordedCharacters, seatCharacters } from './nightReference'
 import { useReferenceDrawer } from './useReferenceDrawer'
-import { CharacterDetails } from './ReferenceDetails'
+import { CharacterCard, CharacterCardLink } from './ReferenceDetails'
 import { CharacterRow, NightRow, ReferenceRows, Row } from './ReferenceRows'
 import { useEdits } from './useEdits'
 import type { Player, RowLayout, SeatLocator } from './ReferenceRows'
@@ -230,9 +230,12 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
   const interaction = useBoardInteraction()
   const edits = useEdits()
   const { append, lookingBack } = edits
+  const [card, setCard] = useState<CharacterId | null>(null)
+  const closeCard = useCallback(() => setCard(null), [])
   const placeFromSheet = useCallback((id: CharacterId, reminder: string, label: string) => {
     if (!board || lookingBack) return
     const back = tab
+    setCard(null)
     onTabChange(null)
     interaction.requestSeats({
       allowed: board.seats.map(seat => seat.id),
@@ -259,7 +262,7 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
   const sheet = shownTab === 'characters' ? 'characters' : 'night'
   const playersOf = (id: CharacterId): readonly Player[] => playersByChar.get(id) ?? noPlayers
   const detailsOf = (id: CharacterId | undefined, rowPicked: boolean) => rowPicked && id && board && text && !town
-    ? <CharacterDetails id={id} board={board} text={text} t={t} width={row.foldWidth} disabled={lookingBack} onPlace={placeFromSheet} />
+    ? <CharacterCardLink id={id} t={t} width={row.foldWidth} onOpen={setCard} />
     : undefined
 
   return <div style={railRoot}>
@@ -357,6 +360,7 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
     </View>
     </ReferenceRows> : null}
     </div>
+    {board && text && !town ? <CharacterCard id={card} board={board} text={text} t={t} disabled={lookingBack} onClose={closeCard} onPlace={placeFromSheet} /> : null}
   </div>
 })
 

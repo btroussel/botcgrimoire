@@ -81,6 +81,8 @@
   "setBluffs": "ブラフを設定",
   "placeReminderOn": "{name}に{reminder}を置く",
   "officialWiki": "公式ウィキ",
+  "remindersAndWiki": "リマインダーとウィキ",
+  "characterReminders": "リマインダー",
   "bluffsTitle": "悪魔のブラフ",
   "shuffleBluffs": "ブラフをシャッフル",
   "showBluffsNow": "見せる",

@@ -81,6 +81,8 @@
   "setBluffs": "Выбрать блефы",
   "placeReminderOn": "Положить «{reminder}» на {name}",
   "officialWiki": "Официальная вики",
+  "remindersAndWiki": "Метки и вики",
+  "characterReminders": "Метки",
   "bluffsTitle": "Блефы Демона",
   "shuffleBluffs": "Перемешать блефы",
   "showBluffsNow": "Показать",
