@@ -227,10 +227,11 @@ drops it. Settings shows the same bundle, built from the same record, without ta
 What a device keeps about the towns it shares or follows lives in `localStorage`, like the open
 count: a few short strings that are screen state, never part of a saved game or its file. The
 Storyteller's side keeps `botcgrimoire-town:<game id>`, the code and the secret that owns it, while
-the game is shared. A screen that follows keeps one key for every town, `botcgrimoire-town-key`,
+the game is shared, and Play again moves it to the game it creates. A screen that follows keeps one key for every town, `botcgrimoire-town-key`,
 and for each code the seat it holds or that it only watches, `botcgrimoire-town-seat:<code>`, and
-the player's own grimoire of that town, its log and the town it last followed,
-`botcgrimoire-town-grimoire:<code>`. Storage that refuses a write leaves the town working for as
+the player's own grimoire of that town, its log, the town it last followed and the Storyteller's
+game it follows, `botcgrimoire-town-grimoire:<code>`; a view of another game, after Play again,
+starts it empty. Storage that refuses a write leaves the town working for as
 long as the page is open. [Model](model.md#the-shared-town) owns what the relay
 holds.
 

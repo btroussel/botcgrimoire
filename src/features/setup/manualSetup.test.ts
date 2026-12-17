@@ -1,5 +1,5 @@
 import { asCharacterId, character } from '../../content'
-import { asEventId, baseCounts, inPlay, reduce } from '../../engine'
+import { asEventId, asSeatId, baseCounts, inPlay, reduce } from '../../engine'
 import type { Payload } from '../../engine'
 import { listed } from '../../store/scriptSheet'
 import { bagContents, dealDraw, fillBag, refillBag } from './draw'
@@ -33,6 +33,14 @@ test('play again keeps the players in order and numbers the default seats by the
   expect(tableNames(players, 4, numbered)).toEqual(['Ana', 'Seat 2', 'Ben', 'Seat 4'])
   expect(tableNames(players, 2, numbered)).toEqual(['Ana', 'Seat 2'])
   expect(tableNames(players, 6, numbered)).toEqual(['Ana', 'Seat 2', 'Ben', 'Seat 4', 'Seat 5', 'Seat 6'])
+})
+
+test('play again keeps each place\'s seat, so a phone holding it in a shared town still does', () => {
+  const kept = [asSeatId('s-ana'), asSeatId('s-ben')]
+  const seats = openingEvents(['Ana', 'Ben', 'Cy'], kept).map(event => event.kind === 'addSeat' ? event.seat : undefined)
+  expect(seats.slice(0, 2)).toEqual(kept)
+  expect(seats[2]).toBeDefined()
+  expect(kept).not.toContain(seats[2])
 })
 
 test('random selection follows ordinary team counts when no setup modifiers are on the script', () => {

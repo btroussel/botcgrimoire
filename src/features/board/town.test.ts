@@ -7,7 +7,7 @@ import { addTraveller, game, kill, token } from '../../engine/testing/board'
 import { boardView } from './board'
 import { playerTokens, spectatorSeats } from './spectator'
 import type { TownInput } from './town'
-import { followTown, receivedScript, receivedView, recorded, seenOf, sharedScript, townView, withOwnToken } from './town'
+import { followTown, forGame, receivedScript, receivedView, recorded, seenOf, sharedScript, townView, withOwnToken } from './town'
 
 const table = () =>
   game()
@@ -30,6 +30,7 @@ describe('the town a shared game sends', () => {
     const built = table().night(1, [token('Bob', 'poisoner/Poisoned', 'Cat'), token('storyteller', 'note/', 'Dan', 'Saw the Imp'), kill('Eve')]).day().build()
     const view = townView(input(built))
     expect(view).toMatchObject({ name: 'Trouble Brewing', status: 'day', night: 1, played: { ms: 60_000, running: true } })
+    expect(townView(input(built, { game: 'g1' })).game).toBe('g1')
     expect(view.seats).toEqual(spectatorSeats(built.g, built.log, boardView(built.g, built.log, 'en').seats, []))
     const text = JSON.stringify(view)
     for (const secret of ['imp', 'poisoner', 'drunk', 'empath', 'Poisoned', 'Saw the Imp', 'evil']) expect(text).not.toContain(secret)
@@ -158,6 +159,16 @@ describe('a player\'s own grimoire', () => {
     const missed = followTown(mine(log), first, seen(start.day().night(2).day().build()))
     expect(missed).toEqual([{ kind: 'phase', to: 'night', night: 2 }, { kind: 'phase', to: 'day', night: 2 }])
     expect(mine(recorded(log, missed)).clock).toEqual({ night: 2, phase: 'day' })
+  })
+
+  test('starts clean when the town moves on to the game played after it', () => {
+    const notes = { log: follow([], undefined, seen(table().build())), seen: seen(table().build()), game: 'g1' }
+    expect(forGame(notes, 'g1')).toBe(notes)
+    expect(forGame(notes, undefined)).toBe(notes)
+    expect(forGame(notes, 'g2')).toEqual({ log: [], game: 'g2' })
+    // Kept before views named their game: the first game it sees is its own.
+    const { game: _none, ...older } = notes
+    expect(forGame(older, 'g1')).toEqual({ ...older, game: 'g1' })
   })
 })
 

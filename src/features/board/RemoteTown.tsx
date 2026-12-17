@@ -34,7 +34,7 @@ import type { NoteTarget } from './NoteEditor'
 import { ReminderPicker } from './ReminderPicker'
 import { edits } from './seat'
 import type { Reading, TownView } from './town'
-import { followTown, receivedScript, receivedView, recorded, seenOf, withOwnToken } from './town'
+import { followTown, forGame, receivedScript, receivedView, recorded, seenOf, withOwnToken } from './town'
 import { TownBoard, TownMessage, townMessageText } from './TownBoard'
 import { LocalGrimoireContext } from './useEdits'
 
@@ -186,10 +186,11 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const [followed, setFollowed] = useState<{ readonly view: TownView; readonly own: SeatView | undefined }>()
   if (script && received && (followed?.view !== received.view || followed.own !== own)) {
     setFollowed({ view: received.view, own })
-    setGrimoire(before => {
+    setGrimoire(kept => {
+      const before = forGame(kept, received.view.game)
       const seen = seenOf(received.view, own)
       const payloads = followTown(reduce(script, before.log), before.seen, seen)
-      return { log: payloads.length > 0 ? recorded(before.log, payloads) : before.log, seen }
+      return { ...before, log: payloads.length > 0 ? recorded(before.log, payloads) : before.log, seen }
     })
   }
   // Seats keep the names the Storyteller's device gave them, so a default one reads here as this

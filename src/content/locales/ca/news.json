@@ -1,4 +1,6 @@
 {
+  "2026-12-17.better.townAgain": "Torna a jugar manté el poble compartit: el mateix codi i enllaç, i el mòbil de cada jugador conserva el seu lloc a la partida següent.",
+  "2026-12-17.new.shareSetup": "La finestra Preparació ara ofereix Comparteix el poble, perquè els jugadors ocupin el seu lloc al mòbil abans de repartir les fitxes.",
   "2026-12-16.better.cardSwitch": "Al mòbil, el selector Lletres i Fitxes sota una targeta mostrada ocupa tota l’amplada. En una pantalla gran queda centrat.",
   "2026-12-16.new.blockQuestion": "Quan una votació acaba sense ningú nou al patíbul, l’app pregunta si hi vols posar igualment el nominat i mostra qui ha aixecat la mà.",
   "2026-12-16.fix.backSteps": "En un mòbil, Enrere ara torna una pantalla enrere a Guions, Partida nova i Treure fitxes, en lloc de saltar a l’inici.",

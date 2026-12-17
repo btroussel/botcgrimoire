@@ -33,6 +33,13 @@ export const PanelVisibilityContext = createContext<{
   readonly closeLabel: string
 } | null>(null)
 
+// What the board offers a phase's window besides its own controls: the setup window shares the
+// town from where the game starts, so the players can sit before the tokens are dealt.
+export const PanelActionsContext = createContext<{
+  readonly shareTown?: (() => void) | undefined
+  readonly sharing: boolean // the town is shared now
+} | null>(null)
+
 // Dealing changes the panel's buttons and height in the same update that closes it.
 // Keep the outgoing rows for the fade, then let the hidden panel update as usual.
 const PanelContents = memo(function PanelContents({ children }: { readonly closing: boolean; readonly children: ReactNode }) {

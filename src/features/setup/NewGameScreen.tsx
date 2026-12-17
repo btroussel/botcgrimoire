@@ -4,8 +4,10 @@ import { StyleSheet, View } from 'react-native'
 import type { CharacterId, Script, ScriptId } from '../../content'
 import { editionAuthor, editions, gameText, scriptAuthor } from '../../content'
 import { editionArt } from '../../content/generated/art'
-import type { SavedGame } from '../../store'
+import type { SeatId } from '../../engine'
+import type { GameId, SavedGame } from '../../store'
 import { boardOf, countUse, useStore } from '../../store'
+import { moveHostedTown } from '../../store/town'
 import { artIds, listed, scriptCharacterCount } from '../../store/scriptSheet'
 import { useBackStep } from '../../ui/back'
 import { Button } from '../../ui/Button'
@@ -31,11 +33,20 @@ export const NewGameScreen = () => {
   const preset: Script | undefined = !ready || !named ? undefined
     : editions.some(e => e.id === named) ? named as ScriptId : scripts.find(saved => saved.id === named)?.script
   const source = ready && from ? games.find(game => game.id === from) : undefined
-  const players = useMemo(() => source ? boardOf({ game: source, redo: [] }).seats.map(seat => seat.name) : undefined, [source])
-  return <NewGame key={preset ? named : ''} {...(preset ? { preset } : {})} {...(players && players.length <= 20 ? { players } : {})} />
+  const seats = useMemo(() => source ? boardOf({ game: source, redo: [] }).seats : undefined, [source])
+  const again = seats && seats.length <= 20 && source ? { from: source.id, players: seats.map(seat => seat.name), kept: seats.map(seat => seat.id) } : undefined
+  return <NewGame key={preset ? named : ''} {...(preset ? { preset } : {})} {...(again ? { again } : {})} />
 }
 
-const NewGame = ({ preset, players }: { readonly preset?: Script; readonly players?: readonly string[] }) => {
+// The game Play again came from: its players' names and seats, in the order they sat.
+interface Again {
+  readonly from: GameId
+  readonly players: readonly string[]
+  readonly kept: readonly SeatId[]
+}
+
+const NewGame = ({ preset, again }: { readonly preset?: Script; readonly again?: Again }) => {
+  const players = again?.players
   const store = useStore()
   const { t } = store
   const router = useRouter()
@@ -75,11 +86,15 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
     opening.current = true
     setBusy(true); setError(false)
     try {
-      const seats = openingEvents(tableNames(players ?? [], count, n => t('setup.defaultSeat', { n })))
+      const seats = openingEvents(tableNames(players ?? [], count, n => t('setup.defaultSeat', { n })), again?.kept)
       // The tokens wait in the bag, so the board opens empty on the setup window that deals them.
       const draw = fillBag(bag, listed(script, locale), Math.random, [], chosenTokens(shows))
       const id = await store.create(script, { payloads: [...seats, ...looseEvents(bag)], ...(draw ? { draw } : {}) })
-      if (players) countUse('setup.playAgain', id)
+      if (again) {
+        countUse('setup.playAgain', id)
+        // A town shared from the last game goes on to this one: same code, same link, same seats.
+        moveHostedTown(again.from, id)
+      }
       router.replace({ pathname: '/game/[id]', params: { id, ...(draw ? { setup: '1' } : {}) } })
     } catch { setError(true) } finally { opening.current = false; setBusy(false) }
   }
