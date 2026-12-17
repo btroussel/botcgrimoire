@@ -4,13 +4,14 @@
 // run it, with names in their team's colour, then a link to the page. The row itself stays as it
 // was. A reminder's tap closes the card, puts the paper away and lets the ring take the tap that says where it goes,
 // then brings the paper back to the same row. It only places a token, as the seat menu does.
-import { memo, useEffect, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { memo, useEffect, useMemo, useState } from 'react'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import type { CharacterId, Team, Translate, UiKey } from '../../content'
+import type { CharacterId, Locale, Team, Translate, UiKey } from '../../content'
 import { character, gameText } from '../../content'
 import type { Grimoire } from '../../engine'
 import { AbilityText } from '../../ui/AbilityText'
+import { focusRingProps } from '../../ui/Button'
 import { ReminderChip } from '../../ui/ReminderChip'
 import { Sheet } from '../../ui/Sheet'
 import { TextLink } from '../../ui/TextLink'
@@ -60,19 +61,23 @@ export const CharacterCardLink = memo(function CharacterCardLink({ id, t, width,
   </View>
 })
 
-export const CharacterCard = memo(function CharacterCard({ id, board, text, t, disabled, onClose, onPlace }: {
+export const CharacterCard = memo(function CharacterCard({ id, board, locale, t, disabled, onClose, onPlace }: {
   readonly id: CharacterId | null
   readonly board: Grimoire
-  readonly text: ReturnType<typeof gameText>
+  readonly locale: Locale
   readonly t: Translate
   readonly disabled: boolean
   readonly onClose: () => void
   readonly onPlace: (id: CharacterId, reminder: string, label: string) => void
 }) {
+  const text = useMemo(() => gameText(locale), [locale])
   const shown = id ? character(id) : undefined
   const wiki = id ? wikiPage(id) : undefined
   const role = id ? text.role(id) : undefined
   const sections = useWiki(id)
+  // The wiki says at length, and in English, what the ability says in a line, so it waits folded.
+  const [unfolded, setUnfolded] = useState<CharacterId | null>(null)
+  const detailed = id !== null && unfolded === id
   return <Sheet visible={id !== null} title={role?.name ?? ''} onClose={onClose} closeLabel={t('common.close')} width={400}>
     {id && shown && role ? <View style={styles.card}>
       <View style={styles.head}>
@@ -101,12 +106,18 @@ export const CharacterCard = memo(function CharacterCard({ id, board, text, t, d
           })}
         </View>
       </View> : null}
-      {sections.map(section => <View key={section.key} style={styles.section}>
-        <Text accessibilityRole="header" style={styles.heading}>{t(sectionTitle[section.key])}</Text>
-        {section.lines.map((line, at) => <Line key={at} line={line} />)}
-      </View>)}
-      {wiki ? <Text style={[type.text.small, styles.muted]}>
-        {sections.length ? `${t('board.wikiSource')} · ` : ''}
+      {sections.length ? <View style={styles.more}>
+        <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityState={{ expanded: detailed }}
+          onPress={() => setUnfolded(detailed ? null : id)} style={styles.fold}>
+          <Text style={[type.text.strong, styles.wine, styles.grow]}>{t('board.wikiSource')}</Text>
+          <Text style={[type.text.strong, styles.wine]}>{detailed ? '▾' : '›'}</Text>
+        </Pressable>
+        {detailed ? sections.map(section => <View key={section.key} style={styles.section}>
+          <Text accessibilityRole="header" style={styles.heading}>{t(sectionTitle[section.key])}</Text>
+          {section.lines.map((line, at) => <Line key={at} line={line} />)}
+        </View>) : null}
+      </View> : null}
+      {wiki && (detailed || !sections.length) ? <Text style={[type.text.small, styles.muted]}>
         <TextLink surface="paper" href={wiki} external>{t('board.officialWiki')}</TextLink>
       </Text> : null}
     </View> : null}
@@ -126,6 +137,9 @@ const styles = StyleSheet.create({
   chip: { alignItems: 'center', width: 72, gap: space.xxs },
   placed: { opacity: 0.4 },
   bullet: { flexDirection: 'row', gap: space.sm, paddingLeft: space.xs },
+  more: { gap: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.inkMuted },
+  fold: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: space.sm },
+  wine: { color: palette.wine },
   ink: { color: palette.ink },
   muted: { color: palette.inkMuted },
   centred: { textAlign: 'center' },

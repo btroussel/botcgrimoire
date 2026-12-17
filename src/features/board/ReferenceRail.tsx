@@ -230,11 +230,22 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
   const interaction = useBoardInteraction()
   const edits = useEdits()
   const { append, lookingBack } = edits
+  // The card says again what its row says, so the paper steps aside while the card is up and
+  // comes back to the same sheet when it closes.
   const [card, setCard] = useState<CharacterId | null>(null)
-  const closeCard = useCallback(() => setCard(null), [])
+  const cardBack = useRef<ReferenceTab | null>(null)
+  const openCard = useCallback((id: CharacterId) => {
+    cardBack.current = tab
+    setCard(id)
+    onTabChange(null)
+  }, [tab, onTabChange])
+  const closeCard = useCallback(() => {
+    setCard(null)
+    if (cardBack.current) onTabChange(cardBack.current)
+  }, [onTabChange])
   const placeFromSheet = useCallback((id: CharacterId, reminder: string, label: string) => {
     if (!board || lookingBack) return
-    const back = tab
+    const back = cardBack.current ?? tab
     setCard(null)
     onTabChange(null)
     interaction.requestSeats({
@@ -262,7 +273,7 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
   const sheet = shownTab === 'characters' ? 'characters' : 'night'
   const playersOf = (id: CharacterId): readonly Player[] => playersByChar.get(id) ?? noPlayers
   const detailsOf = (id: CharacterId | undefined, rowPicked: boolean) => rowPicked && id && board && text && !town
-    ? <CharacterCardLink id={id} t={t} width={row.foldWidth} onOpen={setCard} />
+    ? <CharacterCardLink id={id} t={t} width={row.foldWidth} onOpen={openCard} />
     : undefined
 
   return <div style={railRoot}>
@@ -360,7 +371,7 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
     </View>
     </ReferenceRows> : null}
     </div>
-    {board && text && !town ? <CharacterCard id={card} board={board} text={text} t={t} disabled={lookingBack} onClose={closeCard} onPlace={placeFromSheet} /> : null}
+    {board && !town ? <CharacterCard id={card} board={board} locale={locale} t={t} disabled={lookingBack} onClose={closeCard} onPlace={placeFromSheet} /> : null}
   </div>
 })
 
