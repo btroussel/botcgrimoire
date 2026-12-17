@@ -1,13 +1,14 @@
 // Under the row being read on the Storyteller's sheets, one quiet link opens the character's card:
 // its ability, its own reminders, each naming the seats it lies on and ready to put on a seat,
-// and a link to its page on the official wiki. The row itself stays as it was. A reminder's tap
+// the official wiki's summary, how to run it and a few examples when online, and a link to the
+// page. The row itself stays as it was. A reminder's tap
 // closes the card, puts the paper away and lets the ring take the tap that says where it goes,
 // then brings the paper back to the same row. It only places a token, as the seat menu does.
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import type { CharacterId, Translate } from '../../content'
-import { character, characters, gameText } from '../../content'
+import { character, gameText } from '../../content'
 import type { Grimoire } from '../../engine'
 import { AbilityText } from '../../ui/AbilityText'
 import { CharacterIcon } from '../../ui/CharacterIcon'
@@ -15,13 +16,24 @@ import { ReminderChip } from '../../ui/ReminderChip'
 import { Sheet } from '../../ui/Sheet'
 import { TextLink } from '../../ui/TextLink'
 import { palette, space, type } from '../../ui/theme'
+import { readWiki, wikiPage } from './wikiPage'
+import type { WikiSection } from './wikiPage'
 
 const chipSize = 52
 
-// Bundled characters only: a homebrew one has no page there.
-export const wikiPage = (id: CharacterId): string | undefined => characters.has(id)
-  ? `https://wiki.bloodontheclocktower.com/${encodeURIComponent(character(id).name.replace(/ /g, '_'))}`
-  : undefined
+const sectionTitle = { summary: 'board.wikiSummary', howToRun: 'board.wikiHowToRun', examples: 'board.wikiExamples' } as const
+
+// The wiki's sections for the character on the card, once read; none while reading or offline.
+const useWiki = (id: CharacterId | null): readonly WikiSection[] => {
+  const [read, setRead] = useState<{ readonly id: CharacterId; readonly sections: readonly WikiSection[] } | null>(null)
+  useEffect(() => {
+    if (!id || !wikiPage(id) || (typeof navigator !== 'undefined' && !navigator.onLine)) return
+    let current = true
+    readWiki(id).then(sections => { if (current) setRead({ id, sections }) }, () => undefined)
+    return () => { current = false }
+  }, [id])
+  return read && read.id === id ? read.sections : []
+}
 
 export const CharacterCardLink = memo(function CharacterCardLink({ id, t, width, onOpen }: {
   readonly id: CharacterId
@@ -49,6 +61,7 @@ export const CharacterCard = memo(function CharacterCard({ id, board, text, t, d
   const shown = id ? character(id) : undefined
   const wiki = id ? wikiPage(id) : undefined
   const role = id ? text.role(id) : undefined
+  const sections = useWiki(id)
   return <Sheet visible={id !== null} title={role?.name ?? ''} onClose={onClose} closeLabel={t('common.close')} width={400}>
     {id && shown && role ? <View style={styles.card}>
       <View style={styles.head}>
@@ -72,7 +85,14 @@ export const CharacterCard = memo(function CharacterCard({ id, board, text, t, d
           })}
         </View>
       </View> : null}
+      {sections.map(section => <View key={section.key} style={styles.section}>
+        <Text accessibilityRole="header" style={[type.text.label, styles.heading]}>{t(sectionTitle[section.key])}</Text>
+        {section.lines.map((line, at) => <Text key={at} style={[type.text.small, styles.ink, line.bullet && styles.bullet]}>
+          {line.bullet ? `• ${line.text}` : line.text}
+        </Text>)}
+      </View>)}
       {wiki ? <Text style={[type.text.body, styles.ink]}>
+        {sections.length ? <Text style={[type.text.small, styles.muted]}>{`${t('board.wikiSource')} · `}</Text> : null}
         <TextLink surface="paper" href={wiki} external>{t('board.officialWiki')}</TextLink>
       </Text> : null}
     </View> : null}
@@ -90,5 +110,7 @@ const styles = StyleSheet.create({
   chip: { alignItems: 'center', width: 72, gap: space.xxs },
   placed: { opacity: 0.4 },
   ink: { color: palette.ink },
+  muted: { color: palette.inkMuted },
+  bullet: { paddingLeft: space.sm },
   centred: { textAlign: 'center' },
 })

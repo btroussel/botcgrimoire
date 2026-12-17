@@ -211,7 +211,8 @@ display choice, never a game event ([UI](ui.md#the-board)). The character refere
 whole script, since a bluff is looked up as often as a seat, and can be narrowed to what is in
 play, counted as the nights count it. Each character names the players who hold it. A tapped row
 also offers the character's card: its ability, all of its reminders, each naming the seats it lies
-on, and a link to its page on the official wiki for a bundled character. A reminder's tap closes
+on, and for a bundled character a link to its page on the official wiki, with that page's summary,
+how to run it and a few examples when the device is online, in English and as plain text. A reminder's tap closes
 the card and the drawer for a seat pick, places it and opens the drawer again.
 
 ### Night
