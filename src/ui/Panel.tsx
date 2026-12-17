@@ -38,6 +38,7 @@ export const PanelVisibilityContext = createContext<{
 export const PanelActionsContext = createContext<{
   readonly shareTown?: (() => void) | undefined
   readonly sharing: boolean // the town is shared now
+  readonly chooseBluffs?: (() => void) | undefined // opens the Demon's bluffs, as the tray does
 } | null>(null)
 
 // Dealing changes the panel's buttons and height in the same update that closes it.

@@ -79,6 +79,7 @@
   "moveSeatTo": "Mover a {name} a la posición {n}",
   "playerName": "Nombre del jugador",
   "setBluffs": "Elegir coartadas",
+  "placeReminderOn": "Poner {reminder} en {name}",
   "bluffsTitle": "Coartadas del Demonio",
   "shuffleBluffs": "Coartadas al azar",
   "showBluffsNow": "Mostrar",

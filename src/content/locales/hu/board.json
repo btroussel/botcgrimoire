@@ -79,6 +79,7 @@
   "moveSeatTo": "{name} áthelyezése: {n}. pozíció",
   "playerName": "Játékos neve",
   "setBluffs": "Blöffök kiválasztása",
+  "placeReminderOn": "{reminder} ide: {name}",
   "bluffsTitle": "A démon blöffjei",
   "shuffleBluffs": "Blöffök keverése",
   "showBluffsNow": "Mutatás",

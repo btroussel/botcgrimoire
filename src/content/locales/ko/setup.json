@@ -1,6 +1,7 @@
 {
   "addCopy": "{name} 토큰 추가",
   "assignedCount": "캐릭터 {of}개 중 {have}개 배정",
+  "firstNightTokens": "첫날 밤 준비",
   "createError": "게임을 저장하지 못했습니다. 다시 시도해 주세요.",
   "fillBag": "가방 채우기",
   "defaultSeat": "{n}번 자리",

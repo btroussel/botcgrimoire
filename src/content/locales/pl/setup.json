@@ -1,6 +1,7 @@
 {
   "addCopy": "Dodaj żeton: {name}",
   "assignedCount": "Przydzielone postacie: {have} z {of}",
+  "firstNightTokens": "Na pierwszą noc",
   "createError": "Nie udało się zapisać gry. Spróbuj ponownie.",
   "fillBag": "Napełnij worek",
   "defaultSeat": "Miejsce {n}",

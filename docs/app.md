@@ -99,7 +99,15 @@ character when one is saved. A seat sitting as the token its player believes in 
 token's side, so a Marionette sitting as the Chef sees a good Chef. A player may hold the device
 on these screens, so they have no close control and the way back warns that it reveals everything.
 
-Start the first night is never blocked, whatever the bag, deal or bluffs.
+Once a seat holds a character, the Setup window also lists what the first night wants out
+before anyone wakes: the Demon's bluffs, from seven players, as a row that opens their drawer, and
+each in-play character's reminders that its first-night text names (the Washerwoman's Townsfolk
+and Wrong, the Fortune Teller's red herring), read from the upstream sheet, never written per
+character. A reminder's tap puts the window aside for a seat pick and places it; one whose every
+copy is out moves instead, as one undo. Each names the seats it lies on and greys out once out,
+which shows the board and records nothing. Nothing is chosen for the Storyteller.
+
+Start the first night is never blocked, whatever the bag, deal, bluffs or reminders.
 
 ### Board edits
 

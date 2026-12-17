@@ -1,6 +1,7 @@
 {
   "addCopy": "เพิ่มโทเคน {name} 1 อัน",
   "assignedCount": "กำหนดตัวละครแล้ว {have} จาก {of}",
+  "firstNightTokens": "สำหรับคืนแรก",
   "createError": "บันทึกเกมไม่ได้ ลองอีกครั้ง",
   "fillBag": "ใส่ตัวละครลงถุง",
   "defaultSeat": "ที่นั่ง {n}",

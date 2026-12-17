@@ -1,6 +1,7 @@
 {
   "addCopy": "{name}のトークンを1つ追加",
   "assignedCount": "キャラクター割り当て済み：{have} / {of}",
+  "firstNightTokens": "最初の夜の準備",
   "createError": "ゲームを保存できませんでした。もう一度お試しください。",
   "fillBag": "袋を準備",
   "defaultSeat": "座席{n}",

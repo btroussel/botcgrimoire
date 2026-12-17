@@ -6,6 +6,7 @@ import type { CharacterId, NightMarker } from '../../content'
 import { asCharacterId, character, gameText, nightMarkers } from '../../content'
 import type { Grimoire, Seat } from '../../engine'
 import { markedCharacters } from '../../engine'
+import { evilLearnsTeam } from '../../store/firstNight'
 import type { SheetNightOrders } from '../../store/scriptSheet'
 
 export interface ReferenceEntry {
@@ -26,10 +27,7 @@ export const recordedCharacters = (board: Grimoire): ReadonlySet<CharacterId> =>
   ...board.loose, ...board.storyteller.abilities.map(ability => ability.of), ...board.seats.flatMap(seatCharacters),
 ])
 
-// Below seven players, Travellers not counted, the Minions and Demon never learn each other and
-// the Demon gets no bluffs. An empty seat still counts: it is a player not yet dealt.
-export const evilLearnsTeam = (board: Grimoire): boolean =>
-  board.seats.filter(seat => character(seat.character).team !== 'traveller').length >= 7
+export { evilLearnsTeam }
 
 // With no board, a shared town's screen, the order is the script's alone, every step kept.
 export const nightEntries = (board: Grimoire | undefined, night: 'first' | 'other', orders: SheetNightOrders,

@@ -1,6 +1,7 @@
 {
   "addCopy": "Egy {name} jelölő hozzáadása",
   "assignedCount": "{have} / {of} karakter kiosztva",
+  "firstNightTokens": "Az első éjszakára",
   "createError": "A játékot nem sikerült menteni. Próbáld újra.",
   "fillBag": "Zsák megtöltése",
   "defaultSeat": "{n}. hely",

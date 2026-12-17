@@ -226,7 +226,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
   const boardScript = b.board?.script
   const hasLooseChoices = useMemo(() => (boardScript ? looseChoices(boardScript).length > 0 : false), [boardScript])
-  const panelActions = useMemo(() => ({ shareTown: openShare, sharing: shared }), [openShare, shared])
+  const panelActions = useMemo(() => ({ shareTown: openShare, sharing: shared, chooseBluffs: openBluffsFromTray }), [openShare, shared, openBluffsFromTray])
   const panelVisibility = useMemo(
     () => ({ open: !pick && !hasCenterPanel && (phaseOpen || choosingSeats), onClose: closePhase, closeLabel: t('common.close') }),
     [pick, hasCenterPanel, phaseOpen, choosingSeats, closePhase, t],

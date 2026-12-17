@@ -79,6 +79,7 @@
   "moveSeatTo": "Move {name} to position {n}",
   "playerName": "Player name",
   "setBluffs": "Set bluffs",
+  "placeReminderOn": "Put {reminder} on {name}",
   "bluffsTitle": "Demon's Bluffs",
   "shuffleBluffs": "Shuffle bluffs",
   "showBluffsNow": "Show",

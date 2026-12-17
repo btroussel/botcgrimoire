@@ -2,16 +2,18 @@ import { useContext, useMemo, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { isEmptySeat } from '../../content'
 import { countInGame, useStore } from '../../store'
+import { bluffsOf } from '../../store/bluffs'
 import { listed } from '../../store/scriptSheet'
 import { Button } from '../../ui/Button'
 import { Panel, PanelActionsContext, PanelVisibilityContext } from '../../ui/Panel'
 import { BagPicker } from './BagPicker'
 import { canDiscover } from './discovery'
+import { FirstNightTokens } from './FirstNightTokens'
 import { bagContents, dealDraw, dealTaken, drawTurns, nextDrawer, refillBag } from './draw'
 import { looseEvents, seatedCharacters } from './setup'
 
 export const SetupPanel = () => {
-  const { board, session, settings, t, appendAll, deal, setDraw } = useStore()
+  const { board, session, settings, t, append, appendAll, deal, setDraw } = useStore()
   const visibility = useContext(PanelVisibilityContext)
   const actions = useContext(PanelActionsContext)
   const router = useRouter()
@@ -19,6 +21,8 @@ export const SetupPanel = () => {
   const script = board?.script
   const open = (visibility?.open ?? true) || picking
   const roles = useMemo(() => (open && script ? listed(script, settings.locale) : []), [open, script, settings.locale])
+  const log = session?.game.log
+  const bluffs = useMemo(() => (open && board && log ? bluffsOf(board, log) : []), [open, board, log])
   if (!board) return null
   const empty = board.seats.filter(s => isEmptySeat(s.character))
   const ready = canDiscover(board)
@@ -54,6 +58,9 @@ export const SetupPanel = () => {
     {room > 0 ? <Button surface="paper" icon="character" label={t('setup.fillBag')} onPress={() => setPicking(true)} /> : null}
     {!bag ? <Button surface="paper" icon="show" label={t('setup.discoveryBegin')} disabled={!ready} explanation={t('setup.discoveryUnavailable')}
       onPress={() => { countInGame('setup.discovery'); router.setParams({ discovery: 'ready' }) }} /> : null}
+    {/* Once the seats have characters, what the first night wants out before anyone wakes. */}
+    {open && empty.length < board.seats.length ? <FirstNightTokens board={board} bluffs={bluffs} locale={settings.locale} live={live} t={t}
+      append={append} appendAll={appendAll} onBluffs={actions?.chooseBluffs} /> : null}
     <BagPicker visible={picking} onClose={() => setPicking(false)} script={board.script} count={room}
       selected={seatedCharacters(inBag)}
       onFill={characters => {

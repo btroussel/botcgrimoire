@@ -79,6 +79,7 @@
   "moveSeatTo": "Flytta {name} till position {n}",
   "playerName": "Spelarnamn",
   "setBluffs": "Välj bluffar",
+  "placeReminderOn": "Lägg {reminder} på {name}",
   "bluffsTitle": "Demonens bluffar",
   "shuffleBluffs": "Blanda bluffar",
   "showBluffsNow": "Visa",

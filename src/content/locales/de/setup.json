@@ -1,6 +1,7 @@
 {
   "addCopy": "Ein {name}-Plättchen hinzufügen",
   "assignedCount": "{have} von {of} Charakteren zugewiesen",
+  "firstNightTokens": "Für die erste Nacht",
   "createError": "Das Spiel konnte nicht gespeichert werden. Versuche es erneut.",
   "fillBag": "Beutel füllen",
   "defaultSeat": "Sitz {n}",

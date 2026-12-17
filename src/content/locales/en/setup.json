@@ -1,6 +1,7 @@
 {
   "addCopy": "Add a {name} token",
   "assignedCount": "{have} of {of} characters assigned",
+  "firstNightTokens": "For the first night",
   "createError": "The game could not be saved. Try again.",
   "fillBag": "Fill the bag",
   "defaultSeat": "Seat {n}",
