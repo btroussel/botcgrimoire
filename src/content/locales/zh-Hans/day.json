@@ -31,10 +31,6 @@
   "handUp": "举手",
   "undoBlock": "撤销待处决人选变更",
   "blockQuestion": "让 {name} 待处决？",
-  "blockHands": {
-    "other": "{count}票：{names}。"
-  },
-  "blockReplaces": "{name} 不再待处决。",
   "blockNo": "否",
   "endVote": "结束投票",
   "asked": "正在表决",

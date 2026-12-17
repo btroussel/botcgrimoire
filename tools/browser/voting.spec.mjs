@@ -65,11 +65,12 @@ const asked = page => page.locator('[data-seat-context-target]').evaluateAll(sea
 const onTheBlock = page => page.locator('[data-seat-context-target]').evaluateAll(seats => seats
   .map((seat, index) => seat.querySelector('[aria-label]')?.getAttribute('aria-label')?.includes('On the block') ? index + 1 : undefined)
   .filter(Boolean))
-// A vote that closes without its nominee on the block asks whether to put them there: No leaves it.
-const blockQuestion = page => page.getByRole('alertdialog', { name: /^Put .+ on the block\?$/ })
+// A vote that closes without its nominee on the block asks in its dock whether to put them there:
+// No leaves it, and puts the vote away.
 const answerNo = async page => {
-  await blockQuestion(page).getByRole('button', { name: 'No', exact: true }).tap()
-  await expect(blockQuestion(page)).toHaveCount(0)
+  const no = page.getByRole('button', { name: 'No', exact: true })
+  await no.tap()
+  await expect(no).toHaveCount(0)
 }
 
 test.use({ isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
@@ -200,7 +201,7 @@ test('a failed vote leaves the leader on the block, and History tells that day',
   const failed = await nominate(page, 1, 5, [6])
   await finish(page)
   await expect(failed.getByRole('button', { name: 'Undo block change', exact: true })).toHaveCount(0)
-  await expect(blockQuestion(page)).toHaveAccessibleName('Put Seat 6 on the block?')
+  await expect(failed).toContainText(/Put\s*Seat 6\s*on the block\?/)
   await answerNo(page)
   await expect(failed).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([3])
@@ -226,18 +227,19 @@ test('a failed vote leaves the leader on the block, and History tells that day',
   await expect(day.getByLabel('Seat 2 → Seat 6: 1 vote', { exact: true })).toBeVisible()
 })
 
-test('a vote that ends short asks whether to put the nominee on the block, with the hands raised', async ({ page }) => {
+test('a vote that ends short asks in its dock whether to put the nominee on the block', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDay(page, 7)
   await nominate(page, 0, 2, [3, 4, 5, 6, 2])
   await page.getByRole('button', { name: 'Seat 3 is on the block', exact: true }).tap()
-  // A vote that reaches the block asks nothing; one that ends short asks, naming who stands there now.
+  // A vote that reaches the block asks nothing; one that ends short asks in the dock, in
+  // place of Done and with no window over the board.
   const controls = await nominate(page, 1, 5, [6])
   await controls.getByRole('button', { name: 'End vote', exact: true }).tap()
-  const question = blockQuestion(page)
-  await expect(question).toHaveAccessibleName('Put Seat 6 on the block?')
-  await expect(question).toContainText('1 vote: Seat 7. Seat 3 comes off the block.')
-  await question.getByRole('button', { name: 'On the block', exact: true }).tap()
+  await expect(controls).toContainText(/Put\s*Seat 6\s*on the block\?/)
+  await expect(controls.getByRole('button', { name: 'Done', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await controls.getByRole('button', { name: 'On the block', exact: true }).tap()
   await expect(controls).toHaveCount(0)
   expect(await onTheBlock(page)).toEqual([6])
   await page.getByRole('button', { name: 'Undo', exact: true }).tap()

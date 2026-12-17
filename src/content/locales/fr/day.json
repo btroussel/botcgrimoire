@@ -34,11 +34,6 @@
   "handUp": "Main levée",
   "undoBlock": "Annuler la mise au billot",
   "blockQuestion": "Mettre {name} sur le billot ?",
-  "blockHands": {
-    "one": "{count} vote : {names}.",
-    "other": "{count} votes : {names}."
-  },
-  "blockReplaces": "{name} quitte le billot.",
   "blockNo": "Non",
   "endVote": "Terminer le vote",
   "asked": "Vote maintenant",

@@ -31,10 +31,6 @@
   "handUp": "挙手",
   "undoBlock": "処刑候補の変更を取り消す",
   "blockQuestion": "{name}を処刑候補にしますか？",
-  "blockHands": {
-    "other": "{count}票：{names}"
-  },
-  "blockReplaces": "{name}は処刑候補から外れます。",
   "blockNo": "いいえ",
   "endVote": "投票を終える",
   "asked": "投票中",
