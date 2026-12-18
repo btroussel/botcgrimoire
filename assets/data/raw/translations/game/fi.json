@@ -358,7 +358,7 @@
       "name": "Buddhalainen"
     },
     "bureaucrat": {
-      "ability": "Joka yö, valitse pelaaja (ei itseäsi): tämän ääni vastaa 3 ääntä huomenna.",
+      "ability": "Joka yö valitset pelaajan (ei itseäsi): hänellä on huomenna 3 ääntä.",
       "first": "Byrokraatti valitsee pelaajan. :reminder:",
       "name": "Byrokraatti",
       "other": "Byrokraatti valitsee pelaajan. :reminder:"
