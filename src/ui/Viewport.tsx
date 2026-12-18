@@ -31,10 +31,13 @@ const revealInput = () => {
 }
 
 export const ViewportProvider = ({ children }: { readonly children: ReactNode }) => {
-  // Match the static export until hydration completes, then measure the browser.
+  // Match the static export until hydration completes, then measure the browser. The first
+  // measure runs before the page is painted and takes taps: a passive effect's update waited
+  // behind the rest of hydration, and on a slow device a screen opened by an early tap was laid
+  // out for a page 0 wide, a phone's drawer on a desktop until the measure landed.
   const [viewport, setViewport] = useState(initialViewport)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const visual = window.visualViewport
     const update = () => {
       // Pinch zoom magnifies the existing layout; it must not shrink or recenter it.
