@@ -36,7 +36,9 @@ const editCopy = async page => {
 test('a blank script opens the catalogue halfway and leaves room to type the script name', async ({ page }) => {
   await open(page, '/scripts')
   await page.getByRole('button', { name: 'Compose a script', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Compose a script', exact: true })).toBeVisible()
+  // A phone's toolbar gives the title's room to Share and Save.
+  await expect(page.locator('#script-sheet-toolbar').getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Compose a script', exact: true })).toHaveCount(0)
   const bar = page.getByRole('button', { name: 'Add characters', exact: true })
   await expect(bar).toHaveAttribute('aria-expanded', 'true')
   const half = await settled(page)

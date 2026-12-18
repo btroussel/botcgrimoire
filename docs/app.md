@@ -452,7 +452,11 @@ no copy, since saving it is the first step.
 Import takes a link, pasted JSON, a QR code or a file. A short link needs
 the network to open; a link that carries the whole script, from this app or from the official
 Script Tool, opens offline. An imported script opens unsaved, and
-opening the same one twice keeps one copy. The paste field and the scanner exist because on an
+opening the same one twice keeps one copy. A different script under the name of a saved one,
+case aside, is most often that script edited on another device: it offers Replace, which puts
+it in the saved one's place (the most recently edited, if several share the name), beside Keep
+both, which a phone puts in More. A script file carries no id that other tools keep, so the name is what matches. Games
+played on the replaced script keep their own copy. The paste field and the scanner exist because on an
 iPhone a tapped link opens in Safari, whose storage is not the installed app's.
 
 Share opens on the script's link ([Model](model.md#short-script-links)): opening the window
@@ -464,6 +468,9 @@ gets a link of its own. The link needs a connection, and without one the window 
 same button ([Store](store.md#script-links)). The file is always offered and needs none, and a
 script with a logo or icons of its own also offers it to the share sheet where the browser can
 share one.
+The script editor has Share too: it saves the draft, since a link is made from a saved script,
+and opens the saved script on the share window. On a phone it takes the toolbar title's place. A script still being written is handed between
+a phone and a tablet as often as a finished one.
 Editions have no Share, since every device already has them.
 
 ### Homebrew characters

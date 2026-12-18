@@ -29,7 +29,7 @@ import { usePlayClock } from './usePlayClock'
 import { usePreferences } from './usePreferences'
 
 export type { SavedScript, SavedScriptId } from './customScripts'
-export { mintScriptId, sameScriptFile, serializeScript } from './customScripts'
+export { mintScriptId, namesake, sameScriptFile, serializeScript } from './customScripts'
 export { flushDraftSync, getDraft, getDrafts, putDraft } from './db'
 export type { Draw, DrawToken } from './draw'
 export type { SavedCharacter } from './homebrew'
