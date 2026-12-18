@@ -3,7 +3,7 @@
     "repo": "ThePandemoniumInstitute/botc-release",
     "ref": "main",
     "revision": "f10cd02e3401af227ce406287eaae7bb99a06a42",
-    "fetchedAt": "2026-11-18T17:06:49.090Z"
+    "fetchedAt": "2026-12-18T08:45:30.181Z"
   },
   "botc-translations": {
     "repo": "ThePandemoniumInstitute/botc-translations",
@@ -26,7 +26,7 @@
       "th",
       "zh_Hans"
     ],
-    "revision": "3ebe94d34b25e88330286a3577ae07a685e506cc",
-    "fetchedAt": "2026-11-18T17:06:49.090Z"
+    "revision": "282666756089cc3bcdcfcaddb8515afa3bc10945",
+    "fetchedAt": "2026-12-18T08:45:30.181Z"
   }
 }
