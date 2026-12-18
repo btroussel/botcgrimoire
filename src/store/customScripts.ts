@@ -22,3 +22,15 @@ export const serializeScript = (script: CustomScript): string => JSON.stringify(
 
 export const sameScriptFile = (a: CustomScript, b: CustomScript): boolean =>
   a === b || sameValue(scriptFile(a), scriptFile(b))
+
+// The saved script a received one would replace: the one with the same name, the most recently
+// edited if several share it. A script file carries no id of its own that other tools keep, so the
+// name the Storyteller gave it is what says two files are the same script. Case and the spaces
+// around it do not count.
+export const namesake = (saved: readonly SavedScript[], script: CustomScript): SavedScript | undefined => {
+  const name = script.name.trim().toLocaleLowerCase()
+  if (name === '') return undefined
+  return saved
+    .filter((s) => s.script.name.trim().toLocaleLowerCase() === name)
+    .reduce<SavedScript | undefined>((newest, s) => (newest === undefined || s.updatedAt > newest.updatedAt ? s : newest), undefined)
+}

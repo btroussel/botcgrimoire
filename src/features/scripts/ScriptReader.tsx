@@ -2,7 +2,8 @@
 // printed player sheet, on a full page of parchment. Character art stays static.
 // The toolbar starts a game on the script, prints the paper and, for a saved custom script,
 // shares or edits it; an edition or a saved script also opens as a copy to edit. A script opened
-// from a link or a file offers to save it first.
+// from a link or a file offers to save it first, or to replace the saved script of the same name,
+// so a script handed back and forth between two devices stays one script.
 import { useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -36,17 +37,19 @@ export interface ScriptReaderProps {
   readonly onEdit?: () => void // a saved custom script: open it in compose
   readonly onCopy?: () => void // an edition or a saved custom script: compose a copy of it
   readonly onSave?: () => void // a script opened from a link: keep it on this device
+  readonly onReplace?: () => void // a script opened from a link, named like a saved one: put it in that one's place
   readonly saveFailed?: boolean // the last Save could not write
+  readonly share?: boolean // open on the share window, for a draft saved in order to share it
 }
 
-export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy, onSave, saveFailed }: ScriptReaderProps) => {
+export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy, onSave, onReplace, saveFailed, share = false }: ScriptReaderProps) => {
   const { t, settings } = useStore()
   const locale = settings.locale
   const p = palette
   const insets = useSafeAreaInsets()
   const phone = usePhone()
   const words = useSheetWords()
-  const [sharing, setSharing] = useState(false)
+  const [sharing, setSharing] = useState(share)
   const [printing, setPrinting] = useState(false)
   useBackStep(onBack)
   const trigger = useRef<HTMLDivElement>(null)
@@ -58,7 +61,10 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
     action()
   }
   // A saved script's copy and the print dialog: what a game at the table rarely needs.
+  // On a phone, Keep both joins them there too, so Replace has the room to read as the step to take.
+  const keepBoth = onSave && onReplace ? onSave : undefined
   const more: readonly { readonly icon: IconName; readonly label: string; readonly onPress: () => void }[] = [
+    ...(keepBoth && phone ? [{ icon: 'add' as const, label: t('scripts.saveCopy'), onPress: keepBoth }] : []),
     ...(onEdit && onCopy ? [{ icon: 'copy' as const, label: t('scripts.editCopy'), onPress: onCopy }] : []),
     ...(canPrint ? [{ icon: 'print' as const, label: t('scripts.print'), onPress: () => setPrinting(true) }] : []),
   ]
@@ -94,7 +100,10 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
         actions={
           <View style={styles.actions}>
             {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.text }]}>{t('scripts.saveFailed')}</Text> : null}
-            {onSave ? <Button label={t('scripts.saveShared')} accessibilityLabel={t('scripts.saveSharedLabel')} icon="add" onPress={onSave} variant="primary" /> : null}
+            {/* A newer version of a saved script replaces it; keeping both stays close by. */}
+            {keepBoth && !phone ? <Button label={t('scripts.saveCopy')} onPress={keepBoth} variant="text" style={styles.play} /> : null}
+            {onReplace ? <Button label={t('scripts.replaceSaved')} accessibilityLabel={t('scripts.replaceSavedLabel', { name: isCustom(script) ? script.name : '' })} icon="check" onPress={onReplace} variant="primary" />
+              : onSave ? <Button label={t('scripts.saveShared')} accessibilityLabel={t('scripts.saveSharedLabel')} icon="add" onPress={onSave} variant="primary" /> : null}
             {/* In the toolbar and not floating at the foot, where the next page has Open grimoire: a
                 second tap landing there would open a board nobody dealt. */}
             {onPlay ? <>

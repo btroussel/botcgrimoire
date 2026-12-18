@@ -62,6 +62,70 @@ test('a file imported twice is kept once', async ({ browser, baseURL }) => {
   }
 })
 
+// A script handed to another device, edited there and sent back is the same script, newer: it
+// takes the saved one's place, so the round trip adds no copy. Keeping both stays one tap away.
+test('a script sent back edited replaces the saved one of the same name, or is kept beside it', async ({ browser, baseURL }) => {
+  const { context, page } = await device(browser, baseURL)
+  const opens = (name) => page.getByRole('button', { name: `Open ${name}`, exact: true })
+  try {
+    await open(page, '/scripts')
+    await importAndSave(page, script('Round Trip'))
+    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+
+    // Edited elsewhere, under the same name in other letters: it offers to replace.
+    const [meta, ...characters] = script('Round Trip')
+    await importFile(page, [{ ...meta, name: 'round trip' }, ...characters.filter((item) => item !== 'mayor')])
+    // On a phone, Keep both waits in More, so Replace has the room.
+    await page.locator('#script-sheet-toolbar').getByRole('button', { name: 'More', exact: true }).click()
+    await expect(page.locator(':popover-open').getByRole('button', { name: 'Keep both', exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Replace your saved round trip', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Keep both', exact: true })).toHaveCount(0)
+    await expect(page.getByText('Mayor', { exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+    await expect(opens('round trip')).toHaveCount(1)
+    await expect(opens('Round Trip')).toHaveCount(0)
+
+    // Keep both saves it beside the saved one.
+    await importFile(page, script('round trip').filter((item) => item !== 'saint'))
+    await page.locator('#script-sheet-toolbar').getByRole('button', { name: 'More', exact: true }).click()
+    await page.locator(':popover-open').getByRole('button', { name: 'Keep both', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+    await expect(opens('round trip')).toHaveCount(2)
+
+    // A new name is a new script, saved as before.
+    await importFile(page, script('Other Script'))
+    await expect(page.getByRole('button', { name: 'Keep both', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Save to your scripts', exact: true })).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})
+
+// A script is handed to another device while it is still being written: Share in the editor
+// saves it and opens its link.
+test('Share in the script editor saves the draft and opens its link', async ({ browser, baseURL }) => {
+  const { context, page } = await device(browser, baseURL)
+  try {
+    await open(page, '/scripts')
+    await page.getByRole('button', { name: 'Open Trouble Brewing', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit a copy', exact: true }).click()
+    await expect(page.getByRole('textbox', { name: 'Script name', exact: true })).toHaveValue('Trouble Brewing (copy)')
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    await expect(page.getByRole('img', { name: 'QR code for Trouble Brewing (copy)' })).toBeVisible()
+    await expect(shownLink(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('heading', { name: 'Trouble Brewing (copy)', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+    await expect(page.getByRole('button', { name: 'Open Trouble Brewing (copy)', exact: true })).toHaveCount(1)
+  } finally {
+    await context.close()
+  }
+})
+
 test('a file shows its own art before it is saved, even over a copy saved from a link without it', async ({ browser, baseURL }) => {
   const icon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
   const items = script('Drawn Script').map((item) => (typeof item === 'object' && item.id === 'brewerx7k2' ? { ...item, image: icon } : item))
@@ -75,11 +139,11 @@ test('a file shows its own art before it is saved, even over a copy saved from a
     await expect(brewer(page)).not.toHaveAttribute('src', icon)
     await page.getByRole('button', { name: 'Back', exact: true }).first().click()
 
-    // The file read on top of it draws the art it carries, before and after it is saved.
+    // The file read on top of it draws the art it carries, before and after it replaces the copy.
     await importFile(page, items)
-    await expect(page.getByRole('button', { name: 'Save to your scripts', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Replace your saved Drawn Script', exact: true })).toBeVisible()
     await expect(brewer(page)).toHaveAttribute('src', icon)
-    await page.getByRole('button', { name: 'Save to your scripts', exact: true }).click()
+    await page.getByRole('button', { name: 'Replace your saved Drawn Script', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await expect(brewer(page)).toHaveAttribute('src', icon)
   } finally {
@@ -176,7 +240,8 @@ test('a changed script gets a link of its own, and deleting it deletes the earli
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Back', exact: true }).first().click()
 
-    await importAndSave(page, script('Twice Shared').filter((item) => item !== 'mayor'))
+    await importFile(page, script('Twice Shared').filter((item) => item !== 'mayor'))
+    await page.getByRole('button', { name: 'Replace your saved Twice Shared', exact: true }).click()
     await page.getByRole('button', { name: 'Share', exact: true }).click()
     const second = await code()
     expect(second).not.toBe(first)

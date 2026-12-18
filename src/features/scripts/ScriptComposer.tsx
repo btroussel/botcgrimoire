@@ -18,7 +18,8 @@ import { useStore } from '../../store'
 import { pickFile } from '../../store/browser'
 import { isTeensyville, composeTarget, djinnText, jinxesAmong, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
 import { useBackStep } from '../../ui/back'
-import { Button } from '../../ui/Button'
+import { usePhone } from '../../ui/breakpoint'
+import { Button, IconButton } from '../../ui/Button'
 import { Confirm } from '../../ui/Confirm'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { ScriptSheet } from '../../ui/ScriptSheet'
@@ -43,9 +44,10 @@ export interface ScriptComposerProps {
   readonly resumeCharacter?: KeptCharacter // a character being written from the catalogue or the sheet
   readonly onBack: () => void
   readonly onSave: (draft: Draft) => Promise<unknown>
+  readonly onShare?: (draft: Draft) => Promise<unknown> // saves it, then shares the saved script
 }
 
-export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSave }: ScriptComposerProps) => {
+export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSave, onShare }: ScriptComposerProps) => {
   const { t, settings, characters, saveCharacter } = useStore()
   const locale = settings.locale
   const p = palette
@@ -53,6 +55,10 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const viewport = useViewport()
   const { width } = viewport
   const wide = width - insets.left - insets.right >= 800
+  const phone = usePhone()
+  // A phone's toolbar has no room for the title beside Share and Save; the sheet below says what
+  // is being written.
+  const titled = !(phone && onShare)
   const words = useSheetWords()
   const defaultName = t('scripts.defaultName')
   const [draft, setDraft] = useState<Draft>(() => resume ?? { ...initial, name: initial.name.trim() || defaultName })
@@ -170,16 +176,19 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const unsaved = changed || initial.id === undefined
   const back = () => (changed ? setLeaving(true) : onBack())
   useBackStep(back)
-  // Saved, the kept draft goes; failed, it stays, and so does the screen, saying so.
-  const save = () => {
+  // Saved, the kept draft goes; failed, it stays, and so does the screen, saying so. Share saves
+  // first, since a link is made from a saved script, and a draft is handed to another device as
+  // often as a finished one.
+  const store = (then: (draft: Draft) => Promise<unknown>) => {
     if (saving) return
     setSaving(true)
     setSaveFailed(false)
-    onSave(namedDraft).then(() => keepScript(undefined), () => {
+    then(namedDraft).then(() => keepScript(undefined), () => {
       setSaving(false)
       setSaveFailed(true)
     })
   }
+  const save = () => store(onSave)
   const toggle = useCallback((id: string) => setDraft((d) => ({ ...d, ids: toggleId(d.ids, id as CharacterId) })), [])
   // A cross on the sheet removes at once, and a line at the foot offers back everything removed
   // while it shows, so a second tap landing on the cross that slid under the finger loses nothing.
@@ -285,10 +294,11 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           editLabel={editLabel}
           onBack={back}
           backLabel={t('common.back')}
-          {...(!saveFailed ? { toolbarTitle: t('scripts.compose') } : {})}
+          {...(!saveFailed && titled ? { toolbarTitle: t('scripts.compose') } : {})}
           actions={
             <View style={styles.actions}>
               {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.text }]}>{t('scripts.saveFailed')}</Text> : null}
+              {onShare ? <IconButton icon="share" label={t('scripts.share')} onPress={() => store(onShare)} disabled={saving} /> : null}
               {/* An outline while there is nothing to save, so the ink one means there is. */}
               <Button
                 label={t('common.save')}

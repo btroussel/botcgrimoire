@@ -48,6 +48,7 @@ export interface Scripts {
   readonly custom: readonly CustomRow[]
   readonly save: (draft: Draft) => Promise<SavedScript>
   readonly keep: (script: CustomScript) => Promise<SavedScript> // a script read from a file or a link
+  readonly replace: (saved: SavedScript, script: CustomScript) => Promise<SavedScript> // the same, in a saved script's place
   readonly remove: (id: SavedScriptId) => Promise<void>
   readonly exportFile: (saved: SavedScript) => void
   readonly characters: readonly CharacterRow[] // by team, then name
@@ -119,6 +120,17 @@ export const useScripts = (active = true): Scripts => {
     [saveScript],
   )
 
+  // A newer version of a saved script, handed back from another device: it keeps the saved one's
+  // place in the list. Games played on the old one keep their own copy.
+  const replace = useCallback(
+    async (old: SavedScript, script: CustomScript) => {
+      const saved: SavedScript = { id: old.id, script, updatedAt: Date.now() }
+      await saveScript(saved)
+      return saved
+    },
+    [saveScript],
+  )
+
   const characterRows = useMemo(() => {
     const teamWord = teamWords(t)
     const carriedBy = (id: string) => store.scripts.filter((s) => s.script.items.some((item) => typeof item !== 'string' && item.id === id)).length
@@ -133,8 +145,8 @@ export const useScripts = (active = true): Scripts => {
   }, [])
 
   return useMemo(
-    () => ({ locale, t, editions: editionRows, custom, save, keep, remove: removeScript, exportFile, characters: characterRows, saveCharacter, removeCharacter }),
-    [locale, t, editionRows, custom, save, keep, removeScript, exportFile, characterRows, saveCharacter, removeCharacter],
+    () => ({ locale, t, editions: editionRows, custom, save, keep, replace, remove: removeScript, exportFile, characters: characterRows, saveCharacter, removeCharacter }),
+    [locale, t, editionRows, custom, save, keep, replace, removeScript, exportFile, characterRows, saveCharacter, removeCharacter],
   )
 }
 

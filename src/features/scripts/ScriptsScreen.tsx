@@ -11,7 +11,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import type { CustomScript, Homebrew, Script, UiKey } from '../../content'
 import { editionAuthor, gameText, isCustom, scriptAuthor } from '../../content'
 import type { SavedScript } from '../../store'
-import { countUse, sameScriptFile, useStore } from '../../store'
+import { countUse, namesake, sameScriptFile, useStore } from '../../store'
 import { isWeb, pickTextFile } from '../../store/browser'
 import { linkKey } from '../../store/scriptLink'
 import { shortLinkKey } from '../../store/scriptShareProtocol'
@@ -37,7 +37,8 @@ import { ScriptComposer } from './ScriptComposer'
 import { ScriptReader } from './ScriptReader'
 import { useScripts } from './useScripts'
 
-type Reading = { readonly kind: 'read'; readonly script: Script; readonly saved?: SavedScript }
+// share: a draft saved from the editor in order to share it opens on the share window.
+type Reading = { readonly kind: 'read'; readonly script: Script; readonly saved?: SavedScript; readonly share?: boolean }
 
 type Open =
   | { readonly kind: 'list' }
@@ -192,12 +193,19 @@ export const ScriptsScreen = () => {
     () => (open.kind === 'received' ? scripts.custom.find((c) => sameScriptFile(c.saved.script, open.script))?.saved : undefined),
     [open, scripts.custom],
   )
+  // An edited version of a script already here, handed back from another device, offers to take
+  // the saved one's place, so each round trip does not add a copy.
+  const receivedOlder = useMemo(
+    () => (open.kind === 'received' && receivedSame === undefined ? namesake(scripts.custom.map((c) => c.saved), open.script) : undefined),
+    [open, receivedSame, scripts.custom],
+  )
 
   if (open.kind === 'received') {
     // The same script already on this device reads as that one, so a link or file opened twice
     // or a double tap on Save keeps one copy.
     const shared = open.script
     const same = receivedSame
+    const older = receivedOlder
     const leave = () => {
       forgetLink()
       void reopened().then(show)
@@ -206,6 +214,11 @@ export const ScriptsScreen = () => {
       setKeeping(true)
       setKeepFailed(false)
       scripts.keep(shared).then(forgetLink, () => setKeepFailed(true)).finally(() => setKeeping(false))
+    }
+    const replace = (old: SavedScript) => {
+      setKeeping(true)
+      setKeepFailed(false)
+      scripts.replace(old, shared).then(forgetLink, () => setKeepFailed(true)).finally(() => setKeeping(false))
     }
     return (
       <PageEnter key="received">
@@ -219,7 +232,7 @@ export const ScriptsScreen = () => {
                 onEdit: () => { forgetLink(); edit(same, true) },
                 onCopy: () => { forgetLink(); copyFrom({ kind: 'read', script: same.script, saved: same })?.() },
               }
-            : keeping ? {} : { onSave: keep, saveFailed: keepFailed })}
+            : keeping ? {} : { onSave: keep, ...(older ? { onReplace: () => replace(older) } : {}), saveFailed: keepFailed })}
         />
       </PageEnter>
     )
@@ -233,6 +246,7 @@ export const ScriptsScreen = () => {
         <ScriptReader
           script={open.script}
           onBack={list}
+          share={open.share ?? false}
           onPlay={() => play(saved?.id ?? String(open.script))}
           {...(saved ? { onExport: () => scripts.exportFile(saved), onEdit: () => edit(saved, true) } : {})}
           {...(copy ? { onCopy: copy } : {})}
@@ -286,6 +300,7 @@ export const ScriptsScreen = () => {
           {...(open.character ? { resumeCharacter: open.character } : {})}
           onBack={from ? () => show(from) : list}
           onSave={(draft) => scripts.save(draft).then(readSaved)}
+          onShare={(draft) => scripts.save(draft).then((saved) => show({ kind: 'read', script: saved.script, saved, share: true }))}
         />
       </PageEnter>
     )
