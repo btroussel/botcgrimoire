@@ -184,6 +184,12 @@ rule, as [Model](model.md) explains. The script sheet names two ids, the Djinn a
 only to put the jinxes and the homebrew rules under them. A piece only one feature uses starts in
 that feature and moves to `ui/` when a second one needs it.
 
+Every other view of the town, the spectator window and a player's /town page, is the Storyteller's
+board, not a look-alike. A player's page runs the same seat ring, seat menu, pickers and notes on a
+private local grimoire, and hides what is the Storyteller's alone, such as deaths and removing a
+seat. A view that needs something the board lacks adds it to the board's pieces, so a Storyteller
+who knows the grimoire knows every screen, and a fix reaches all of them.
+
 ## Home
 
 The tokens and actions stay hidden until they are ready, so nothing changes size and New game

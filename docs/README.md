@@ -14,13 +14,16 @@ the reference for those.
 | [Assets](../assets/README.md) | Sources, credits, icon builds and board captures | The artwork, README cover or site previews |
 | [CI](ci.md) | The checks, what they miss, and the deploy | The checks or the workflow |
 | [Admin](admin.md) | Usage counts in the Worker, their rows and queries, and the private stats page behind Access | `worker/usage.ts`, `worker/admin/`, or what the app counts |
+| [Model](model.md#the-shared-town) | The Worker's other jobs: the shared town's relay and short script links | `worker/room.ts`, `worker/library.ts`, `worker/index.ts` |
 
 ## Source folders
 
 Imports flow downward: routes in `app/`, screens in `features/`, shared pieces in `ui/`, saved
 games in `store/`, the board reducer in `engine/`, and static data in `content/`. Not every
 downward import is allowed: [App](app.md#layers) has the exact rules, which `eslint.config.js`
-checks. [tools/README.md](../tools/README.md) lists the scripts in `tools/`.
+checks. Outside `src/`, `worker/` is the Cloudflare Worker that serves the site's API: the shared
+town's relay, short script links and usage counts, typechecked against its own runtime.
+[tools/README.md](../tools/README.md) lists the scripts in `tools/`.
 
 ## Keeping the docs useful
 
