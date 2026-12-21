@@ -74,6 +74,7 @@ export const LivingScene = memo(function LivingScene({ scene, upright }: {
   const canvas = useRef<HTMLCanvasElement>(null)
   const focused = useIsFocused()
   const [kept, setKept] = useState(true)
+  const [losses, setLosses] = useState(0)
   if (focused && !kept) setKept(true)
   useEffect(() => {
     if (focused) return
@@ -107,27 +108,32 @@ export const LivingScene = memo(function LivingScene({ scene, upright }: {
     // Home answers first. A browser that cannot draw the scene keeps the still.
     const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 200))
     idle(() => { if (live) open().catch(() => {}) })
-    const lost = () => { delete node.dataset.live }
+    const hide = () => { delete node.dataset.live }
+    // A phone may take the graphics memory back while the app is away. Open again, but not for ever.
+    const lost = () => {
+      hide()
+      setLosses(times => Math.min(times + 1, 3))
+    }
     node.addEventListener('animationiteration', wake)
     node.addEventListener('webglcontextlost', lost)
     window.addEventListener('pointermove', point, { passive: true })
     return () => {
       live = false
-      lost()
+      hide()
       node.removeEventListener('animationiteration', wake)
       node.removeEventListener('webglcontextlost', lost)
       window.removeEventListener('pointermove', point)
       view?.stop()
     }
-  }, [kept, scene, painting])
+  }, [kept, losses, scene, painting])
 
   // A canvas whose context was given back cannot take another, so each opening gets a new one.
   const { wide, tall } = stills[scene]
   return <>
     <picture>
       <source media="(max-aspect-ratio: 4/5)" srcSet={artUri(tall)} />
-      <img className={'still still-' + scene} src={artUri(wide)} alt="" draggable={false} />
+      <img className="still" src={artUri(wide)} alt="" draggable={false} />
     </picture>
-    <canvas key={painting + kept} ref={canvas} className="painting" />
+    <canvas key={painting + kept + losses} ref={canvas} className="painting" />
   </>
 })
