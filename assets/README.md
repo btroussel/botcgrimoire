@@ -36,10 +36,19 @@ unless a line says otherwise.
 
 - [art/tokens](art/tokens): token backgrounds, night, setup and count markers, and the back every
   role shares, `character_back.webp`, an original crescent engraving on the parchment disc.
-- [art/village](art/village) holds the two panoramas Metro bundles. Home shows
+- [art/home](art/home) holds Home's three painted scenes, modelled in 3D and repainted stroke by
+  stroke for this app. Each has two grey images and a JSON file. `-light` packs four lights in a
+  square: the moon and the sky above, a fill or the lightning and the lamps below. `-shape` packs
+  the outline, the distance and the relief of the paint, then in quarters the hue of the paint and
+  the water. In the towns `-windows` says which window lights each spot, since they go out one by
+  one, and it is lossless because its greys are numbers. The JSON gives the camera and where the
+  clock, bell, chimneys, cat and lanterns stand. `-wide` and `-upright` are stills of the first
+  frame, taken from the live scene without the hands of its clock: take them again when a scene
+  changes. The woodland is painted twice, since its trees would not fit both a phone and a desktop.
+- [art/village](art/village) holds the two panoramas Metro bundles. Settings shows
   [the clocktower](art/village/clocktower.svg) and page headers use
   [the rooftops](art/village/rooftops.svg).
-- [public/board](../public/board) holds the scenery used on Home, in menus and on the board.
+- [public/board](../public/board) holds the scenery used in menus and on the board.
   The village uses [its own skyline](../public/board/roofs.svg). The bell tower rises above
   [the street](../public/board/street.svg) in [the moonlight](../public/board/tower.svg).
   The woodland pairs [trees](../public/board/woodland.svg) with [lanterns](../public/board/lantern.svg).

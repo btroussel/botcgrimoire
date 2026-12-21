@@ -18,12 +18,15 @@
 }
 .home-cover, .home-cover *, .home-cover ::before, .home-cover ::after { box-sizing: border-box }
 .home-cover .felt-edges { z-index: -1; --sky-fade: 90px; --foot-fade: 52px }
-.home-cover :is(.texture,.heavens,.haze,.motes,.wood,.glow) {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+.home-cover :is(.texture,.haze,.still,.painting) {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
 }
 .home-cover .landscape { z-index: -2 }
-.home-cover .texture { z-index: -1; background: var(--fiber); opacity: .63 }
-.home-cover .heavens { background: url(/board/stars.svg) left top/543px 454px repeat; opacity: .76 }
+.home-cover .texture { z-index: -1; background: var(--fiber); opacity: .34 }
+/* The live scene stands on the same line as its still: the foot and the middle of the window. */
+.home-cover .still { display: block; object-fit: cover; object-position: 50% 100% }
+.home-cover .painting { opacity: 0; transition: opacity .9s ease }
+.home-cover .painting[data-live] { opacity: 1 }
 .home-cover button {
   position: relative; min-width: 44px; min-height: 44px; color: inherit; background: none;
   padding: 0; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -107,16 +110,13 @@
 .home-cover footer button { font-size: 14px; color: #f7e6d5; border-radius: 5px; padding: 0 5px }
 .home-cover footer svg { color: var(--gold) }
 .home-cover footer img + button:not(:last-child) { margin-left: auto }
-.home-cover .motes i {
-  position: absolute; width: 20px; height: 20px; margin: -9px; border-radius: 50%; opacity: .62;
-  background: radial-gradient(circle, #ffe4a4 0 .9px, #ff9a424c 1.2px, #ff944026 3.2px, #ff8b3d0d 5.5px, transparent 10px);
-}
 @media (hover: hover) {
   .home-cover button:not(.play):hover { background-color: #fff1d611 }
   .home-cover .play:hover { filter: brightness(1.09) drop-shadow(0 0 11px #ffad625a) }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .home-cover .motes i { animation: home-drift 9s ease-in-out infinite }
+  /* Changes nothing itself: the rules that pause every scenery pause it, and the painting asks it. */
+  .home-cover .painting { animation: home-awake .5s infinite }
   .home-cover[data-dealt=true] .disc { animation: home-fan .46s cubic-bezier(.16,.88,.25,1) backwards }
   .home-cover[data-dealt=true] .disc:nth-child(2) { animation-delay: .08s }
   .home-cover[data-dealt=true] .disc:nth-child(3) { animation-delay: .16s }
@@ -124,59 +124,39 @@
 }
 @keyframes home-fan { from { opacity: 0; translate: var(--deal) 12px; scale: .86 } }
 @keyframes home-invite { from { opacity: 0; translate: 0 -7px } }
-@keyframes home-drift {
-  0% { opacity: 0; transform: translate(0, 0) }
-  20% { opacity: .85; transform: translate(-8px,-15px) }
-  59% { opacity: .28; transform: translate(11px,-36px) }
-  73% { opacity: .7; transform: translate(3px,-46px) }
-  95% { opacity: 0 }
-  99%,100% { opacity: 0; transform: translate(9px,-67px) }
-}
+@keyframes home-awake { to { visibility: visible } }
 
-/* The original two spires sit either side of the game. A narrow street opens beneath it. */
+/* The clock stands in front of the moon, to the right of the menu. Upright, the moon rises behind the
+   tokens and the street opens under the menu. */
 .home-cover.cover-village { background: #260c1c; --fan-height: clamp(132px, 25dvh, 286px) }
-.cover-village .panorama { position: absolute; inset: 0; max-height: 73vw; top: auto; height: 100%; bottom: 0 }
-.cover-village .panorama .village-panorama { mask-image: linear-gradient(transparent,black 16%) }
 .cover-village .haze {
-  background: radial-gradient(ellipse min(43vw,620px) 65% at 50% 63%, #210918f5 4%,#310e20d9 35%,#3b0f2040 73%,transparent 93%),
-    radial-gradient(ellipse at 50% 44%,transparent 40%,#19091666 94%);
+  background: radial-gradient(ellipse min(33vw,480px) 70% at 50% 60%, #1d0714d9 4%,#250a18c2 40%,#2c0c1a52 72%,transparent 96%);
 }
 .cover-village .sheet { width: min(100%, 416px) }
 .cover-village footer { width: 100%; padding: 0 min(2vw,24px) }
 @media (max-aspect-ratio: 11/10) {
   .home-cover.cover-village {
     --fan-height: min(42vw, 20dvh); --gap: 1.5dvh; --foot: min(60vw,29dvh);
-    background: url(/board/mist.svg) center/100% 100%, radial-gradient(ellipse 85% 30% at 50% 24%, #a9303d 0%, #521529 63%, #2d0b1c);
   }
   .cover-village .sheet, .cover-village .identity { min-height: 0 }
-  .cover-village .panorama { max-height: min(70vw,32dvh); bottom: -1dvh }
-  .cover-village .panorama .village-panorama { mask-image: linear-gradient(transparent,black 27%) }
-  .cover-village .haze { background: radial-gradient(ellipse 67% 57% at 50% 34%,#33081744,transparent),linear-gradient(0deg,#180611a8,transparent 10%) }
+  .cover-village .haze {
+    background: linear-gradient(transparent 25%,#1d071480 35%,#1d071494 55%,#1d071466 66%,transparent 76%),
+      linear-gradient(0deg,#180611c4,transparent 10%);
+  }
   .cover-village .key:not(.play) { text-shadow: 0 1px 2px #210c1c,0 1px 5px #210c1c }
   .cover-village footer { position: absolute; bottom: calc(11px + env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--inset)); padding: 0 }
 }
 
-/* A skyline in perspective, lit behind the clock. */
+/* A great town under the storm. Upright, the clock tower keeps to the right of the menu. */
 .home-cover.cover-belfry {
-  --x: 73%; --tower: 100dvh; --light: #fff3da; --gold: #ffcd83; --dim: #c9cbe0;
+  --light: #fff3da; --gold: #ffcd83; --dim: #c9cbe0;
   --rule: #a6a8ce55; --fan-height: min(16dvh, 166px); --gap: 1.25dvh;
-  background: linear-gradient(180deg,#0d132d,#20345f 28%,#625784 51%,#e08779 71%,#e7a075 85%,#121a33);
-}
-.cover-belfry .bell-tower, .cover-belfry .roofs { position: absolute; left: var(--x); translate: -50% 0 }
-.cover-belfry .bell-tower { width: var(--tower); top: 0 }
-.cover-belfry .roofs {
-  top: calc(.61 * var(--tower)); width: calc(1.1 * var(--tower)); height: max(42dvh, .44 * var(--tower));
-  background: url(/board/street.svg) center top / 100% auto no-repeat;
-}
-.cover-belfry .landscape::before {
-  content: ''; position: absolute; inset: 0;
-  background: url(/board/hills.svg) center bottom / 100% 48% no-repeat, linear-gradient(transparent 61%, #172440aa 76%, #100f24 91%);
+  background: #0b1230;
 }
 .cover-belfry .haze {
   background: linear-gradient(90deg, #0b0c21ec 7%, #11132be0 31%, #11142a69 51%, transparent 64%),
     linear-gradient(0deg,#0c0d21 1%, transparent 16%), radial-gradient(ellipse at 68% 47%,transparent 42%,#0a0a2399 99%);
 }
-.cover-belfry .heavens { mask-image: linear-gradient(black 15%, transparent 73%) }
 .cover-belfry .sheet, .cover-belfry footer { margin-right: 47vw; width: min(36vw,378px) }
 .cover-belfry .sheet { margin-block: auto }
 .cover-belfry .identity { flex-direction: column; margin-bottom: 4px }
@@ -198,10 +178,10 @@
 .cover-belfry .key:not(.play) svg:first-child { width: 27px; height: 27px }
 .cover-belfry footer { padding-inline: 5px }
 @media (max-aspect-ratio: 21/20) {
-  .home-cover.cover-belfry { --x: 85%; --tower: min(95dvh,160vw); --fan-height: min(31vw,17dvh); --gap: 1.55dvh }
+  .home-cover.cover-belfry { --fan-height: min(31vw,17dvh); --gap: 1.55dvh }
   .cover-belfry .haze {
-    background: linear-gradient(90deg,#090d23d9 0%, #10112cce 32%, #10112c99 56%,transparent 78%),
-      linear-gradient(0deg,#0c0d21 1%,#0f1026a6 23%, transparent 45%);
+    background: radial-gradient(ellipse 84% 46% at 20% 57%, #0a0f28db 25%, #0c1230b3 58%, transparent),
+      linear-gradient(0deg,#0a0c20d9 1%, transparent 13%);
   }
   .cover-belfry .sheet { width: min(62vw,380px); align-self: flex-start; margin-right: 0 }
   .cover-belfry .intro { left: 50%; width: max-content }
@@ -212,36 +192,15 @@
   .cover-belfry .play { padding-inline: 11px; font-size: clamp(23px,6.45vw,30px) }
   .cover-belfry .key:not(.play) svg:first-child { width: 24px; height: 24px }
   .cover-belfry .key small { font-size: 14px }
-  .cover-belfry .roofs { top: calc(.675 * var(--tower)); background-size: 100% 100% }
-  .cover-belfry .bell-tower { mask-image: linear-gradient(transparent, black 3% 86%, transparent 100%) }
 }
 
-/* A narrow parchment suspended between the two lanterns. */
+/* A narrow parchment hung in the clearing, between the two lanterns. */
 .home-cover.cover-woodland {
   --gap: clamp(5px,1.15dvh,13px); --fan-height: min(18.5dvh,205px);
   --dim: #69483d; --rule: #a9674670;
   background: #0c2123;
 }
-.cover-woodland .wood {
-  background: url(/board/woodland.svg) center/100% 100% no-repeat;
-}
-.cover-woodland .glow {
-  background: radial-gradient(ellipse at 50% 62%, #80eddc38, transparent 62%),
-    radial-gradient(ellipse 66% 38% at 50% 84%,#ffd29447, transparent 82%);
-}
-.cover-woodland .heavens { z-index: 1; opacity: .53; mask-image: radial-gradient(ellipse at 50% 49%, black 47%,transparent 71%) }
-.cover-woodland .haze {
-  background: radial-gradient(ellipse 40% 75% at 50% 54%, transparent 58%,#070d1d23 93%,#050d19a3 151%),
-    linear-gradient(0deg,#071620ad,transparent 11%);
-}
-.cover-woodland .lamp {
-  --length: 32dvh; --light-width: min(31vw,36dvh);
-  left: min(14vw,17dvh);
-}
-.cover-woodland .lamp.far {
-  --length: 24dvh; --light-width: min(27vw,29dvh);
-  left: auto; right: min(15vw,19dvh);
-}
+.cover-woodland .haze { background: linear-gradient(0deg,#04120fc4,transparent 12%) }
 .cover-woodland .sheet {
   width: min(444px,83vw); padding: 0 clamp(20px,3vw,39px) min(8.5dvh,80px);
   --gold: var(--wine); color: var(--ink); isolation: isolate;
@@ -273,8 +232,6 @@
 .cover-woodland footer { width: min(100%,440px); padding: 0 }
 .cover-woodland .intro { background: #071e20db }
 @media (max-width: 600px) {
-  .cover-woodland .lamp { --length: 15dvh; --light-width: 36vw; left: 12% }
-  .cover-woodland .lamp.far { --length: 12.5dvh; --light-width: 30vw; right: 12% }
   .cover-woodland .sheet { width: 82vw; padding-inline: 6vw }
   .cover-woodland .key { font-size: clamp(19px,5.7vw,23px) }
   .cover-woodland .key:not(.play) { padding-inline: 4px; gap: 10px }
@@ -350,7 +307,6 @@ nav.shortcuts .key:not(.join) small { display: none }
 }
 @media (max-aspect-ratio: 11/10) and (max-height: 800px) {
   .home-cover.cover-village { --foot: 28dvh }
-  .cover-village .panorama { max-height: min(70vw,31dvh) }
 }
 @media (min-aspect-ratio: 21/20) and (min-width: 520px) {
   .cover-belfry .sheet, .cover-belfry footer { width: clamp(294px,36vw,378px) }
@@ -371,13 +327,10 @@ nav.shortcuts .key:not(.join) small { display: none }
 .home-cover.wide footer { padding: 0 }
 .home-cover.wide .play { min-height: clamp(56px,8.4dvh,78px); font-size: clamp(25px,3.8dvh,33px) }
 .wide.cover-woodland .sheet { width: calc(var(--menu) + 84px); padding-inline: 42px }
-.wide.cover-belfry { --x: min(86%,50% + 480px); --tower: min(100dvh,72vw); --fan-height: min(20dvh,218px) }
+.wide.cover-belfry { --fan-height: min(20dvh,218px) }
 .wide.cover-belfry :is(.news,.intro) { left: 50%; right: auto; translate: -50% 0 }
-.cover-belfry:is(.wide,.side) .bell-tower { top: auto; bottom: 0; mask-image: linear-gradient(transparent,black 7%) }
-.cover-belfry:is(.wide,.side) .roofs { top: calc(100% - .39 * var(--tower)) }
 .wide.cover-belfry .haze {
-  background: radial-gradient(ellipse 42% 70% at 50% 63%, #0c1028f5 10%,#101630cf 38%, transparent 86%),
-    linear-gradient(0deg,#0c0d21,transparent 23%),linear-gradient(90deg,#0b0c2166,transparent 76%);
+  background: radial-gradient(ellipse min(33vw,480px) 70% at 50% 60%, #090d22d9 4%,#0b102ac2 40%,#0e153152 72%, transparent 96%);
 }
 
 /* A phone on its side keeps two touch-sized columns. */
@@ -414,20 +367,15 @@ nav.shortcuts .key:not(.join) small { display: none }
 .home-cover.side footer { position: absolute; width: min(320px,44%); left: max(25%,50% - 212px); bottom: 8px; translate: -50% 0; padding: 0 }
 .home-cover.side .landscape { overflow: clip }
 
-/* On a short screen the two spires frame the fan in the left column. */
-.home-cover.side.cover-village .panorama { left: max(-48%, -414px); max-height: min(34vw,288px); bottom: 0 }
 .home-cover.side.cover-village .haze { display: none }
 .home-cover.side.cover-village nav .key:not(.join) { font-size: 18px; padding: 7px 3px 4px; min-height: 58px }
 .home-cover.side.cover-village .join { min-height: 45px }
-.home-cover.side.cover-belfry { --x: 45.5%; --tower: min(100dvh,54vw) }
 .home-cover.side.cover-belfry h1 { font-size: min(16dvh,10vw) }
 .home-cover.side.cover-belfry .haze { background: linear-gradient(90deg, #0b0c21dc 17%, transparent 42% 48%, #11132be6 60%), linear-gradient(0deg,#0c0d21, transparent 15%) }
 .home-cover.side.cover-woodland .sheet { filter: none }
 .home-cover.side.cover-woodland .sheet::before, .home-cover.side.cover-woodland .sheet::after { display: none }
 .home-cover.side.cover-woodland .controls { padding: 10px 12px; background: var(--fiber),#f6e2c2; box-shadow: inset 0 0 0 5px #f7ddb5,inset 0 0 0 6px #a95f40; clip-path: var(--button-edge) }
 .home-cover.side.cover-woodland .landscape::after, .home-cover.side.cover-belfry .landscape::after { display: none }
-.home-cover.side.cover-woodland .lamp { --length: 28dvh; --light-width: 36dvh; left: 7% }
-.home-cover.side.cover-woodland .lamp.far { --length: 23dvh; --light-width: 29dvh; left: 44%; right: auto }
 @media (max-width: 725px) {
   .home-cover.side .key:not(.play) { font-size: 18px; gap: 5px }
   .home-cover.side .key:not(.play) svg:last-child { display: none !important }
@@ -435,18 +383,9 @@ nav.shortcuts .key:not(.join) small { display: none }
   .home-cover.side .controls { padding-inline: 10px }
   .home-cover.side.cover-village nav .key:not(.join) { font-size: 16px }
 }
-.cover-woodland .glow::after {
-  content: ''; position: absolute; inset: 20% 0 0; background: url(/board/firs.svg) center/100% 100% no-repeat;
-}
 .cover-woodland:not(.side) .identity::before, .cover-woodland:not(.side) .identity::after {
   content: ''; position: absolute; height: 110dvh; bottom: calc(100% - var(--fan-height)*.51 + 1px); z-index: -2;
   width: 3px; background: #472921; border-left: 1px solid #a87a4c; border-right: 1px solid #241116;
   box-shadow: 0 0 2px #0007; left: 12%;
 }
 .cover-woodland:not(.side) .identity::after { left: auto; right: 12% }
-@media (min-width: 700px) {
-  .cover-woodland:not(.side) .lamp { --length: 34dvh; --light-width: min(36vw,41dvh) }
-  .cover-woodland:not(.side) .lamp.far { --length: 24dvh; --light-width: min(30vw,34dvh) }
-  .cover-woodland:not(.side) .wood { background-size: 100% 128%; background-position: top }
-  .cover-woodland:not(.side) .glow { background: radial-gradient(ellipse 75% 55% at 50% 88%,#ffc87170, transparent 90%), linear-gradient(transparent 46%,#69d2b63d 68%,#082124 97%) }
-}

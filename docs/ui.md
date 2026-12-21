@@ -10,8 +10,9 @@ before and after images a UI pull request carries. Keep that look unless the tas
 ## The look
 
 The [cover](cover.jpg) shows the default village at dusk. Each theme fills Home with its
-landscape and leaves room for the words. Show more of the street on wide screens so the
-clock stays round. Use a shallower view on navigation pages.
+landscape and leaves room for the words. Home's three landscapes are paintings that stand on the
+foot of the window and never stretch: a wide window shows more of the town, an upright one more sky.
+Navigation pages and the board keep the flat drawings of the same places, in a shallower view.
 
 On a phone, the paper reaches both edges. Give text one gutter and cap its width for reading on
 larger screens. Tile the same fine grain over the paper, the village and the ink of the controls.
@@ -124,7 +125,13 @@ token to a player, dealing the tokens and the win.
 Reduced motion removes all movement and keeps only short fades. The background motion switch
 controls the scenery on Home, in headers, in the Settings previews and on the board. Move small
 details within the illustration and keep the controls and words still. Pause the scenery behind
-another page or a dialog, since Home can stay mounted throughout a game. The board pauses during
+another page or a dialog, since Home can stay mounted throughout a game. Home's paintings also move
+as a whole, a few pixels with the light, the sky and the pointer: they are drawn live with WebGL
+from the painting's layers, over a still of their first frame. The still comes with the page, so
+Home never waits for the scene, and it stays where a browser has no graphics card to draw with.
+One stylesheet rule pauses every scenery, and the live one asks it rather than keep rules of its
+own. It draws fewer pixels on a phone that falls behind, and gives its memory back once Home has
+been covered for a while. The board pauses during
 votes and while seats are being arranged so the only movement to follow is the count or the seat
 in hand.
 

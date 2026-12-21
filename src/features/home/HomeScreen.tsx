@@ -10,45 +10,23 @@ import { artUri } from '../../ui/Art'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
 import { grain } from '../../ui/InkTexture'
-import { BellTower, FallingLeaves, Fireflies, Flock, Lantern, Scenery, Starlight } from '../../ui/Scenery'
+import { Scenery } from '../../ui/Scenery'
 import { PageEnter } from '../../ui/Screen'
 import { Token } from '../../ui/Token'
 import { useLayoutViewport } from '../../ui/Viewport'
 import { VelvetColourContext } from '../../ui/Velvet'
-import { Village } from '../../ui/Village'
 import { About } from './About'
 import { JoinTown } from './JoinTown'
+import { LivingScene } from './LivingScene'
 import { NewsSheet } from './News'
+import type { SceneName } from './sceneLooks'
 import { useHome } from './useHome'
 import './home.css'
 
-type Scene = (typeof themes)[keyof typeof themes]
-
-const Landscape = memo(function Landscape({ scene }: { scene: Scene }) {
+const Landscape = memo(function Landscape({ scene, upright }: { scene: SceneName; upright: boolean }) {
   return <Scenery className="landscape">
-    <span className="heavens" />
-    {scene === 'village' && <>
-      <Starlight />
-      <Flock className="high-flight" />
-      <span className="panorama"><Village cover /></span>
-    </>}
-    {scene === 'belfry' && <>
-      <Starlight />
-      <BellTower />
-      <span className="roofs" />
-    </>}
-    {scene === 'woodland' && <>
-      <span className="wood" />
-      <span className="glow" />
-      <Lantern />
-      <Lantern far />
-      <FallingLeaves />
-      <Fireflies />
-    </>}
+    <LivingScene scene={scene} upright={upright} />
     <span className="haze" />
-    {scene !== 'woodland' && <span className="motes">{Array.from({ length: 18 }, (_, i) =>
-      <i key={i} style={{ left: (i * 47.31 % 100) + '%', top: (26 + i * 31.7 % 74) + '%',
-        animationDelay: -i * .71 + 's', animationDuration: (6 + i % 7) + 's' }} />)}</span>}
   </Scenery>
 })
 
@@ -129,7 +107,7 @@ export function HomeScreen() {
     <div className={'home-cover cover-' + scene + (visible ? ' is-ready' : '') + (side ? ' side' : wide ? ' wide' : '')}
       data-current={!!current} data-dealt={dealt !== undefined && dealt === artwork?.visit}
       style={{ '--fiber': grain } as CSSProperties}>
-      <Landscape scene={scene} />
+      <Landscape scene={scene} upright={width / height < .8} />
       <div className="texture" aria-hidden />
       <div className="felt-edges" aria-hidden />
       <div className="sheet">
