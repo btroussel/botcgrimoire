@@ -105,9 +105,14 @@ downgrade Expo, whose packages get upgraded together by hand.
 
 - `npm run check` is the quick loop, about a minute: links, generated files, types, lint and unit
   tests.
-- `npm run verify` is the full run before a pull request, about five minutes: it also builds the
-  site and tests it offline and in a browser. Install that browser once with
+- `npm run verify` is the full run, about five minutes: it also builds the site and tests it
+  offline and in a browser. CI runs it on every pull request, so run it yourself when you change
+  those tests or want the answer before pushing. Install that browser once with
   `npx playwright install --only-shell chromium`.
+
+`npm start` serves the app without the Worker, so sharing a town or a script link fails there.
+To try those by hand, build and run `npx wrangler dev`, as [docs/ci.md](docs/ci.md#current-checks)
+says.
 
 [The docs](docs/README.md) explain how the app is built, and [docs/ci.md](docs/ci.md#current-checks)
 says what each check covers.

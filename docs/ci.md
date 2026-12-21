@@ -33,8 +33,9 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
   static export instead of the app.
 
 While working, `npm run check` is the quick loop: links, generated files, types, lint and unit
-tests. Before a pull request, run `npm run verify`. A change to Markdown alone only needs
-`node tools/check-links.mjs`.
+tests. CI runs `npm run verify` on every pull request, and a pull request merges on green CI, so
+running it before pushing is a choice, useful after touching the browser or offline tests. A change
+to Markdown alone only needs `node tools/check-links.mjs`.
 
 Install the test browser once with `npx playwright install --only-shell chromium` (on Linux,
 `npx playwright install-deps chromium` adds its libraries). The browser tests use port 4173, so keep

@@ -34,13 +34,18 @@ character references.
 
 ## Working in the repository
 
-[docs/ci.md](docs/ci.md) owns the verification commands and what each proves. While working, `npm run check` is the quick loop; before a pull request, `npm run verify`
-runs it, then builds and tests the site offline and in a browser. A change to Markdown alone needs
-only `node tools/check-links.mjs` and a read for consistency with the code.
+[docs/ci.md](docs/ci.md) owns the verification commands and what each proves. While working,
+`npm run check` is the quick loop, and it should pass before a pull request. `npm run verify` runs
+it, then builds and tests the site offline and in a browser. CI runs it on every pull request and
+a pull request merges on green CI, so run it yourself only when you change the browser or offline
+tests or want their answer sooner. A change to Markdown alone needs only
+`node tools/check-links.mjs` and a read for consistency with the code. `npm start` serves the app
+without the Worker, so the shared town and short script links fail there:
+[docs/ci.md](docs/ci.md#current-checks) says how to try them by hand.
 [CONTRIBUTING.md](CONTRIBUTING.md) sets the scope a change must keep to and the rules for interface
 text and dependencies; the [pull request template](.github/pull_request_template.md) says what a
-pull request states. Most browser specs find controls by their English labels and only
-`npm run verify` runs them, so rewording an English string means searching `tools/browser/` for the
+pull request states. Most browser specs find controls by their English labels and only CI and
+`npm run verify` run them, so rewording an English string means searching `tools/browser/` for the
 old text and updating the specs in the same change.
 
 A pull request with a change worth telling players and Storytellers about, such as a new thing to
@@ -53,7 +58,9 @@ matters: small polish, renames, refactors, tests, docs and CI add none.
 
 The app sends anonymous usage counts to its own origin, as [PRIVACY.md](PRIVACY.md) describes.
 Anything counted is a count or a range from the closed lists in `src/store/usageProtocol.ts`, listed
-in PRIVACY.md in the same change, and never a name, a note, typed text or an id.
+in PRIVACY.md in the same change, and never a name, a note, typed text or an id. The app sends
+raw facts and the admin page decides what they mean: a filter such as what counts as a real game
+belongs on the page, as [docs/admin.md](docs/admin.md#real-games) explains, never in the app.
 
 A push to `main` deploys botcgrimoire.com once the checks pass. `main` takes changes only through
 pull requests: merge one only when the developer asks or approves. On your own working branch,
