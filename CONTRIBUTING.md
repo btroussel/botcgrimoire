@@ -39,14 +39,12 @@ another language gets fixed in TPI's [translation project](https://translation.b
 app picks it up at the next sync.
 
 The app's own text lives in `src/content/locales/`, one folder per language, with English as the
-reference. The tests check a few things:
+reference. A test checks the first of these rules, the others are yours to keep:
 
 - Every language has exactly the same keys as English, so a new string needs a value in each one.
   If you can't write some of them, say which in the pull request.
 - A plural has exactly the forms its language's plural rule picks, plus `other`.
 - No em or en dashes in strings: use a comma, colon or period.
-- The browser tests find buttons by their English labels. If you reword one, search
-  `tools/browser/` for the old text and update it too.
 
 [docs/content.md](docs/content.md#ui-strings) has the details, including how to add a language.
 
@@ -105,10 +103,9 @@ downgrade Expo, whose packages get upgraded together by hand.
 
 - `npm run check` is the quick loop, about a minute: links, generated files, types, lint and unit
   tests.
-- `npm run verify` is the full run, about five minutes: it also builds the site and tests it
-  offline and in a browser. CI runs it on every pull request, so run it yourself when you change
-  those tests or want the answer before pushing. Install that browser once with
-  `npx playwright install --only-shell chromium`.
+- `npm run verify` is the full run: it also builds the site and tests it offline. CI runs it on
+  every pull request, so run it yourself when you change those tests or want the answer before
+  pushing.
 
 `npm start` serves the app without the Worker, so sharing a town or a script link fails there.
 To try those by hand, build and run `npx wrangler dev`, as [docs/ci.md](docs/ci.md#current-checks)

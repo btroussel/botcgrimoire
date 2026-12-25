@@ -8,8 +8,7 @@ Node scripts, run from the repository root by hand or through `package.json`. Ea
 - [build-content.mjs](build-content.mjs): `npm run content`. Writes `src/content/generated/`. Run it
   after a sync or a new locale; `--check` fails when those files are stale.
 - [normalize-character-art.mjs](normalize-character-art.mjs): crops the transparent edges of the
-  character icons with the sync's filter; `--check` fails when one still has them. Its test is
-  `node --test tools/normalize-character-art.test.mjs`.
+  character icons with the sync's filter; `--check` fails when one still has them.
 - [fit-evil-tint.mjs](fit-evil-tint.mjs): learns the colour table that draws a good homebrew icon
   evil from the official good and evil pairs, and writes `src/ui/evilTintTable.ts`. Run it after a
   sync brings new art; `--check` fails when the table is stale.
@@ -21,10 +20,5 @@ Node scripts, run from the repository root by hand or through `package.json`. Ea
   scoped packages from exported asset folders, which the host would redirect.
 - [check-links.mjs](check-links.mjs): part of `npm run check`. Fails when a relative Markdown link
   names a missing file or heading.
-- [pwa.test.mjs](pwa.test.mjs): `npm run test:pwa`, after a build. Checks the export's metadata and
-  its service worker, as [CI](../docs/ci.md#current-checks) lists.
-- [browser/](browser/): the Playwright specs of `npm run test:browser`, run in Chromium against the
-  export for the risks [CI](../docs/ci.md) lists. `npm run test:webkit` runs a subset in WebKit.
-  [server.mjs](browser/server.mjs) serves it locally,
-  [app.mjs](browser/app.mjs) waits for hydration, and [locales.mjs](browser/locales.mjs) reads the
-  bundled strings so a spec can check another language.
+- [pwa.test.mjs](pwa.test.mjs): `npm run test:pwa`, after a build. Checks
+  the offline service worker, as [CI](../docs/ci.md#current-checks) lists.

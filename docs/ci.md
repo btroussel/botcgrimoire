@@ -10,41 +10,27 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
 
 - Types and lint: `npm run typecheck` and `npm run lint`, which also enforces the import layers.
   The typecheck covers the relay in `worker/` against its own runtime's types.
-- Unit tests: `npm test` covers content, the engine, saved games, the UI and features, the locale
-  rules [Content](content.md#ui-strings) lists included.
+- Unit tests: `npm test` covers what would hurt most if it broke: saved games and undo, votes and
+  deaths, the bag's team counts, who may see the admin page or a secret, what the usage counts
+  keep, and the same keys in every language.
 - Generated files: `npm run content -- --check` makes sure they're up to date.
 - Links: `node tools/check-links.mjs` checks every relative link and `#anchor` in the Markdown.
-- Art: `node tools/normalize-character-art.mjs --check` and its unit test make sure no character
+- Art: `node tools/normalize-character-art.mjs --check` makes sure no character
   icon keeps empty edges, and `node tools/fit-evil-tint.mjs --check` that the homebrew evil tint
   was learned from the art in the tree.
 - Build: `npm run build` exports the site and its service worker. After changing `app.json` or
   `metro.config.js`, export once with `npx expo export --platform web --clear`, since Metro's cache
   doesn't notice those.
-- Offline: `npm run test:pwa` checks the manifest, icons, sharing and search tags and font
-  preloads, then runs the service worker in a simulated browser: offline routes, updates, failed
-  downloads, and the admin page and API always left to the network.
-- Browser: `npm run test:browser` drives Chromium through the real export, one case per risk the
-  other checks can't reach: offline use, a full game to Replay, phone layout and keyboard, long
-  translated labels, scripts across devices by a link the site keeps and by an older one that carries
-  the script, two windows on one game, a town shared with another browser through the relay, what a
-  printed sheet shows. The test server runs the export and the Worker as production does; `npm start` has no relay, so to try sharing by hand, build and run
-  `npx wrangler dev`.
-  Each page waits for React to hydrate first ([UI](ui.md#the-device)), or a check could pass on the
-  static export instead of the app.
+- Offline: `npm run test:pwa` runs the service worker in a simulated browser: offline routes, a
+  failed installation or update, and the admin page and API always left to the network.
+
+No test opens the app in a browser. Try a change to a screen by hand, at phone size too. `npm start`
+has no relay, so to try sharing, build and run `npx wrangler dev`.
 
 While working, `npm run check` is the quick loop: links, generated files, types, lint and unit
 tests. CI runs `npm run verify` on every pull request, and a pull request merges on green CI, so
-running it before pushing is a choice, useful after touching the browser or offline tests. A change
+running it before pushing is a choice, useful after touching the offline tests. A change
 to Markdown alone only needs `node tools/check-links.mjs`.
-
-Install the test browser once with `npx playwright install --only-shell chromium` (on Linux,
-`npx playwright install-deps chromium` adds its libraries). The browser tests use port 4173, so keep
-it free.
-
-For a second browser, install WebKit once with `npx playwright install webkit` and run
-`npm run test:webkit` after a build. It runs the History, Undo, two-window and usage tests
-against the same export, including phone layouts and touch input. It uses the same port as the
-Chromium run, so run them in turn.
 
 [Dependabot](../.github/dependabot.yml) proposes new major versions of the workflow's actions once a
 month. Its version updates leave npm alone: Expo's packages move together and get upgraded by hand.
@@ -79,10 +65,8 @@ from. A commit hash would not do: it would change the bundle on every push. `wra
 
 ## What the checks miss
 
-- CI runs Chromium. The separate WebKit run covers a subset of those tests.
-  Safari, a real phone keyboard, the QR scanner and sharing still need a manual try. The print
-  tests check the A4 preview, including long scripts and night orders. Check page breaks and
-  margins in the printer's output by hand.
+- Nothing checks the screens: layout, touch, the keyboard, printing, the QR scanner, sharing and two
+  windows on one game need a manual try, in Safari too.
 - After an Expo upgrade, export twice with `--clear` and compare with `diff -r`: nothing checks that
   two builds still match.
 - Green means the app records what the Storyteller enters. It says nothing about rulings.

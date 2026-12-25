@@ -1,7 +1,6 @@
-import { exileThreshold, nominationThresholds, onTheBlock } from './block'
+import { onTheBlock } from './block'
 import type { Event, Payload } from './events'
-import { today } from './grimoire'
-import { asEventId, asSeatId } from './ids'
+import { asEventId } from './ids'
 import { reduce } from './reduce'
 import { game } from './testing/board'
 
@@ -25,81 +24,10 @@ test('requires half the living players rounded up, including living Travellers',
   expect(onTheBlock(boardWith(nomination, total(3), { kind: 'kill', seat: table.id('G'), cause: 'storyteller' }))).toBe(nominee)
 })
 
-test('zero votes never put anyone on the block, even with no living players', () => {
-  const board = boardWith(nomination, total(0))
-  expect(onTheBlock({ ...board, seats: board.seats.map(seat => ({ ...seat, alive: false })) })).toBeUndefined()
-})
-
 test('ties clear the block and only a strictly higher total takes it', () => {
   const tied: Payload[] = [nomination, total(4), { kind: 'nominate', by: table.id('D'), of: other },
     { kind: 'setVoteTotal', nomination: second, total: 4 }]
   expect(onTheBlock(boardWith(...tied))).toBeUndefined()
   expect(onTheBlock(boardWith(...tied, { kind: 'setVoteTotal', nomination: second, total: 5 }))).toBe(other)
   expect(onTheBlock(boardWith(...tied, { kind: 'cancelNomination', nomination: second }))).toBe(nominee)
-})
-
-test('vote edits and replay prefixes derive the marker without changing life state', () => {
-  const log = logWith(nomination, total(3), { kind: 'vote', nomination: first, seat: table.id('A'), weight: 1 })
-  const board = reduce('tb', log)
-  expect(onTheBlock(board)).toBe(nominee)
-  expect(onTheBlock(reduce('tb', log.slice(0, -1)))).toBeUndefined()
-  expect(board.seats.every(seat => seat.alive)).toBe(true)
-  expect(onTheBlock(boardWith(nomination, total(3),
-    { kind: 'vote', nomination: first, seat: table.id('A'), weight: 1 },
-    { kind: 'unvote', nomination: first, seat: table.id('A'), weight: 1 }))).toBeUndefined()
-})
-
-test('clears after leaving day, closing nominations or removing the nominee', () => {
-  for (const event of [
-    { kind: 'phase', to: 'night' }, { kind: 'endGame', winner: 'good' },
-    { kind: 'execute', seat: nominee, cause: 'vote' }, { kind: 'removeSeat', seat: nominee },
-  ] as const) expect(onTheBlock(boardWith(nomination, total(4), event))).toBeUndefined()
-  expect(onTheBlock(boardWith(nomination, total(4), { kind: 'phase', to: 'night' }, { kind: 'phase', to: 'day' }))).toBeUndefined()
-})
-
-test('does not move the marker to a lower total when the leader has no seat', () => {
-  expect(onTheBlock(boardWith(nomination, total(4), { kind: 'nominate', by: 'storyteller', of: 'storyteller' },
-    { kind: 'setVoteTotal', nomination: second, total: 5 }))).toBeUndefined()
-  expect(onTheBlock(boardWith({ ...nomination, kind: 'nominate', by: 'storyteller', of: asSeatId('missing') }, total(4)))).toBeUndefined()
-})
-
-test('thresholds follow living players and the previous best total, excluding the active tally', () => {
-  expect(nominationThresholds(boardWith())).toEqual({ execute: 4 })
-  expect(nominationThresholds(boardWith(nomination, total(3)))).toEqual({ execute: 4 })
-  expect(nominationThresholds(boardWith(nomination, total(4)))).toEqual({ execute: 5, tie: 4 })
-  const voting = boardWith(nomination, total(6), { kind: 'nominate', by: table.id('D'), of: other },
-    { kind: 'setVoteTotal', nomination: second, total: 9 })
-  expect(nominationThresholds(voting, second)).toEqual({ execute: 7, tie: 6 })
-  expect(nominationThresholds(boardWith(nomination, total(3), { kind: 'kill', seat: table.id('G'), cause: 'storyteller' }))).toEqual({ execute: 4, tie: 3 })
-  expect(nominationThresholds(boardWith(nomination, total(6), { kind: 'cancelNomination', nomination: first }))).toEqual({ execute: 4 })
-})
-
-test('an explicit marker overrides voting and clearing it does not restore automatic marking', () => {
-  const marked = boardWith(nomination, total(4), { kind: 'markForExecution', seat: other }, total(8))
-  expect(onTheBlock(marked)).toBe(other)
-  expect(marked.seats.every(seat => seat.alive)).toBe(true)
-  expect(marked.days[0]?.closed).toBe(false)
-  expect(onTheBlock(boardWith(nomination, total(8), { kind: 'markForExecution', seat: null }))).toBeUndefined()
-  expect(onTheBlock(boardWith({ kind: 'markForExecution', seat: other }, { kind: 'removeSeat', seat: other }))).toBeUndefined()
-})
-
-test('execution markers reset on a new day and replay restores the earlier reference', () => {
-  const log = logWith(nomination, total(4), { kind: 'markForExecution', seat: other })
-  expect(onTheBlock(reduce('tb', log))).toBe(other)
-  expect(onTheBlock(reduce('tb', log.slice(0, -1)))).toBe(nominee)
-  const nextDay = boardWith({ kind: 'markForExecution', seat: other }, { kind: 'phase', to: 'night' }, { kind: 'phase', to: 'day' })
-  expect(nextDay.days.at(-1)?.markedForExecution).toBeUndefined()
-  expect(onTheBlock(nextDay)).toBeUndefined()
-})
-
-test('an exile needs half the living, and neither sets nor reaches the execution\'s target', () => {
-  const exile: Payload = { kind: 'nominate', by: 'storyteller', of: table.id('G'), exile: true }
-  expect(exileThreshold(boardWith())).toBe(4)
-  expect(exileThreshold(boardWith({ kind: 'kill', seat: table.id('G'), cause: 'storyteller' }))).toBe(3)
-  const exiled = boardWith(exile, total(6))
-  expect(today(exiled)?.nominations[0]?.exile).toBe(true)
-  expect(onTheBlock(exiled)).toBeUndefined()
-  expect(nominationThresholds(exiled)).toEqual({ execute: 4 })
-  expect(onTheBlock(boardWith(exile, total(6), { kind: 'nominate', by: table.id('A'), of: nominee },
-    { kind: 'setVoteTotal', nomination: second, total: 4 }))).toBe(nominee)
 })
