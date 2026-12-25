@@ -1,5 +1,5 @@
 // The Usage counts group: the switch, and one sentence under it on what leaves and what never
-// does (docs/app.md, Usage counts). The full list of what is counted is PRIVACY.md.
+// does (docs/admin.md, What may be counted). The full list of what is counted is PRIVACY.md.
 import { StyleSheet, Text, View } from 'react-native'
 
 import type { Translate } from '../../content'

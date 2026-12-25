@@ -9,7 +9,7 @@ wrong on which devices. This page lists everything a bundle can hold. Settings t
 Games, scripts, homebrew characters, notes and settings stay in the browser's storage on your
 device, and a game never needs the network. A Storyteller can choose to send two things: sharing
 the town, so other screens follow the game, and a custom script's short link.
-[SECURITY.md](SECURITY.md) and [docs/model.md](docs/model.md#the-shared-town) say what each one
+[SECURITY.md](SECURITY.md) and [docs/app.md](docs/app.md#the-shared-town) say what each one
 sends and how long it is kept.
 
 ## What is counted
@@ -197,8 +197,8 @@ Outside a game:
 
 The code is public. [src/store/usageProtocol.ts](src/store/usageProtocol.ts) holds the list of
 everything that can be counted, and the reader the site passes every bundle through, so a field
-that is not on the list cannot be stored. [docs/admin.md](docs/admin.md) describes the site's side,
-and [docs/model.md](docs/model.md#usage-counts) says why it works this way.
+that is not on the list cannot be stored. [docs/admin.md](docs/admin.md#taking-counts-in) describes the
+site's side, and [docs/admin.md](docs/admin.md#what-may-be-counted) says why it works this way.
 
 ## Contact
 

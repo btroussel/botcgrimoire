@@ -73,7 +73,8 @@ fictional game for both board images. Keep the game, player count and night in s
 
 Wait for the fonts and tokens to load and capture at double resolution before reducing the
 images. Check that the phase and timer leave the last night step visible.
-[Search and sharing](../docs/app.md#search-and-sharing) explains the two formats.
+[Search engines and link previews](../docs/app.md#search-engines-and-link-previews) explains the two
+formats.
 
 ## Icons
 
@@ -83,7 +84,7 @@ stays legible at 16 pixels. Keep the two drawings in sync. After changing either
 `node tools/build-icons.mjs` and `npm run build`. Browsers load the PNGs from `public/icons/`.
 
 - `icon-192.png`, `icon-512.png`: the usual PWA icons. Search results use the 192 one
-  ([App](../docs/app.md#search-and-sharing)).
+  ([App](../docs/app.md#search-engines-and-link-previews)).
 - `icon-maskable-512.png` includes the extra sky outside the usual crop. The spire and windows
   fit inside the central safe circle, whose radius is 40% of the width.
 - `apple-touch-icon.png`: 180px, without rounded corners baked in.

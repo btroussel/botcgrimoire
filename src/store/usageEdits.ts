@@ -1,6 +1,6 @@
-// What a recorded batch counts (docs/store.md, Usage counts). Every edit the Storyteller makes
-// passes through the store's append, so the features of the board are counted here by the kind
-// of edit, once per batch, and a game's start and end are read off the board on either side.
+// What a recorded batch counts (docs/admin.md, Counting on the device). Every edit the Storyteller
+// makes passes through the store's append, so the features of the board are counted here by the
+// kind of edit, once per batch, and a game's start and end are read off the board on either side.
 import { characters, isDefaultSeat } from '../content'
 import type { Payload } from '../engine'
 import { elapsedPlayTime, gameClock } from './gameTiming'

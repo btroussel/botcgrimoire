@@ -1,4 +1,4 @@
-// The closed event set (docs/engine.md). The log is the saved state and every event is
+// The closed event set (docs/store.md, The event log). The log is the saved state and every event is
 // self-contained: an `info` carries what was told rather than pointing at a board field.
 import type { Alignment, CharacterId, TokenRef } from '../content'
 import type { Place } from './grimoire'

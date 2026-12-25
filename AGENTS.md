@@ -28,9 +28,9 @@ free, non-commercial.
 
 `docs/` holds what has to stay true, one file per concern. [docs/README.md](docs/README.md) maps
 each concern and source folder to its contract and explains how to resolve disagreements. Read the
-relevant contract before changing its concern, [docs/model.md](docs/model.md) for architectural
-reasoning and the scope of character support, and [docs/content.md](docs/content.md) for static
-character references.
+relevant contract before changing its concern, [docs/app.md](docs/app.md) for what the app leaves to
+the Storyteller and the scope of character support, and [docs/content.md](docs/content.md) for
+static character references.
 
 ## Working in the repository
 

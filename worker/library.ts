@@ -1,4 +1,4 @@
-// The short script links' shelf (docs/model.md, Short script links): a script file deposited
+// The short script links' shelf (docs/app.md, Short script links): a script file deposited
 // under a code, given back to whoever has the code, and forgotten ninety days after it was last
 // opened. A deposit is a script file as the app exports it. Its embedded images are set aside as
 // bytes under their SHA-256, so the same icon in ten scripts is kept once, and put back when the

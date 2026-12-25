@@ -113,7 +113,7 @@ Loading art never delays navigation or holds a screen until its images arrive.
 
 Editions and custom scripts share one presentation. A shared piece gets its choices and callbacks
 from the feature: it never checks impairment, previews a consequence or reads a character id for a
-rule, as [Model](model.md) explains. The script sheet names two ids, the Djinn and the Bootlegger,
+rule, as [App](app.md#the-storyteller-decides-the-app-records) explains. The script sheet names two ids, the Djinn and the Bootlegger,
 only to put the jinxes and the homebrew rules under them.
 
 Every other view of the town, the spectator window and a player's /town page, is the Storyteller's
@@ -142,7 +142,7 @@ Discovery and the draw hand the phone from player to player, so they must never 
   smallest tokens cannot fit does the seating area scroll, and the controls stay put.
 - The floating controls keep their order in every phase and width, and their first tap always acts.
 - Undo stands alone in a corner with no other control, because a stray one is costly
-  ([App](app.md#saved-games-and-replay)).
+  ([App](app.md#undo-history-and-replay)).
 - The arrangement's controls stand in the toolbar's corner, Done included. Between the turns in the
   ring's middle, Done read as one more tool, and it moved to the foot whenever a laid-out room had no
   clear middle.

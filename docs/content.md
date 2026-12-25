@@ -1,7 +1,7 @@
 # Content: bundled reference material
 
 Character data, scripts, translations and art. All of it ships with the app, so a game never needs
-the network. [Model](model.md) explains why content is plain data, [App](app.md) how it's used.
+the network. [App](app.md#character-support) explains why content is plain data.
 
 ## Sources and records
 
@@ -10,7 +10,7 @@ at pinned commits; nobody edits it by hand. [Assets](../assets/README.md) says w
 from, the [README](../README.md#licensing) who owns it.
 
 The night order is a reference and never decides who wakes in a game, and nothing enforces a jinx.
-Content holds no per-character rules: [Model](model.md#character-support) sets that boundary, and
+Content holds no per-character rules: [App](app.md#character-support) sets that boundary, and
 the [setup shuffle](app.md#setup) works from ids, never ability text.
 
 ## Script data
@@ -57,13 +57,23 @@ Waking just after another homebrew character takes the place halfway between it 
 next, rather than naming it. Moving or deleting that character never moves this one, there is no
 chain or loop to resolve, and a file's numbers carry the order to other tools.
 
+The moments the editor offers to place a wake at follow one rule: whatever makes a player drunk or
+poisoned wakes before the characters it can disable, and information wakes after all of it but before
+the Chambermaid and Mathematician, who count the night. Characters given the same moment wake in the
+order they were given it, never sorted by team or ability.
+
+A jinx is offered with the script's own characters, since it shows only when both are on it, and an
+official jinx for the same pair is shown instead.
+
 Only an embedded `data:image/` icon is drawn. A web address is kept but never fetched, since a game
 must not need the network or tell another server who is playing.
 
-One icon serves every side, with one exception: a good character with no evil icon is drawn evil from
-a copy of its good one. The copy turns only the blue pixels red, through a colour table learned from
-the official good and evil pairs, so gold, green or skin stay as drawn. It is made when first needed
-and never saved, so the script keeps the icons its author gave it.
+A character can carry a second image for the side opposite its team, since the tint of the art is the
+only mark of alignment on the board. Without one, its icon serves every side, with one exception: a
+good character with no evil icon is drawn evil from a copy of its good one. The copy turns only the
+blue pixels red, through a colour table learned from the official good and evil pairs, so gold, green
+or skin stay as drawn. It is made when first needed and never saved, so the script keeps the icons
+its author gave it.
 
 ## UI strings
 
@@ -86,10 +96,14 @@ app never parses ability text or notes for rules.
 
 ## What's new
 
-`news.json` in each locale folder is the What's new page ([App](app.md#whats-new)). Each line is one
-change, keyed `YYYY-MM-DD.kind.name`, where the date is the day it went live and the kind is `new`,
-`better` or `fix`. The English file sets the order; key parity makes every language carry every line.
-Keep the newest day first and an English line under 160 characters.
+Home's What's new is written for players and Storytellers, not developers, and holds only the changes
+worth telling them. It carries no unread mark: the page is there for whoever wants it.
+[Contributing](../CONTRIBUTING.md#whats-new) has the rules for writing a line.
+
+The page is `news.json` in each locale folder. Each line is one change, keyed `YYYY-MM-DD.kind.name`,
+where the date is the day it went live and the kind is `new`, `better` or `fix`. The English file
+sets the order; key parity makes every language carry every line. Keep the newest day first and an
+English line under 160 characters.
 
 ## Character art
 

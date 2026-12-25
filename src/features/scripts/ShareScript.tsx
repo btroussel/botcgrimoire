@@ -1,7 +1,7 @@
-// Sharing a custom script (docs/app.md, Scripts). Opening the window gives the script's link: the
-// script file goes to the site, images included, and comes back to whoever opens the link, shown
-// as a QR code for a phone across the table, copied, or handed to the device's share sheet. The
-// link needs a connection; the file never does, and is always offered.
+// Sharing a custom script (docs/app.md, Short script links). Opening the window gives the script's
+// link: the script file goes to the site, images included, and comes back to whoever opens the
+// link, shown as a QR code for a phone across the table, copied, or handed to the device's share
+// sheet. The link needs a connection; the file never does, and is always offered.
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 

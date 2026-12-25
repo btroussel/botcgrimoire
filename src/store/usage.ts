@@ -1,4 +1,4 @@
-// The anonymous usage counts (docs/store.md, Usage counts): counting, keeping and sending.
+// The anonymous usage counts (docs/admin.md, Counting on the device): counting, keeping and sending.
 //
 // A count is a small object pushed onto an array, so a tap in a game costs nothing; the array is
 // written to the device a moment later, and when the page is put away, in one transaction with
