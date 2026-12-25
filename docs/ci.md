@@ -28,7 +28,7 @@ No test opens the app in a browser. Try a change to a screen by hand, at phone s
 has no relay, so to try sharing, build and run `npx wrangler dev`.
 
 While working, `npm run check` is the quick loop: links, generated files, types, lint and unit
-tests. CI runs `npm run verify` on every pull request, and a pull request merges on green CI, so
+tests. CI runs `npm run verify` on every pull request, and a pull request can only merge on green CI, so
 running it before pushing is a choice, useful after touching the offline tests. A change
 to Markdown alone only needs `node tools/check-links.mjs`.
 

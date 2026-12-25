@@ -37,7 +37,7 @@ character references.
 [docs/ci.md](docs/ci.md) owns the verification commands and what each proves. While working,
 `npm run check` is the quick loop, and it should pass before a pull request. `npm run verify` runs
 it, then builds the site and tests it offline. CI runs it on every pull request and a pull request
-merges on green CI, so run it yourself only when you change the offline tests or want their answer
+can only merge on green CI, so run it yourself only when you change the offline tests or want their answer
 sooner. Nothing tests the screens: look at a change in a browser, at phone size too. A change to
 Markdown alone needs only `node tools/check-links.mjs` and a read for consistency with the code.
 `npm start` serves the app without the Worker, so the shared town and short script links fail there:
@@ -61,12 +61,14 @@ raw facts and the admin page decides what they mean: a filter such as what count
 belongs on the page, as [docs/admin.md](docs/admin.md#real-games) explains, never in the app.
 
 A push to `main` deploys botcgrimoire.com once the checks pass, and `main` takes changes only through
-pull requests. A change the developer asked for goes live without another go. Once `npm run check`
-passes, run `/code-review low` with Opus (from another model, give it to an Opus subagent), fix what
-is really wrong and rerun the check. Then push your branch, open the pull request, turn on
-`gh pr merge --squash --auto` and follow it until the site is live; a change to Markdown alone deploys
-nothing. Stop and ask if a check stays red, or before a change that loses players' games or adds to
-what the app collects. An outside contributor's pull request always waits for the developer.
+pull requests. A finished change becomes a ready pull request by itself, and the developer's "merge"
+takes it live. Once `npm run check` passes, run `/code-review low` with Opus (from another model,
+give it to an Opus subagent), fix what is really wrong and rerun the check. Then push your branch,
+open the pull request, say it is ready and stop there, with auto-merge off. "Merge", in the request
+or later, covers the rest: run `gh pr merge --squash --auto` and follow it until the site is live; a
+change to Markdown alone deploys nothing. Stop and ask if a check stays red, or before a change that
+loses players' games or adds to what the app collects. An outside contributor's pull request always
+waits for the developer.
 
 Other agents may be working in the same checkout. Re-read a file before editing it, preserve
 unrelated changes, and never reset the working tree to make a task easier. Expo guidance about
