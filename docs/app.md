@@ -39,6 +39,18 @@ features.
 | `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the screen is sent to Home, which asks for it |
 | any other address | `shell` | Page not found, in the chosen language, with the way back to Home; Expo's `/_sitemap` shows it too |
 
+A first visit downloads only what its page shows. Every route but Home, Settings and the missing
+page loads its screen on first use, and Expo's granular chunking (`experiments.chunking` in
+`app.json`) groups the code those screens share by the screens that use it. Without it, all of that
+code went into one common file that every page loaded, Home included. Once the first page is up
+and the browser is idle, the root layout loads those screens ahead (`preloadable` in
+`features/shell`): a screen that suspends on its first render is held back by React until 300 ms
+after its empty fallback showed, so the first tap on each screen would sit still that long.
+
+Home stays mounted under the pages opened from it, so every way back to Home goes down to it
+(`toHome` in `ui/homePath.ts`). Replacing the page with a new Home left one more mounted under each
+later game.
+
 ## The Storyteller's path
 
 The screen stays awake while a game is open.

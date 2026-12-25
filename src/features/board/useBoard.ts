@@ -10,7 +10,7 @@ import type { GameId } from '../../store'
 import { canUndo, countUse, useStore } from '../../store'
 import type { Chapter } from '../../store/chronicle'
 import { chronicleOf, hasRecordedHistory } from '../../store/chronicle'
-import { homePath } from '../../ui/homePath'
+import { toHome } from '../../ui/homePath'
 import type { BoardView } from './board'
 import { boardView } from './board'
 import type { ReplayStep } from './replay'
@@ -116,7 +116,8 @@ export const useBoard = (raw: string, replayFrom: boolean | 'history' = false, w
 
   const goHome = useCallback(() => {
     store.close()
-    router.replace(lookingBack ? '/history' : homePath(locale))
+    if (lookingBack) router.dismissTo('/history')
+    else toHome(router, locale)
   }, [store, router, lookingBack, locale])
   const returnToPresent = useCallback(() => {
     leaving.current = replay

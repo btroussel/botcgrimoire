@@ -1,16 +1,20 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import type { ComponentProps } from 'react'
 import type { GameLog as GameLogType } from '../../../features/history/GameLog'
+import { preloadable } from '../../../features/shell/preloadable'
 
-const BoardScreen = lazy(() => import('../../../features/board/BoardScreen').then((m) => ({ default: m.BoardScreen })))
-const DayPanel = lazy(() => import('../../../features/day/DayPanel').then((m) => ({ default: m.DayPanel })))
-const DayTimerSummary = lazy(() => import('../../../features/day/DayTimer').then((m) => ({ default: m.DayTimerSummary })))
-const GameLog = lazy(() => import('../../../features/history/GameLog').then((m) => ({ default: m.GameLog })))
-const SetupPanel = lazy(() => import('../../../features/setup/SetupPanel').then((m) => ({ default: m.SetupPanel })))
-const DiscoveryScreen = lazy(() => import('../../../features/setup/DiscoveryScreen').then((m) => ({ default: m.DiscoveryScreen })))
-const SpectatorBoard = lazy(() => import('../../../features/board/SpectatorBoard').then((m) => ({ default: m.SpectatorBoard })))
-const DrawScreen = lazy(() => import('../../../features/setup/DrawScreen').then((m) => ({ default: m.DrawScreen })))
+const BoardScreen = preloadable(() => import('../../../features/board/BoardScreen').then((m) => m.BoardScreen))
+const DayPanel = preloadable(() => import('../../../features/day/DayPanel').then((m) => m.DayPanel))
+const DayTimerSummary = preloadable(() => import('../../../features/day/DayTimer').then((m) => m.DayTimerSummary))
+const GameLog = preloadable(() => import('../../../features/history/GameLog').then((m) => m.GameLog))
+const SetupPanel = preloadable(() => import('../../../features/setup/SetupPanel').then((m) => m.SetupPanel))
+const DiscoveryScreen = preloadable(() => import('../../../features/setup/DiscoveryScreen').then((m) => m.DiscoveryScreen))
+const SpectatorBoard = preloadable(() => import('../../../features/board/SpectatorBoard').then((m) => m.SpectatorBoard))
+const DrawScreen = preloadable(() => import('../../../features/setup/DrawScreen').then((m) => m.DrawScreen))
+
+// What the root layout loads ahead, the board and its setup window first.
+export const gameScreens = [BoardScreen, SetupPanel, DayPanel, DayTimerSummary, GameLog, DrawScreen, DiscoveryScreen, SpectatorBoard]
 
 // Each sub-panel keeps its own Suspense boundary so switching phase or opening History never
 // suspends the mounted board.
