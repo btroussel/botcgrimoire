@@ -7,49 +7,34 @@ explains why the Storyteller, not the app, resolves every ability.
 ## Events
 
 The event set is closed: one union in `events.ts`, and the reducer ends with an exhaustiveness
-check, so a new kind does not compile until it is handled. An event has an id, its position in the
-log, and an audience that controls nothing ([Model](model.md#one-offline-device) says why).
-
-- Seats: `addSeat`, `removeSeat`, `moveSeat`, `placeSeat`, `renameSeat`. `moveSeat` changes the
-  order; `placeSeat` lays a token off the circle, or back on it, and leaves the order alone.
-- A player's tokens: `setCharacter`, `setShown`, `setAlignment`, `kill`, `revive`, `setGhostVote`.
-- Reminders, notes and ability annotations: `placeToken`, `removeToken`, `setNote`, `grant`,
-  `revoke`.
-- Characters off the ring: `addLoose`, `removeLoose`.
-- Phases: `phase`, `endGame`.
-- The day: `nominate`, `cancelNomination`, `vote`, `unvote`, `setVoteTotal`, `markForExecution`,
-  `execute`. A Traveller's exile is a `nominate` flagged `exile`, so it shares the vote edits, and
-  the execution's threshold and block leave it out.
-- Records that change no board field: `setBluffs`, which the store reads back from the log,
-  `override`, a free-text note, and `nightChecklist`, `wake`, `nightProgress`, `info` and the
-  older `exile` record, kept for older games.
+check, so a new kind does not compile until it is handled. The audience an event carries controls
+nothing ([Model](model.md#one-offline-device) says why).
 
 Each event does one thing. Changing a character keeps the seat's reminders, a death leaves ghost
 votes alone, a vote does not spend a ghost vote, and marking an execution kills nobody: each of
 those is its own edit. A vote total is a recorded number, never recounted from the hands, and
-`endGame` records the winner the Storyteller names. An `unvote` for a seat with no hand up changes
-no board field and still has to stay in the log: the count records a hand kept down that way, and
-reads its own place back from the seats a vote's edits name. Some kinds have no control today;
-they stay valid so saved games replay and a control can return without a format change.
-[App](app.md#the-storytellers-path) lists the edits you can make.
+`endGame` records the winner the Storyteller names.
+
+An `unvote` for a seat with no hand up changes no board field and still has to stay in the log: the
+count records a hand kept down that way, and reads its own place back from the seats a vote's edits
+name.
+
+Some kinds have no control today, such as `nightChecklist`, `wake` and `override`. They stay valid so
+saved games replay and a control can return without a format change.
 
 ## The board is rebuilt from the log
 
-The log is the saved state. `reduce(script, log)` folds every event over an empty board, and a
-prefix of the log gives the board at that point, which is all replay needs. Undo and redo only
-change the log, so the reducer never knows about them. A seat keeps its id when it moves, is
-renamed or changes character, and a reminder or ability annotation remembers the event that
-placed it, so a removal names exactly one.
+The log is the saved state, and a prefix of it gives the board at that point, which is all replay
+needs. Undo and redo only change the log, so the reducer never knows about them. A seat keeps its id
+when it moves, is renamed or changes character, and a reminder or ability annotation remembers the
+event that placed it, so a removal names exactly one.
 
 ## No character automation
 
 The manual reducer never branches on a character and checks no rule, so none of the automation
 [Model](model.md#the-storyteller-owns-the-game) rules out can live in it. Whether a player may
-nominate, vote, die or survive is the Storyteller's call.
-
-A few read-only helpers serve the screens: the base setup counts, the night order, what is in
-play, who is on the block, nomination thresholds, the order a count reaches the hands, and what a
-player is shown of their seat. They read the board and never append.
+nominate, vote, die or survive is the Storyteller's call. The helpers beside it, such as the night
+order or the nomination threshold, read the board and never append.
 
 ## Older games
 

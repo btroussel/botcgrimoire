@@ -114,6 +114,8 @@ export function HomeScreen() {
   const available = height - insets.top - insets.bottom
   const side = width >= 520 && available < 590 && width > height
   const wide = !side && width >= 900
+  // The shortest windows leave Join a town out, as they do the badge: a player there still joins by
+  // the link, the QR code or the town's address.
   const join = !width || available >= (current ? (side ? 382 : 578) : (side ? 344 : 530))
   const badge = !width || available >= (side ? 554 : 702)
   const about = useRef<HTMLDialogElement>(null)
@@ -138,6 +140,7 @@ export function HomeScreen() {
           <h1 aria-label={name}>{scene === 'belfry' && split > 0 ? <><span>{name.slice(0, split)}</span> {name.slice(split + 1)}</> : name}</h1>
           {emblem}
         </header>
+        {/* Hidden until the saved games are read, so New game never turns into Resume under a finger. */}
         <div className="controls" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           {current && <MenuKey kind="play" icon="play" name={resume} aria={resume + ', ' + current.a11y}
             action={home.resume} hint={current.detail} />}

@@ -1,28 +1,27 @@
 # Store: saving games and moving through them
 
 The store keeps everything on the device: games, the undo and replay cursor, play time, scripts,
-homebrew characters, drafts and settings, and the usage counts waiting to be sent. [Engine](engine.md) says what an event does to the board
-and [Model](model.md) explains why the log comes first.
+homebrew characters, drafts and settings, and the usage counts waiting to be sent.
+[Engine](engine.md) says what an event does to the board and [Model](model.md) explains why the log
+comes first.
 
 ## What is saved
 
 One record per game, `SavedGame` in `saved.ts`. The log is the game; the rest is what you need to
-open it again: the format version, an id, save times, the upstream commits it was played with, its
-script, its mode and its play time. The script is embedded, so the game opens on a device that
-never saw the script file, and editing the script later never changes the game. Nothing derived
-is saved, not the board, not the redo stack. New appends accept only the edits
-[Engine](engine.md#events) lists.
+open it again. The script is embedded, so the game opens on a device that never saw the script file,
+and editing the script later never changes the game. Nothing derived is saved, not the board, not
+the redo stack.
 
-Three optional pieces sit beside the log, because none is a board edit. The discussion timer
-is saved once the Storyteller starts or adjusts it, with a deadline while it runs, so it keeps
-counting while the app is closed. The bag holds the
-tokens between Open grimoire and the deal; taking one appends nothing, and
-[the deal](#the-cursor) removes the bag. The revealed seats list the tokens the
-Storyteller has turned face up after the ending, for
-[the spectator view](model.md#the-spectator-view). Saving them lets that window, which only
-reads, follow the reveal, and a reload keep it. A flag beside them says the bluffs are turned up
-too. They belong to one ending: undoing it or ending
-again clears them, while undoing a later edit leaves them alone.
+Three optional pieces sit beside the log, because none is a board edit:
+
+- The discussion timer, saved once the Storyteller starts or adjusts it, with a deadline while it
+  runs, so it keeps counting while the app is closed.
+- The bag between Open grimoire and the deal. Taking a token appends nothing, and
+  [the deal](#the-cursor) removes the bag.
+- The seats and bluffs the Storyteller turned face up after the ending, for
+  [the spectator view](model.md#the-spectator-view). Saving them lets that window, which only reads,
+  follow the reveal, and a reload keep it. They belong to one ending: undoing it or ending again
+  clears them, while undoing a later edit leaves them alone.
 
 Which nomination's count is open is not saved with the game at all. It is screen state, kept in
 the browser's local storage under the game's id, where every window on the device reads it: a
@@ -32,10 +31,9 @@ each other as it changes, so one that closes or crashes leaves nothing behind.
 
 ## Where it lives
 
-One IndexedDB database, `botcgrimoire`: a `games` store keyed by id, and a `settings` store with
-the preferences, scripts, homebrew characters, drafts and usage counts under their own keys. Never rename the
-database or a key, since devices already hold data under them. `localStorage` is too small and
-synchronous for a season of games.
+One IndexedDB database, `botcgrimoire`, since local storage is too small and synchronous for a season
+of games. Never rename the database, a store or a key, in local storage either: devices already hold
+data under them.
 
 Each game is written whole after every append: a log is a few kilobytes. On the first write the
 store asks the browser for persistent storage; the app works if it says no. Deleting a game is
@@ -106,23 +104,19 @@ never touches IndexedDB, so a new build keeps every saved game.
 `lookingAt`. Only the game is saved. The board is `reduce(script, log)`, cut at `lookingAt` while
 you look back, and every screen reads that one board from the React context in `index.tsx`.
 
-- `appendAll` adds one gesture as one batch: one undo step and one write. Confirming a nomination,
-  for example, batches its total with the ghost votes it spends.
+- `appendAll` adds one gesture as one batch: one undo step and one write.
 - `deal` is `appendAll` for the deal: the same write also empties the bag, and the session keeps
   that bag so undoing the deal puts it back. Like the redo stack it is not saved, so after a
   reload undoing a deal only clears the seats.
 - `undo` takes off the last batch and `redo` puts it back. Undo never removes the batch that set
   up the table, a table of one seat included. No control calls `redo`
   ([App](app.md#saved-games-and-replay) says why); the operation and its tests stay.
-- `lookAt` and `returnToPresent` move the cursor and append nothing. Looking back pauses the
-  discussion timer, and while you look back nothing can be appended, undone or redone.
+- Looking back appends nothing and pauses the discussion timer, and meanwhile nothing can be
+  appended, undone or redone.
 
-The discussion timer is not an action. Every day has one with nothing to add: until it is
-started or adjusted it is not saved, and reads 30 seconds for each living player. It is set by
-the half minute, and by 15 seconds while under a minute is left, for a last call, from 15 seconds
-to an hour. At zero the Storyteller can start another 15 seconds even on an hour timer. Reset
-still restores the chosen duration. A phase change removes a saved timer, and undoing that
-change does not bring it back. [App](app.md#day) owns where the controls are.
+The discussion timer is not an action. Every day has one with nothing to add, and it is not saved
+until it is started or adjusted. A phase change removes a saved timer, and undoing that change does
+not bring it back.
 
 ## Recorded time
 
@@ -141,128 +135,87 @@ counts the hours the app was closed. Play time counts from creation, setup inclu
 
 ## Custom scripts and settings
 
-Settings hold the language, the grimoire theme, background motion, the print
-style, border and back, the usage counts switch and which steps of the board's tour were shown
-([UI](ui.md#the-tour)), apart from any game. The cloth identifies the theme. When reading
-older preferences, Rooftops and Woodland take precedence over the cloth. Otherwise keep a
-supported cloth or fall back to the village. Choosing a theme clears the old scene in the same write.
-Each window writes just the preferences it changed, merged with the stored ones in a single
-transaction. Changing the theme in a window left open cannot turn usage counts back on.
-The usage switch is saved only once the person flips it. Until then it follows the browser
-([App](app.md#usage-counts)). The first render uses
-English, or the language of a language's own Home ([App](app.md#search-and-sharing)), so it matches
-the static export. After that the store applies the language [App](app.md#language) picks and
-saves it; a route change never rewrites it.
+Settings live apart from any game. Each window writes just the preferences it changed, merged with
+the stored ones in a single transaction, so changing the theme in a window left open cannot turn
+usage counts back on. The usage switch is saved only once the person flips it; until then it follows
+the browser ([App](app.md#usage-counts)).
+
+The first render uses English, or the language of a language's own Home
+([App](app.md#search-and-sharing)), so it matches the static export. After that the store applies
+the language [App](app.md#language) picks and saves it; a route change never rewrites it.
 
 Custom scripts are their own list, separate from the copy each game embeds, and
 [Content](content.md#script-data) owns their format. Homebrew characters are a second list. An id
 is the name's letters and digits plus four random ones, so it never matches an official id and is
 unlikely to match someone else's character of the same name. Saving a character also updates its
-copy in every saved script, in the same transaction; games keep the copy they started with.
-[Content](content.md#homebrew-characters) owns how a record is read. Each list is read and
-rewritten in one transaction, so two overlapping saves both land. A record saved before wakes
-named their step is given its step when the list is read, and the list is written back at once,
-before a later sync can move the numbers it was read from.
+copy in every saved script, in the same transaction; games keep the copy they started with. Each
+list is read and rewritten in one transaction, so two overlapping saves both land. A record saved
+before wakes named their step is given its step when the list is read, and the list is written back
+at once, before a later sync can move the numbers it was read from.
 
 ## Drafts
 
 The script composer and the character editor save unsaved work on every change, along with what
-the editor opened with, so a reopened draft still counts as changed. Each write commits its
-transaction itself: the browser otherwise commits only once the page has heard the write
-succeeded, and a page being reloaded or closed never does. Saving or discarding clears
-it; a failed save keeps it. [App](app.md#scripts) owns when it reopens. A draft of an unexpected
-shape is ignored, not migrated: it is work in progress, not a record.
+the editor opened with, so a reopened draft still counts as changed. Saving or discarding clears it;
+a failed save keeps it. A draft of an unexpected shape is ignored, not migrated: it is work in
+progress, not a record.
 
 ## Usage counts
 
 What the counts are and why they need no consent is [Model](model.md#usage-counts)'s, and the
 wire format is `src/store/usageProtocol.ts`, which the Worker reads with.
 
-The device keeps one record, `usage` in the `settings` store: the days waiting to be sent, each
-already a `UsageDay` of the protocol, and beside them what it takes to count a thing once. That is
-the ids of the games already counted as started and as described, ended or left, and of those
-whose shared town another screen followed, kept 60 days, which outlasts any game
-left open, and the `counter game` pairs already in today's `games`, which reset at the next local
-day. Those hold game ids, so they never go into a bundle. It also keeps the day `app.open` was last
-counted, the last build seen running, to count an update, and when the last bundle was taken out.
-A day takes the build, language and style in use at its first count, and is the device's own
-calendar day.
+The device keeps the days waiting to be sent, and beside them what it takes to count a thing once,
+such as the ids of the games already counted. Those ids never go into a bundle. They are kept 60
+days, which outlasts any game left open.
 
-A count is pushed onto an array in memory and costs a tap nothing. The array is written a few
-seconds later, and at once when the page is hidden or closed, in one transaction that reads the
-record and writes it back, so two windows both land. Counts made before the settings load wait in
-memory and go if the switch is off. Nothing counts in the export, without IndexedDB, or with the
-switch off; turning it off drops the array and deletes the record.
+A count is pushed onto an array in memory and costs a tap nothing; it reaches the device a few
+seconds later, and at once when the page is hidden or closed. Nothing counts in the export, without
+IndexedDB, or with the switch off; turning it off drops what waited and deletes the record.
 
-A game starts the first time an append takes its board out of setup, and ends when an append
-records its ending, each once, by the ids above: undoing and redoing, reopening or importing the
-game counts neither again.
+A game counts as started the first time an append takes its board out of setup, and as ended when an
+append records its ending, each once: undoing and redoing, reopening or importing the game counts
+neither again. It is described once, by `gameFacts`, as it stands at that moment. These are facts,
+not a verdict: which games were real ones is for the admin page to say
+([Admin](admin.md#real-games)), so nothing here decides it and nothing is dropped. A started game
+with no ending is described as left once it has not been played for a day, or when it is deleted, on
+the last day it was played, and is not described again if it is ended later.
 
-A game is described once, by `gameFacts`, as it stands at that moment: script, seats, last night
-and play time, how many seats carry a typed name, how many edits were recorded since it left
-setup and how many players are dead, each a range, and whether another screen followed its shared
-town. These are facts, not a verdict: which games were real ones is for the admin page to say
-([Admin](admin.md#real-games)), so nothing here decides it and nothing is dropped. An ending
-describes its game. A started game with no ending is described as left once it has not been played
-for a day, looked for a few seconds after each opening of the app, or when it is deleted, on the
-last day it was played. A game described as left is not described again if it is ended later.
-
-Every append is counted by the kinds of edit in its batch, once each,
-leaving out what a gesture does on its way to another, such as the ghost votes a confirmed count
-spends. What only a screen knows, a window opened or a link followed, is counted where it happens,
-in the open game when there is one.
-
-A bundle goes out when the app opens and when it is hidden or closed, if one is due: something
-waits, the browser is online and the last one was taken out at least `sendEvery`, an hour, ago. It
-is the waiting days that fit the protocol's limits: days older than it accepts go, and then, while
-it is still too many rows or bytes, the oldest days lose their characters and then go whole. It is
-taken out of the record in the same transaction that decides it is due, then posted to
-`/api/usage` with `keepalive`. Sending is at most once: a page that dies on the way loses the
-bundle rather than sending it twice. A network failure, a 5xx or a 429 while the page lives puts
-it back, added to whatever was counted meanwhile, for the next turn an hour on; any other answer
-drops it. Settings shows the same bundle, built from the same record, without taking it out.
+Sending is at most once: a bundle leaves the record before it is posted, so a page that dies on the
+way loses it rather than sending it twice. A network failure, a 5xx or a 429 puts it back for the
+next turn, an hour on; any other answer drops it.
 
 ## The shared town
 
 What a device keeps about the towns it shares or follows lives in `localStorage`, like the open
-count: a few short strings that are screen state, never part of a saved game or its file. The
-Storyteller's side keeps `botcgrimoire-town:<game id>`, the code and the secret that owns it, while
-the game is shared, and Play again moves it to the game it creates. A screen that follows keeps one key for every town, `botcgrimoire-town-key`,
-and for each code the seat it holds or that it only watches, `botcgrimoire-town-seat:<code>`, and
-the player's own grimoire of that town, its log, the town it last followed and the Storyteller's
-game it follows, `botcgrimoire-town-grimoire:<code>`; a view of another game, after Play again,
-starts it empty. Storage that refuses a write leaves the town working for as
-long as the page is open. [Model](model.md#the-shared-town) owns what the relay
+count: a few short strings that are screen state, never part of a saved game or its file. That is the
+code and the secret that owns it on the Storyteller's side, and on a screen that follows, one key for
+every town, the seat it holds in each, and the player's own grimoire of that town. A view of another
+game, after Play again, starts that grimoire empty. Storage that refuses a write leaves the town
+working for as long as the page is open. [Model](model.md#the-shared-town) owns what the relay
 holds.
 
 ## Script links
 
 There are two kinds, and Import reads both.
 
-A short link is `/scripts#s=` followed by an eight-character code, in the town's alphabet with no
-0, O, 1, I or L. The code is never shown or typed alone: the link is the whole of it. The
-script file it names is kept by the site ([Model](model.md#short-script-links)): `POST
-/api/scripts` deposits the file and answers a code, a deletion key and when the script would be
-forgotten; `GET /api/scripts/<code>` gives the file back, `HEAD` says whether it is still kept,
-and `DELETE` with the key removes it. The page itself is the scripts page, so it opens offline
-like any other and only the script waits on the network. A deposit is refused past 3 MB in all,
-256 kB of text once its images are set aside, 500 kB for one image, 120 different images or 250
-items. `src/store/scriptShareProtocol.ts` holds these for the app and the Worker alike.
+A short link is `/scripts#s=` followed by an eight-character code. The code is never shown or typed
+alone: the link is the whole of it. The script file it names is kept by the site
+([Model](model.md#short-script-links)). The page itself is the scripts page, so it opens offline
+like any other and only the script waits on the network. `src/store/scriptShareProtocol.ts` holds the
+size limits of a deposit for the app and the Worker alike.
 
-A device keeps the links it made in `localStorage` under `botcgrimoire-script-links`: for each
-its code, its key, when it would be forgotten, the script's name and a fingerprint of the file.
-The Share window finds a script's link by that fingerprint and deposits the file when there is
-none, so an edited script gets a link of its own the next time it is shared. Deleting a link
-also deletes the links of the same name made before an edit. Once a link's 90 days are
-up the device asks the site whether it lives on, which it does if anyone opened it since.
-Clearing the site's data loses the keys, and the links then last until nobody opens them for 90
-days.
+A device keeps the links it made, each with the key that deletes it and a fingerprint of the file.
+The Share window finds a script's link by that fingerprint and deposits the file when there is none,
+so an edited script gets a link of its own the next time it is shared. Deleting a link also deletes
+the links of the same name made before an edit. Clearing the site's data loses the keys, and the
+links then last until nobody opens them for 90 days.
 
-A carried link is `/scripts#script=` followed by the script file as compact JSON, raw deflate
-and base64url. Browsers never send the fragment to the host, so the host learns nothing and the
-link opens offline. The app made these before the site kept scripts and makes none now, but
-those already sent are still read. Reading also accepts the official Script Tool's links, and
-runs the same checks as an imported file. A link that inflates past a size cap is refused.
+A carried link is `/scripts#script=` followed by the whole script file, compressed. Browsers never
+send the fragment to the host, so the host learns nothing and the link opens offline. The app made
+these before the site kept scripts and makes none now, but those already sent are still read. Reading
+also accepts the official Script Tool's links, and runs the same checks as an imported file. A link
+that inflates past a size cap is refused.
 
 Carried links never held embedded `data:` images, a homebrew character's icon or the script's
 logo, which are too long for a chat message or a QR code. A short link keeps them.

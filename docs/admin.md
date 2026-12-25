@@ -7,94 +7,38 @@ maintainer. Both live in `worker/`: `usage.ts` takes the bundles in, `admin/` se
 
 ## Taking counts in
 
-`POST /api/usage` answers a bundle with `204` and nothing else, and answers so on a local server
-too, where there is no dataset and nothing is written. Before it reads a byte it wants a POST
-(`405`), an `Origin` header naming the site (`403`: a browser always sends one on a POST, so a
-bundle without one came from no page), an address under its rate limit (`429`), a
-`Content-Length` (`411`) no longer than `usageLimits.bytes` (`413`), and a JSON or plain text body
-(`415`), plain text being what a beacon sends. It reads no further than that limit, whatever the
-header said. A body that is not JSON, or that `readUsage` refuses, is a `400`.
-
-What is stored is what `readUsage` returns and the country the host names for the request, two
-letters. Never the address, the user agent, any id or the body as it came, and nothing is logged.
-The address is only the rate limit's key, counted by the host.
+What is stored is what the shared reader, `readUsage`, returns and the country the host names for the
+request, two letters. Never the address, the user agent, any id or the body as it came, and nothing
+is logged. The address is only the rate limit's key, counted by the host.
 
 ## The rows
 
-Every row of the `botc_grimoire_usage` dataset has one layout, and the admin's queries read it by
-position. A layout change bumps `usageLayout` in `worker/usage.ts`, which every row carries in
-`blob20` and every query filters on, so rows of an older layout are never read as the new one.
+The admin's queries read a row by position, and the layout is written above `usageLayout` in
+`worker/usage.ts`. A layout change bumps `usageLayout`, which every row carries and every query
+filters on, so rows of an older layout are never read as the new one.
 
-| Column | Holds |
-| --- | --- |
-| `index1` | The row's kind: `day`, `count`, `start`, `end`, `left`, `character` or `error` |
-| `blob1` | The device's own day, `YYYY-MM-DD` |
-| `blob2` | The build the day ran, or `none` |
-| `blob3` | Locale |
-| `blob4` to `blob9` | Device, mode, browser, system, window width range, window height range |
-| `blob10` | Country, two letters, `XX` when unknown |
-| `blob11` | Grimoire colour |
-| `blob12` | Name: the counter, the character id or the error's class. For an end or a left, the range of dead players. Empty for the other kinds |
-| `blob13` to `blob19` | A start: script, seats. An end or a left: script, seats, nights, minutes, winner, named seats, actions. An error: message, place, area, kind, the error's own build |
-| `blob20` | `usageLayout`, now `1` |
-| `double1` | n: a counter's times, the games of a start, end, left or character, an error's times, 1 for a day |
-| `double2` | A counter's games. For an end or a left, how many of its games shared a town another screen followed. 0 otherwise |
-
-Each day of a bundle becomes one `day` row and one row for each thing counted on it, so a bundle
-is at most `usageLimits.points` rows, 240, under the 250 the host takes from one request. Every row
-carries the device's context in `blob1` to `blob11`. An `end` written before the app described a
-game by its named seats, actions and deaths has those three empty; the layout did not change, so
-those rows are still read.
-
-A device sends a bundle when the app opens or is put away, up to once an hour, so one device's day
-can arrive in several bundles, each with its own `day` row: `day` rows count bundles, not devices.
-Devices are counted by the `app.open` count row, which the app counts once on each day a device
-opens it. The devices of a day, and every split by language, device, window, country, colour or
-build, are sums of `app.open` rows.
+`day` rows count bundles, not devices, since one device's day can arrive in several bundles. Devices,
+and every split of them by language, window, country or build, are sums of `app.open` rows, which the
+app counts once on each day a device opens it. One device used on three days counts three times, and
+nothing could tell otherwise, by design.
 
 ## The queries
 
-`GET /api/admin/stats?days=7|28|90&locale=<tag>` runs twelve queries through the SQL API, eleven
-for 90 days, all at once, and answers one JSON overview: the daily counts of devices, starts, ends
-and errors, the counters over the range and over the range before, every ending of the range
-([Real games](#real-games)), and one query for each other card.
-Each uses only what the
+Nobody can run the queries against the real store before a deploy. So each uses only what the
 [SQL reference](https://developers.cloudflare.com/analytics/analytics-engine/sql-reference/)
-documents: `SELECT` with aliases, `SUM`, `WHERE` with `=`, `>=`, `<=`, `IN`,
-`AND` and `OR`, `GROUP BY`, `ORDER BY` an alias, `LIMIT` and `FORMAT JSON`, with the time filter
-written as the SQL API page writes it, `timestamp > NOW() - INTERVAL '7' DAY`. They rest on these
-assumptions:
+documents, and one that fails answers with the API's error text in its own card, which is how a wrong
+guess about the SQL shows itself. They rest on these facts:
 
-- A row counts by the device's day in `blob1`, not by when it was written, since a device sends a
-  day when it next opens the app. A query filters on that day, and on a write time no older than
-  the days it reads plus 31, which lets the store skip older rows. The newest days are still filling in, and the
-  page says so by its daily chart.
+- A row counts by the device's own day, not by when it was written, since a device sends a day when
+  it next opens the app, up to a month late. So the newest days are still filling in.
 - The host may sample rows, so every sum weighs each row by `_sample_interval`.
-- The app counts `app.open` once a day on each device and never sends a count twice. Devices are
-  summed per day: one device used on three days counts three times, and nothing could tell
-  otherwise, by design.
-- A build is a hash, so the newest build is the one whose first day in the range is the latest.
-  The SQL API refuses `MIN` and `MAX` over a text column, so the query counts each build by day
-  and the Worker finds each build's first and last day from those rows.
-  An error in it whose class and message no older build has is counted as new.
-- The previous period is the same length just before, for 7 and 28 days. The store keeps three
-  months, so 90 days has none.
-- An error is counted per device context, its browser, system, device, mode and country, so the
-  page can say who hits it: an in-app browser on iOS sends no Safari version and counts as Other.
-  The Worker folds those splits back into one row per error and shows 100 at most, the newest build's first.
-- An error is the app's when it was thrown from one of the app's bundles, named for their content
-  (`entry-<32 hex>.js`, `NewGameScreen-<32 hex>.js`), or from no known place. Anything else was
-  thrown by code the app does not ship and reached its listener anyway: an in-app browser runs its
-  own at the page's address (Zalo's `zaloJSV2` at `scripts:1:2`), an extension at its own file
-  (MetaMask's `inpage.js`). The app still sends every error; the page counts only the app's on the
-  Errors tile and in what is new, and folds the others, 50 at most, under the card's table.
-- Only the range and a locale that matches `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$` reach the SQL;
-  everything else in it is fixed or computed from the server's clock. The language menu filters
-  every card but Languages, which always shows the split.
-
-A query that fails answers with the API's error text in its own section, and the page shows it in
-that card. Nobody can run the queries against the real store before a deploy, so this is how a
-wrong guess about the SQL shows itself. An answer with no failed query is remembered for a minute.
+- A build is a hash, so the newest build is the one whose first day in the range is the latest. The
+  SQL API refuses `MIN` and `MAX` over a text column, so the Worker finds those days itself.
+- The store keeps three months, so 90 days has no period before it to compare with.
+- An in-app browser on iOS sends no Safari version and counts as Other.
+- An error thrown by code the app does not ship still reaches its listener: in-app browsers run their
+  own in the page, and so do extensions. The app sends every error, and the page tells them apart by
+  the name of the file that threw, so its rule can change without losing any.
 
 ## Real games
 
@@ -103,32 +47,16 @@ easily as a Storyteller at a table. The store keeps every count as the app sent 
 a real game is decided on the page, over those raw rows, so the rule can change without a count
 being lost and without waiting for devices to update.
 
-The app describes a game once, when it ends or once it has been left a day without an ending
-([Store](store.md#usage-counts)), and the overview hands the page every described game of the
-range whole: its day, whether it ended or was left, its script, seats, last night, minutes and
-winner, how many seats had a typed name, how many actions were recorded after setup and how many
-players were dead, each a range from the closed lists, with the number of games described that way
-and how many of them shared a town another screen joined.
-
-Real game filters use the lower bound of each range and the order of the named seats from
-none through some and most to all. By default a real game has at least 5 players, reaches
-night 2 and lasts at least 15 minutes. Names, actions and deaths have no minimum. The Real games
-total and the line in Daily activity always use these filters, counting a game on its last day
-of play.
-
-With All games selected, the script and player charts count every start. Play time, nights
-and signs of play count every described game. Winners still require an ending. The spread
-of names, actions and deaths helps the maintainer choose the thresholds. The thresholds
-and the choice of games stay in the page's address and never reach the stats API.
+By default a real game has at least 5 players, reaches night 2 and lasts at least 15 minutes. Names,
+actions and deaths have no minimum: their spread is shown to help the maintainer choose the
+thresholds. The Real games total and the line in Daily activity always use these filters.
 
 What this cannot see: a started game the device never came back to is in Games started and
 nowhere else, and the characters in play and the feature counts are of every game. A game
 described before the app sent names, actions and deaths has them empty, which passes only the
 lowest threshold of each.
 
-The overview also carries the shelf of short links, read from its Durable Object at an address only
-the Worker makes: how many scripts, what their files weigh, the whole database, and the deposits
-of the last 30 days. Never which scripts.
+The overview also carries totals of the shelf of short links. Never which scripts.
 
 ## Security
 
@@ -137,24 +65,14 @@ the admin is in the app's bundle or in `dist/`, and the service worker leaves th
 `/api/*` and the host's own `/cdn-cgi/*`, to the network. Access ends a sign-in at
 `/cdn-cgi/access/authorized`, where it sets its cookie: a cached page answering there would leave
 the maintainer signed out. Cloudflare Access stands in front with a policy for the maintainer's
-address, and the Worker checks Access's word again, so a mistake in the dashboard does not open the
-page. On each request it:
+address, and the Worker checks Access's word again (`worker/admin/access.ts`), so a mistake in the
+dashboard does not open the page. A missing or malformed secret keeps the admin shut, and every
+refusal reads the same from outside.
 
-1. answers `503 Admin is not set up` if `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` or `ADMIN_EMAILS` is
-   missing or malformed;
-2. reads the `Cf-Access-Jwt-Assertion` header and answers `403 Forbidden`, whichever check failed,
-   unless: the header is RS256 exactly with a key id; the key with that id is among those published
-   at `<team domain>/cdn-cgi/access/certs`, fetched with WebCrypto and remembered ten minutes, asked
-   for again once when an id is unknown; the signature verifies; `iss` is the team domain; `aud` is
-   or contains the application's tag; `exp` is ahead and `nbf`, when present, behind, each within a
-   minute; and the `email` claim, in lower case, is in `ADMIN_EMAILS`.
-
-The page sends a `Content-Security-Policy` that lets only its own inline style and script run, by a
-nonce made for each response, and connect only to its own origin, with `nosniff`, `no-referrer`,
-`noindex` and `no-store`. The Worker embeds the app's fonts, village and grain as data URLs so
-only the stats need a request and the page works independently of the static export. It writes
-every value as text, never as markup. An error's message and a character id come from devices,
-and anyone can send one. `public/robots.txt` disallows `/admin`.
+The page runs only its own inline style and script and connects only to its own origin. The Worker
+embeds the app's fonts, village and grain as data URLs, so the page works independently of the static
+export. It writes every value as text, never as markup: an error's message and a character id come
+from devices, and anyone can send one.
 
 `workers_dev` and `preview_urls` are off in `wrangler.jsonc`, so the Worker answers on the custom
 domain alone, where Access stands.
