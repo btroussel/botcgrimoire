@@ -23,28 +23,14 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
 - Offline: `npm run test:pwa` checks the manifest, icons, sharing and search tags and font
   preloads, then runs the service worker in a simulated browser: offline routes, updates, failed
   downloads, and the admin page and API always left to the network.
-- Browser: `npm run test:browser` drives Chromium through the real export, one case per risk the
-  other checks can't reach: offline use, a full game to Replay, phone layout and keyboard, long
-  translated labels, scripts across devices by a link the site keeps and by an older one that carries
-  the script, two windows on one game, a town shared with another browser through the relay, what a
-  printed sheet shows. The test server runs the export and the Worker as production does; `npm start` has no relay, so to try sharing by hand, build and run
-  `npx wrangler dev`.
-  Each page waits for React to hydrate first ([UI](ui.md#the-device)), or a check could pass on the
-  static export instead of the app.
+
+No test opens the app in a browser. Try a change to a screen by hand, at phone size too. `npm start`
+has no relay, so to try sharing, build and run `npx wrangler dev`.
 
 While working, `npm run check` is the quick loop: links, generated files, types, lint and unit
 tests. CI runs `npm run verify` on every pull request, and a pull request merges on green CI, so
-running it before pushing is a choice, useful after touching the browser or offline tests. A change
+running it before pushing is a choice, useful after touching the offline tests. A change
 to Markdown alone only needs `node tools/check-links.mjs`.
-
-Install the test browser once with `npx playwright install --only-shell chromium` (on Linux,
-`npx playwright install-deps chromium` adds its libraries). The browser tests use port 4173, so keep
-it free.
-
-For a second browser, install WebKit once with `npx playwright install webkit` and run
-`npm run test:webkit` after a build. It runs the History, Undo, two-window and usage tests
-against the same export, including phone layouts and touch input. It uses the same port as the
-Chromium run, so run them in turn.
 
 [Dependabot](../.github/dependabot.yml) proposes new major versions of the workflow's actions once a
 month. Its version updates leave npm alone: Expo's packages move together and get upgraded by hand.
@@ -79,10 +65,8 @@ from. A commit hash would not do: it would change the bundle on every push. `wra
 
 ## What the checks miss
 
-- CI runs Chromium. The separate WebKit run covers a subset of those tests.
-  Safari, a real phone keyboard, the QR scanner and sharing still need a manual try. The print
-  tests check the A4 preview, including long scripts and night orders. Check page breaks and
-  margins in the printer's output by hand.
+- Nothing checks the screens: layout, touch, the keyboard, printing, the QR scanner, sharing and two
+  windows on one game need a manual try, in Safari too.
 - After an Expo upgrade, export twice with `--clear` and compare with `diff -r`: nothing checks that
   two builds still match.
 - Green means the app records what the Storyteller enters. It says nothing about rulings.

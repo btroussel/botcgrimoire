@@ -179,9 +179,6 @@ npx wrangler dev --var ADMIN_LOCAL:1
 # then open http://localhost:8787/admin
 ```
 
-A `.dev.vars` that sets it also opens the admin to the browser tests' server, whose admin spec then
-fails: keep it to the command line.
-
 ## Setting it up on Cloudflare
 
 The deploy brings the dataset, the rate limit and the Worker's routes. The rest is set once, by

@@ -36,17 +36,15 @@ character references.
 
 [docs/ci.md](docs/ci.md) owns the verification commands and what each proves. While working,
 `npm run check` is the quick loop, and it should pass before a pull request. `npm run verify` runs
-it, then builds and tests the site offline and in a browser. CI runs it on every pull request and
-a pull request merges on green CI, so run it yourself only when you change the browser or offline
-tests or want their answer sooner. A change to Markdown alone needs only
-`node tools/check-links.mjs` and a read for consistency with the code. `npm start` serves the app
-without the Worker, so the shared town and short script links fail there:
+it, then builds the site and tests it offline. CI runs it on every pull request and a pull request
+merges on green CI, so run it yourself only when you change the offline tests or want their answer
+sooner. Nothing tests the screens: look at a change in a browser, at phone size too. A change to
+Markdown alone needs only `node tools/check-links.mjs` and a read for consistency with the code.
+`npm start` serves the app without the Worker, so the shared town and short script links fail there:
 [docs/ci.md](docs/ci.md#current-checks) says how to try them by hand.
 [CONTRIBUTING.md](CONTRIBUTING.md) sets the scope a change must keep to and the rules for interface
 text and dependencies; the [pull request template](.github/pull_request_template.md) says what a
-pull request states. Most browser specs find controls by their English labels and only CI and
-`npm run verify` run them, so rewording an English string means searching `tools/browser/` for the
-old text and updating the specs in the same change.
+pull request states.
 
 A pull request with a change worth telling players and Storytellers about, such as a new thing to
 do, a screen that works differently or a bug they may have hit, adds a line to What's new, Home's
