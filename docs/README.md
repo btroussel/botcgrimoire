@@ -25,9 +25,21 @@ checks. Outside `src/`, `worker/` is the Cloudflare Worker that serves the site'
 town's relay, short script links and usage counts, typechecked against its own runtime.
 [tools/README.md](../tools/README.md) lists the scripts in `tools/`.
 
-## Keeping the docs useful
+## What belongs in the docs
 
-Write down what would be wrong to change, with its reason: an outside constraint, something a
-Storyteller relies on, the manual boundary. Leave out how a screen looks today, values tuned by
-eye, and anything another file already says. When the code and a doc disagree, the latest
-explicit decision wins: fix whichever is out of date.
+The docs hold the context the code cannot show. One file per subject, read before changing that
+subject.
+
+| Information | Where it goes |
+| --- | --- |
+| A decision or a rejected option, with its reason | `docs/` |
+| An outside constraint: a law, a vendor, a competitor, a promise to players | `docs/` |
+| Configuration done outside the repository | `docs/` |
+| A reason that concerns one place in the code | A comment there |
+| A rule for every task | `AGENTS.md` |
+| What the code does: behavior, values, routes, screens | The code alone |
+| The history of changes | Git |
+
+A doc changes when a decision or a constraint changes. The new text replaces the old.
+
+When the code and a doc disagree, the latest explicit decision wins: fix whichever is out of date.

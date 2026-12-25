@@ -103,9 +103,8 @@ These are good defaults rather than hard rules: the developer's preferences can 
 - **Format when the content has parts.** Headings and lists for things that really are lists; an
   answer to a question is prose. Sentence case headings, bold only for a term being defined, no
   decorative emojis.
-- **A doc holds the architecture, constraints and decisions that last.** Not a tour of the files,
-  not a changelog, not the code in prose. Give it a shape of its own, keep each decision in its
-  owning file, and update it when the product changes.
+- **A doc holds the context the code cannot show.** Before writing in `docs/`, read
+  [what belongs there](docs/README.md#what-belongs-in-the-docs).
 - **A commit or PR tells one story.** Conventional-commit title,
   `fix(board): the seat sheet no longer swallows the first tap`. Body: the problem, then the fix.
   Small related changes can ride along, unrelated ones get their own. A UI pull request carries
