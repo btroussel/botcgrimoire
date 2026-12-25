@@ -9,10 +9,9 @@ every deploy. `package.json` lists what that runs; the comments in the workflow 
 as it is.
 
 - Unit tests cover what would hurt most if it broke: saved games and undo, votes and deaths, the
-  bag's team counts, who may see the admin page or a secret, what the usage counts keep, and the
-  same keys in every language.
+  bag's team counts, what the usage counts keep, and the same keys in every language.
 - The offline tests run the service worker in a simulated browser: offline routes, a failed
-  installation or update, and the admin page and API always left to the network.
+  installation or update, and the site's API always left to the network.
 - After changing `app.json` or `metro.config.js`, export once with
   `npx expo export --platform web --clear`, since Metro's cache doesn't notice those.
 
@@ -37,10 +36,8 @@ an API minimatch 11 kept. Drop the entry once Expo's own range allows a fixed mi
 A push to `main` runs the same checks, then `wrangler deploy` uploads the export and the Worker to
 Cloudflare. All of it fits the free plan. The deploy also turns off the `workers.dev` and preview
 addresses, so the Worker answers on botcgrimoire.com alone, and its log lists no targets since the
-custom domain is kept in the dashboard. The admin's Access settings and read-only analytics token are
-Worker secrets, set once by hand ([Admin](admin.md#setting-it-up-on-cloudflare)): no deploy sets or
-overwrites them, and without them the admin stays shut. The dataset needs Analytics Engine turned on
-for the account once, or the deploy is refused.
+custom domain is kept in the dashboard. The usage counts' dataset needs Analytics
+Engine turned on for the account once, or the deploy is refused with the error 10089.
 
 The deploy runs on the same machine as `npm ci`, so an install script could tamper with wrangler while
 the Cloudflare token is around: treat a change to the dependencies or the lockfile as one that could

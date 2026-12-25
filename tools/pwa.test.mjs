@@ -98,23 +98,20 @@ test('offline navigation includes unvisited game IDs, history and query strings'
   assert.equal(w.network.length, 0)
 })
 
-test('the admin page, the site\'s API and the host\'s own paths always reach the network, online or not', async () => {
+test('the site\'s API and the host\'s own paths always reach the network, online or not', async () => {
   const files = new Map([['/index.html', 'homepage'], ['/404.html', 'not found']])
-  const w = worker({ source: build('admin', files), files })
+  const w = worker({ source: build('api', files), files })
   await w.dispatch('install')
   for (const offline of [false, true]) {
     if (offline) w.goOffline()
-    for (const path of ['/admin', '/admin/', '/admin?days=7', '/cdn-cgi/access/authorized?nonce=n&state=s']) {
-      assert.equal(await w.navigate(path), undefined)
-    }
-    for (const path of ['/api/admin/stats?days=28', '/api/scripts/ABCDEFGH', '/api/usage']) {
+    assert.equal(await w.navigate('/cdn-cgi/trace'), undefined)
+    for (const path of ['/api/scripts/ABCDEFGH', '/api/usage']) {
       assert.equal(await w.dispatch('fetch', { request: { url: origin + path, method: 'GET', mode: 'cors' } }), undefined)
     }
   }
-  assert.equal(await (await w.navigate('/administrator')).text(), 'not found')
-  // Nothing of the admin is in the export, so nothing of it is downloaded for offline use.
+  assert.equal(await (await w.navigate('/apiary')).text(), 'not found')
   const precached = JSON.parse(/const PRECACHE = (\[.*?\])\n/.exec(script)[1]).map(([url]) => url)
-  assert.equal(precached.some((url) => /^\/(admin|api)(\/|\.|$)/.test(url)), false)
+  assert.equal(precached.some((url) => /^\/api(\/|\.|$)/.test(url)), false)
 })
 
 test('every exported asset is cached before installation succeeds', async () => {

@@ -1,6 +1,6 @@
 import { usageVersion } from '../src/store/usageProtocol'
 import type { UsagePoint } from './usage'
-import { receiveUsage } from './usage'
+import { receiveUsage, shelfRows } from './usage'
 
 const today = '2026-12-07'
 const site = 'https://botcgrimoire.com'
@@ -62,4 +62,14 @@ describe('receiving usage counts', () => {
     // The address only ever reaches the host's rate limit, as its key.
     expect(keys).toEqual([address])
   })
+})
+
+// The dashboard reads these by position, outside this repository, so a moved column would go unseen.
+it('writes the shelf\'s totals where the dashboard reads them', () => {
+  const rows = shelfRows({ scripts: 12, bytes: 3400, weight: 9000, deposits: [{ day: 20_793, count: 2, bytes: 700 }] }, today)
+  expect(rows.map(row => [row.indexes[0], row.blobs[0], row.blobs[11], row.blobs[19], ...row.doubles])).toEqual([
+    ['shelf', '2026-12-07', 'total', '1', 12, 3400, 9000],
+    ['shelf', '2026-12-06', 'deposit', '1', 2, 700],
+  ])
+  expect(rows.every(row => row.blobs.length === 20)).toBe(true)
 })

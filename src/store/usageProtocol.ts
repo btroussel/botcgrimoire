@@ -1,4 +1,4 @@
-// What the app and the site's Worker agree on for the anonymous usage counts (docs/admin.md,
+// What the app and the site's Worker agree on for the anonymous usage counts (docs/usage.md,
 // What may be counted): the address, the closed lists a count may come from, and the reader that keeps
 // only what is on them. A bundle holds counts and ranges, never a name, a note, anything typed, a
 // game's id or an id of the device. The Worker reads every bundle through `readUsage`, so a field

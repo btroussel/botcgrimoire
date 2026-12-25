@@ -197,8 +197,8 @@ Outside a game:
 
 The code is public. [src/store/usageProtocol.ts](src/store/usageProtocol.ts) holds the list of
 everything that can be counted, and the reader the site passes every bundle through, so a field
-that is not on the list cannot be stored. [docs/admin.md](docs/admin.md#taking-counts-in) describes the
-site's side, and [docs/admin.md](docs/admin.md#what-may-be-counted) says why it works this way.
+that is not on the list cannot be stored. [docs/usage.md](docs/usage.md#taking-counts-in) describes the
+site's side, and [docs/usage.md](docs/usage.md#what-may-be-counted) says why it works this way.
 
 ## Contact
 

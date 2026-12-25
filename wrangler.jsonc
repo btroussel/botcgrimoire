@@ -3,20 +3,14 @@
   // carries the botcgrimoire.com custom domain.
   "name": "botc-grimoire",
   "compatibility_date": "2026-09-01",
-  // Runs only for /api/* and /admin: the shared town's relay (docs/app.md, The shared town), the
-  // short script links (docs/app.md, Short script links), the anonymous usage counts
-  // (docs/admin.md, What may be counted) and the maintainer's page of their totals (docs/admin.md).
-  // Every page and file of the app is served as before without it. A pattern ending in /* does not
-  // cover the bare path, so /admin is listed beside /admin/*.
+  // Runs only for /api/*: the shared town's relay (docs/app.md, The shared town), the short script
+  // links (docs/app.md, Short script links) and the anonymous usage counts (docs/usage.md). Every
+  // page and file of the app is served without it.
   "main": "worker/index.ts",
-  // The admin embeds the same village, paper and fonts as the app, without depending on Metro's file names.
-  "rules": [
-    { "type": "Data", "globs": ["**/*.woff2", "**/*.svg"], "fallthrough": true }
-  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/admin", "/admin/*"],
+    "run_worker_first": ["/api/*"],
     // /settings serves settings.html; a dynamic game route is rewritten in public/_redirects,
     // and an unknown route gets the exported not-found page, 404.html.
     "html_handling": "auto-trailing-slash",
@@ -43,13 +37,12 @@
     { "name": "USAGE_SENDS", "namespace_id": "1003", "simple": { "limit": 12, "period": 60 } }
   ],
   // The usage counts' rows, kept by the host for three months. The dataset is made by the first
-  // write. The admin reads it through the SQL API with a read-only token, a secret like the Access
-  // settings (docs/admin.md): none of them is set here, so a deploy never overwrites them.
+  // write, once Analytics Engine is on for the account (docs/ci.md, Deploy).
   "analytics_engine_datasets": [
     { "binding": "USAGE", "dataset": "botc_grimoire_usage" }
   ],
   // The site answers on botcgrimoire.com alone. A workers.dev address or a version's preview
-  // address would serve the same Worker outside the custom domain, where Access does not stand.
+  // address would serve the same Worker outside the custom domain.
   "workers_dev": false,
   "preview_urls": false
 }
