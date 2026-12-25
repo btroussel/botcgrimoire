@@ -10,19 +10,19 @@ in [.nvmrc](../.nvmrc) and a clean install. `npm run verify` runs the lot:
 
 - Types and lint: `npm run typecheck` and `npm run lint`, which also enforces the import layers.
   The typecheck covers the relay in `worker/` against its own runtime's types.
-- Unit tests: `npm test` covers content, the engine, saved games, the UI and features, the locale
-  rules [Content](content.md#ui-strings) lists included.
+- Unit tests: `npm test` covers what would hurt most if it broke: saved games and undo, votes and
+  deaths, the bag's team counts, who may see the admin page or a secret, what the usage counts
+  keep, and the same keys in every language.
 - Generated files: `npm run content -- --check` makes sure they're up to date.
 - Links: `node tools/check-links.mjs` checks every relative link and `#anchor` in the Markdown.
-- Art: `node tools/normalize-character-art.mjs --check` and its unit test make sure no character
+- Art: `node tools/normalize-character-art.mjs --check` makes sure no character
   icon keeps empty edges, and `node tools/fit-evil-tint.mjs --check` that the homebrew evil tint
   was learned from the art in the tree.
 - Build: `npm run build` exports the site and its service worker. After changing `app.json` or
   `metro.config.js`, export once with `npx expo export --platform web --clear`, since Metro's cache
   doesn't notice those.
-- Offline: `npm run test:pwa` checks the manifest, icons, sharing and search tags and font
-  preloads, then runs the service worker in a simulated browser: offline routes, updates, failed
-  downloads, and the admin page and API always left to the network.
+- Offline: `npm run test:pwa` runs the service worker in a simulated browser: offline routes, a
+  failed installation or update, and the admin page and API always left to the network.
 
 No test opens the app in a browser. Try a change to a screen by hand, at phone size too. `npm start`
 has no relay, so to try sharing, build and run `npx wrangler dev`.

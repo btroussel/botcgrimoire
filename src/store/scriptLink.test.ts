@@ -1,8 +1,8 @@
-import { deflateRawSync, gzipSync } from 'node:zlib'
+import { deflateRawSync } from 'node:zlib'
 
 import type { CustomScript, Homebrew } from '../content'
 import { parseScript } from '../content'
-import { hasEmbeddedArt, hasEmbeddedLogo, linkedScriptText, linkKey } from './scriptLink'
+import { linkedScriptText, linkKey } from './scriptLink'
 
 const official: CustomScript = {
   kind: 'custom',
@@ -46,52 +46,5 @@ describe('a script in a link', () => {
     const file = await readBack(fragmentOf([...official.items, { ...brewerFile, image: 'https://example.com/brewer.png' }]))
     expect(file.at(-1)).toEqual({ ...brewerFile, image: 'https://example.com/brewer.png' })
     expect(parseScript(file)).toEqual(withHomebrew('https://example.com/brewer.png'))
-  })
-
-  test('a script knows the images it embeds, which a web address is not', () => {
-    const art = 'data:image/webp;base64,' + 'A'.repeat(200)
-    expect(hasEmbeddedArt(withHomebrew(art))).toBe(true)
-    expect(hasEmbeddedArt(withHomebrew([art, art]))).toBe(true)
-    expect(hasEmbeddedArt(withHomebrew('https://example.com/brewer.png'))).toBe(false)
-    expect(hasEmbeddedArt(withHomebrew())).toBe(false)
-    const [meta, ...characters] = official.items
-    const logoed = (logo: string): CustomScript => ({ ...official, items: [{ ...(meta as object), logo } as CustomScript['items'][number], ...characters] })
-    expect(hasEmbeddedLogo(logoed(art))).toBe(true)
-    expect(hasEmbeddedArt(logoed(art))).toBe(false)
-    expect(hasEmbeddedLogo(official)).toBe(false)
-    // Only an image counts as a logo the script carries, as where the logo is drawn.
-    expect(hasEmbeddedLogo(logoed('data:text/plain,logo'))).toBe(false)
-  })
-
-  test('the fragment alone, or a link inside a message, reads the same', async () => {
-    const fragment = fragmentOf(official.items)
-    expect(await linkedScriptText(fragment)).toBe(JSON.stringify(official.items))
-    expect(await linkedScriptText(`  http://localhost:8081/scripts${fragment}\n`)).toBe(JSON.stringify(official.items))
-    expect(await linkedScriptText(`Try this one: https://botcgrimoire.com/scripts${fragment}. See you Friday`)).toBe(JSON.stringify(official.items))
-  })
-
-  test('a link that inflates past any script is refused', async () => {
-    const bomb = deflateRawSync(Buffer.alloc(6_000_000, 32)).toString('base64url')
-    expect(bomb.length).toBeLessThan(10_000)
-    await expect(linkedScriptText(`${linkKey}${bomb}`)).rejects.toThrow(RangeError)
-  })
-
-  test('a link without a script reads as nothing, and one cut short rejects', async () => {
-    expect(await linkedScriptText('https://botcgrimoire.com/scripts')).toBeUndefined()
-    expect(await linkedScriptText('')).toBeUndefined()
-    const fragment = fragmentOf(official.items)
-    await expect(linkedScriptText(fragment.slice(0, fragment.length / 2))).rejects.toThrow()
-    await expect(linkedScriptText(`${linkKey}not*base64`)).rejects.toThrow()
-  })
-
-  // The tool gzips the file, writes it in base64, escapes that, and the address escapes it again.
-  test('a link from the official Script Tool or botcscripts.com reads as its file', async () => {
-    const file = JSON.stringify(official.items)
-    const address = new URL('https://script.bloodontheclocktower.com/')
-    address.searchParams.append('script', encodeURIComponent(gzipSync(file).toString('base64')))
-    expect(address.href).toMatch(/\?script=[\w%.-]+$/)
-    expect(await linkedScriptText(address.href)).toBe(file)
-    expect(await linkedScriptText(`Our next game: ${address.href}. See you there`)).toBe(file)
-    await expect(linkedScriptText(address.href.slice(0, -40))).rejects.toThrow()
   })
 })

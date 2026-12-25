@@ -113,8 +113,8 @@ upstream's sentence without the player count lead-in, which the night reference 
 `news.json` in each locale folder is the What's new page ([App](app.md#whats-new)). Each line is one
 change, keyed `YYYY-MM-DD.kind.name`, where the date is the day it went live and the kind is `new`,
 `better` or `fix`. Lines are newest date first, and the English file sets the order; key parity makes
-every language carry every line. `src/content/news.ts` groups them by day and tests check the keys,
-the order and that an English line stays under 160 characters.
+every language carry every line. `src/content/news.ts` groups them by day. Keep
+the newest day first and an English line under 160 characters.
 
 ## Character art
 

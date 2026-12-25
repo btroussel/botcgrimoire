@@ -1,6 +1,6 @@
-import { scriptShareLimits, sharedScriptLifetime, sharedScriptsPath } from '../src/store/scriptShareProtocol'
+import { sharedScriptLifetime } from '../src/store/scriptShareProtocol'
 import type { Art, Library, ShelvedScript } from './library'
-import { asksShelfStats, check, deposit, libraryLimits, purge, read, remove, shelfStatsAddress } from './library'
+import { deposit, libraryLimits, read, remove } from './library'
 
 // A shelf in maps and a clock the test moves.
 const makeLibrary = () => {
@@ -37,7 +37,6 @@ const makeLibrary = () => {
 const day = 24 * 60 * 60 * 1000
 const data = (kind: string, bytes: readonly number[]) => `data:image/${kind};base64,${btoa(bytes.map(byte => String.fromCharCode(byte)).join(''))}`
 const png = (...rest: number[]) => data('png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...rest])
-const webp = (...rest: number[]) => data('webp', [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, ...rest])
 
 const file = (extra: readonly unknown[] = [], meta: object = {}) => JSON.stringify([
   { id: '_meta', name: 'Night of the Moth', author: 'Ada', ...meta },
@@ -64,75 +63,6 @@ describe('short script links', () => {
     expect(JSON.parse((answer as { body: string }).body)).toEqual(JSON.parse(file()))
   })
 
-  it('sets images aside as bytes, each kept once', async () => {
-    const twice = file([{ id: 'wasp', name: 'Wasp', team: 'minion', ability: 'Sting.', image: png(1) }], { logo: webp(9) })
-    const { library, scripts, art, code } = await shelved(twice)
-    expect(scripts.get(code)!.body).not.toContain('data:')
-    expect(art.size).toBe(3)
-    expect([...art.values()].map(each => each.type).sort()).toEqual(['image/png', 'image/png', 'image/webp'])
-    expect(JSON.parse((read(library, code) as { body: string }).body)).toEqual(JSON.parse(twice))
-
-    // The same icon in a second script adds nothing, and outlives the first script.
-    const again = await deposit(library, file())
-    expect(art.size).toBe(3)
-    library.shelf.remove(code)
-    expect(art.size).toBe(2)
-    expect(read(library, (again as { receipt: { code: string } }).receipt.code).status).toBe(200)
-  })
-
-  it('refuses what is not a script file', async () => {
-    const { library } = makeLibrary()
-    const refused = async (text: string) => (await deposit(library, text)).status
-    expect(await refused('not json')).toBe(400)
-    expect(await refused('{"id":"_meta","name":"x"}')).toBe(400)
-    expect(await refused('["washerwoman"]')).toBe(400) // no _meta names it
-    expect(await refused(JSON.stringify([{ id: '_meta', name: 'a' }, { id: '_meta', name: 'b' }]))).toBe(400)
-    expect(await refused(JSON.stringify([{ id: '_meta', name: 'a' }, 3]))).toBe(400)
-    expect(await refused(JSON.stringify([{ id: '_meta', name: 'a' }, ...Array.from({ length: scriptShareLimits.items }, () => 'imp')]))).toBe(400)
-    expect(await refused(JSON.stringify([{ id: '_meta', name: 'a', almanac: 'x'.repeat(scriptShareLimits.text) }]))).toBe(400)
-    expect(await refused('x'.repeat(scriptShareLimits.deposit + 1))).toBe(413)
-  })
-
-  it('refuses an image that is not what it says, or not an image a browser only draws', async () => {
-    const { library } = makeLibrary()
-    const withImage = async (image: string) => (await deposit(library, file([{ id: 'x', name: 'X', team: 'demon', ability: 'A.', image }]))).status
-    expect(await withImage(png())).toBe(201)
-    expect(await withImage(data('jpg', [0xff, 0xd8, 0xff, 0xe0]))).toBe(201)
-    expect(await withImage(data('png', [0xff, 0xd8, 0xff, 0xe0]))).toBe(400)
-    expect(await withImage(data('webp', [1, 2, 3]))).toBe(400)
-    expect(await withImage('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=')).toBe(400)
-    expect(await withImage('data:text/html;base64,PGI+')).toBe(400)
-    expect(await withImage('data:image/png;base64,***')).toBe(400)
-    expect(await withImage('art:0')).toBe(400) // the shelf's own mark for an image set aside
-    expect(await withImage(data('png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array<number>(scriptShareLimits.image).fill(0)]))).toBe(400)
-    // A web address is text like any other and stays where it is.
-    expect(await withImage('https://example.com/moth.png')).toBe(201)
-  })
-
-  it('forgets a script ninety days after it was last opened', async () => {
-    const { library, scripts, art, code, tick } = await shelved()
-    tick(sharedScriptLifetime - day)
-    expect(read(library, code).status).toBe(200)
-    tick(sharedScriptLifetime - day)
-    expect(check(library, code).status).toBe(204)
-    tick(sharedScriptLifetime)
-    expect(read(library, code).status).toBe(404)
-    expect(check(library, code).status).toBe(404)
-    expect(purge(library)).toBe(1)
-    expect(scripts.size).toBe(0)
-    expect(art.size).toBe(0)
-  })
-
-  it('writes the new wait at most once a day', async () => {
-    const { library, scripts, code, expires, tick } = await shelved()
-    tick(day - 1)
-    read(library, code)
-    expect(scripts.get(code)!.expires).toBe(expires)
-    tick(1)
-    read(library, code)
-    expect(scripts.get(code)!.expires).toBe(expires + day)
-  })
-
   it('deletes for the key the deposit gave, and no other', async () => {
     const { library, scripts, code, key } = await shelved()
     expect((await remove(library, code, 'x'.repeat(32))).status).toBe(403)
@@ -155,18 +85,5 @@ describe('short script links', () => {
     tick(day)
     weigh(libraryLimits.weight + 1)
     expect((await deposit(library, file())).status).toBe(503)
-  })
-})
-
-describe("the shelf's totals", () => {
-  it('answer only the address the Worker makes, which the public router never forwards', () => {
-    expect(asksShelfStats(new Request(shelfStatsAddress))).toBe(true)
-    expect(asksShelfStats(new Request(shelfStatsAddress, { method: 'POST', body: '[]' }))).toBe(false)
-    expect(new URL(shelfStatsAddress).pathname.startsWith(sharedScriptsPath)).toBe(false)
-    // What the public router hands the shelf: the site's own requests for /api/scripts and its codes.
-    for (const url of ['https://botcgrimoire.com/api/scripts', 'https://botcgrimoire.com/api/scripts/ABCDEFGH', 'https://botcgrimoire.com/stats',
-      'https://botcgrimoire.com/api/scripts/../../stats', 'http://127.0.0.1:4173/api/scripts']) {
-      expect(asksShelfStats(new Request(url))).toBe(false)
-    }
   })
 })

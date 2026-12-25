@@ -39,7 +39,7 @@ another language gets fixed in TPI's [translation project](https://translation.b
 app picks it up at the next sync.
 
 The app's own text lives in `src/content/locales/`, one folder per language, with English as the
-reference. The tests check a few things:
+reference. A test checks the first of these rules, the others are yours to keep:
 
 - Every language has exactly the same keys as English, so a new string needs a value in each one.
   If you can't write some of them, say which in the pull request.

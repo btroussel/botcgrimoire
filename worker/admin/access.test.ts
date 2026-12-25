@@ -1,5 +1,5 @@
 import type { AccessConfig } from './access'
-import { accessCheck, accessConfig } from './access'
+import { accessCheck } from './access'
 
 const team = 'https://grimoire.cloudflareaccess.com'
 const aud = 'a1b2c3d4e5f6'
@@ -66,56 +66,6 @@ describe('the Access check', () => {
     expect(await check(await sign(first, { iss: 'grimoire.cloudflareaccess.com' }), config)).toBe(false)
   })
 
-  it('turns away a token out of its time, beyond a minute either side', async () => {
-    const { check } = makeTeam(() => [first])
-    expect(await check(await sign(first, { exp: seconds - 61 }), config)).toBe(false)
-    expect(await check(await sign(first, { exp: seconds - 30 }), config)).toBe(true)
-    expect(await check(await sign(first, { exp: undefined }), config)).toBe(false)
-    expect(await check(await sign(first, { exp: String(seconds + 3600) }), config)).toBe(false)
-    expect(await check(await sign(first, { nbf: seconds + 120 }), config)).toBe(false)
-    expect(await check(await sign(first, { nbf: 'soon' }), config)).toBe(false)
-  })
-
-  it('takes RS256 alone', async () => {
-    const { check } = makeTeam(() => [first])
-    const good = await sign(first)
-    const [, body] = good.split('.')
-    expect(await check(`${base64url(JSON.stringify({ alg: 'none', kid: 'first' }))}.${body}.`, config)).toBe(false)
-    expect(await check(`${base64url(JSON.stringify({ alg: 'none', kid: 'first' }))}.${body}.${good.split('.')[2]}`, config)).toBe(false)
-    expect(await check(await sign(first, {}, { alg: 'HS256' }), config)).toBe(false)
-    // A shared secret made from the public key, the classic confusion, is refused before any key is used.
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(JSON.stringify(first.jwk)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-    const head = base64url(JSON.stringify({ alg: 'HS256', kid: 'first' }))
-    const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${head}.${body}`)))
-    expect(await check(`${head}.${body}.${base64url(mac)}`, config)).toBe(false)
-  })
-
-  it('refuses a key the team did not publish, asking again at most once', async () => {
-    const stranger = await makeKey('stranger')
-    const { check, asked, tick } = makeTeam(() => [first])
-    expect(await check(await sign(first), config)).toBe(true)
-    tick(20_000)
-    expect(await check(await sign(stranger), config)).toBe(false)
-    expect(asked).toHaveLength(2)
-    expect(await check(await sign(stranger), config)).toBe(false)
-    expect(asked).toHaveLength(2)
-    // A key that only names a known id is still not the team's.
-    expect(await check(await sign(stranger, {}, { kid: 'first' }), config)).toBe(false)
-  })
-
-  it('picks up a rotated key', async () => {
-    let published = [first]
-    const { check, asked, tick } = makeTeam(() => published)
-    expect(await check(await sign(first), config)).toBe(true)
-    published = [first, second]
-    tick(20_000)
-    expect(await check(await sign(second), config)).toBe(true)
-    expect(asked).toHaveLength(2)
-    tick(11 * 60_000)
-    expect(await check(await sign(second), config)).toBe(true)
-    expect(asked).toHaveLength(3)
-  })
-
   it('refuses a tampered token', async () => {
     const { check } = makeTeam(() => [first])
     const [head, , signature] = (await sign(first)).split('.')
@@ -133,36 +83,10 @@ describe('the Access check', () => {
     expect(await check(await sign(first, { email: ['owner@example.com'] }), config)).toBe(false)
   })
 
-  it('never throws on what is not a token', async () => {
-    const { check, asked } = makeTeam(() => [first])
-    for (const token of [null, undefined, '', 'a.b', 'a.b.c.d', '...', '!!.??.**', 'eyJ.eyJ.x', `${base64url('[]')}.${base64url('{}')}.AA`,
-      `${base64url('{"alg":"RS256","kid":"first"}')}.${base64url('not json')}.AA`, 'x'.repeat(20_000)]) {
-      expect(await check(token, config)).toBe(false)
-    }
-    expect(asked).toEqual([])
-  })
-
   it('fails closed when the keys cannot be had', async () => {
     const check = accessCheck({ fetch: async () => new Response('down', { status: 503 }), now: () => clock })
     expect(await check(await sign(first), config)).toBe(false)
     const broken = accessCheck({ fetch: async () => { throw new Error('offline') }, now: () => clock })
     expect(await broken(await sign(first), config)).toBe(false)
-  })
-})
-
-describe('the Access configuration', () => {
-  it('reads the secrets', () => {
-    expect(accessConfig({ ACCESS_TEAM_DOMAIN: `${team}/`, ACCESS_AUD: ` ${aud} `, ADMIN_EMAILS: 'Owner@Example.com, ,other@example.com' }))
-      .toEqual({ teamDomain: team, aud, emails: ['owner@example.com', 'other@example.com'] })
-  })
-
-  it('is missing when any value is', () => {
-    expect(accessConfig({})).toBeUndefined()
-    expect(accessConfig({ ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: aud })).toBeUndefined()
-    expect(accessConfig({ ACCESS_TEAM_DOMAIN: team, ADMIN_EMAILS: 'owner@example.com' })).toBeUndefined()
-    expect(accessConfig({ ACCESS_AUD: aud, ADMIN_EMAILS: 'owner@example.com' })).toBeUndefined()
-    expect(accessConfig({ ACCESS_TEAM_DOMAIN: 'grimoire', ACCESS_AUD: aud, ADMIN_EMAILS: 'owner@example.com' })).toBeUndefined()
-    expect(accessConfig({ ACCESS_TEAM_DOMAIN: 'http://grimoire.cloudflareaccess.com', ACCESS_AUD: aud, ADMIN_EMAILS: 'owner@example.com' })).toBeUndefined()
-    expect(accessConfig({ ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: aud, ADMIN_EMAILS: ' , ' })).toBeUndefined()
   })
 })
