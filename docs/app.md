@@ -1,606 +1,411 @@
-# App: the manual Storyteller grimoire
+# App: a manual grimoire
 
-This file owns what the Storyteller can do: screens, edits, what asks first, how features fit
-together, offline use and language. [UI](ui.md) owns how it looks, [Engine](engine.md) what a
-recorded edit means and [Store](store.md) how games are saved and replayed.
+The founding idea, what character support may include, and why each feature works as it does.
+[Store](store.md) says what a recorded edit means and how games are saved, [UI](ui.md) how a screen
+looks and responds, and [Content](content.md) what the bundled material holds.
 
-The app records, the Storyteller rules. During play nothing reads a character's ability: no
-target is legal or illegal, no information is calculated, no death, win or other consequence is
-inferred ([Model](model.md) says why). The optional setup shuffle is the one place that knows what
-characters do, and only to pick a bag. Editions and custom scripts get the same manual board.
+## The Storyteller decides, the app records
 
-## Layers
+The app is the grimoire the Storyteller keeps: seats, tokens, reminders, notes, bluffs, night
+references, nominations and votes. The app records, the Storyteller rules, and each consequence is
+its own edit: changing a character doesn't clear its poison, reviving doesn't refresh an ability,
+and marking an execution doesn't kill anyone.
 
-Six folders under `src/` import downward only, and `eslint.config.js` checks it.
+The app never calculates information, applies a reaction, picks legal targets, kills a player,
+passes on a role, expires a reminder or declares a winner. The player counts and night order are
+references, never limits. The optional [setup shuffle](#setup) is the one place that knows what
+characters do, and only to pick a bag before the game.
 
-- `app/` imports `features/` and composes routes.
-- `features/` imports `ui/`, `store/`, `engine/` and `content/`, never another feature.
-- `ui/` imports `content/` for types, character records and art, never Engine or Store. Shared
-  visual pieces receive data and callbacks; transient display state may live here.
-- `store/` imports `engine/` and `content/`.
-- `engine/` imports `content/` and reduces recorded edits without I/O.
-- `content/` imports none of the higher layers.
+### Character support
 
-A saved operation two features share belongs in Store, a shared visual interaction in UI. No
-feature rebuilds a character-rules interpreter above the reducer. The game route hands the board
-the setup and day windows, the day timer and the history window, so the board never imports those
-features.
+Every bundled character is supported as reference material: name, ability, team, reminders, art,
+night order and jinxes. A homebrew character gets the same from its own record
+([Content](content.md#homebrew-characters)). Editions and custom scripts get the same board, and the
+same manual controls work for every character, so none is more automated than another.
 
-## Screens
+Adding a character changes data, never code: no rule handler, target filter, scenario or special
+flow. A missing or wrong reference is a content fix, made upstream and taken at the next sync.
 
-| Route | Feature | What it is |
-| --- | --- | --- |
-| `/`, `/[lang]` | `home` | Resume or start a game, join a shared town, scripts, history, settings, What's new; `/fr` and the like for search, `?join` opens the window that asks for a town's code |
-| `/new` | `setup` | Script, seat count and optional bag; `?script=` opens on that script's bag, `?from=` seats a finished game's players |
-| `/game/[id]` | `board`, `setup`, `day` | The board; `?draw=` and `?discovery=` hold a player's turn, `?replay=history` a replay opened from History, `?replay=1` the board’s own replay, where the older `/game/[id]/history` address redirects, and `?view=spectator` the spectator view, `?view=player3` the view of the player in the third seat |
-| `/history`, `/history/[id]` | `history` | Saved games, optionally one opened |
-| `/scripts` | `scripts` | Read, compose, import, share and print scripts; homebrew characters; `?import=1` opens the import window, a `#s=` or `#script=` link opens its script |
-| `/settings` | `settings` | Language, grimoire theme and background motion, feedback, usage counts and About |
-| `/town` | `board` | A shared town followed from another screen; `?code=` names it, and without one the screen is sent to Home, which asks for it |
-| any other address | `shell` | Page not found, in the chosen language, with the way back to Home; Expo's `/_sitemap` shows it too |
+### Seats and characters
 
-## The Storyteller's path
+A seat is a player, whatever its position, name or role. Moving or renaming it keeps its history; a
+removed player and a later addition are different seats.
 
-The screen stays awake while a game is open.
+Actual character, shown character, alignment, life, ghost vote, reminders and ability annotations
+are independent. As on a paper grimoire, a Drunk or Marionette sits as the character the player
+believes, under their own reminder and on their real side, and that reminder counts the real
+character as in play. A Lunatic keeps its own token with the Demon it was shown. Nothing works out a
+shown character during play. Characters can also sit outside the ring.
 
-### Setup
+## One offline device
 
-Pick an edition or a saved custom script, choose its roles and set one to twenty seats. Nothing
-blocks a manual setup: no distribution, adjacency or disguise rule. Any character can repeat, and
-the bag can hold fewer tokens than seats, or none. Fabled, Loric, Lil' Monsta and the Marionette
-take no seat.
+A game needs no account, server or network. An account may come later, but it stays optional for play
+and nothing may assume it. Everything a game needs is bundled, so after the first full download a
+game runs with no signal. Installing is left to the browser's own controls.
 
-New game and the script library link to each other. New game lists the scripts as the library
-does and, for a script it does not have, opens the library on its import window. The script
-sheet starts a game on the script it shows, an edition or one saved on the device, straight on
-its bag; a script from a link or a file is saved first. New game stays its own page because it is
-walked at the table, two taps from Home to the bag, with nothing on it to compose or delete.
+Three things use the network, and a game waits on none of them. Two happen only when the Storyteller
+asks: [sharing the town](#the-shared-town), and [a script's short link](#short-script-links). The
+third goes out on its own: a small bundle of anonymous usage counts, which a switch in Settings
+turns off. [Admin](admin.md#what-may-be-counted) says what may be counted and why.
 
-Shuffle is optional. From five to fifteen seats it starts from the standard team counts and
-applies the setup changes of the characters it picks:
+A new build waits, with no prompt, until a window of the app is hidden or not on a game or a shared
+town, then refreshes every open window. Every edit is already saved, but a reload in the middle of a
+game would close a card being shown to a player or an open sheet.
+[Store](store.md#offline-build-recovery) owns caches and recovery.
 
-- Outsiders: Baron plus two, Fang Gu plus one, Vigormortis minus one if there is one, Godfather
-  one either way, Balloonist zero or plus one, Hermit zero or minus one. Xaan, Atheist, Legion,
-  Kazali and Lord of Typhon allow any count, and Xaan overrides the others.
-- Companions: the Huntsman brings the Damsel, the Choirboy the King.
-- Teams: the Summoner replaces the Demon with a Townsfolk, Lil' Monsta with an extra Minion, the
-  Marionette its own seat with an extra Townsfolk. Atheist has no evil, Kazali no starting Minions, Lord of Typhon one more Minion. Legion flips
-  the split, the usual evil count becoming the good players. Village Idiot comes in one to three
-  copies.
+## Setup
 
-A good character that changes the setup is picked as often as any other character of its team.
+Nothing blocks a manual setup: no distribution, adjacency or disguise rule. Any character can repeat,
+the bag can hold fewer tokens than seats, or none, and the first night can start whatever the bag,
+deal, bluffs or reminders.
 
-Above fifteen seats shuffle adds the script's Travellers; below five it just draws primary roles.
-It never picks Fabled or Loric, leaves the Marionette out of Summoner and Lil' Monsta games, and
-keeps the old selection when no bag fits. Other jinxes, alignments, seating and granted abilities
-stay with the Storyteller, and setup notes flag the roles that need a decision.
+New game stays its own page, beside the script library, because it is walked at the table: two taps
+from Home to the bag, with nothing on it to compose or delete.
 
-The Drunk and Lunatic never see their own token. The bag gives the Drunk a Townsfolk not in play
-to show, and the Lunatic a Demon in play, and no two disguises show the same character. While
-choosing the characters, the Storyteller may pick what each disguise in the bag shows, under its
-setup note: a Townsfolk not in the bag, or for the Lunatic any Demon. Left alone, the bag picks. The setup window offers no such choice: refilling the bag there keeps a
-choice the new bag still leaves free, and the bag picks for any new disguise. The deal records the
-disguise as a paper grimoire would ([Model](model.md#identity-survives-changes-to-the-ring)).
+Shuffle starts from the standard team counts and applies the setup changes of the characters it
+picks, in `randomBag.ts`. It never picks Fabled or Loric, keeps the old selection when no bag fits,
+and never rewrites a manual choice. Other jinxes, alignments, seating and granted abilities stay with
+the Storyteller.
+
+The Drunk and Lunatic never see their own token: the bag gives them another character to show, and
+the deal seats them [as a paper grimoire would](#seats-and-characters).
 
 The Marionette must neighbor the Demon, and no draw can promise that. As in the paper rules, its
 token stays out of the bag: selecting it adds a Townsfolk to the target, and the Marionette starts
-off the ring like Lil' Monsta. After the deal the Storyteller puts Is The Marionette on a good
-neighbor of the Demon and makes them evil, two ordinary board edits. Until then the off-ring token
-and the first night's Marionette row are the reminder.
+off the ring like Lil' Monsta. After the deal the Storyteller, who alone can pick the Demon's
+neighbor, puts Is The Marionette on a good one and makes that player evil, two ordinary board edits.
 
-Open grimoire saves the game with every seat empty and the bag face down. In Let players draw,
-players can shake the phone to mix the remaining tokens. Each player takes one by tapping it or pulling
-it out of the bag. The Storyteller deals the drawn tokens after the last player. A refill
-replaces only the face-down tokens, since a player who drew has seen theirs. Deal at random keeps
-what players drew and spreads the rest. Dealt Minions and Demons start evil, everyone else good.
+Refilling the bag during a draw replaces only the face-down tokens, since a player who drew has seen
+theirs. Discovery is for boards set by hand: each player in turn sees their token and the side they
+believe they are on.
 
-Discovery is for boards set by hand: each player in turn sees their token and its side, the shown
-character when one is saved. A seat sitting as the token its player believes in shows that
-token's side, so a Marionette sitting as the Chef sees a good Chef. A player may hold the device
-on these screens, so they have no close control and the way back warns that it reveals everything.
+The Setup window lists what the first night wants out before anyone wakes, read from the upstream
+night sheet and never written per character. Nothing is chosen for the Storyteller.
 
-Once a seat holds a character, the Setup window also lists what the first night wants out
-before anyone wakes: the Demon's bluffs, from seven players, as a row that opens their drawer, and
-each in-play character's reminders that its first-night text names (the Washerwoman's Townsfolk
-and Wrong, the Fortune Teller's red herring), read from the upstream sheet, never written per
-character. A reminder's tap puts the window aside for a seat pick and places it; one whose every
-copy is out moves instead, as one undo. Each names the seats it lies on and greys out once out,
-which shows the board and records nothing. Nothing is chosen for the Storyteller.
+## Board edits
 
-Start the first night is never blocked, whatever the bag, deal, bluffs or reminders.
+A seat's character comes from the script and its Travellers, an edition's own included. Any seat, an
+empty one too, takes any reminder, with no ability source to pick.
 
-### Board edits
+Arrange the seats is the only way to move them, so a layout cannot shift during play, and the only
+place to remove one, which changes the table rather than the game. Letting a token go on the board
+lays it out like the room and never changes the order: who sits next to whom, and so who votes after
+whom, changes only by a swap or a gap.
 
-The Storyteller adds, renames and removes seats, gives or clears characters, sets alignment and
-life, spends and restores ghost votes, places reminders and notes, chooses bluffs and adds Fabled
-and Loric. A seat's character comes from the script and its Travellers, an edition's own included.
-Changing a character keeps its alignment. Alignment, life and ghost vote edits keep the seat menu
-open for the next one. Removing a seat lives in the arrangement's seat menu, since it changes
-the table rather than the game, and asks first. No board control edits a shown character
-or an ability annotation: only the deal records the first, nothing records the second, and those
-already saved stay readable.
+A gesture made of several edits, such as a moved reminder, a swap or an execution, is one action, so
+one undo puts it all back.
 
-Arrange the seats, in More, is where seats are added and the only way to move them. It turns the
-whole ring one place at a time, so every player keeps their neighbours, or moves one seat: onto
-another seat the two swap, into a gap the seat takes that place while the seats between close
-up, and anywhere else on the board the token stays where it was let go. A seat moves with its
-player, character, states and reminders. The order changes by `moveSeat` edits, a swap two of them
-recorded as one action, so one undo puts the ring back as it was. Outside the arrangement nothing
-moves a seat, so a layout cannot shift during play.
+The bluffs' drawer opens on the saved set, never a random draw, and a saved bluff that has since come
+into play stays in it: showing the bluffs again never quietly drops what the Demon was shown.
 
-While the seats are arranged a tap on a seat opens its own menu: rename it, swap characters, move
-it, or remove it. Swap characters trades two players' tokens and leaves both players seated, as
-when a deal is put right or a Barber or Snake Charmer has acted. The character, the character the
-player believes they are, its side and an Is The marker such as Is The Drunk go across; the name,
-life, ghost vote and every other reminder stay with the player. It is `setCharacter`, `setShown`
-and reminder moves recorded as one action, so one undo puts both back, and History tells it as one
-line. Move picks the seat up for the next tap, which is how a keyboard or a screen reader arranges
-the ring.
-
-Letting a token go on the board lays the board out like the room, sofas and armchairs included: a
-`placeSeat` edit records where it lies, as a share of the board, so the layout survives a turned
-phone or another screen. Placing a seat never changes the order. Who sits next to whom, and so who
-votes after whom, changes only by a swap or a gap, since a token dropped across a half-arranged
-room would otherwise take its neighbours from wherever the others happen to be. Once the board is
-laid out, a swap or a turn moves players between its spots, as on the circle, and a seat moved or
-added into a gap sits between its new neighbours. Back to the circle, beside the turns, puts every
-token back on the circle as one action.
-
-A placed reminder or note moves to another seat by dragging it. The move is one action that takes
-it off and places it again, with no new kind of edit, so one undo puts it back where it was.
-
-Any seat, an empty one too, takes any reminder from the script or its loose characters, recorded
-characters first, with no ability source to pick. The seat menu opens the reminder drawer, as does
-the plus a mouse finds on a token's rim and, on touch, a long press on the token wherever a tap
-would open its menu. A note needs text, and this game's notes come back
-in the reminder drawer. Bluffs are up to three Townsfolk or Outsiders not in play, hidden below
-seven players unless saved, since the Demon gets none there. Their drawer opens with the saved
-bluffs ticked on its keys, or none, never a random draw that a hand pick would first have to undo.
-A saved bluff that has since come into play keeps its key, still ticked, so showing the bluffs
-again never quietly drops what the Demon was shown; only new picks and Shuffle keep to the
-characters not in play.
-The ticked keys are the picks, with a count beside Save for a pick scrolled out of view. With three
-ticked the other keys dim, so a fourth is never taken in place of one unasked, and a swap is two
-keys and Save. Shuffle fills what is missing and never replaces a hand pick, until three are ticked,
-when it draws all three afresh. The drawer also shows them: Show saves the set on screen and opens the not-in-play card with
-it, so the tray and the log hold the set the card came up with. The not-in-play phrase opens that
-same drawer while no bluffs are saved, so there is one surface for the job, and there Show is the
-drawer's leading button, since the Demon is awake and waiting for the card.
+### Cards
 
 There is one card, and it is always its own editor: what the Storyteller sees on it is what the
-player will read, so nothing separates filling a card from showing it. The card is words, tokens or
-both. A tap on its words raises the device's keyboard, and its switch or a tap on a token raises
-the token keys, where a second tap on a key takes its token back off. It takes any number of
-tokens, so the tokens alone, which the night sheet asks for more often than any info token, are the
-card with no words. A tap on the felt, or on the keyboard that is up, puts the keyboards away
-before the device is turned to the player. The cross closes the card on a tap.
+player will read, so nothing separates filling a card from showing it. Showing a card records
+nothing, and nothing is kept from one card to the next. The Storyteller can change any card's words
+and characters, since a poisoned player may be shown something false.
 
-Show a card opens the card blank, with neither keyboard up, so everything it offers is in view.
-While it is empty and at rest it offers first the answers a night asks for most after tokens, each
-one tap: Yes and No, then the counts 0 to 5. A larger number is typed. Under them it offers, one
-line each, the official phrases in the order a first night uses them, This is the Demon, These are
-your Minions, These characters are not in play and This character selected you, then the script's
-own character cards ([Content](content.md#homebrew-characters)). Picking one only writes the card,
-in capitals for a word or an official phrase as the printed info tokens are, and it can still be
-changed. The not-in-play phrase writes the saved bluffs under its words, and This character
-selected you brings up the token keys, since it is about a character. Nothing is kept from one
-card to the next. The prompt to write shows only on the empty card at rest and while the letters
-are up, so a card of tokens alone never shows it to the player.
+What a card gives away is the risk:
 
-You are and This player is start from a seat's menu, under Show a card, and from nowhere else: each
-is about one player, and the seat is that player. So showing a card never puts the ring in a pick.
-They open the same card with their words and their token written, and what makes each safe there,
-the side You are tells and the name under This player is.
+- You are and This player is start from a seat's menu and from nowhere else: each is about one
+  player, and the seat is that player.
+- Only You are tells a side, the one its player believes, as the official app sends one with a
+  thumb. Every other card keeps each token in its team's colours, so no card tells one player
+  another's side.
+- This player is starts from nothing on a disguised seat. The Demon must learn a real Marionette or
+  Lunatic, but a Drunk's real token must never go out on a hasty tap.
 
-Only You are tells a side, as the official app sends one with a thumb. It starts from the
-character its player believes and shows the side they believe, read from the board, so a side
-change is recorded before the card goes out. Every other card keeps each token in its team's
-colours, as the printed token is, so no card tells one player another's side. This player is
-starts from the seat's character, or from nothing on a disguised seat, where the token keys come
-up for the Storyteller to type it: the Demon must learn a real Marionette or Lunatic, but a Drunk's
-real token must never go out on a hasty tap.
+## Night
 
-The Storyteller can change any card's words and characters, since a poisoned player may be shown
-something false. The keys are the whole script, since a Lunatic may be shown any good characters.
-Changing the not-in-play card changes only what this card shows, never the saved bluffs. A card's
-tokens leave out the night and reminder marks, as the setup reveal does. Showing a card records
-nothing.
+The night references follow the bundled order and record nothing: there is no checklist, and the row
+being read is a display choice, like whether a sheet is open.
 
-The character and night references open from the board's edge. Whether they are open is a
-display choice, never a game event ([UI](ui.md#the-board)). The character reference opens on the
-whole script, since a bluff is looked up as often as a seat, and can be narrowed to what is in
-play, counted as the nights count it. Each character names the players who hold it.
+Start the day takes a second tap, under the night's deaths, so the Storyteller reads them out before
+confirming and a stray tap never ends a night. The list reads recorded edits only.
 
-### Night
+## Day
 
-The night references follow the bundled night order and show what is in play by default, dead
-seats, loose characters and recorded characters off the script included, or the whole script.
-Below seven players, Travellers not counted, the Minion and Demon info rows drop out; an empty
-seat counts as a player. There is no checklist: reading a row records nothing. The wash on the
-row being read is a display choice like the filter, never saved. Each sheet keeps its own, and a
-new phase clears the nights' rows, since a place in one night says nothing about the next.
-On the live board a tap on a player's name in the night order closes the drawer and focuses
-their token. Finding a seat opens no menu and records nothing.
-
-Start the day is the second tap on the plaque, under the night's deaths: every player alive when
-the night began and dead now, so the Storyteller reads them out before confirming. It reads the
-recorded edits only, so a death taken back during the night is not listed and nothing is inferred.
-
-### Day
-
-The upper part of the plaque opens the day window, where the Storyteller can set or reset the
-discussion timer. Tapping the countdown itself starts, pauses or resumes it. At zero that same
-tap starts another 15 seconds. A nomination pauses the countdown by default. The Storyteller
-resumes it when discussion starts again.
-
-Nominate a player in the nominator's seat menu, then tap the nominee, who may be the nominator
-themselves; a tap off the seats lets it go. A tap on another seat while a menu is open only moves
-the menu, so a day edit never records a nomination by accident. Nothing
-limits who nominates or is nominated, or how often: the day's list shows who already has, and the
-Storyteller rules on a second nomination, as a Banshee or Riot allows.
+Nothing limits who nominates or is nominated, or how often: the day's list shows who already has,
+and the Storyteller rules on a second nomination, as a Banshee or Riot allows. A dead player with no
+ghost vote left can still vote, as a Voudon allows. While a seat's menu is open, a tap on another seat
+only moves the menu, so a day edit never records a nomination by accident.
 
 The vote is counted round the ring as the Storyteller says it out loud: from the seat after the
-nominee, clockwise, with the nominee last. Two keys answer for the seat being asked, No hand and
-Hand up, and each moves the count to the next seat. A tap on a token answers too. On the seat
-being asked, or one further round, it raises that hand and moves the count past it, and the seats
-it jumped kept their hands down. On a seat the count has passed it only corrects that hand. There
-is no countdown, and a dead player with no ghost vote left still votes, as a Voudon allows. The
-threshold shown is the larger of half the living players, rounded up, and one more than the day's
-best tally, with a tie once that tally reaches the minimum. It counts living Travellers and adjusts
-for no character.
+nominee, clockwise, with the nominee last. An answer is all that moves the count, and nothing times
+it. The threshold counts living Travellers and adjusts for no character.
 
-The nominee's answer closes the vote, with nothing to confirm. The tally is recorded and each dead
-voter who held a ghost vote spends it. The skull follows the tally: onto the nominee when it
-reaches the threshold, off the board when it ties the day's best, and left where it was otherwise.
-The skull is a mark, never an execution, and the count adjusts for no character. So when the
-skull has just landed the result offers Undo block change, which puts it back and keeps the
-vote, for the day an ability overrules the count. Undo takes back one answer at a time, a hand
-kept down like one raised, and undoing the nominee's reopens the count where it stood. Escape closes a
-count early, and the seats it had not reached kept their hands down. Cancelling a nomination gives
-back the ghost votes it spent. The browser tab remembers an open nomination, so a reload reopens it
-on the seat it had reached.
+The skull follows the tally, and it is a mark, never an execution. So a result that puts a nominee on
+the block can be undone while keeping the vote, for the day an ability overrules the count, and one
+that does not can still put them there by the Storyteller's word, for tables that call the block out
+loud instead of counting every hand.
 
-With the skull on a player, the day ends with Execute or No execution. Execute records the
-execution and that player's death and starts the night, one undo step; No execution only starts the
-night. The app draws no line between an execution and a death: a player an execution spares, as a
-Zombuul or Tea Lady can, is revived like any other correction. With nobody on the block the day
-ends with Start the next night.
+Execute records the execution and that player's death. The app draws no line between the two: a
+player an execution spares, as a Zombuul or Tea Lady can, is revived like any other correction. A
+Traveller's exile is its own vote, where every hand counts and none spends a ghost vote, and it
+never touches the execution's threshold or the block. The Storyteller records the death.
 
-A Traveller's seat menu calls for their exile, which anyone may do, so it names no caller. The
-exile opens the same vote, where every hand counts and none spends a ghost vote. Its threshold is
-half the living players, rounded up, and it never sets or reaches the execution's threshold or the
-block. It marks no one: the Storyteller records the death.
+## Ending
 
-### Ending
+End game asks who won.
 
-End game asks who won, good or evil. The app never detects a win.
+Play again is how a group plays its next game without typing its names again, and
+[a shared town](#codes-and-seats) goes on to it. Nothing carries over from a game the Storyteller did
+not ask to repeat: New game alone still starts every seat at its number.
 
-A finished game offers three things under the result: Play again, Replay and Home. Show a card, in
-the toolbar and in a seat's menu, goes, since nothing is left to show, and Undo stays, the way back
-from a wrong winner. More goes too, except where [the spectator view](#the-spectator-view) can be
-opened in a second window or the town is shared: there it holds Share the town and the reveal,
-and nothing else. Home leaves without asking, as there is nothing to resume. While a spectator
-window is open on the game or the town is shared, a tap on a token shows it to the table before
-it opens the seat's menu, as that section says.
+## Undo, history and replay
 
-Play again is how a group plays its next game without typing its names again. It opens New game
-on the script list with the finished game's players in the seats, in the order they sat and as
-many seats as they took, so the Storyteller picks a script and goes on as usual. A default name
-is a place rather than a player, so it takes the number of its new seat, and a bigger table
-numbers its extra seats. A shared town goes on to the new game ([The shared
-town](#the-shared-town)). Nothing carries over from a game the Storyteller did not ask to repeat:
-New game alone still starts every seat at its number.
+Undo takes back the last action, whatever it was, and stops at the table the game opened with. It is
+there for what no other edit reaches, a phase begun too early or the wrong winner. There is no Redo:
+stepping back and forth through a game is an easy way to lose track of it, so an undone action is
+made again by hand. That makes a stray Undo costly, which is why the control stands apart from the
+others.
 
-### The spectator view
+History tells only what the Storyteller recorded, and keeps their tally even if it differs from the
+number of hands. Filtering never changes a tally or hides the other voters. During a game it opens in
+a window over the board, so who voted yesterday is found without showing a past board to mistake for
+the live one.
 
-The spectator view is the town as the table may see it. It has one way in, Share the town in More
-after History, whose window puts it on other devices ([the shared town](#the-shared-town)) and,
-with Open a window, in a window of its own on this device, which the Storyteller drags to a screen
-the table watches. That window needs no network. It keeps one name, so asking again, in this game
-or the next, loads the game into the window already on that screen. Open a window shows only on a
-device with a mouse or a trackpad: a device with a touch screen alone shows one page at a time,
-and mirroring it would put the grimoire on the table's screen.
+Playback of a replay starts only on request, and a replay never changes the saved log
+([Store](store.md#undo-and-replay)).
 
-The view shows what [Model](model.md#the-spectator-view) allows: the seats as face-down tokens,
-deaths and ghost votes, Travellers in grey, the day's nominations and the block, and the open count with its hands numbered as on the
-Storyteller's screen and the votes it needs. The count is the one the Storyteller has open, from
-the nomination until its result is put away, which their window tells the others on the device as it
-changes. A death recorded at night shows once Start the day is tapped, the moment the Storyteller
-reads the night's deaths out. Its plaque reads as the Storyteller's does: the phase, how long the
-game has run, how many are alive and the discussion timer once it is started. Where a game this
-size has bluffs, the Demon's Bluffs tray sits in its corner as three empty wells. Like the shared
-town's page, it has Home in the Storyteller's top right corner and the Storyteller's reference at
-the right edge, with the whole script and no In play filter. The window records
-no play time itself, so the reading ticks on from the Storyteller's last save and stops when their
-clock is paused.
+## The spectator view
 
-After the ending the view shows the result over the same face-down tokens, the dead still dead
-and the ghost votes where the game left them, and the Storyteller turns them up one at a time. While a spectator window is open on the game or the town is shared, each token not yet
-shown wears the ring of a seat to tap next on the Storyteller's board, which stays in its colours,
-and a line under the result says a tap reveals a token. A tap shows that token to the table,
-with its side and the reminders beside it and never a note, and its ring goes; from then on a tap
-opens the seat's menu as ever. The bluff tray wears the same rings while the bluffs the
-Storyteller saved are still hidden, and a tap on it shows all three at once. Reveal all,
-in the finished game's More, shows all that are left, bluffs included. With no spectator window open and nothing shared the finished board has no ring and no line, and a tap
-opens the menu. The reveal is not an edit ([Model](model.md#the-spectator-view)).
+The one shared view is what the table may see. It opens in a second window on the Storyteller's own
+device, put on a screen the table watches, or on other devices through
+[the shared town](#the-shared-town). What protects the game is what the view draws, decided in one
+place from an allowlist of what everyone at the table already knows. A new fact for the table is
+added to the allowlist on purpose, never by drawing the Storyteller's board in a second place.
 
-The window follows the game as any other window of the app does, and edits nothing: its only
-controls are Home and the reference, it records no play time and never writes, so it can never put an older copy back.
+### What the table may see
 
-A player's view, at `?view=player1` for the first seat round the ring, is the spectator view with
-that player's own token turned up as they believe it and a ring round their seat. No menu opens
-it on the Storyteller's device, where a player has no use for it: a player's own device reaches
-it through the shared town.
+- Each seat's name, where it sits, whether it is dead and whether it still holds its ghost vote.
+  A death at night is news only once the Storyteller announces it, so by night each seat shows its
+  life as it was at dusk, and the night's deaths show when the Storyteller starts the day.
+- The day's nominations, the block and the count while the Storyteller has it open.
+- The phase, how long the game has run, how many are alive and the day's discussion timer.
+- Whether the game is big enough for bluffs, which the seat count already says: their tray shows
+  empty, never whether the Storyteller has chosen them.
+- The script, whole, in the Storyteller's reference: nothing in it says what is in play.
+- A Traveller's character, which is announced when they join, with its art in grey on an
+  ordinary token: their side is secret, and a Traveller's art comes only in a good or an evil
+  colour. The same drawing is greyed whatever the side, since the grey of the blue one is lighter
+  than the grey of the red one.
 
-### The shared town
+Characters, sides, reminders, notes and bluffs stay off it until the ending.
 
-Share the town, in More, works on any device and puts the spectator view on other screens
-([Model](model.md#the-shared-town)). The setup window offers it too, first, so the players can
-take their seats on their phones before the tokens go out. Asking for its window is asking to share, so it opens on the
-town's code with no step before it. It is turned to the table to be scanned, so it fills the screen
-and the grimoire never shows around it: on the board's own sky and village, Join a town over a QR
-code as large as the screen allows (beside the rest when the screen lies on its side), the code, Copy link, Open a window where a second
-window can be had, how many screens are connected, the seats players hold with whether each is
-connected and a way to free one, and Stop sharing. Stop sharing asks first by turning the window
-into the question: the code struck through, how many screens lose the town, which seats are freed,
-then Stop sharing and Keep sharing. Stopping closes the window. The
-code is kept with the game on the device, so a reload or the next
-evening shares under the same code and the players' screens follow on. Play again takes the town
-on to the new game: the same code and link, each place keeping its seat, so a player's phone sits
-them in the same place and each screen starts its grimoire of the town again. A seat held from a
-phone that the board no longer has, removed or left over from a bigger table, is freed. The town is sent while the
-board is open, whatever the Storyteller looks at in it, replay included: it always shows the game
-as it stands. Leaving the board leaves the other screens on the last town they had.
+### After the ending
 
-Joining is the sharing window from the other side: Join a town, on Home, opens a window over Home
-with the code to type, as large as the Storyteller's screen shows it, and Join. Case, spaces and
-dashes in what is typed or pasted do not matter. It is not a page, since one field alone on a page
-looked like no other screen of the app. `/town` with no code, or with one that is not a code, goes
-to Home with that window open, and so does Type another code after a code no town has. The town
-then takes that address's place, so Back from a town never reopens the window.
+The Storyteller turns seats face up one by one, or the rest at once, and only then does a seat show
+its token, its side and its reminders; a note never shows. The bluffs the Storyteller saved turn up
+the same way, all three at once, or with the rest. The deaths and ghost votes stay as the game left
+them, so the table reads who was alive at the end. Showing a token is display, so it records no event
+and undo leaves it alone.
 
-`/town` opens the town on any screen. A screen is asked once whether it holds a seat or only
-watches, and it remembers the answer for that code. A seat is taken once. The chooser offers the
-seats no screen holds, asks the name again before the token shows, with a field where the player
-may type their own name for the seat, which renames it on the Storyteller's board. From then on
-that screen has no way to another seat: a player who could change seats could look at every token in turn.
-Only the Storyteller frees a seat, from the sharing window, and a screen that only watches may
-still sit later. The page draws the town as the spectator window does, with the Storyteller's top
-right corner holding Show a card and Home, and between them the seat chooser while the screen only
-watches, and the Storyteller's reference at the right edge. The reference lists the whole script
-with no In play filter, since nobody but the Storyteller knows what is in play, and names beside a
-row only the seats that screen has seen turned up. A player who holds a seat sees their own token
-with a ring round it.
+The Storyteller's finished board offers the reveal only while someone is watching, and marks what is
+still hidden without greying it: the grimoire reads the same whether or not anyone is.
 
-The ring on that page is the player's own grimoire of the town, worked as the Storyteller works
-the board: the same seat menu, character picker, reminder picker, notes, long press and drag. The
-menu has every row but the death and the ghost vote, and the page has no arrangement, since the seats and their deaths
-are the Storyteller's. It starts with every token face
-down but the player's own. When the Storyteller adds, moves, renames, kills or revives a seat,
-spends a ghost vote, turns a token up for everyone or moves the clock, the player's grimoire
-follows; anything else the player set stays as they set it. All of it stays on that device. The
-page connects again by itself after a drop and says so meanwhile.
+### The second window
 
-The corner also holds the Storyteller's eye, Show a card, on every screen that follows a town. It
-brings up the same card ([Board edits](#board-edits)) for that screen to show: a character chosen
-at night turned to the Storyteller, or a token or a few words turned to another player in private.
-It comes up blank with neither keyboard up, and takes typed words and the script's tokens as the
-Storyteller's does. It offers nothing written: the answers, the official phrases and a script's
-cards are the Storyteller's. Any token can go on it, so it proves nothing about the player holding
-it. What is shown is never sent or kept; the usage counts note only that the eye was opened.
+It reaches no other device, so it needs no network, and the device stays the Storyteller's: the
+window is a screen, not access control. It is offered only on a device with a mouse or a trackpad: a
+touch screen alone shows one page at a time, and mirroring it would put the grimoire on the table's
+screen.
 
-## Saved games and replay
+The window records no play time and never writes, so it can never put an older copy of the game back.
 
-Every edit saves at once. Undo takes back the last action, whatever it was: an edit, a hand, a
-phase, the deal or the ending, and stops at the table the game opened with. It is there for what
-no other edit reaches, a phase begun too early or the wrong winner. There is no Redo: stepping
-back and forth through a game is an easy way to lose track of it, so an undone action is made
-again by hand. That makes a stray Undo costly, which is why the control stands apart from the
-others ([UI](ui.md#the-board)). On a keyboard, Ctrl or Cmd with Z undoes, except in a text field
-or under an open window. [Store](store.md#the-cursor) owns the operations.
+### One player's view
 
-History searches the saved games on this device by script, player, date or result. A game
-resumes or replays in one tap from the list and opens on a page of its own, the place to read
-or delete it. Game files import as JSON.
+One player's view is the same allowlist with one addition, their own token as they believe it:
+a Drunk sees the character they were shown, and a Lunatic or a Marionette the side they think
+they are on, as on the draw and the cards. It adds nothing else. What a player is told at night
+is not recorded, every event's audience is the Storyteller, and who else is evil is for the
+Storyteller to tell, so none of that can show. On the Storyteller's device it is a window like
+the spectators', reached by its address alone; a player's own device gets it through the shared
+town.
 
-History tells what the Storyteller recorded in each phase, including deaths and revivals,
-changes of character, side or name, arrivals, departures, nominations and votes. The time beside
-a day or night is when it began, if recorded. A phase keeps the reminders and notes placed or
-edited in it that were still on their seat when it ended. A reminder moved twice appears only
-where it came to rest. A note keeps its wording at the end of each phase that changed it, and
-the marks dealt before the first night stay with the player as they were at the deal.
+## The shared town
 
-On the saved game, tapping a player with entries shows their days and nights. The vote table
-compares nominations across the whole game. It shows the recorded hands and ghost votes, and
-keeps the Storyteller's tally even if it differs from the number of hands.
+Sharing the town puts the spectator view on other devices: a television, a laptop, each player's
+phone over a video call. It is one way: the Storyteller's device builds the view and sends it to a
+relay, and a screen with the town's code draws what the relay hands on. So no device but the
+Storyteller's ever holds a fact the table may not see, and a screen that only receives has nothing
+hidden to read. The town always shows the game as it stands, whatever the Storyteller looks at,
+replay included.
 
-Each day or night listed on that page opens the replay at the start of the phase. Leaving
-replay returns to where it opened, with the same filters. Playback starts only on request,
-pauses for a manual step, a phase choice or the full account of a step, and stops at the last
-step or when the replay goes out of view.
+Asking for the sharing window is asking to share, so it opens on the town's code with no step before
+it. Joining is a window over Home, not a page: one field alone on a page looked like no other screen
+of the app. `/town` without a town's code leads there too.
 
-The same filters work on a game's page and on the board. A player keeps their entries through a
-rename or a change of seat. A vote belongs to the nominator, nominee and everyone whose hand
-stayed up. Filtering never changes the tally or hides the other voters. During a game, History in More
-opens the same days and nights in a window over the board, the latest phase first, so who voted
-yesterday is two taps away without leaving the game or showing a past board to mistake for the
-live one. Until something is recorded there is nothing to open. Deleting a game asks first and is
-permanent ([Store](store.md#where-it-lives)). Replay never changes the saved log
-([Store](store.md#the-cursor)). The clock runs only while the live board is open and visible
-([Store](store.md#recorded-time)).
+### The relay
+
+The relay is a Cloudflare Durable Object for each code, served from the app's own origin.
+
+- It keeps the last script, view and tokens it was sent, so a late screen is caught up at once, and
+  passes them on as it got them without reading them.
+- Each player's own token travels apart from the town, keyed by seat, and the relay hands it only
+  to the screen that claimed that seat. The relay holds what the table may see plus those tokens:
+  never a character, side, reminder or note the Storyteller's board alone shows.
+- A town the Storyteller stops sharing is forgotten at once, and one nobody pushes to for 12 hours
+  is too, unless the Storyteller's device is still connected.
+- A clock in a view is a reading when it was made, and the relay adds how long ago that was, so
+  another device's clock never has to agree with the Storyteller's.
+
+### Codes and seats
+
+- The code is the table's, read off a screen and typed on a phone: six characters with no 0, O, 1,
+  I or L. The first device to push to it with its secret owns it.
+- Anyone with the code can watch and claim a seat nobody holds yet, with a key their device keeps,
+  so a reload sits them back down. A device holds one seat and keeps it: the relay answers a claim
+  for another seat with the one the device holds, and nothing a screen says gives a seat up, so no
+  screen can go round the table's tokens. Only the Storyteller frees a seat.
+- The Storyteller sees which seats are held and whether each screen is connected, and every screen
+  is told which seats are held, which is no secret, so it offers only the free ones. A device that
+  forgets its key is a new device: it can claim a seat still free, and the player whose seat that is
+  finds it taken and says so.
+- The relay never reads the town, so it cannot tell a real seat from an invented one: it holds
+  at most 64 seats a town, so a screen that invents them cannot fill the room.
+- One thing comes back: the name a player may type as they take a seat. The relay keeps it for
+  that seat until the Storyteller's device, with the board at the present, records it as an
+  ordinary rename and says so, which the Storyteller can change or undo like their own. Nothing
+  else a screen says reaches the game: it only watches or claims a seat.
+- Play again keeps the town: the Storyteller's device carries the code and secret to the new
+  game, whose seats keep the ids of the places they repeat, so the relay's claims still hold.
+  On every connection it sends each seat's own token or none before the view, so a token from
+  the game before never reaches the new one.
+
+### A player's own grimoire
+
+A player who holds a seat keeps their own grimoire of the town, worked as the Storyteller works the
+board. All of it stays on that device. Each town that comes in is written into it as the
+Storyteller's edits, but only what the Storyteller changed since the last one, so whatever the player
+set down stays until the Storyteller changes that same thing. A view names its game, so after Play
+again the player's grimoire starts empty.
+
+Their reference has no In play filter, since nobody but the Storyteller knows what is in play.
+
+A player's screen has the blank card too, to turn to the Storyteller at night or to another player in
+private. Any token can go on it, so it proves nothing about the player holding it, and what is shown
+is never sent or kept.
+
+### What a device keeps
+
+What a device keeps about the towns it shares or follows is a few short strings in `localStorage`:
+screen state, never part of a saved game or its file. The Storyteller's device keeps the code and the
+secret that owns it with each shared game, so a reload or the next evening shares under the same code
+and the players' screens follow on. A screen that follows keeps one key for every town, the seat it
+holds in each, and the player's own grimoire of that town. Storage that refuses a write leaves the
+town working for as long as the page is open.
 
 ## Scripts
 
-The script sheet reads, composes, imports, shares and prints scripts ([UI](ui.md#the-script-sheet)).
-Print previews the roles, the night reference or both, or pairs the roles with an illustrated
-back. A logo or picture chosen in the preview lasts until it closes and leaves the script intact.
-A custom script can use every character the app knows, homebrew ones included, listed in the
-official order within each team, and up to ten homebrew rules ([Content](content.md#script-data)).
-It can take any image as its logo, shown wherever the script is listed and on the games played on
-it; removing the image brings the bundled custom logo back. An edition keeps its own logo, and a
-copy of one starts with the custom logo, so a variant never passes for the official script.
-Unsaved scripts and characters survive a reload or a closed tab ([Store](store.md#drafts)), and
-leaving with changes asks first. Custom scripts live on the device
-([Store](store.md#custom-scripts-and-settings)). An account may come later; nothing may assume it.
+Custom scripts live on the device ([Store](store.md#scripts-settings-and-drafts)), and
+[Content](content.md#script-data) owns their format and the
+[homebrew characters](content.md#homebrew-characters) they carry.
 
-Most custom scripts are variants of another, so an edition or a saved script opens as a copy to
-edit: every character its sheet shows, an edition's Travellers included, and a saved script's
-homebrew records, rules and kept `_meta`. The copy is unsaved under the original's name marked as a
-copy, and saving it adds a script beside the original. A script received and not yet saved has
-no copy, since saving it is the first step.
+Most custom scripts are variants of another, so an edition or a saved script opens as a copy to edit.
+A copy of an edition starts with the custom logo, so a variant never passes for the official script.
 
-Import takes a link, pasted JSON, a QR code or a file. A short link needs
-the network to open; a link that carries the whole script, from this app or from the official
-Script Tool, opens offline. An imported script opens unsaved, and
-opening the same one twice keeps one copy. A different script under the name of a saved one,
-case aside, is most often that script edited on another device: it offers Replace, which puts
-it in the saved one's place (the most recently edited, if several share the name), beside Keep
-both, which a phone puts in More. A script file carries no id that other tools keep, so the name is what matches. Games
-played on the replaced script keep their own copy. The paste field and the scanner exist because on an
-iPhone a tapped link opens in Safari, whose storage is not the installed app's.
+A script file carries no id that other tools keep, so the name is what matches. A different script
+under the name of a saved one is most often that script edited on another device, so importing it
+offers Replace beside Keep both. Games played on the replaced script keep their own copy.
 
-Share opens on the script's link ([Model](model.md#short-script-links)): opening the window
-deposits the script on the site, with nothing to press or read first, and shows a QR code, the
-link, Copy the link and the share sheet. It opens on the same link from then on. Delete this
-link ends the link for everyone, with the links made before the script was edited, and leaves a
-Create the link button in its place. The link keeps the script's images, and an edited script
-gets a link of its own. The link needs a connection, and without one the window says so over the
-same button ([Store](store.md#script-links)). The file is always offered and needs none, and a
-script with a logo or icons of its own also offers it to the share sheet where the browser can
-share one.
-The script editor has Share too: it saves the draft, since a link is made from a saved script,
-and opens the saved script on the share window. On a phone it takes the toolbar title's place. A script still being written is handed between
-a phone and a tablet as often as a finished one.
+The paste field and the scanner exist because on an iPhone a tapped link opens in Safari, whose
+storage is not the installed app's.
+
+### Short script links
+
+Sharing a custom script creates a short link: opening Share on the script deposits its file on the
+site, and whoever has the link reads it back, images included. It is the one thing a person stores on
+the site. Share is the act that does it, with no step between. The editor has Share too, since a
+script still being written is handed between a phone and a tablet as often as a finished one.
 Editions have no Share, since every device already has them.
 
-### Homebrew characters
+- What is deposited is the script file as Export writes it: its name, author, characters and
+  rules, and the images embedded in it. An official character is its id alone in a file, so no
+  official text or art is ever deposited. Nothing about the device or the person goes with it, and
+  there is no account.
+- The site keeps it in one Cloudflare Durable Object, served from the app's own origin. Embedded
+  images are set aside as bytes under their SHA-256, each kept once however many scripts use it,
+  and put back when the script is read. The Worker refuses anything that is not a script file, or
+  that embeds an image other than PNG, JPEG or WebP, told by its first bytes. It holds a deposit,
+  its text, each image and a day's total to the fixed sizes in `src/store/scriptShareProtocol.ts`
+  and `worker/library.ts`.
+- A link is unlisted: nothing on the site lists or searches scripts, and the code in a link is
+  one of about a million million, so a script is found only by someone who was given its link.
+  Anyone who has it can read the script. The code is never shown or typed alone: the link is the
+  whole of it.
+- A deposit is a copy as the script stood. Editing the script afterwards does not change what
+  the link gives. A device knows the links it made by a fingerprint of the file, so sharing the
+  edited script creates another link, and sharing an unchanged one finds the first.
+- The deposit answers with a key that the device keeps. That key deletes the script, from the
+  Share window, at once and for everyone, along with the links the device made under the same name
+  before the script was edited. A script nobody opens for 90 days is forgotten, and each opening
+  starts the wait again. Clearing the site's data loses the keys, and the links then last until those
+  90 days run out.
+- The host counts how often one address deposits or reads in a minute and turns away more.
+  Nothing about the caller is stored.
 
-A Storyteller can write their own characters, with art, reminders, a setup mark and night wakes. A
-character can carry a second image for the side opposite its team, since the tint of the art is the
-only mark of alignment on the board ([UI](ui.md#tokens-and-art)). Saving one updates the scripts
-that carry it; games keep their own copy. A homebrew character on a script being composed opens from
-its row, so a typo is fixed without leaving the script. Saving it there adds it to the
-Storyteller's list under the same id. A character that came inside an imported script, or was
-deleted from the list while a script kept it, then becomes theirs to use on every script.
+The code sits in the address after `#`, on the scripts page, so the page opens offline like any other
+and only the script waits on the network. Without a connection the Share window says so and offers to
+try again. The file is always offered and needs none: it is the way to hand a script over with no
+site in between.
 
-A homebrew character can be jinxed with one other character, with a reason the Storyteller
-writes. Opened from a script, the form offers that script's characters, since a jinx shows only
-when both are on it; from the list, every character the app knows. The jinx shows wherever the
-script's jinxes do, and an official jinx for the same pair is shown instead. A file can carry more
-than one: the form edits the first and keeps the others.
+### Links that carry the script
 
-Each night offers a few moments around its fixed points, on one rule: whatever makes a player
-drunk or poisoned wakes before the characters it can disable, and information wakes after all of
-it but before the Chambermaid and Mathematician, who count the night. The chosen moment names the two
-steps it falls between. The Storyteller can also pick an exact place in the official order. Opened
-from a script being composed, both read that script's own order, the one run at the table, and the
-exact place also lists the script's other homebrew characters where they wake, so the Storyteller
-sets the order between them. Tapping a row wakes the character directly under it. Choosing a moment
-wakes it after the homebrew characters already given that moment, so they wake in the order they
-were given it. Nothing orders them by team or ability.
+Before the site kept scripts, a link carried the whole file, compressed, after `#script=`. The app no
+longer makes those, and the ones already sent keep opening. Browsers never send that part of an
+address to the host, so the host learns nothing and the link opens offline. They never held embedded
+images, a homebrew character's icon or the script's logo, which are too long for a chat message or a
+QR code; a short link keeps them.
 
-## Search and sharing
-
-Search engines ignore the browser's language, so each language has its own Home: English at the
-root, the others at their lower-case locale tag, such as `/fr` or `/es-419`. Each Home is wholly
-in its language and lists every Home as an `hreflang` alternate, the root as `x-default`. Every
-other route is `noindex, follow`: they are working screens for games on one device. That is an
-indexing rule, not access control. The sitemap lists every Home.
-
-A visitor with no saved game gets a prompt that opens a short About card, which the button beside
-Home's badge opens for anyone. The card is a native dialog, so its text stays in the exported page:
-text nobody could open would count as hidden. It never opens by itself, since a dialog covering the
-page on load counts against it on phones.
-Home never redirects to match the visitor's language. Search results use the 192-pixel icon,
-since they show a site icon only at a multiple of 48 pixels. [UI](ui.md#home) owns the look.
-
-Each Home names `search.jpg` as its primary image. A square capture keeps the whole ring in the
-thumbnail. Without it, search picked a blank token disc. Only crawlers need the square image,
-so the offline download leaves it out.
-
-Link previews and the About card on Home share the wide `share.jpg` and its translated
-description. The card must open offline, so this image goes in the cache.
-[Assets](../assets/README.md#cover-and-board-previews) describes how to refresh both captures.
-
-Search shows one site name for every Home, the English one, so a language that names the app its
-own way gives that name as an alternate.
-
-## Attribution
-
-The app is unofficial and non-commercial. The official Community Created Content badge ends Home
-where it fits and always shows in About, in Settings. About states that the project is independent
-of The Pandemonium Institute. The Credits drawer names Steven Medway and The Pandemonium
-Institute as the owners of the game, its characters, art and ability text. It explains that the
-MIT license covers the app's code and excludes official game content. About links directly to the
-source repository on GitHub, even before the app knows its version.
-The search text calls it an unofficial grimoire for games at a table, never a free app, so it
-never reads as an alternative to the official one, and nothing mentions a price. About invites
-players to buy a physical Grimoire from the official shop. A smaller link beside it lets players
-buy the developer a coffee on Ko-fi. The coffee link appears only here and never during a game.
-The contact address belongs to Feedback, apart from the notice that names The Pandemonium
-Institute, so nobody takes it for theirs. [UI](ui.md#settings) owns the presentation.
-
-## Feedback
-
-Most Storytellers have no GitHub account, so feedback goes by email first: Send feedback opens the
-device's mail app with a subject and, below room to write, one line with the app version, language,
-browser and system by name, window size, and whether it is the installed app. The person reads it
-before sending, so it stays a footnote rather than a form. Copy the address serves a device with no
-mail app set up. Anyone with a GitHub account can open the bug form with the same facts filled in.
-Feedback sends nothing itself and has no server for it. The person sees every word in their mail
-app or on GitHub before it leaves, and nothing about a game goes with it.
-
-The version is the build's own, as its service worker names it: the first seven characters of the
-precache version, which changes exactly when the bundled files do. About shows it centred at its
-foot. A page no worker controls yet, the very first load, has none, and the email leaves it out.
-
-Home offers Feedback beside the badge and About to someone who has played, and opens Settings on
-its group. Settings always has it.
-
-## Usage counts
-
-The app counts how it is used and sends the counts to its own site, the one thing it sends on its
-own. [Model](model.md#usage-counts) says what may be counted and why no banner asks first, and
-[Store](store.md#usage-counts) how the device keeps and sends them.
-
-Settings has a group of its own, after Feedback: a switch, Send usage counts, and one sentence
-under it saying the counts are anonymous, what they are for, and that no personal data is
-collected. It lists nothing: the full list is `PRIVACY.md`. The switch is on unless the person
-turned it off, or their browser sends Global Privacy Control or Do Not Track and they never turned
-it on. Turning it off deletes what waited and counts nothing more, at once.
-
-Counting changes nothing the Storyteller sees or does: no control waits on it, no prompt asks for
-it, and a game plays the same with the switch either way, offline included. A count names what was
-done, never what was typed or chosen: opening the bluffs window counts, the bluffs do not. A game
-counts its start, when it first leaves setup, and its end, when the ending is recorded, once each,
-however often either is undone and done again.
-
-## What's new
-
-Home's top corner holds What's new: a window listing, newest day first, what changed for the people
-who use the app, each day grouped as new, improved and fixed. It is out of Home's column, so it
-costs no height at any window size, and a first visit's prompt takes the top of the screen instead.
-It carries no unread mark: the page is there for whoever wants it.
-The page is written for players and Storytellers, not developers, in every language, and holds only
-the changes worth telling them, each added by its own pull request:
-[Contributing](../CONTRIBUTING.md#whats-new) has the rules and [Content](content.md#whats-new) the format.
-
-## Offline and installation
-
-Everything a game needs is bundled, so after the first full download a game runs with no signal
-and no account. Installing is left to the browser's own controls.
-
-The app checks for an update on launch, when it becomes visible and every minute while visible.
-A fully downloaded build waits, with no prompt, until a window of the app is hidden or not on a
-game or a shared town, then takes over and refreshes every open window. Every edit is already saved, but a reload in
-the middle of a game would close a card being shown to a player or an open sheet. A second window
-open beside the game can still let the build in. A failed download keeps the current build.
-[Store](store.md#offline-build-recovery) owns caches and recovery.
+Import also reads the official Script Tool's links. Both kinds go through the same checks as an
+imported file, and a link that inflates past a size cap is refused.
 
 ## Language
 
 The language chosen in Settings wins on every screen, whatever the URL. On first use a translated
 Home sets it; anywhere else, the root included, the browser's language does, or else English. That
-first choice is saved, and only Settings changes it. Spanish outside Spain gets the Latin American
-translation, any Norwegian Bokmål. Game text falls back to English where an upstream translation is
-missing. [Content](content.md#ui-strings) owns the translations.
+first choice is saved, and only Settings changes it. [Content](content.md#ui-strings) owns the
+translations.
+
+## Search engines and link previews
+
+Search engines ignore the browser's language, so each language has its own Home at its own address,
+wholly in its language, with English at the root. Home never redirects to match the visitor's
+language. Every other route is `noindex, follow`: they are working screens for games on one device.
+That is an indexing rule, not access control.
+
+A visitor with no saved game gets a prompt that opens a short About card. The card is a native
+dialog, so its text stays in the exported page: text nobody could open would count as hidden. It
+never opens by itself, since a dialog covering the page on load counts against it on phones.
+
+Each Home names the square `search.jpg` as its primary image. Without it, search picked a blank token
+disc. Only crawlers need it, so the offline download leaves it out. Link previews and the About card
+share the wide `share.jpg`, which goes in the cache since the card must open offline.
+[Assets](../assets/README.md#cover-and-board-previews) describes how to refresh both captures.
+
+Search shows one site name for every Home, the English one, so a language that names the app its own
+way gives that name as an alternate.
+
+## Attribution
+
+The app is unofficial and non-commercial. The official Community Created Content badge ends Home
+where it fits and always shows in About, in Settings. About states that the project is independent
+of The Pandemonium Institute, and its Credits name Steven Medway and The Pandemonium Institute as the
+owners of the game, its characters, art and ability text, and say that the MIT license covers the
+app's code and excludes official game content.
+
+The search text calls the app an unofficial grimoire for games at a table, never a free app, so it
+never reads as an alternative to the official one, and nothing mentions a price. About invites
+players to buy a physical Grimoire from the official shop. A smaller link beside it lets players buy
+the developer a coffee on Ko-fi. The coffee link appears only here and never during a game. The
+contact address belongs to Feedback, apart from the notice that names The Pandemonium Institute, so
+nobody takes it for theirs.
+
+## Feedback
+
+Most Storytellers have no GitHub account, so feedback goes by email first, and the bug form is there
+for those who have one. A device with no mail app can copy the address. Both carry the app version,
+language, browser and system by name, window size, and whether it is the installed app. The app sends
+nothing itself and has no server for it: the person sees every word before it leaves, and nothing
+about a game goes with it.

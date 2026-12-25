@@ -3,11 +3,11 @@
   // carries the botcgrimoire.com custom domain.
   "name": "botc-grimoire",
   "compatibility_date": "2026-09-01",
-  // Runs only for /api/* and /admin: the shared town's relay (docs/model.md, The shared town), the
-  // short script links (docs/model.md, Short script links), the anonymous usage counts
-  // (docs/model.md, Usage counts) and the maintainer's page of their totals (docs/admin.md). Every
-  // page and file of the app is served as before without it. A pattern ending in /* does not cover
-  // the bare path, so /admin is listed beside /admin/*.
+  // Runs only for /api/* and /admin: the shared town's relay (docs/app.md, The shared town), the
+  // short script links (docs/app.md, Short script links), the anonymous usage counts
+  // (docs/admin.md, What may be counted) and the maintainer's page of their totals (docs/admin.md).
+  // Every page and file of the app is served as before without it. A pattern ending in /* does not
+  // cover the bare path, so /admin is listed beside /admin/*.
   "main": "worker/index.ts",
   // The admin embeds the same village, paper and fonts as the app, without depending on Metro's file names.
   "rules": [

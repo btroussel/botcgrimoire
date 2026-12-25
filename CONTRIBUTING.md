@@ -12,7 +12,7 @@ so a pull request that crosses one won't be merged.
 
 - No character automation: no resolving abilities, filtering legal targets, working out
   information, automatic deaths, expiring reminders or detecting a winner. The Storyteller rules on
-  all of that. [docs/model.md](docs/model.md#character-support) says what character support can
+  all of that. [docs/app.md](docs/app.md#character-support) says what character support can
   include.
 - Free and non-commercial: no ads, paid features or sponsorship placements. The one exception is
   the voluntary tip link in About, which names no price and shows nowhere else in the app, and the

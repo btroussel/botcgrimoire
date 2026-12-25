@@ -1,6 +1,6 @@
-// What the device keeps for the usage counts, and the bundle made of it (docs/store.md, Usage
-// counts). Pure, so the counting and the limits are tested without a browser; usage.ts holds the
-// buffer, the timers and the sending.
+// What the device keeps for the usage counts, and the bundle made of it (docs/admin.md, Counting on
+// the device). Pure, so the counting and the limits are tested without a browser; usage.ts holds
+// the buffer, the timers and the sending.
 //
 // Counts are kept as `UsageDay`s, already in the shape a bundle sends. Beside them the device keeps
 // what it needs to count a thing once: the games already counted as started or ended, and which

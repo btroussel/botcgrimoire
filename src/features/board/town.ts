@@ -1,5 +1,5 @@
 // The town as the table may see it, as plain data: what the spectator window draws, and what the
-// Storyteller's device sends when the town is shared with other screens (docs/model.md, The
+// Storyteller's device sends when the town is shared with other screens (docs/app.md, The
 // shared town). Every seat in it comes from `spectator.ts`, so building the view here is the one
 // place a fact is let out, and a screen that only receives it has nothing hidden to read.
 // Pure, no React.

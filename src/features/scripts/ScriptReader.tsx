@@ -1,4 +1,4 @@
-// The script sheet in read mode (docs/app.md, Scripts): an edition or a custom script as the
+// The script sheet in read mode (docs/ui.md, The script sheet): an edition or a custom script as the
 // printed player sheet, on a full page of parchment. Character art stays static.
 // The toolbar starts a game on the script, prints the paper and, for a saved custom script,
 // shares or edits it; an edition or a saved script also opens as a copy to edit. A script opened

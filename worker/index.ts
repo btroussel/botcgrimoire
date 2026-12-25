@@ -1,9 +1,9 @@
 // The site's Worker. Cloudflare serves the static export itself; only /api/* and /admin run this
 // script (wrangler.jsonc), and four things live there. The shared town's relay: a WebSocket per
-// screen, held by a Durable Object per town code (docs/model.md, The shared town). The short
+// screen, held by a Durable Object per town code (docs/app.md, The shared town). The short
 // script links' shelf: one Durable Object that keeps deposited script files in its SQLite
-// (docs/model.md, Short script links). The anonymous usage counts, written to Analytics Engine
-// (docs/model.md, Usage counts). And the maintainer's page of their totals, behind Cloudflare
+// (docs/app.md, Short script links). The anonymous usage counts, written to Analytics Engine
+// (docs/admin.md, What may be counted). And the maintainer's page of their totals, behind Cloudflare
 // Access (docs/admin.md).
 import { DurableObject } from 'cloudflare:workers'
 

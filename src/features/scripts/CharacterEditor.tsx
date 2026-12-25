@@ -1,8 +1,8 @@
-// Writing a homebrew character (docs/app.md, Scripts): its token as it will look on the board,
-// which is also where its images are chosen, the schema's fields, its reminder tokens, when it
-// wakes and its one jinx. A changed draft is kept on the device until it is saved or discarded,
-// and leaving it in the app asks first. Saving hands the record back; the screen that opened the
-// editor decides where it goes.
+// Writing a homebrew character (docs/content.md, Homebrew characters): its token as it will look on
+// the board, which is also where its images are chosen, the schema's fields, its reminder tokens,
+// when it wakes and its one jinx. A changed draft is kept on the device until it is saved or
+// discarded, and leaving it in the app asks first. Saving hands the record back; the screen that
+// opened the editor decides where it goes.
 import { useEffect, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'

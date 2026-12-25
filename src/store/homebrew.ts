@@ -1,4 +1,4 @@
-// The Storyteller's own characters (docs/store.md, Custom scripts and settings). A record is the
+// The Storyteller's own characters (docs/store.md, Scripts, settings and drafts). A record is the
 // schema's homebrew object, so putting one on a script is copying it in, and the script file
 // stays readable by any other tool. A game embeds its script, so editing or deleting a character
 // here never changes a game already created with it.

@@ -1,11 +1,11 @@
 // The town as the table may see it, drawn from a `TownView` (town.ts) and nothing else: the
 // velvet, the ring in the Storyteller's layout, the count while one is open, the result, the
 // bluffs face down and the plaque. The spectator window draws it from its own device's store, and a screen following a
-// shared town from what the relay sent (docs/model.md), so the two look the same and neither can
-// draw a fact the view left out. Each screen adds the Storyteller's reference sheet, the whole
-// script with nothing marked in play, and its own controls in the top right corner. A player's
-// screen draws its own grimoire of the town on the ring instead, kept on that device from the
-// same view.
+// shared town from what the relay sent (docs/app.md, The spectator view), so the two look the same
+// and neither can draw a fact the view left out. Each screen adds the Storyteller's reference
+// sheet, the whole script with nothing marked in play, and its own controls in the top right
+// corner. A player's screen draws its own grimoire of the town on the ring instead, kept on that
+// device from the same view.
 import { useKeepAwake } from 'expo-keep-awake'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'

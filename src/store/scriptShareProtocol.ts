@@ -1,4 +1,4 @@
-// What the app and the site's Worker agree on for a script's short link (docs/model.md, Short
+// What the app and the site's Worker agree on for a script's short link (docs/app.md, Short
 // script links): the code, the addresses, and the limits a deposit is held to. The Worker keeps
 // the script file under a code it mints, and gives it back to whoever has the link.
 //

@@ -28,9 +28,9 @@ free, non-commercial.
 
 `docs/` holds what has to stay true, one file per concern. [docs/README.md](docs/README.md) maps
 each concern and source folder to its contract and explains how to resolve disagreements. Read the
-relevant contract before changing its concern, [docs/model.md](docs/model.md) for architectural
-reasoning and the scope of character support, and [docs/content.md](docs/content.md) for static
-character references.
+relevant contract before changing its concern, [docs/app.md](docs/app.md) for what the app leaves to
+the Storyteller and the scope of character support, and [docs/content.md](docs/content.md) for
+static character references.
 
 ## Working in the repository
 
@@ -103,9 +103,8 @@ These are good defaults rather than hard rules: the developer's preferences can 
 - **Format when the content has parts.** Headings and lists for things that really are lists; an
   answer to a question is prose. Sentence case headings, bold only for a term being defined, no
   decorative emojis.
-- **A doc holds the architecture, constraints and decisions that last.** Not a tour of the files,
-  not a changelog, not the code in prose. Give it a shape of its own, keep each decision in its
-  owning file, and update it when the product changes.
+- **A doc holds the context the code cannot show.** Before writing in `docs/`, read
+  [what belongs there](docs/README.md#what-belongs-in-the-docs).
 - **A commit or PR tells one story.** Conventional-commit title,
   `fix(board): the seat sheet no longer swallows the first tap`. Body: the problem, then the fix.
   Small related changes can ride along, unrelated ones get their own. A UI pull request carries
