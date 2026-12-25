@@ -60,9 +60,13 @@ in PRIVACY.md in the same change, and never a name, a note, typed text or an id.
 raw facts and the admin page decides what they mean: a filter such as what counts as a real game
 belongs on the page, as [docs/admin.md](docs/admin.md#real-games) explains, never in the app.
 
-A push to `main` deploys botcgrimoire.com once the checks pass. `main` takes changes only through
-pull requests: merge one only when the developer asks or approves. On your own working branch,
-commit the files you changed and push freely.
+A push to `main` deploys botcgrimoire.com once the checks pass, and `main` takes changes only through
+pull requests. A change the developer asked for goes live without another go. Once `npm run check`
+passes, run `/code-review low` with Opus (from another model, give it to an Opus subagent), fix what
+is really wrong and rerun the check. Then push your branch, open the pull request, turn on
+`gh pr merge --squash --auto` and follow it until the site is live; a change to Markdown alone deploys
+nothing. Stop and ask if a check stays red, or before a change that loses players' games or adds to
+what the app collects. An outside contributor's pull request always waits for the developer.
 
 Other agents may be working in the same checkout. Re-read a file before editing it, preserve
 unrelated changes, and never reset the working tree to make a task easier. Expo guidance about
