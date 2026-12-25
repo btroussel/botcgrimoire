@@ -1,4 +1,4 @@
-// What the device keeps for the usage counts, and the bundle made of it (docs/admin.md, Counting on
+// What the device keeps for the usage counts, and the bundle made of it (docs/usage.md, Counting on
 // the device). Pure, so the counting and the limits are tested without a browser; usage.ts holds
 // the buffer, the timers and the sending.
 //

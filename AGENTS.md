@@ -57,8 +57,9 @@ matters: small polish, renames, refactors, tests, docs and CI add none.
 The app sends anonymous usage counts to its own origin, as [PRIVACY.md](PRIVACY.md) describes.
 Anything counted is a count or a range from the closed lists in `src/store/usageProtocol.ts`, listed
 in PRIVACY.md in the same change, and never a name, a note, typed text or an id. The app sends
-raw facts and the admin page decides what they mean: a filter such as what counts as a real game
-belongs on the page, as [docs/admin.md](docs/admin.md#real-games) explains, never in the app.
+raw facts and whoever reads them decides what they mean: a filter such as what counts as a real game
+belongs in the maintainer's dashboard, as [docs/usage.md](docs/usage.md#real-games) explains, never
+in the app.
 
 A push to `main` deploys botcgrimoire.com once the checks pass, and `main` takes changes only through
 pull requests. A finished change becomes a ready pull request by itself, and the developer's "merge"

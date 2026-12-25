@@ -46,7 +46,7 @@ game runs with no signal. Installing is left to the browser's own controls.
 Three things use the network, and a game waits on none of them. Two happen only when the Storyteller
 asks: [sharing the town](#the-shared-town), and [a script's short link](#short-script-links). The
 third goes out on its own: a small bundle of anonymous usage counts, which a switch in Settings
-turns off. [Admin](admin.md#what-may-be-counted) says what may be counted and why.
+turns off. [Usage counts](usage.md#what-may-be-counted) says what may be counted and why.
 
 A new build waits, with no prompt, until a window of the app is hidden or not on a game or a shared
 town, then refreshes every open window. Every edit is already saved, but a reload in the middle of a

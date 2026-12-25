@@ -1,27 +1,23 @@
-// The site's Worker. Cloudflare serves the static export itself; only /api/* and /admin run this
-// script (wrangler.jsonc), and four things live there. The shared town's relay: a WebSocket per
+// The site's Worker. Cloudflare serves the static export itself; only /api/* runs this script
+// (wrangler.jsonc), and three things live there. The shared town's relay: a WebSocket per
 // screen, held by a Durable Object per town code (docs/app.md, The shared town). The short
 // script links' shelf: one Durable Object that keeps deposited script files in its SQLite
-// (docs/app.md, Short script links). The anonymous usage counts, written to Analytics Engine
-// (docs/admin.md, What may be counted). And the maintainer's page of their totals, behind Cloudflare
-// Access (docs/admin.md).
+// (docs/app.md, Short script links). And the anonymous usage counts, written to Analytics Engine
+// (docs/usage.md).
 import { DurableObject } from 'cloudflare:workers'
 
 import { isScriptCode, scriptShareLimits, sharedScriptsPath } from '../src/store/scriptShareProtocol'
 import { isTownCode } from '../src/store/townProtocol'
 import { usagePath } from '../src/store/usageProtocol'
-import type { AdminEnv } from './admin/route'
-import { adminRoutes, isAdminPath } from './admin/route'
-import type { ShelfStats } from './admin/stats'
-import { dayName, serverDay } from './admin/stats'
 import type { Answer, Art, Library as Shelves, Shelf, ShelvedScript } from './library'
-import { asksShelfStats, check, deposit, purge, purgeEvery, read, remove, shelfStatsAddress } from './library'
+import { check, deposit, purge, purgeEvery, read, remove } from './library'
 import { sameSite } from './origin'
 import type { Attachment, Room, RoomSocket } from './room'
 import { departed, expire, receive } from './room'
-import { receiveUsage } from './usage'
+import type { ShelfTotals } from './usage'
+import { receiveUsage, serverDay, shelfRows } from './usage'
 
-interface Env extends AdminEnv {
+interface Env {
   readonly ASSETS: { fetch(request: Request): Promise<Response> }
   readonly TOWNS: DurableObjectNamespace
   readonly LIBRARY: DurableObjectNamespace
@@ -57,21 +53,10 @@ const scripts = async (request: Request, env: Env, url: URL): Promise<Response> 
   return env.LIBRARY.get(env.LIBRARY.idFromName('library')).fetch(request)
 }
 
-// One for the life of the isolate, so the Access keys and a minute of answers are remembered.
-const admin = adminRoutes({ fetch: (url, init) => fetch(url, init), now: () => Date.now() })
-
-// The shelf's totals, asked of its Durable Object at an address no public request can name.
-const shelfStats = async (env: Env): Promise<ShelfStats> => {
-  const response = await env.LIBRARY.get(env.LIBRARY.idFromName('library')).fetch(new Request(shelfStatsAddress))
-  if (!response.ok) throw new Error(`The shelf answered ${response.status}`)
-  return await response.json() as ShelfStats
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     const town = /^\/api\/town\/([^/]+)$/.exec(url.pathname)
-    if (isAdminPath(url.pathname)) return admin(request, url, env, () => shelfStats(env))
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
     if (url.pathname === usagePath) {
       return receiveUsage(request, url, { store: env.USAGE, limit: env.USAGE_SENDS, country: request.cf?.country, today: serverDay(Date.now()) })
@@ -198,7 +183,6 @@ export class Library extends DurableObject<Env> {
   }
 
   override async fetch(request: Request): Promise<Response> {
-    if (asksShelfStats(request)) return Response.json(this.stats(), { headers: { 'Cache-Control': 'no-store' } })
     const url = new URL(request.url)
     const code = url.pathname.slice(sharedScriptsPath.length + 1)
     const library = this.library()
@@ -215,23 +199,20 @@ export class Library extends DurableObject<Env> {
     return respond(request.method === 'HEAD' ? check(library, code) : read(library, code))
   }
 
-  // Totals only: no code, name or file leaves for the admin.
-  private stats(): ShelfStats {
+  private totals(): ShelfTotals {
     const sql = this.ctx.storage.sql
-    const kept = sql.exec<{ scripts: number; bytes: number | null }>('SELECT COUNT(*) AS scripts, SUM(size) AS bytes FROM scripts').toArray()[0]
+    const { scripts, bytes } = sql.exec<{ scripts: number; bytes: number | null }>('SELECT COUNT(*) AS scripts, SUM(size) AS bytes FROM scripts').toArray()[0]!
     const deposits = sql.exec<{ day: number; count: number; bytes: number }>('SELECT day, count, bytes FROM deposits ORDER BY day').toArray()
-    return {
-      scripts: kept?.scripts ?? 0,
-      bytes: kept?.bytes ?? 0,
-      weight: sql.databaseSize,
-      deposits: deposits.map(each => ({ day: dayName(each.day), count: each.count, bytes: each.bytes })),
-    }
+    return { scripts, bytes: bytes ?? 0, weight: sql.databaseSize, deposits }
   }
 
   override async alarm(): Promise<void> {
     purge(this.library())
-    const kept = this.ctx.storage.sql.exec<{ kept: number }>('SELECT COUNT(*) AS kept FROM scripts').toArray()[0]?.kept ?? 0
-    if (kept > 0) await this.ctx.storage.setAlarm(Date.now() + purgeEvery)
+    const totals = this.totals()
+    // Set before the totals are written, so a failure there never ends the daily purge.
+    if (totals.scripts > 0) await this.ctx.storage.setAlarm(Date.now() + purgeEvery)
+    // The shelf's totals go beside the usage counts, never which scripts (docs/usage.md).
+    for (const row of shelfRows(totals, serverDay(Date.now()))) this.env.USAGE?.writeDataPoint(row)
   }
 }
 

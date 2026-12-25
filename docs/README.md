@@ -9,7 +9,7 @@ the reference for those.
 | [Store](store.md) | The events a game is made of, how the board is rebuilt from them, saved games, migrations, undo and replay, scripts, settings and drafts, and the offline build's recovery | An edit, how the board is computed, saved data, undo or replay, or the service worker |
 | [Content](content.md) | Character data, scripts, homebrew characters, translations, What's new, art and generated files | Bundled material or its format |
 | [UI](ui.md) | The rules no test checks for the look, controls, motion and layout | How something looks or responds |
-| [Admin](admin.md) | Usage counts from the device to the totals: what may be counted and why, the Worker's rows and queries, and the private stats page behind Access, with its setup | What the app counts, `src/store/usage*.ts`, `worker/usage.ts` or `worker/admin/` |
+| [Usage counts](usage.md) | Usage counts from the device to the totals: what may be counted and why, the Worker's rows, and what whoever reads them must know | What the app counts, `src/store/usage*.ts` or `worker/usage.ts` |
 | [CI](ci.md) | The checks, what they miss, and the deploy | The checks, the workflow or the hosting |
 | [Assets](../assets/README.md) | Sources, credits, icon builds and board captures | The artwork, README cover or site previews |
 

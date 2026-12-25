@@ -7,7 +7,7 @@ The log and the reducer are in `src/engine/`, which is pure: no React, no storag
 `src/store/` saves the log, stamps its times and runs undo and replay. What a device
 keeps for [the shared town](app.md#what-a-device-keeps),
 [short script links](app.md#short-script-links) and
-[the usage counts](admin.md#counting-on-the-device) is told with each of them.
+[the usage counts](usage.md#counting-on-the-device) is told with each of them.
 
 ## The event log
 
@@ -174,7 +174,7 @@ older `storyteller` mode games keep their first-night start. Replay adds no time
 Settings live apart from any game. Each window writes just the preferences it changed, merged with
 the stored ones in a single transaction, so changing the theme in a window left open cannot turn
 usage counts back on. The usage switch is saved only once the person flips it; until then it follows
-the browser ([Admin](admin.md#counting-on-the-device)).
+the browser ([Usage counts](usage.md#counting-on-the-device)).
 
 The first render uses English, or the language of a language's own Home
 ([App](app.md#search-engines-and-link-previews)), so it matches the static export. After that the
