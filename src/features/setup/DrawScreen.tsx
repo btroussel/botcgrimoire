@@ -13,7 +13,7 @@ import { useReducedMotion } from '../../ui/motion'
 import { Screen } from '../../ui/Screen'
 import { palette, type } from '../../ui/theme'
 import { useWakeLock } from '../../ui/wakeLock'
-import { bagContents, dealDraw, drawerRename, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
+import { bagContents, bagFor, dealDraw, drawerRename, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
 import { Handoff, Player, stay } from './PlayerTurn'
 import { askForShakes } from './shake'
 import { useOpenGame } from './useOpenGame'
@@ -30,10 +30,10 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
 
   const leave = () => router.setParams({ draw: '' })
   const header = { title: t('setup.draw'), contentMax: 800 }
-  const draw = board ? store.session?.game.draw : undefined
+  const roles = board ? listed(board.script, locale) : []
+  const draw = board ? bagFor(board, store.session?.game.draw, roles) : undefined
   const permitted = board && draw && store.session?.lookingAt === undefined && board.clock.phase === 'setup' ? { board, draw } : undefined
   useWakeLock(focused && !!permitted)
-  const roles = permitted ? listed(permitted.board.script, locale) : []
   const player = permitted ? drawPlayer(permitted.board, permitted.draw, cursor, locale, roles) : undefined
   const first = permitted ? nextDrawer(permitted.board, permitted.draw) : undefined
   const short = permitted ? drawRunsShort(permitted.board, permitted.draw) : false

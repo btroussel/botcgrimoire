@@ -75,9 +75,12 @@ token stays out of the bag: selecting it adds a Townsfolk to the target, and the
 off the ring like Lil' Monsta. After the deal the Storyteller, who alone can pick the Demon's
 neighbor, puts Is The Marionette on a good one and makes that player evil, two ordinary board edits.
 
-Refilling the bag during a draw replaces only the face-down tokens, since a player who drew has seen
-theirs. After a deal at random or by hand the Storyteller shows each player their token, from the
-seat's menu or by sharing the town.
+Changing the bag changes the whole table, so the counts stay those of the game: the sheet holds what
+sits on the board and what players drew beside what is still in the bag. A player whose character
+stays picked keeps it, and taking one out empties its seat and leaves its place to a token of the
+bag, or to the one token left. A token put on a seat by hand counts as taken from the bag. After a
+deal at random or by hand the Storyteller shows each player their token, from the seat's menu or by
+sharing the town.
 
 The Setup window lists what the first night wants out before anyone wakes, read from the upstream
 night sheet and never written per character. Nothing is chosen for the Storyteller.

@@ -59,10 +59,16 @@ export const tableNames = (players: readonly string[], count: number, numbered: 
 export const looseEvents = (bag: readonly CharacterId[]): readonly Payload[] =>
   [...new Set(bag.filter(isLoose))].map((id): Payload => ({ kind: 'addLoose', character: id }))
 
-// A dealt character starts on its team's side; a homebrew team comes from the script.
-export const sideOf = (roles: readonly BagRole[] = []) => {
+// A homebrew character's team comes from the script.
+export const teamOf = (roles: readonly BagRole[] = []) => {
   const teams = new Map(roles.map(role => [role.id, role.team]))
-  return (id: CharacterId): Alignment => teamSide(teams.get(id) ?? character(id).team) ?? 'good'
+  return (id: CharacterId): Team => teams.get(id) ?? character(id).team
+}
+
+// A dealt character starts on its team's side.
+export const sideOf = (roles: readonly BagRole[] = []) => {
+  const team = teamOf(roles)
+  return (id: CharacterId): Alignment => teamSide(team(id)) ?? 'good'
 }
 
 // A seat takes the side of the character it really is, which a disguise's token is not.

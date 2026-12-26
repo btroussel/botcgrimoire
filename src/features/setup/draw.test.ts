@@ -2,7 +2,7 @@ import { asCharacterId } from '../../content'
 import { asEventId, reduce } from '../../engine'
 import { game } from '../../engine/testing/board'
 import type { Draw } from '../../store'
-import { bagDisguises, chosenTokens, dealDraw, nextDrawer, outsideBag, refillBag, takeToken } from './draw'
+import { bagDisguises, bagFor, chosenTokens, dealDraw, nextDrawer, recast, settledTokens, takeToken } from './draw'
 
 const ids = (...names: string[]) => names.map(asCharacterId)
 // Four seats, the third already given a character by hand.
@@ -32,16 +32,54 @@ describe('the players draw from the bag', () => {
     expect(dealt.seats.map(seat => seat.character).sort()).toEqual(['chef', 'empath', 'imp', 'monk'])
     expect(dealt.seats.find(seat => seat.id === id('Cat'))?.character).toBe('chef')
   })
-  test('a bag changed during the draw leaves the token a player took, and keeps the disguise chosen', () => {
+  const roles = [{ id: asCharacterId('drunk'), team: 'outsider' as const }, ...ids('monk', 'empath', 'mayor', 'chef').map(role => ({ id: role, team: 'townsfolk' as const }))]
+
+  test('characters picked again leave the players who still have theirs, and keep the disguise chosen', () => {
     const { g, id } = table()
     const draw = takeToken(g, bag('imp', 'empath', 'monk'), id('Bob'), 1)!
-    const roles = [{ id: asCharacterId('drunk'), team: 'outsider' as const }, ...ids('monk', 'empath', 'mayor').map(role => ({ id: role, team: 'townsfolk' as const }))]
-    // Bob drew the Empath, so the Drunk can't be shown it.
-    expect(bagDisguises(ids('drunk', 'imp'), roles, new Map(), outsideBag(g, draw))[0]!.choices).toEqual(ids('monk', 'mayor'))
-    const kept = chosenTokens(new Map([[asCharacterId('drunk'), asCharacterId('mayor')]]))
-    const refilled = refillBag(g, draw, ids('drunk', 'imp'), roles, kept)!
-    expect(refilled.tokens.filter(token => token.seat)).toEqual([{ character: 'empath', seat: id('Bob') }])
-    expect(refilled.tokens.filter(token => !token.seat)).toHaveLength(2)
-    expect(refilled.tokens).toContainEqual({ character: 'drunk', shown: 'mayor', chosen: true })
+    const cast = ids('chef', 'empath', 'drunk', 'imp')
+    // Bob drew the Empath and Cat sits as the Chef, so the Drunk can't be shown either.
+    expect(bagDisguises(cast, roles, new Map(), settledTokens(g, draw))[0]!.choices).toEqual(ids('monk', 'mayor'))
+    const next = recast(g, draw, cast, roles, chosenTokens(new Map([[asCharacterId('drunk'), asCharacterId('mayor')]])))
+    expect(next.events).toEqual([])
+    expect(next.draw!.tokens).toHaveLength(3)
+    expect(next.draw!.tokens).toContainEqual({ character: 'empath', seat: id('Bob') })
+    expect(next.draw!.tokens).toContainEqual({ character: 'drunk', shown: 'mayor', chosen: true })
+  })
+
+  test('a character taken out of the game leaves its seat empty and its place in the bag', () => {
+    const { g, id } = table()
+    const draw = takeToken(g, bag('imp', 'empath', 'monk'), id('Bob'), 1)!
+    const next = recast(g, draw, ids('mayor', 'imp', 'monk', 'monk'), roles)
+    expect(next.events).toEqual([{ kind: 'setCharacter', seat: id('Cat'), to: '_empty', alignment: 'good' }])
+    expect(next.draw!.tokens.map(token => token.character).sort()).toEqual(['imp', 'mayor', 'monk', 'monk'])
+    expect(next.draw!.tokens.some(token => token.seat)).toBe(false)
+  })
+
+  test('one character swapped on a full table goes straight to the seat it frees', () => {
+    const { g, id } = game().seat('Ann', 'chef').seat('Bob', 'imp').build()
+    const next = recast(g, undefined, ids('imp', 'monk'), roles)
+    expect(next.draw).toBeUndefined()
+    expect(next.events.at(-1)).toEqual({ kind: 'setCharacter', seat: id('Ann'), to: 'monk', alignment: 'good' })
+    expect(next.events.some(event => 'seat' in event && event.seat === id('Bob'))).toBe(false)
+  })
+
+  test('a character put on a seat by hand takes the place of a token from the bag', () => {
+    const { g } = table()
+    const left = (...characters: string[]) => bagFor(g, bag(...characters))!.tokens.map(token => token.character)
+    expect(left('imp', 'chef', 'empath', 'monk')).toEqual(['imp', 'empath', 'monk'])
+    // The bag held no Chef, so another Townsfolk makes room and the Demon stays.
+    expect(left('imp', 'empath', 'monk', 'poisoner')).toEqual(['imp', 'monk', 'poisoner'])
+    // Each seat takes one token at most, so the Poisoner seated beside the Chef takes the other Minion's.
+    const both = game().seat('Ann', 'chef').seat('Bob', 'poisoner').seat('Cat', '_empty').seat('Dan', '_empty').build().g
+    expect(bagFor(both, bag('chef', 'monk', 'spy', 'imp'))!.tokens.map(token => token.character)).toEqual(['monk', 'imp'])
+    // A second Chef meant for the bag stays, since the bag has a place for each of its tokens.
+    expect(left('chef', 'imp', 'empath')).toHaveLength(3)
+  })
+
+  test('a Traveller already seated keeps the seat whatever is picked again', () => {
+    const { g, id } = game().seat('Ann', '_empty').seat('Bob', 'beggar').build()
+    expect(settledTokens(g, undefined)).toEqual([])
+    expect(recast(g, undefined, ids('imp')).events).toEqual([{ kind: 'setCharacter', seat: id('Ann'), to: 'imp', alignment: 'evil' }])
   })
 })

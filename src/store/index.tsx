@@ -65,7 +65,7 @@ export interface Store {
   readonly importGame: (text: string) => Promise<GameId>
   readonly append: (payload: Payload) => void
   readonly appendAll: (payloads: readonly Payload[]) => void // one commit
-  readonly deal: (payloads: readonly Payload[]) => void // one commit that also empties the bag
+  readonly deal: (payloads: readonly Payload[], left?: Draw) => void // one commit that also empties the bag, or leaves another
   readonly undo: () => void
   readonly redo: () => void
   readonly lookAt: (n: number) => void
@@ -339,10 +339,10 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     [change],
   )
   const deal = useCallback(
-    (payloads: readonly Payload[]) => {
+    (payloads: readonly Payload[], left?: Draw) => {
       const now = Date.now()
       const before = live.current
-      change((s) => cursor.deal(s, payloads, now))
+      change((s) => cursor.deal(s, payloads, now, left))
       countEdits(before, live.current, payloads, true)
     },
     [change],

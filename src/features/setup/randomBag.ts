@@ -141,3 +141,32 @@ export const randomBag = (roles: readonly BagRole[], count: number, random = Mat
   }
   return undefined
 }
+
+// A random bag for a table where some characters stay. Each takes the place of one from its own
+// team in an ordinary bag, so of several bags it starts from the one that holds the most of them:
+// a Baron who stays, or one who is not there, then has the Outsiders that go with it.
+export const drawAround = (staying: readonly CharacterId[], roles: readonly BagRole[], count: number, random = Math.random): readonly CharacterId[] | undefined => {
+  if (staying.length === 0) return randomBag(roles, count, random)
+  const teams = new Map(roles.map(role => [role.id, role.team]))
+  let best: { readonly fit: number; readonly bag: readonly CharacterId[] } | undefined
+  for (let tries = 0; tries < 60; tries++) {
+    const drawn = randomBag(roles, count, random)
+    if (!drawn) break
+    const rest = [...drawn]
+    let fit = 0
+    const others = staying.filter(id => {
+      const at = rest.indexOf(id)
+      if (at < 0) return true
+      rest.splice(at, 1)
+      fit += goodModifiers.has(id) || teams.get(id) === 'minion' || teams.get(id) === 'demon' ? 20 : 1
+      return false
+    })
+    for (const id of others) {
+      const alike = rest.findIndex(other => !isLoose(other) && teams.get(other) === teams.get(id))
+      if (alike < 0) fit -= 50
+      rest.splice(alike >= 0 ? alike : Math.max(0, rest.findIndex(other => teams.get(other) === 'townsfolk')), 1)
+    }
+    if (!best || fit > best.fit) best = { fit, bag: [...staying, ...rest] }
+  }
+  return best?.bag
+}

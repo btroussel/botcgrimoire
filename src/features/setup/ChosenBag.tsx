@@ -67,7 +67,8 @@ export const BagCheck = ({ teams, visible, busy, notice, t, onClose, onOpen }: {
   </Drawer>
 }
 
-export const BagPane = ({ teams, have, count, busy, notice, stepper, done, t, onTakeOut, onShuffle }: {
+export const BagPane = ({ title, teams, have, count, busy, notice, stepper, done, t, onTakeOut, onShuffle }: {
+  readonly title: string
   readonly teams: readonly BagTeam[]
   readonly have: number
   readonly count: number
@@ -82,7 +83,7 @@ export const BagPane = ({ teams, have, count, busy, notice, stepper, done, t, on
   <PageVelvet />
   <View style={styles.head}>
     <View style={styles.titleRow}>
-      <Text accessibilityRole="header" style={[type.display.page, { color: palette.text }]}>{t('setup.bag')}</Text>
+      <Text accessibilityRole="header" style={[type.display.page, { color: palette.text }]}>{title}</Text>
       <Text accessibilityLiveRegion="polite" style={[type.display.title, tabular, { color: palette.accent }]}>{t('setup.ofCount', { have, of: count })}</Text>
     </View>
     {stepper}
