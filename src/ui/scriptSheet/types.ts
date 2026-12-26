@@ -92,6 +92,7 @@ export interface ScriptSheetProps {
   readonly onToolbarHeight?: (height: number) => void // what a drawer over the sheet stops under
 
   readonly mode: ScriptSheetMode
+  readonly paned?: boolean // deal: another panel stands beside it, so it draws its own paper and spreads over its own part
   readonly teensyville?: boolean // classified by the feature
   readonly title?: string
   readonly author?: string

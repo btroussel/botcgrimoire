@@ -1,5 +1,6 @@
+import { asCharacterId } from '../content'
 import { deserialize, newGame, serialize } from './saved'
-import { append, appendAll, boardOf, lookAt, openSession, redo, returnToPresent, undo } from './session'
+import { append, appendAll, boardOf, deal, lookAt, openSession, redo, returnToPresent, setDraw, undo } from './session'
 
 const start = () => openSession(newGame('tb', 1000))
 
@@ -43,5 +44,18 @@ describe('session', () => {
     expect(undo(back, 1003)).toBe(back)
     expect(() => append(back, { kind: 'phase', to: 'night' }, 1004)).toThrow()
     expect(boardOf(returnToPresent(back)).clock.phase).toBe('day')
+  })
+  test('undoing a deal or a change of characters puts back the bag it replaced', () => {
+    const before = { tokens: [{ character: asCharacterId('imp') }] }
+    const after = { tokens: [{ character: asCharacterId('chef') }] }
+    const s = setDraw(append(start(), { kind: 'phase', to: 'setup' }, 1001), before)
+    for (const left of [undefined, after]) {
+      const changed = deal(s, [{ kind: 'override', note: 'ready' }], 1002, left)
+      expect(changed.game.draw).toEqual(left)
+      expect(undo(changed, 1003).game.draw).toEqual(before)
+      expect(redo(undo(changed, 1003), 1004).game.draw).toEqual(left)
+    }
+    // A bag changed with nothing on the board to change is not a step to undo.
+    expect(deal(s, [], 1002, after).game).toMatchObject({ draw: after, log: s.game.log })
   })
 })

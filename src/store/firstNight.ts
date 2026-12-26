@@ -30,3 +30,6 @@ export const firstNightTokens = (board: Grimoire): readonly FirstNightTokens[] =
     .map(id => ({ character: id, reminders: firstNightReminders(id) }))
     .filter(entry => entry.reminders.length > 0)
     .sort((a, b) => (character(a.character).ordinals.first ?? Infinity) - (character(b.character).ordinals.first ?? Infinity))
+
+// Whether the first night has anything to set out: the Demon's bluffs or a reminder.
+export const wantsFirstNight = (board: Grimoire): boolean => evilLearnsTeam(board) || firstNightTokens(board).length > 0

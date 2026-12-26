@@ -1,4 +1,6 @@
 {
+  "2026-12-26.better.setupSteps": "La fenêtre Préparation avance maintenant étape par étape : distribuer les jetons, préparer la première nuit, commencer.",
+  "2026-12-26.new.bagCheck": "Nouvelle partie montre les jetons du sac avant d’ouvrir le grimoire, pour les vérifier. Sur ordinateur, ils restent à droite pendant que vous choisissez.",
   "2026-12-18.better.scriptHandoff": "Un script renvoyé depuis votre autre téléphone ou tablette peut maintenant remplacer celui enregistré sous le même nom, et l'éditeur de script a aussi Partager.",
   "2026-12-17.new.firstNightSetup": "Après la distribution, la fenêtre Préparation montre les bluffs du Démon et les rappels de la première nuit : touchez-en un, puis la place où il va.",
   "2026-12-17.new.bagShuffle": "Remplir le sac a aussi un bouton pour tirer au hasard : il choisit les rôles du sac comme Au hasard sur la fiche de nouvelle partie.",

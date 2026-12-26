@@ -127,13 +127,26 @@ as one list.
 
 ## Setup
 
-Discovery and the draw hand the phone from player to player, so they must never leak a role:
+The Setup window is numbered in the order most Storytellers go: deal, prepare the first night, start.
+The number of a step only guides, so its buttons stay live whatever the others say
+([App](app.md#setup)). The window hides the bag's tokens once players have begun to draw, since one
+of them may be handing the device back. After the deal it steps aside while the tokens land, then
+returns on the next step, unless the Storyteller has touched the board meanwhile.
+
+The new game sheet is long, so the bag it fills is drawn as tokens: beside the sheet where the
+window has room for both, else in a last look before the grimoire opens.
+
+The Setup window changes a bag on that same sheet, so there is one way to pick characters for a bag.
+Sharing the town stands above the first step, since players sit down before the deal, and has no
+number, since most tables play without it.
+
+The draw hands the phone from player to player, so it must never leak a role:
 
 - The neutral back is the same for everyone, and nothing on the bag names a character or an
   alignment. A token's place in the bag says nothing, since the bag is shuffled when it is filled.
 - Hiding removes the face at once, with no closing animation that could leave a role readable.
 - The board is unmounted meanwhile, not just covered.
-- A player may hold the device, so these screens have no close control, and the way back to the
+- A player may hold the device, so its screens have no close control, and the way back to the
   grimoire warns that it reveals everything.
 
 ## The board
@@ -158,7 +171,7 @@ Discovery and the draw hand the phone from player to player, so they must never 
 ## The tour
 
 Some of the board's controls have no visible sign: a long press on a token, a reminder that drags,
-paper tabs that pull, the plaque that is also the phase control, the bluffs that a tap chooses and
+tabs that pull, the plaque that is also the phase control, the bluffs that a tap chooses and
 a long press shows, the eye. A short tour points at them on a live board at a quiet moment, so it
 never lands on a tap in progress or over the night's reading. A new hidden gesture needs a step.
 

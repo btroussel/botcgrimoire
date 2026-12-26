@@ -1,4 +1,5 @@
-import { useIsFocused, useRouter } from 'expo-router'
+// The screens of a draw a player holds: the bag and their token, and the cover shown while the device
+// changes hands.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
@@ -7,8 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { character } from '../../content'
 import { tokenArt } from '../../content/generated/art'
-import type { GameId } from '../../store'
-import { useStore } from '../../store'
+import type { useStore } from '../../store'
 import { useBackStep } from '../../ui/back'
 import { Button, focusRingProps } from '../../ui/Button'
 import { artFor } from '../../ui/iconArt'
@@ -20,78 +20,15 @@ import { preloadImage } from '../../ui/preloadArt'
 import { Screen } from '../../ui/Screen'
 import { motion, palette, radius, space, tabular, touch, type } from '../../ui/theme'
 import { Token } from '../../ui/Token'
-import { useWakeLock } from '../../ui/wakeLock'
 import { TokenBack } from './TokenBack'
 import { TokenFlip } from './TokenFlip'
 import { useLayoutViewport, useViewport } from '../../ui/Viewport'
-import { canDiscover, discoveryName, discoveryPlayer } from './discovery'
-import type { DiscoveryPlayer } from './discovery'
+import type { DrawPlayer } from './draw'
 import { BagPreview, Spread } from './Spread'
 import type { Lift } from './Spread'
 
 // Back where it must do nothing.
 export const stay = () => {}
-
-export const DiscoveryScreen = ({ id, cursor }: { readonly id: string; readonly cursor: string }) => {
-  const store = useStore()
-  const router = useRouter()
-  const focused = useIsFocused()
-  const [missing, setMissing] = useState(false)
-  const [returning, setReturning] = useState(false)
-  const open = store.session?.game.id === id
-  const { open: openGame, t } = store
-  useEffect(() => {
-    if (open || !focused) return
-    let active = true
-    void openGame(id as GameId).then(found => { if (active) setMissing(!found) })
-    return () => { active = false }
-  }, [id, open, focused, openGame])
-
-  const leave = () => router.setParams({ discovery: '' })
-  const header = { title: t('setup.discovery'), contentMax: 800 }
-  const board = open ? store.board : undefined
-  const permitted = board && store.session?.lookingAt === undefined && canDiscover(board)
-  useWakeLock(focused && !!permitted)
-  const player = permitted ? discoveryPlayer(board, cursor, store.settings.locale) : undefined
-  // Back on the phone goes where each screen's way back goes. Where a player may still hold the
-  // device it does nothing, so only the button that warns them opens the grimoire. A turn holds
-  // Back itself.
-  useBackStep(permitted && cursor === 'ready' ? leave : permitted && (returning || cursor === 'done') ? stay : !player ? leave : undefined)
-
-  // Only the Storyteller holds the device here, so this is the one screen with a way straight back.
-  if (permitted && cursor === 'ready') return <Screen {...header} onBack={leave} backLabel={t('setup.discoveryBack')}>
-    <Handoff key="ready">
-      <Text accessibilityRole="header" style={[type.display.title, styles.center, { color: palette.text }]}>{t('setup.discoveryReady')}</Text>
-      <Text style={[type.text.body, styles.center, { color: palette.text }]}>{t('setup.discoveryIntro')}</Text>
-      <Button label={t('setup.discoveryStart', { name: board.seats[0]!.name })} variant="primary" onPress={() => router.setParams({ discovery: board.seats[0]!.id })} />
-    </Handoff>
-  </Screen>
-
-  // A player may still hold the device, so the grimoire opens only from the button that warns them.
-  if (permitted && (returning || cursor === 'done')) return <Screen {...header}>
-    <Handoff key="return">
-      <Text accessibilityRole="header" style={[type.display.title, styles.center, { color: palette.text }]}>{t(cursor === 'done' ? 'setup.discoveryComplete' : 'setup.discoveryReturn')}</Text>
-      <Text style={[type.text.body, styles.center, { color: palette.text }]}>{t('setup.discoveryReturnHelp')}</Text>
-      <Button label={t('setup.manualOpen')} onPress={leave} variant="primary" />
-      {returning && player ? <Button label={t('setup.discoveryResume')} onPress={() => setReturning(false)} variant="text" /> : null}
-    </Handoff>
-  </Screen>
-
-  if (!player) return <Screen {...header}>
-    <Handoff key="unavailable">
-      <Text style={[type.display.title, styles.center, { color: palette.text }]}>{
-        missing ? t('board.missing') : !board ? t('common.loading') : t('setup.discoveryUnavailable')
-      }</Text>
-      <Button label={t('setup.discoveryBack')} onPress={leave} variant="primary" />
-    </Handoff>
-  </Screen>
-
-  // A changed identity remounts covered; an ordinary rename preserves the current turn.
-  return <Player key={`${player.id}:${player.character}:${player.alignment}:${store.settings.locale}`} player={player}
-    title={t('setup.discovery')} t={t} onBack={() => setReturning(true)}
-    onName={draft => { const event = discoveryName(player.id, player.name, draft); if (event) store.append(event) }}
-    onNext={() => router.setParams({ discovery: player.next ?? 'done' })} />
-}
 
 // A phone on its side has no room for the token above the name, so the two sit side by side.
 // The page decides: the keyboard shrinks only the visible view, and must not turn a portrait
@@ -120,19 +57,16 @@ export const Handoff = ({ children, tokens }: { readonly children: ReactNode; re
   </Enter>
 }
 
-// A turn shows a player's token. In a draw the player has none yet, and picks one from the
-// face-down bag first: it rises from its place to full size and turns over.
-type Identity = Pick<DiscoveryPlayer, 'character' | 'alignment' | 'roleName' | 'ability'>
-export type Turn = Omit<DiscoveryPlayer, keyof Identity> & (Identity | { readonly character?: undefined })
-
+// The player picks a token from the face-down bag: it rises from its place to full size and turns
+// over. One who hid theirs and still holds the device can turn it up again.
 export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
-  readonly player: Turn
+  readonly player: DrawPlayer
   readonly title: string
   readonly t: ReturnType<typeof useStore>['t']
   readonly onName: (name: string) => void
   readonly onNext: () => void
   readonly onBack: () => void
-  readonly bag?: {
+  readonly bag: {
     readonly free: readonly boolean[]
     readonly nextName: string | undefined
     readonly shake: boolean
@@ -154,7 +88,7 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   const available = width - insets.left - insets.right - 32
   const bagSize = wide ? Math.min((available - 24) * 0.55, height - 108)
     : Math.min(available, height - insets.top - insets.bottom - (height < 660 ? 270 : 318), 540, fits)
-  const room = bag ? Math.max(270, size, bagSize) : size
+  const room = Math.max(270, size, bagSize)
   const [draft, setDraft] = useState(player.name)
   const savedName = useRef(player.name)
   const [revealed, setRevealed] = useState(false)
@@ -167,8 +101,8 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
   const turning = useRef(false)
   const input = useRef<TextInputInstance>(null)
   const token = useRef<ViewInstance>(null)
-  const face = player.character !== undefined ? player : undefined
-  const choosing = !!bag && !face
+  const face = 'character' in player ? player : undefined
+  const choosing = !face
   const cover = useCallback(() => { turning.current = false; setRevealed(false); setSettled(false); setDrawn(undefined); setPulling(false) }, [])
   const didSettle = useCallback(() => { turning.current = false; setSettled(true); setDrawn(undefined) }, [])
 
@@ -243,42 +177,42 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
     setRevealed(true)
   }
 
-  const name = <View style={[styles.nameField, bag && styles.drawName]}>
-    <TextInput ref={input} value={draft} onChangeText={setDraft} accessibilityLabel={t('setup.discoveryName')}
-      placeholder={t('setup.defaultSeat', { n: player.number })} placeholderTextColor={bag ? palette.muted : palette.inkMuted}
+  const name = <View style={styles.nameField}>
+    <TextInput ref={input} value={draft} onChangeText={setDraft} accessibilityLabel={t('setup.drawName')}
+      placeholder={t('setup.defaultSeat', { n: player.number })} placeholderTextColor={palette.muted}
       autoComplete="off" autoCapitalize="words" returnKeyType="done" selectTextOnFocus
       onFocus={() => setEditing(true)}
       onBlur={() => { setEditing(false); saveName() }}
       onSubmitEditing={() => { saveName(); input.current?.blur(); if (!revealed) domElement(token.current)?.focus() }}
-      style={[type.display.title, styles.center, styles.input, bag && styles.drawInput, bag && editing && styles.editing]} />
+      style={[type.display.title, styles.center, styles.input, editing && styles.editing]} />
     <View pointerEvents="none" accessible={false} style={styles.editIcon}>
-      <Icon name="edit" size={18} color={bag ? palette.accent : palette.inkMuted} />
+      <Icon name="edit" size={18} color={palette.accent} />
     </View>
-    {bag ? <div aria-hidden style={{ height: 1, background: 'linear-gradient(90deg, transparent, #ffdb9266 26%, #ffdb92ad 50%, #ffdb9266 74%, transparent)' }} /> : null}
+    <div aria-hidden style={{ height: 1, background: 'linear-gradient(90deg, transparent, #ffdb9266 26%, #ffdb92ad 50%, #ffdb9266 74%, transparent)' }} />
   </View>
-  const pass = bag?.nextName ? t('setup.drawNext', { name: bag.nextName }) : t(player.next ? 'setup.discoveryNext' : 'setup.discoveryFinish')
-  const covered = !!bag && !!face && !revealed
+  const pass = bag.nextName ? t('setup.drawNext', { name: bag.nextName }) : t('setup.drawFinish')
+  const covered = !!face && !revealed
 
-  return <Screen title={title} onBack={back} backLabel={t(revealed ? 'setup.discoveryHide' : 'setup.discoveryReturn')}
-    right={<Text style={[bag ? type.text.strong : type.text.small, tabular, styles.sequence, { color: palette.muted }]}>{t('setup.ofCount', { have: player.number, of: player.total })}</Text>}
+  return <Screen title={title} onBack={back} backLabel={t(revealed ? 'setup.drawHide' : 'setup.drawReturn')}
+    right={<Text style={[type.text.strong, tabular, styles.sequence, { color: palette.muted }]}>{t('setup.ofCount', { have: player.number, of: player.total })}</Text>}
     contentMax={800}>
     <Enter>
-      <View style={[styles.scene, wide && styles.wideScene, bag && height < 660 && styles.compact]}>
-        {bag && !wide ? name : null}
+      <View style={[styles.scene, wide && styles.wideScene, height < 660 && styles.compact]}>
+        {wide ? null : name}
         <View style={{ width: room, height: room, alignItems: 'center', justifyContent: 'center' }}>
-          {bag && (choosing || drawn) ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} onMotion={bag.shake ? onMotion : undefined}
+          {choosing || drawn ? <Spread room={room} free={bag.free} t={t} onTake={take} onPull={setPulling} onMotion={bag.shake ? onMotion : undefined}
             {...(drawn ? { taken: drawn.at } : {})} /> : null}
-          {!choosing ? <Pressable {...focusRingProps()} ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.discoveryReveal')}
+          {!choosing ? <Pressable {...focusRingProps()} ref={token} accessibilityRole={revealed ? 'image' : 'button'} accessibilityLabel={settled && face ? `${face.roleName}. ${face.ability}` : t('setup.drawReveal')}
             disabled={revealed} onPress={reveal} style={{ borderRadius: size / 2 }}>
             <TokenFlip size={size} revealed={revealed} onSettled={didSettle} {...(drawn ? { from: drawn.from } : {})}>
               {face ? <Token size={size} character={face.character} alignment={face.alignment} name={face.roleName} ability={face.ability} printName markers={false} /> : null}
             </TokenFlip>
           </Pressable> : null}
         </View>
-        <View style={[styles.details, !bag && styles.playerDetails, wide && styles.wideDetails]}>
-          {!bag || wide ? name : null}
+        <View style={[styles.details, wide && styles.wideDetails]}>
+          {wide ? name : null}
           <div style={{ display: 'grid', alignItems: 'center' }}>
-            {bag ? <TurnAction visible={choosing}>
+            <TurnAction visible={choosing}>
               <View style={styles.instructions}>
                 <div style={{ display: 'grid', alignItems: 'center', textAlign: 'center' }}>
                   <TurnAction visible={choosing && !pulling}>
@@ -293,9 +227,9 @@ export const Player = ({ player, title, t, onName, onNext, onBack, bag }: {
                     <Text style={[type.text.small, styles.center, { color: palette.muted }]}>{t('setup.drawShakeHint')}</Text>
                   </TurnAction> : null}
               </View>
-            </TurnAction> : null}
+            </TurnAction>
             <TurnAction visible={settled || covered}>
-              {covered ? <Button label={t('setup.discoveryReveal')} icon="show" variant="primary" onPress={reveal} /> :
+              {covered ? <Button label={t('setup.drawReveal')} icon="show" variant="primary" onPress={reveal} /> :
                 <Button label={pass} variant="primary" onPress={next} disabled={!settled} />}
             </TurnAction>
           </div>
@@ -318,15 +252,12 @@ const styles = StyleSheet.create({
   wideScene: { flexDirection: 'row', gap: space.xxl, paddingVertical: space.sm },
   details: { width: '100%', maxWidth: 360, flexShrink: 1, gap: space.lg },
   compact: { gap: space.md, paddingVertical: space.sm },
-  drawName: { maxWidth: 280, alignSelf: 'center' },
-  drawInput: { backgroundColor: 'transparent', color: palette.text, fontSize: 34, lineHeight: 40 },
   editing: { backgroundColor: '#18051266', outlineColor: palette.accent, outlineWidth: 2, outlineStyle: 'solid' },
   instructions: { alignItems: 'center', gap: space.xs, minHeight: touch, justifyContent: 'center' },
-  playerDetails: { minHeight: 112, maxWidth: 320 },
   wideDetails: { width: 'auto', flexBasis: 0, flexGrow: 1 },
   center: { textAlign: 'center' },
   sequence: { paddingHorizontal: space.sm },
-  nameField: { position: 'relative', width: '100%' },
-  input: { minHeight: touch + space.sm, color: palette.ink, backgroundColor: palette.parchment, borderRadius: radius.control, paddingHorizontal: touch, paddingVertical: space.sm },
+  nameField: { position: 'relative', width: '100%', maxWidth: 280, alignSelf: 'center' },
+  input: { minHeight: touch + space.sm, color: palette.text, backgroundColor: 'transparent', fontSize: 34, lineHeight: 40, borderRadius: radius.control, paddingHorizontal: touch, paddingVertical: space.sm },
   editIcon: { position: 'absolute', right: space.md, top: 0, bottom: 0, justifyContent: 'center' },
 })

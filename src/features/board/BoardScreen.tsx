@@ -72,7 +72,7 @@ export interface BoardHistoryProps {
 export interface BoardScreenProps {
   readonly id: string // the game id the route was given
   readonly replay?: boolean | 'history'
-  readonly openSetup?: boolean // the board opens with its setup window up, as after discovery
+  readonly openSetup?: boolean // the board opens with its setup window up, as after a draw left early
   readonly deal?: boolean // the game was dealt just before it opened, so the ring deals it
   readonly panels: BoardPanels // each phase's node renders its own Panel into the slot
   readonly timer?: ReactNode
@@ -133,9 +133,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const [looseOpen, setLooseOpen] = useState(false)
   const closeLoose = useCallback(() => setLooseOpen(false), [])
   const closeHistory = useCallback(() => setHistoryOpen(false), [])
-  const { phaseOpen, setPhaseOpen, closePhase, referenceTab, setReferenceTab, openReference, closeReference,
+  const { phaseOpen, setPhaseOpen, closePhase, watchDeal, watchingDeal, referenceTab, setReferenceTab, openReference, closeReference,
     locator, referenceSeats, changeReference, arranging, toggleArrange, stopArranging, chosenSeat, setChosenSeat, trading, trade } =
-    useBoardPanels(b, interaction, openSetup)
+    useBoardPanels(b, interaction, openSetup, deal)
   const [toolbarSize, setToolbarSize] = useState({ width: 260, height: 50 })
   const [exitSize, setExitSize] = useState({ width: 120, height: 44 })
   // A first guess at the tray, its title included where it shows, so the first fit is the last.
@@ -226,7 +226,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
   const boardScript = b.board?.script
   const hasLooseChoices = useMemo(() => (boardScript ? looseChoices(boardScript).length > 0 : false), [boardScript])
-  const panelActions = useMemo(() => ({ shareTown: openShare, sharing: shared, chooseBluffs: openBluffsFromTray }), [openShare, shared, openBluffsFromTray])
+  const panelActions = useMemo(() => ({ shareTown: openShare, sharing: shared, chooseBluffs: openBluffsFromTray, watchDeal }), [openShare, shared, openBluffsFromTray, watchDeal])
   const panelVisibility = useMemo(
     () => ({ open: !pick && !hasCenterPanel && (phaseOpen || choosingSeats), onClose: closePhase, closeLabel: t('common.close') }),
     [pick, hasCenterPanel, phaseOpen, choosingSeats, closePhase, t],
@@ -351,7 +351,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const boardClear = live && !over && b.focused && !arranging && !phaseOpen
     && referenceTab === null && !interaction.card && !hasCenterPanel && !choosingSeats && reminderTarget === undefined
     && noteTarget === undefined && !bluffsOpen && !looseOpen && !historyOpen && !shareOpen && !endOpen && !confirmHome
-  const boardQuiet = boardClear && dealt && (phase === 'setup' || phase === 'day')
+  const boardQuiet = boardClear && !watchingDeal && dealt && (phase === 'setup' || phase === 'day')
   const arrangeQuiet = arranging && live && !hasCenterPanel && chosenSeat === undefined && seatCount > 1
   // A sheet of the reference out for the first time, at any phase, says it pulls wider.
   const drawerQuiet = live && !over && b.focused && referenceTab !== null && !arranging && !interaction.card && !hasCenterPanel && !choosingSeats

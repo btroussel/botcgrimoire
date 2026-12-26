@@ -119,7 +119,6 @@ In a game:
 | `setup.fillBag` | The bag filled again from the setup window. |
 | `setup.dealRandom` | The bag dealt to the seats at random. |
 | `setup.draw` | The players' draw begun or resumed. |
-| `setup.discovery` | The players' discovery begun. |
 | `board.kill` | A player marked dead, other than by an execution. |
 | `board.revive` | A player brought back. |
 | `board.reminder` | A reminder token placed. |

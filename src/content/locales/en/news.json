@@ -1,4 +1,6 @@
 {
+  "2026-12-26.better.setupSteps": "The Setup window now goes step by step: deal the tokens, prepare the first night, then start.",
+  "2026-12-26.new.bagCheck": "New game shows the bag's tokens before the grimoire opens, so you can check them. On a computer they stay on the right as you choose.",
   "2026-12-18.better.scriptHandoff": "A script sent back from your other phone or tablet can now replace the saved one of the same name, and the script editor has Share too.",
   "2026-12-17.new.firstNightSetup": "After the deal, the Setup window shows the Demon's bluffs and the first night's reminders: tap one, then the seat it goes on.",
   "2026-12-17.new.bagShuffle": "Fill the bag has a shuffle button too: it picks characters at random for the bag, like Shuffle on the new game sheet.",
