@@ -15,7 +15,7 @@ import { domElement, layerAbove } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { Segment } from './Segment'
-import { font, indexTab, palette, space, touch, type } from '../../ui/theme'
+import { font, indexTabShadow, palette, space, touch, type } from '../../ui/theme'
 import { nightEntries, recordedCharacters, seatCharacters } from './nightReference'
 import { useReferenceDrawer } from './useReferenceDrawer'
 import { CharacterRow, NightRow, ReferenceRows, Row } from './ReferenceRows'
@@ -244,24 +244,23 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
       {tabs.map((value, index) => {
         // The sheet is still out while it slides shut, so its tab stays joined until the paper is gone.
         const joined = hasWidth && shownTab === value
+        const ink = joined ? palette.wine : palette.text
         return <Pressable {...focusRingProps()} key={value}
           nativeID={`${tabId}-${value}`}
           hitSlop={{ left: 2, right: 2 }}
           accessibilityRole="button" accessibilityLabel={t(tabKeys[value])} aria-expanded={tab === value}
           onPress={() => onTabChange(tab === value ? null : value)}
           style={[styles.tab, compactTabs ? styles.compactTab : { height: tabHeights[index] }]}>
-          {state => <div style={{ ...tabFaceStyle, right: joined ? -1 : 0, left: joined ? 0 : 'var(--ref-tuck, 0px)' }}>
-            <View style={styles.tabPaper}>
-              <PaperTexture />
-              {joined ? null : <View style={[StyleSheet.absoluteFill,
-                { backgroundColor: isHovered(state) || state.pressed ? indexTab.hover : indexTab.wash }]} />}
-            </View>
+          {state => <div style={{ ...tabFaceStyle, right: joined ? -1 : 0, left: joined ? 0 : 'var(--ref-tuck, 0px)',
+            backgroundColor: joined ? palette.parchment : isHovered(state) || state.pressed ? palette.feltRaised : palette.felt,
+            borderColor: joined ? palette.ink : palette.line }}>
+            {joined ? <View style={styles.tabPaper}><PaperTexture /></View> : null}
             {compactTabs ? <span title={t(tabKeys[value])} aria-hidden="true"
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', width: 32, height: 32 }}>
-              <Icon name={value === 'characters' ? 'script' : 'order'} size={22} color={palette.wine} />
+              <Icon name={value === 'characters' ? 'script' : 'order'} size={22} color={ink} />
               {value !== 'characters' ? <span style={{ position: 'absolute', right: 0, bottom: 0, fontFamily: font.body.bold,
-                fontSize: 11, lineHeight: '12px', color: palette.ink }}>{value === 'first' ? '1' : '2+'}</span> : null}
-            </span> : <span style={{ ...tabLabel, transform: 'rotate(180deg)', color: palette.wine }}>
+                fontSize: 11, lineHeight: '12px', color: joined ? palette.ink : palette.text }}>{value === 'first' ? '1' : '2+'}</span> : null}
+            </span> : <span style={{ ...tabLabel, transform: 'rotate(180deg)', color: ink }}>
               {t(tabKeys[value])}
             </span>}
           </div>}
@@ -337,13 +336,13 @@ export const ReferenceRail = memo(function ReferenceRail({ tab, onTabChange, has
 const railRoot = { display: 'flex', flex: 1, minHeight: 0, flexDirection: 'row' } as const
 const headingFrame = { width: 'var(--ref-heading, 100%)' } as const
 const filterHeading = { display: 'flex', flexDirection: 'row', width: 'var(--ref-heading, 100%)' } as const
-// The tab keeps its whole touch area. The face is the paper it draws, which tucks under the
-// sheet's edge while another tab is open.
+// The tab keeps its whole touch area. The face it draws is paper when open, and tucks under
+// the sheet's edge while another tab is open.
 const tabFaceStyle = {
   position: 'absolute', top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-  boxSizing: 'border-box', backgroundColor: palette.parchment, borderColor: palette.ink, borderStyle: 'solid',
+  boxSizing: 'border-box', borderStyle: 'solid',
   borderWidth: 1, borderRightWidth: 0,
-  borderTopLeftRadius: paperRadius, borderBottomLeftRadius: paperRadius, boxShadow: indexTab.shadow,
+  borderTopLeftRadius: paperRadius, borderBottomLeftRadius: paperRadius, boxShadow: indexTabShadow,
 } as const
 
 const styles = StyleSheet.create({

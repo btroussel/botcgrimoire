@@ -199,10 +199,10 @@ export const velvetPanel: ViewStyle = { backgroundColor: 'var(--panel)', borderC
 // mistaken for a selection.
 export const hoverWash = { felt: '#ffffff12', paper: 'var(--paperInset)' } as const
 
-// A reference tab is cut from its sheet's paper, like the index tab of a ledger. The tabs that
-// are not open lie under an ink wash, a shade darker, so the open one reads as part of its
-// sheet; a pointer over one lifts part of the wash. The shadow falls to the left, off the sheet.
-export const indexTab = { wash: 'var(--wash)', hover: 'var(--over)', shadow: '-3px 1px 4px -1px rgba(0,0,0,0.5)' } as const
+// The open reference tab is cut from its sheet's paper, like the index tab of a ledger. The others
+// take the table's dark cloth, so paper means open and nothing pale stands beside the seats. The
+// shadow falls to the left, off the sheet.
+export const indexTabShadow = '-3px 1px 4px -1px rgba(0,0,0,0.5)'
 
 // The screen gutter: lg on a phone, xl from tablet width.
 export const gutter = { phone: space.lg, tablet: space.xl } as const

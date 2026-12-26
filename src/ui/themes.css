@@ -23,8 +23,6 @@
   --paperPressed: color-mix(in srgb,var(--wine) 14%,transparent);
   --panel: color-mix(in srgb, var(--felt) 90%,transparent);
   --plaque: color-mix(in srgb,var(--felt) 81%,transparent);
-  --wash: color-mix(in srgb,var(--masthead) 29%,transparent);
-  --over: color-mix(in srgb,var(--masthead) 19%,transparent);
 }
 
 /* The scene sinks into the cloth at the top and the foot, so it meets the phone's own bars, which

@@ -56,7 +56,7 @@ const lookOf = (p: Palette, variant: ButtonVariant, surface: Surface, tone?: 'go
     case 'text':
       return { background: 'transparent', color: paper ? p.wine : p.text, borderColor: 'transparent' }
     case 'dangerText':
-      return { background: 'transparent', color: p.danger, borderColor: 'transparent' }
+      return { background: 'transparent', color: paper ? p.danger : p.evilOnFelt, borderColor: 'transparent' }
   }
 }
 

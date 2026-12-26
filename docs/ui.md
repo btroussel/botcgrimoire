@@ -158,7 +158,7 @@ Discovery and the draw hand the phone from player to player, so they must never 
 ## The tour
 
 Some of the board's controls have no visible sign: a long press on a token, a reminder that drags,
-paper tabs that pull, the plaque that is also the phase control, the bluffs that a tap chooses and
+tabs that pull, the plaque that is also the phase control, the bluffs that a tap chooses and
 a long press shows, the eye. A short tour points at them on a live board at a quiet moment, so it
 never lands on a tap in progress or over the night's reading. A new hidden gesture needs a step.
 

@@ -53,8 +53,9 @@ export const styles = StyleSheet.create({
   readRowBody: { paddingRight: 0 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingRight: space.xs },
   rowAction: { gap: space.xxs, borderRadius: radius.tile },
-  // Faint enough to tell from full strength at a glance, with pale art still recognisable.
-  dimmed: { opacity: 0.32 },
+  // Faint enough to tell from full strength at a glance, but still a character on offer: fainter
+  // reads as one that cannot be picked.
+  dimmed: { opacity: 0.55 },
   iconHit: { width: rowIcon, height: rowIcon, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: rowIcon / 2 },
   rowText: { flex: 1, gap: space.xxs, paddingTop: space.xxs },
   below: { gap: space.xxs }, // the row text's gap, kept between the pieces hung under it
