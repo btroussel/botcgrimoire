@@ -13,7 +13,7 @@ import { space } from '../../ui/theme'
 import { BagPicker } from './BagPicker'
 import { canDiscover } from './discovery'
 import { FirstNightTokens } from './FirstNightTokens'
-import { bagContents, dealDraw, dealTaken, drawTurns, nextDrawer, refillBag } from './draw'
+import { bagContents, dealDraw, dealTaken, drawTurns, refillBag } from './draw'
 import { inSheetOrder, looseEvents, seatedCharacters } from './setup'
 import { SetupStep } from './SetupStep'
 
@@ -34,8 +34,8 @@ export const SetupPanel = () => {
   const draw = live ? session?.game.draw : undefined
   // A bag waits until the seats it could fill are gone.
   const bag = draw && drawTurns(board, draw).length > 0 ? draw : undefined
-  const started = bag ? nextDrawer(board, bag) !== drawTurns(board, bag)[0] : false
   const { taken, faceDown } = bag ? bagContents(board, bag) : { taken: [], faceDown: [] }
+  const started = taken.length > 0
   // A refill leaves the players' own tokens alone, so it fills only the seats that have none.
   const room = empty.length - taken.length
   // A bag filled by an older version can hold a face-down Marionette token, which a new bag never
