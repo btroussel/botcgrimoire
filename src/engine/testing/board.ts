@@ -96,9 +96,6 @@ export const choice = (who: string, ...targets: readonly string[]): Step => (id)
 
 export const wake = (who: string, step: number): Step => (id) => ({ kind: 'wake', seat: id(who), step })
 
-// A step the sheet lists and nobody is woken at: the night moves on with no wake recorded.
-export const silentStep = (who: string, step: number): Step => (id) => ({ kind: 'nightProgress', marker: 'step', seat: id(who), step })
-
 export const kill = (who: string, cause: KillCause = 'demon'): Step => (id) => ({ kind: 'kill', seat: id(who), cause })
 
 export const execute = (who: string): Step => (id) => ({ kind: 'execute', seat: id(who), cause: 'vote' })
@@ -163,11 +160,6 @@ export const vote = (who: string, of?: string, weight = 1, free = false): Step =
   return { kind: 'vote', nomination, seat: id(who), weight, ...(free ? { free: true } : {}) }
 }
 
-// The Storyteller's nomination, with a Bishop at the table.
-export const storytellerNominates = (of: string): Step => (id) => ({ kind: 'nominate', by: 'storyteller', of: id(of) })
-
-// A nomination of the Storyteller, with an Atheist at the table.
-export const nominateStoryteller = (by: string): Step => (id) => ({ kind: 'nominate', by: id(by), of: 'storyteller' })
 export const exile = (of: string): Step => (id) => ({ kind: 'nominate', by: 'storyteller', of: id(of), exile: true })
 
 // What a seat was told. `truth` defaults to what was told, so an honest info is one argument.
@@ -182,16 +174,6 @@ export const info = (
   told: resolveInfo(told, id),
   truth: resolveInfo(truth, id),
   malfunctioned,
-})
-
-// A traveller joining the ring at index `at`; its alignment is the Storyteller's to give.
-export const addTraveller = (name: string, id: string, at: number, alignment: Alignment): Step => (_, ctx) => ({
-  kind: 'addSeat',
-  seat: ctx.newSeat(name),
-  name,
-  at,
-  character: asCharacterId(id),
-  alignment,
 })
 
 export const removeSeat = (who: string): Step => (id) => ({ kind: 'removeSeat', seat: id(who) })
