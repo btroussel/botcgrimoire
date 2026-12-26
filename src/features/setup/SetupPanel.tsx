@@ -13,7 +13,7 @@ import { space } from '../../ui/theme'
 import { BagPicker } from './BagPicker'
 import { canDiscover } from './discovery'
 import { FirstNightTokens } from './FirstNightTokens'
-import { bagContents, dealDraw, dealTaken, drawTurns, refillBag } from './draw'
+import { bagContents, dealDraw, dealTaken, drawTurns, everyoneDrew, refillBag } from './draw'
 import { inSheetOrder, looseEvents, seatedCharacters } from './setup'
 import { SetupStep } from './SetupStep'
 
@@ -75,7 +75,8 @@ export const SetupPanel = () => {
           {/* Before the deal, so the players can take their seats on their phones. */}
           {actions?.shareTown ? <Button surface="paper" variant="text" icon={actions.sharing ? 'check' : 'share'} label={t('town.share')} onPress={actions.shareTown} /> : null}
         </View>}
-        {canDiscover(board) ? <View style={styles.quiet}>
+        {/* Players who drew have seen their token; the ones dealt at random or by hand have not. */}
+        {canDiscover(board) && !(session?.dealt && everyoneDrew(board, session.dealt.draw)) ? <View style={styles.quiet}>
           <Button surface="paper" variant="text" icon="show" label={t('setup.discoveryBegin')}
             onPress={() => { countInGame('setup.discovery'); router.setParams({ discovery: 'ready' }) }} />
         </View> : null}

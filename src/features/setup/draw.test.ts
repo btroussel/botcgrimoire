@@ -2,7 +2,7 @@ import { asCharacterId } from '../../content'
 import { asEventId, reduce } from '../../engine'
 import { game } from '../../engine/testing/board'
 import type { Draw } from '../../store'
-import { dealDraw, nextDrawer, takeToken } from './draw'
+import { dealDraw, everyoneDrew, nextDrawer, takeToken } from './draw'
 
 const ids = (...names: string[]) => names.map(asCharacterId)
 // Four seats, the third already given a character by hand.
@@ -10,6 +10,13 @@ const table = () => game().seat('Ann', '_empty').seat('Bob', '_empty').seat('Cat
 const bag = (...characters: string[]): Draw => ({ tokens: ids(...characters).map(character => ({ character })) })
 
 describe('the players draw from the bag', () => {
+
+  test('everyone has seen their token only once each seat drew one', () => {
+    const { g, id } = game().seat('Ann', '_empty').seat('Bob', '_empty').build()
+    const first = takeToken(g, bag('imp', 'empath'), id('Ann'), 1)!
+    expect(everyoneDrew(g, first)).toBe(false)
+    expect(everyoneDrew(g, takeToken(g, first, id('Bob'), 0)!)).toBe(true)
+  })
 
   test('a taken token cannot be taken again, and a player takes one at most', () => {
     const { g, id } = table()

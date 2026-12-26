@@ -18,7 +18,7 @@
   "defaultSeat": "Sete {n}",
   "discovery": "Avslør rollene",
   "discoveryBack": "Tilbake til oppsettet",
-  "discoveryBegin": "Start avsløringen",
+  "discoveryBegin": "Vis spillerne rollene",
   "discoveryReady": "Klar til å sende enheten rundt?",
   "discoveryIntro": "Send enheten rundt bordet i seterekkefølge. Hver spiller sjekker navnet sitt, trykker på brikken for å se rollen sin og skjuler den før enheten sendes videre.",
   "discoveryStart": "Start med {name}",

@@ -16,7 +16,7 @@
   "defaultSeat": "{n} 号座位",
   "discovery": "查看角色",
   "discoveryBack": "返回准备阶段",
-  "discoveryBegin": "开始查看",
+  "discoveryBegin": "让玩家查看角色",
   "discoveryReady": "准备好传递设备了吗？",
   "discoveryIntro": "按座位顺序在桌边传递设备。每名玩家确认自己的名字，点按标记查看自己的角色，然后隐藏角色，再把设备传给下一位。",
   "discoveryStart": "从 {name} 开始",

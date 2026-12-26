@@ -18,7 +18,7 @@
   "defaultSeat": "Place {n}",
   "discovery": "Découverte",
   "discoveryBack": "Retour à la préparation",
-  "discoveryBegin": "Commencer la découverte",
+  "discoveryBegin": "Montrer les rôles aux joueurs",
   "discoveryReady": "Prêts à faire passer l’appareil ?",
   "discoveryIntro": "Faites passer l’appareil autour de la table, dans l’ordre des places. Chacun vérifie son nom, touche le jeton pour voir son rôle, puis le masque avant de passer l’appareil.",
   "discoveryStart": "Commencer par {name}",

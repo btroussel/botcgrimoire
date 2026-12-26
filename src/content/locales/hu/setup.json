@@ -18,7 +18,7 @@
   "defaultSeat": "{n}. hely",
   "discovery": "Karakterek felfedése",
   "discoveryBack": "Vissza az előkészítéshez",
-  "discoveryBegin": "Felfedés indítása",
+  "discoveryBegin": "Karakterek megmutatása a játékosoknak",
   "discoveryReady": "Továbbadhatod az eszközt?",
   "discoveryIntro": "Add körbe az eszközt ülésrendben. Mindenki ellenőrzi a nevét, a jelölőre koppintva megnézi a karakterét, majd elrejti, mielőtt továbbadja.",
   "discoveryStart": "Kezdés: {name}",

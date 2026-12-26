@@ -18,7 +18,7 @@
   "defaultSeat": "Asiento {n}",
   "discovery": "Descubrir personajes",
   "discoveryBack": "Volver a la preparación",
-  "discoveryBegin": "Empezar a descubrir",
+  "discoveryBegin": "Mostrar a cada jugador su personaje",
   "discoveryReady": "¿Listos para pasar el dispositivo?",
   "discoveryIntro": "Pasa el dispositivo por la mesa en orden de asientos. Cada jugador comprueba su nombre, toca la ficha para ver su personaje y la oculta antes de pasar el dispositivo.",
   "discoveryStart": "Empezar por {name}",

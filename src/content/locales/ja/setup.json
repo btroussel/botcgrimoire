@@ -16,7 +16,7 @@
   "defaultSeat": "座席{n}",
   "discovery": "キャラクターの確認",
   "discoveryBack": "準備に戻る",
-  "discoveryBegin": "確認を始める",
+  "discoveryBegin": "プレイヤーにキャラクターを見せる",
   "discoveryReady": "端末を回す準備はできましたか？",
   "discoveryIntro": "席順に端末を回してください。各プレイヤーは自分の名前を確かめ、トークンをタップしてキャラクターを見たら、隠してから次の人に渡します。",
   "discoveryStart": "{name}から始める",

@@ -18,7 +18,7 @@
   "defaultSeat": "Seat {n}",
   "discovery": "Discover characters",
   "discoveryBack": "Back to setup",
-  "discoveryBegin": "Begin discovery",
+  "discoveryBegin": "Show players their characters",
   "discoveryReady": "Ready to pass the device?",
   "discoveryIntro": "Pass the device around the table in seating order. Each player checks their name, taps the token to see their character, then hides it before passing the device on.",
   "discoveryStart": "Start with {name}",

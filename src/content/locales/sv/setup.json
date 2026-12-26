@@ -18,7 +18,7 @@
   "defaultSeat": "Plats {n}",
   "discovery": "Rollvisning",
   "discoveryBack": "Tillbaka till förberedelsen",
-  "discoveryBegin": "Starta rollvisningen",
+  "discoveryBegin": "Visa spelarna deras roller",
   "discoveryReady": "Redo att skicka runt enheten?",
   "discoveryIntro": "Skicka enheten runt bordet i sittordning. Varje spelare kontrollerar sitt namn, trycker på brickan för att se sin roll och döljer den sedan innan enheten skickas vidare.",
   "discoveryStart": "Börja med {name}",

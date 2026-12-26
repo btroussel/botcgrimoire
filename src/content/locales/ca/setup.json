@@ -18,7 +18,7 @@
   "defaultSeat": "Seient {n}",
   "discovery": "Descobriment dels personatges",
   "discoveryBack": "Torna a la preparació",
-  "discoveryBegin": "Comença el descobriment",
+  "discoveryBegin": "Mostra els personatges als jugadors",
   "discoveryReady": "Tot a punt per a passar el dispositiu?",
   "discoveryIntro": "Passeu el dispositiu per la taula en l’ordre dels seients. Cada jugador comprova el seu nom, toca la fitxa per a veure el seu personatge i l’amaga abans de passar el dispositiu.",
   "discoveryStart": "Comença per {name}",

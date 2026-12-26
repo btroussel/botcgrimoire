@@ -76,8 +76,9 @@ off the ring like Lil' Monsta. After the deal the Storyteller, who alone can pic
 neighbor, puts Is The Marionette on a good one and makes that player evil, two ordinary board edits.
 
 Refilling the bag during a draw replaces only the face-down tokens, since a player who drew has seen
-theirs. Discovery is for boards set by hand: each player in turn sees their token and the side they
-believe they are on.
+theirs. Discovery is for tokens dealt at random or by hand: each player in turn sees their token and
+the side they believe they are on. The Setup window leaves it out once every player has drawn, since
+they have all seen theirs.
 
 The Setup window lists what the first night wants out before anyone wakes, read from the upstream
 night sheet and never written per character. Nothing is chosen for the Storyteller.

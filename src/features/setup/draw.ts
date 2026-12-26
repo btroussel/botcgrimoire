@@ -126,6 +126,10 @@ export const drawTurns = (g: Grimoire, draw: Draw): readonly SeatId[] => {
 // A bag with fewer tokens than empty seats runs out before every seat has drawn.
 export const drawRunsShort = (g: Grimoire, draw: Draw): boolean => emptySeats(g).size > drawTurns(g, draw).length
 
+// Whether every player at the table drew the token they were dealt, and so has seen it.
+export const everyoneDrew = (g: Grimoire, dealt: Draw): boolean =>
+  g.seats.every(seat => dealt.tokens.some(token => token.seat === seat.id))
+
 // The first player still to draw, or undefined once everyone has.
 export const nextDrawer = (g: Grimoire, draw: Draw): SeatId | undefined => {
   const holding = new Set(holders(g, draw))

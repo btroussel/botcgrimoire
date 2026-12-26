@@ -18,7 +18,7 @@
   "defaultSeat": "Paikka {n}",
   "discovery": "Hahmojen paljastus",
   "discoveryBack": "Takaisin valmisteluun",
-  "discoveryBegin": "Aloita paljastus",
+  "discoveryBegin": "Näytä pelaajille hahmot",
   "discoveryReady": "Valmiina kierrättämään laitetta?",
   "discoveryIntro": "Kierrätä laitetta pöydän ympäri istumajärjestyksessä. Jokainen tarkistaa nimensä, napauttaa merkkiä nähdäkseen hahmonsa ja piilottaa sen ennen kuin antaa laitteen eteenpäin.",
   "discoveryStart": "Aloita: {name}",

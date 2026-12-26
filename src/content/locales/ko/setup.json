@@ -16,7 +16,7 @@
   "defaultSeat": "{n}번 자리",
   "discovery": "캐릭터 확인",
   "discoveryBack": "세팅으로 돌아가기",
-  "discoveryBegin": "확인 시작",
+  "discoveryBegin": "플레이어에게 캐릭터 보여주기",
   "discoveryReady": "기기를 넘길 준비가 되었나요?",
   "discoveryIntro": "앉은 순서대로 테이블에 기기를 돌리세요. 각 플레이어는 자기 이름을 확인하고, 토큰을 탭해 캐릭터를 본 다음, 캐릭터를 가리고 기기를 넘깁니다.",
   "discoveryStart": "{name}부터 시작",
