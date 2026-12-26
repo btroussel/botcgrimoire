@@ -130,7 +130,8 @@ as one list.
 The Setup window is numbered in the order most Storytellers go: deal, prepare the first night, start.
 The number of a step only guides, so its buttons stay live whatever the others say
 ([App](app.md#setup)). The window hides the bag's tokens once players have begun to draw, since one
-of them may be handing the device back.
+of them may be handing the device back. After the deal it steps aside while the tokens land, then
+returns on the next step, unless the Storyteller has touched the board meanwhile.
 
 The new game sheet is long, so the bag it fills is drawn as tokens: beside the sheet where the
 window has room for both, else in a last look before the grimoire opens.

@@ -55,11 +55,10 @@ export const SetupPanel = () => {
           <View style={styles.keys}>
             <Button surface="paper" variant="primary" stacked style={styles.key} icon="players" label={t(started ? 'setup.drawResume' : 'setup.drawBegin')}
               onPress={() => { countInGame('setup.draw'); router.setParams({ draw: 'ready' }) }} />
-            {/* The window steps aside so the Storyteller watches the tokens land. */}
             <Button surface="paper" variant="primary" stacked style={styles.key} icon="shuffle" label={t('setup.dealRandom')} onPress={() => {
               countInGame('setup.dealRandom')
               deal(dealDraw(board, bag, Math.random, roles))
-              visibility?.onClose()
+              actions?.watchDeal()
             }} />
           </View>
         </> : null}

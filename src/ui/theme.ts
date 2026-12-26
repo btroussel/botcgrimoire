@@ -398,6 +398,7 @@ export const motion = {
     deal: 360,
     dealStagger: 42,
     dealSpread: 320, // the last token leaves the centre by then
+    dealWatch: 1500, // the tokens land and stay in sight a moment before the setup window returns
     move: 260, // a seat returning to the ring or moving one place
     swap: 440,
     win: 720,
