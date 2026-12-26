@@ -1,9 +1,20 @@
 {
   "addCopy": "Egy {name} jelölő hozzáadása",
   "assignedCount": "{have} / {of} karakter kiosztva",
-  "firstNightTokens": "Az első éjszakára",
+  "stepDeal": {
+    "one": "{count} jelölő kiosztása",
+    "other": "{count} jelölő kiosztása"
+  },
+  "stepDealt": {
+    "one": "{count} karakter kiosztva",
+    "other": "{count} karakter kiosztva"
+  },
+  "stepPrepare": "Első éjszaka előkészítése",
   "createError": "A játékot nem sikerült menteni. Próbáld újra.",
   "fillBag": "Zsák megtöltése",
+  "changeBag": "Zsák módosítása",
+  "checkBag": "Ezzel a zsákkal játszotok?",
+  "bag": "A zsákban",
   "defaultSeat": "{n}. hely",
   "discovery": "Karakterek felfedése",
   "discoveryBack": "Vissza az előkészítéshez",
@@ -22,9 +33,9 @@
   "discoveryReveal": "Karakter felfedése",
   "discoveryUnavailable": "A felfedés előtt adj karaktert minden helynek.",
   "draw": "Jelölők húzása",
-  "drawBegin": "Húzzanak a játékosok",
+  "drawBegin": "Játékosok húznak",
   "drawResume": "Húzás folytatása",
-  "dealRandom": "Véletlen kiosztás",
+  "dealRandom": "Véletlenszerűen",
   "disguise": "{name} ezt látja: {shown}",
   "disguiseChoose": "Válaszd ki, mit lát: {name}",
   "disguiseClear": "Választás törlése",

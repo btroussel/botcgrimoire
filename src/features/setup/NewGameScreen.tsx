@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import type { CharacterId, Script, ScriptId } from '../../content'
 import { editionAuthor, editions, gameText, scriptAuthor } from '../../content'
 import { editionArt } from '../../content/generated/art'
@@ -18,7 +18,7 @@ import { Screen } from '../../ui/Screen'
 import { ScriptListRow, listedLogo, scriptDetails } from '../../ui/ScriptListRow'
 import { SectionTitle } from '../../ui/Section'
 import { space } from '../../ui/theme'
-import { SetupScriptSheet } from './SetupScriptSheet'
+import { SetupScriptSheet, paneFrom } from './SetupScriptSheet'
 import { chosenTokens, fillBag } from './draw'
 import { looseEvents, openingEvents, scriptLoose, tableNames, trimBag } from './setup'
 
@@ -51,6 +51,7 @@ const NewGame = ({ preset, again }: { readonly preset?: Script; readonly again?:
   const { t } = store
   const router = useRouter()
   const [script, setScript] = useState(preset)
+  const { width } = useWindowDimensions()
   const locale = store.settings.locale
   const games = store.games
   const art = useMemo(() => (script ? artIds(script, locale) : []), [script, locale])
@@ -98,7 +99,8 @@ const NewGame = ({ preset, again }: { readonly preset?: Script; readonly again?:
       router.replace({ pathname: '/game/[id]', params: { id, ...(draw ? { setup: '1' } : {}) } })
     } catch { setError(true) } finally { opening.current = false; setBusy(false) }
   }
-  if (script) return <Screen title={t('setup.newGame')} onBack={back} backLabel={t('common.back')} surface="paper" scroll={false}>
+  if (script) return <Screen title={t('setup.newGame')} onBack={back} backLabel={t('common.back')} surface="paper" scroll={false}
+    {...(width >= paneFrom ? { contentMax: width } : {})}>
     <Enter>
       <SetupScriptSheet script={script} count={count} bag={bag} shows={shows} busy={busy} error={error}
         onCount={next => { setCount(next); setBag(trimBag(bag, next)) }} onBag={setBag} onShow={show} onCreate={() => void open()} />

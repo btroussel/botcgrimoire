@@ -1,9 +1,24 @@
 {
   "addCopy": "Dodaj żeton: {name}",
   "assignedCount": "Przydzielone postacie: {have} z {of}",
-  "firstNightTokens": "Na pierwszą noc",
+  "stepDeal": {
+    "one": "Rozdaj {count} żeton",
+    "few": "Rozdaj {count} żetony",
+    "many": "Rozdaj {count} żetonów",
+    "other": "Rozdaj {count} żetonu"
+  },
+  "stepDealt": {
+    "one": "Rozdano {count} postać",
+    "few": "Rozdano {count} postacie",
+    "many": "Rozdano {count} postaci",
+    "other": "Rozdano {count} postaci"
+  },
+  "stepPrepare": "Przygotuj pierwszą noc",
   "createError": "Nie udało się zapisać gry. Spróbuj ponownie.",
   "fillBag": "Napełnij worek",
+  "changeBag": "Zmień worek",
+  "checkBag": "Gramy z tym workiem?",
+  "bag": "W worku",
   "defaultSeat": "Miejsce {n}",
   "discovery": "Odkrywanie postaci",
   "discoveryBack": "Wróć do przygotowania",
@@ -22,9 +37,9 @@
   "discoveryReveal": "Odkryj postać",
   "discoveryUnavailable": "Przed odkrywaniem przydziel postać każdemu miejscu.",
   "draw": "Losowanie żetonów",
-  "drawBegin": "Gracze losują żetony",
+  "drawBegin": "Gracze losują",
   "drawResume": "Kontynuuj losowanie",
-  "dealRandom": "Rozdaj losowo",
+  "dealRandom": "Losowo",
   "disguise": "{name} widzi: {shown}",
   "disguiseChoose": "Wybierz, co widzi: {name}",
   "disguiseClear": "Wyczyść wybór",

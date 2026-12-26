@@ -1,9 +1,18 @@
 {
   "addCopy": "添加一个 {name} 标记",
   "assignedCount": "已分配 {have}/{of} 个角色",
-  "firstNightTokens": "首夜所需",
+  "stepDeal": {
+    "other": "分配 {count} 个标记"
+  },
+  "stepDealt": {
+    "other": "已分配 {count} 个角色"
+  },
+  "stepPrepare": "准备首个夜晚",
   "createError": "无法保存游戏。请重试。",
   "fillBag": "放入袋中",
+  "changeBag": "更改袋子",
+  "checkBag": "就用这个袋子吗？",
+  "bag": "袋中",
   "defaultSeat": "{n} 号座位",
   "discovery": "查看角色",
   "discoveryBack": "返回准备阶段",
@@ -22,7 +31,7 @@
   "discoveryReveal": "显示角色",
   "discoveryUnavailable": "请先为每个座位分配角色，再让玩家查看角色。",
   "draw": "抽取标记",
-  "drawBegin": "让玩家抽取",
+  "drawBegin": "玩家抽取",
   "drawResume": "继续抽取",
   "dealRandom": "随机分配",
   "disguise": "{name} 看到的是：{shown}",

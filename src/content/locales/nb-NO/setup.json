@@ -1,9 +1,20 @@
 {
   "addCopy": "Legg til en {name}-brikke",
   "assignedCount": "{have} av {of} roller tildelt",
-  "firstNightTokens": "Til den første natten",
+  "stepDeal": {
+    "one": "Del ut {count} brikke",
+    "other": "Del ut de {count} brikkene"
+  },
+  "stepDealt": {
+    "one": "{count} rolle delt ut",
+    "other": "{count} roller delt ut"
+  },
+  "stepPrepare": "Forbered første natt",
   "createError": "Spillet kunne ikke lagres. Prøv igjen.",
   "fillBag": "Fyll posen",
+  "changeBag": "Endre posen",
+  "checkBag": "Spille med denne posen?",
+  "bag": "I posen",
   "defaultSeat": "Sete {n}",
   "discovery": "Avslør rollene",
   "discoveryBack": "Tilbake til oppsettet",
@@ -22,9 +33,9 @@
   "discoveryReveal": "Vis rollen",
   "discoveryUnavailable": "Gi hvert sete en rolle før rollene avsløres.",
   "draw": "Trekk brikker",
-  "drawBegin": "La spillerne trekke",
+  "drawBegin": "Spillerne trekker",
   "drawResume": "Fortsett trekningen",
-  "dealRandom": "Del ut tilfeldig",
+  "dealRandom": "Tilfeldig",
   "disguise": "{name} ser: {shown}",
   "disguiseChoose": "Velg hva {name} ser",
   "disguiseClear": "Fjern valget",

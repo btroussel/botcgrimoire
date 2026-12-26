@@ -26,6 +26,7 @@ export interface ButtonProps {
   readonly hintOnPress?: string // a brief floating reason when a blocked action is attempted
   readonly hintBelow?: boolean // the reason opens under a control at the top of its surface, where above would be cut off
   readonly icon?: IconName // a leading glyph, coloured like the label
+  readonly stacked?: boolean // the glyph over the label, for two buttons side by side on a phone
   readonly accessibilityLabel?: string
   readonly style?: StyleProp<ViewStyle>
 }
@@ -91,6 +92,7 @@ export const Button = ({
   hintOnPress,
   hintBelow,
   icon,
+  stacked,
   accessibilityLabel,
   style,
 }: ButtonProps) => {
@@ -129,6 +131,7 @@ export const Button = ({
           { backgroundColor: look.background, borderColor: look.borderColor },
           outlined && styles.outlined,
           icon && { paddingHorizontal: space.md },
+          stacked && styles.stacked,
           filled ? { boxShadow: state.pressed ? shadows.ticketPressed : shadows.ticket } : null,
           isHovered(state) && !disabled ? filled ? { opacity: 0.88 } : { backgroundColor: hoverWash[surface] } : null,
           disabled && !blocked ? { opacity: motion.disabledOpacity } : state.pressed && { opacity: motion.pressedOpacity },
@@ -206,6 +209,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
+  // It grows, so two side by side stand equally tall whatever their labels wrap to.
+  stacked: { flexGrow: 1, flexDirection: 'column', gap: space.xs, paddingHorizontal: space.sm },
   explanation: { marginTop: space.xs, textAlign: 'center' },
   hint: { position: 'absolute', right: 0, minWidth: 200, maxWidth: 280, padding: space.sm, borderRadius: radius.control, zIndex: 10 },
   hintAbove: { bottom: '100%', marginBottom: space.sm },

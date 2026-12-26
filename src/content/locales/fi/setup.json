@@ -1,9 +1,20 @@
 {
   "addCopy": "Lisää {name} -merkki",
   "assignedCount": "{have} / {of} hahmoa jaettu",
-  "firstNightTokens": "Ensimmäistä yötä varten",
+  "stepDeal": {
+    "one": "Jaa {count} merkki",
+    "other": "Jaa {count} merkkiä"
+  },
+  "stepDealt": {
+    "one": "{count} hahmo jaettu",
+    "other": "{count} hahmoa jaettu"
+  },
+  "stepPrepare": "Valmistele ensimmäinen yö",
   "createError": "Pelin tallennus epäonnistui. Yritä uudelleen.",
   "fillBag": "Täytä pussi",
+  "changeBag": "Muuta pussia",
+  "checkBag": "Pelataanko tällä pussilla?",
+  "bag": "Pussissa",
   "defaultSeat": "Paikka {n}",
   "discovery": "Hahmojen paljastus",
   "discoveryBack": "Takaisin valmisteluun",
@@ -24,7 +35,7 @@
   "draw": "Merkkien nosto",
   "drawBegin": "Pelaajat nostavat",
   "drawResume": "Jatka nostoa",
-  "dealRandom": "Jaa satunnaisesti",
+  "dealRandom": "Satunnaisesti",
   "disguise": "{name} näkee: {shown}",
   "disguiseChoose": "Valitse, mitä {name} näkee",
   "disguiseClear": "Poista valinta",

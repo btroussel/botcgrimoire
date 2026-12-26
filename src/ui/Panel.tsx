@@ -22,7 +22,6 @@ export interface BoardPanels {
 
 export interface PanelProps {
   readonly title: string
-  readonly status?: string
   readonly footer?: ReactNode
   readonly children: ReactNode
 }
@@ -47,7 +46,7 @@ const PanelContents = memo(function PanelContents({ children }: { readonly closi
   return <>{children}</>
 }, (_, next) => next.closing)
 
-export const Panel = ({ title, status, children, footer }: PanelProps) => {
+export const Panel = ({ title, children, footer }: PanelProps) => {
   const visibility = useContext(PanelVisibilityContext)
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
@@ -109,10 +108,7 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
           {mounted ? <PaperTexture radius={radius.sheet} /> : null}
           <View style={[styles.header, headerSurface]}>
             {mounted ? <Frieze /> : null}
-            <View style={styles.heading}>
-              <Text accessibilityRole="header" style={[type.display.title, styles.light]}>{title}</Text>
-              {status ? <Text style={[type.text.small, styles.muted]}>{status}</Text> : null}
-            </View>
+            <Text accessibilityRole="header" style={[type.display.title, styles.title]}>{title}</Text>
             {visibility ? (
               <IconButton icon="close" label={visibility.closeLabel} onPress={visibility.onClose} />
             ) : null}
@@ -144,9 +140,7 @@ const styles = StyleSheet.create({
   // The sheets' header inset, corner and gutters, since both are windows over the same board.
   header: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs,
     paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
-  heading: { flex: 1, minWidth: 0, gap: space.xxs },
-  light: { color: palette.text },
-  muted: { color: palette.parchmentShade },
+  title: { flex: 1, minWidth: 0, color: palette.text },
   scroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
   body: { padding: space.lg, gap: space.md },
   footer: { flexShrink: 0, padding: space.lg, backgroundColor: palette.parchment, borderTopWidth: hairline, borderTopColor: palette.parchmentShade },

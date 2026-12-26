@@ -1,9 +1,20 @@
 {
   "addCopy": "Agregar una ficha de {name}",
   "assignedCount": "{have} de {of} roles asignados",
-  "firstNightTokens": "Para la primera noche",
+  "stepDeal": {
+    "one": "Repartir {count} ficha",
+    "other": "Repartir las {count} fichas"
+  },
+  "stepDealt": {
+    "one": "{count} rol repartido",
+    "other": "{count} roles repartidos"
+  },
+  "stepPrepare": "Preparar la primera noche",
   "createError": "No se pudo guardar la partida. Inténtalo de nuevo.",
   "fillBag": "Llenar la bolsa",
+  "changeBag": "Cambiar la bolsa",
+  "checkBag": "¿Jugar con esta bolsa?",
+  "bag": "En la bolsa",
   "defaultSeat": "Asiento {n}",
   "discovery": "Descubrir roles",
   "discoveryBack": "Volver a la preparación",
@@ -22,9 +33,9 @@
   "discoveryReveal": "Ver rol",
   "discoveryUnavailable": "Asigna un rol a cada asiento antes de descubrir los roles.",
   "draw": "Sacar fichas",
-  "drawBegin": "Que los jugadores saquen ficha",
+  "drawBegin": "Los jugadores sacan ficha",
   "drawResume": "Seguir sacando fichas",
-  "dealRandom": "Repartir al azar",
+  "dealRandom": "Al azar",
   "disguise": "{name} ve: {shown}",
   "disguiseChoose": "Elegir lo que ve {name}",
   "disguiseClear": "Quitar elección",

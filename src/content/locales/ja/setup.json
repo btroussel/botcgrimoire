@@ -1,9 +1,18 @@
 {
   "addCopy": "{name}のトークンを1つ追加",
   "assignedCount": "キャラクター割り当て済み：{have} / {of}",
-  "firstNightTokens": "最初の夜の準備",
+  "stepDeal": {
+    "other": "{count}個のトークンを配る"
+  },
+  "stepDealt": {
+    "other": "キャラクター{count}個を配布済み"
+  },
+  "stepPrepare": "最初の夜の準備",
   "createError": "ゲームを保存できませんでした。もう一度お試しください。",
   "fillBag": "袋を準備",
+  "changeBag": "袋を変更",
+  "checkBag": "この袋で始めますか？",
+  "bag": "袋の中",
   "defaultSeat": "座席{n}",
   "discovery": "キャラクターの確認",
   "discoveryBack": "準備に戻る",
@@ -22,9 +31,9 @@
   "discoveryReveal": "キャラクターを見る",
   "discoveryUnavailable": "キャラクターを確認する前に、すべての席にキャラクターを割り当ててください。",
   "draw": "トークンを引く",
-  "drawBegin": "プレイヤーに引いてもらう",
+  "drawBegin": "プレイヤーが引く",
   "drawResume": "引くのを続ける",
-  "dealRandom": "ランダムに配る",
+  "dealRandom": "ランダム",
   "disguise": "{name}が見るもの：{shown}",
   "disguiseChoose": "{name}が見るものを選ぶ",
   "disguiseClear": "選択を解除",

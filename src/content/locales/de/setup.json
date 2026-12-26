@@ -1,13 +1,24 @@
 {
   "addCopy": "Ein {name}-Plättchen hinzufügen",
   "assignedCount": "{have} von {of} Charakteren zugewiesen",
-  "firstNightTokens": "Für die erste Nacht",
+  "stepDeal": {
+    "one": "{count} Plättchen austeilen",
+    "other": "{count} Plättchen austeilen"
+  },
+  "stepDealt": {
+    "one": "{count} Charakter ausgeteilt",
+    "other": "{count} Charaktere ausgeteilt"
+  },
+  "stepPrepare": "Erste Nacht vorbereiten",
   "createError": "Das Spiel konnte nicht gespeichert werden. Versuche es erneut.",
   "fillBag": "Beutel füllen",
+  "changeBag": "Beutel ändern",
+  "checkBag": "Mit diesem Beutel spielen?",
+  "bag": "Im Beutel",
   "defaultSeat": "Sitz {n}",
   "discovery": "Charaktere ansehen",
   "discoveryBack": "Zurück zum Aufbau",
-  "discoveryBegin": "Starten",
+  "discoveryBegin": "Charaktere ansehen",
   "discoveryReady": "Bereit, das Gerät weiterzugeben?",
   "discoveryIntro": "Gebt das Gerät in Sitzreihenfolge um den Tisch. Jeder prüft seinen Namen, tippt auf das Plättchen, um seinen Charakter zu sehen, und verdeckt ihn wieder, bevor er das Gerät weitergibt.",
   "discoveryStart": "Mit {name} beginnen",
@@ -22,9 +33,9 @@
   "discoveryReveal": "Charakter aufdecken",
   "discoveryUnavailable": "Weise jedem Sitz einen Charakter zu, bevor die Spieler ihre Charaktere ansehen.",
   "draw": "Plättchen ziehen",
-  "drawBegin": "Spieler ziehen lassen",
+  "drawBegin": "Spieler ziehen",
   "drawResume": "Ziehen fortsetzen",
-  "dealRandom": "Zufällig austeilen",
+  "dealRandom": "Zufällig",
   "disguise": "{name} sieht: {shown}",
   "disguiseChoose": "Wählen, was {name} sieht",
   "disguiseClear": "Wahl aufheben",

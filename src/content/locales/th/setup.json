@@ -1,9 +1,18 @@
 {
   "addCopy": "เพิ่มโทเคน {name} 1 อัน",
   "assignedCount": "กำหนดตัวละครแล้ว {have} จาก {of}",
-  "firstNightTokens": "สำหรับคืนแรก",
+  "stepDeal": {
+    "other": "แจกโทเคน {count} อัน"
+  },
+  "stepDealt": {
+    "other": "แจกตัวละครแล้ว {count} ตัว"
+  },
+  "stepPrepare": "เตรียมคืนแรก",
   "createError": "บันทึกเกมไม่ได้ ลองอีกครั้ง",
   "fillBag": "ใส่ตัวละครลงถุง",
+  "changeBag": "เปลี่ยนตัวละครในถุง",
+  "checkBag": "ใช้ถุงนี้เลยไหม",
+  "bag": "ในถุง",
   "defaultSeat": "ที่นั่ง {n}",
   "discovery": "ให้ผู้เล่นดูตัวละคร",
   "discoveryBack": "กลับไปที่เซตอัป",
@@ -22,9 +31,9 @@
   "discoveryReveal": "เปิดดูตัวละคร",
   "discoveryUnavailable": "กำหนดตัวละครให้ทุกที่นั่งก่อนให้ผู้เล่นดูตัวละคร",
   "draw": "จับโทเคน",
-  "drawBegin": "ให้ผู้เล่นจับโทเคน",
+  "drawBegin": "ผู้เล่นจับโทเคน",
   "drawResume": "จับโทเคนต่อ",
-  "dealRandom": "แจกแบบสุ่ม",
+  "dealRandom": "แบบสุ่ม",
   "disguise": "{name} เห็นเป็น {shown}",
   "disguiseChoose": "เลือกสิ่งที่ {name} เห็น",
   "disguiseClear": "ล้างตัวเลือก",

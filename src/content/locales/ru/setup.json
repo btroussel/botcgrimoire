@@ -1,9 +1,24 @@
 {
   "addCopy": "Добавить жетон: {name}",
   "assignedCount": "Назначено ролей: {have} из {of}",
-  "firstNightTokens": "Для первой ночи",
+  "stepDeal": {
+    "one": "Раздать {count} жетон",
+    "few": "Раздать {count} жетона",
+    "many": "Раздать {count} жетонов",
+    "other": "Раздать {count} жетона"
+  },
+  "stepDealt": {
+    "one": "Роздана {count} роль",
+    "few": "Розданы {count} роли",
+    "many": "Роздано {count} ролей",
+    "other": "Роздано {count} роли"
+  },
+  "stepPrepare": "Подготовить первую ночь",
   "createError": "Не удалось сохранить игру. Попробуйте ещё раз.",
   "fillBag": "Заполнить мешок",
+  "changeBag": "Изменить мешок",
+  "checkBag": "Играем с этим мешком?",
+  "bag": "В мешке",
   "defaultSeat": "Место {n}",
   "discovery": "Просмотр ролей",
   "discoveryBack": "Назад к подготовке",
@@ -22,9 +37,9 @@
   "discoveryReveal": "Показать роль",
   "discoveryUnavailable": "Назначьте роль каждому месту, прежде чем начинать просмотр ролей.",
   "draw": "Вытягивание жетонов",
-  "drawBegin": "Дать игрокам вытянуть жетоны",
+  "drawBegin": "Игроки тянут",
   "drawResume": "Продолжить вытягивание",
-  "dealRandom": "Раздать случайно",
+  "dealRandom": "Случайно",
   "disguise": "{name} видит: {shown}",
   "disguiseChoose": "Выберите, что видит {name}",
   "disguiseClear": "Сбросить выбор",

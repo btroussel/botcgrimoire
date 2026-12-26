@@ -17,6 +17,7 @@ export const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', minHeight: touch, padding: space.sm, gap: space.xs,
     width: '100%', maxWidth: layout.contentMax, alignSelf: 'center' },
   content: { paddingBottom: space.xl, width: '100%', maxWidth: layout.contentMax, alignSelf: 'center' },
+  pane: { maxWidth: 960 },
   head: { alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.lg },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.md, alignSelf: 'stretch' },
   identityText: { flex: 1, minWidth: 0, gap: space.xxs },

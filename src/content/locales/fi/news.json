@@ -1,4 +1,6 @@
 {
+  "2026-12-26.better.setupSteps": "Valmistelu-ikkuna etenee nyt vaiheittain: jaa merkit, valmistele ensimmäinen yö ja aloita.",
+  "2026-12-26.new.bagCheck": "Uusi peli näyttää pussin merkit ennen Loitsukirjan avaamista, jotta voit tarkistaa ne. Tietokoneella ne pysyvät oikealla valinnan ajan.",
   "2026-12-18.better.scriptHandoff": "Toiselta puhelimelta tai tabletilta palaava kässäri voi nyt korvata samannimisen tallennetun, ja kässärieditorissa on myös Jaa.",
   "2026-12-17.new.firstNightSetup": "Jaon jälkeen Valmistelu-ikkuna näyttää Demonin bluffit ja ensimmäisen yön muistutukset: napauta yhtä ja sitten paikkaa, jolle se kuuluu.",
   "2026-12-17.new.bagShuffle": "Täytä pussi -näkymässä on nyt myös arvontapainike: se arpoo pussin hahmot kuten Arvo uuden pelin näkymässä.",

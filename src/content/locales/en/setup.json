@@ -1,9 +1,20 @@
 {
   "addCopy": "Add a {name} token",
   "assignedCount": "{have} of {of} characters assigned",
-  "firstNightTokens": "For the first night",
+  "stepDeal": {
+    "one": "Deal {count} token",
+    "other": "Deal the {count} tokens"
+  },
+  "stepDealt": {
+    "one": "{count} character dealt",
+    "other": "{count} characters dealt"
+  },
+  "stepPrepare": "Prepare the first night",
   "createError": "The game could not be saved. Try again.",
   "fillBag": "Fill the bag",
+  "changeBag": "Change the bag",
+  "checkBag": "Play with this bag?",
+  "bag": "In the bag",
   "defaultSeat": "Seat {n}",
   "discovery": "Discover characters",
   "discoveryBack": "Back to setup",
@@ -22,9 +33,9 @@
   "discoveryReveal": "Reveal character",
   "discoveryUnavailable": "Assign a character to every seat before discovering characters.",
   "draw": "Draw tokens",
-  "drawBegin": "Let players draw",
+  "drawBegin": "Players draw",
   "drawResume": "Continue the draw",
-  "dealRandom": "Deal at random",
+  "dealRandom": "At random",
   "disguise": "{name} sees: {shown}",
   "disguiseChoose": "Choose what the {name} sees",
   "disguiseClear": "Clear choice",

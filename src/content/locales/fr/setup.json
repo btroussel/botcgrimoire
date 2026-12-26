@@ -1,9 +1,20 @@
 {
   "addCopy": "Ajouter un jeton {name}",
   "assignedCount": "{have} rôles attribués sur {of}",
-  "firstNightTokens": "Pour la première nuit",
+  "stepDeal": {
+    "one": "Distribuer {count} jeton",
+    "other": "Distribuer les {count} jetons"
+  },
+  "stepDealt": {
+    "one": "{count} rôle distribué",
+    "other": "{count} rôles distribués"
+  },
+  "stepPrepare": "Préparer la première nuit",
   "createError": "La partie n’a pas pu être enregistrée. Réessayez.",
   "fillBag": "Remplir le sac",
+  "changeBag": "Changer le sac",
+  "checkBag": "Ce sac vous convient ?",
+  "bag": "Dans le sac",
   "defaultSeat": "Place {n}",
   "discovery": "Découverte",
   "discoveryBack": "Retour à la préparation",
@@ -22,9 +33,9 @@
   "discoveryReveal": "Révéler le rôle",
   "discoveryUnavailable": "Attribuez un rôle à chaque place avant la découverte.",
   "draw": "Tirage des jetons",
-  "drawBegin": "Faire piocher les joueurs",
+  "drawBegin": "Les joueurs piochent",
   "drawResume": "Continuer le tirage",
-  "dealRandom": "Distribuer au hasard",
+  "dealRandom": "Au hasard",
   "disguise": "{name} voit : {shown}",
   "disguiseChoose": "Choisir ce que voit {name}",
   "disguiseClear": "Effacer le choix",

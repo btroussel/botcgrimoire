@@ -1,9 +1,20 @@
 {
   "addCopy": "Lägg till en {name}-bricka",
   "assignedCount": "{have} av {of} roller tilldelade",
-  "firstNightTokens": "Inför första natten",
+  "stepDeal": {
+    "one": "Dela ut {count} bricka",
+    "other": "Dela ut de {count} brickorna"
+  },
+  "stepDealt": {
+    "one": "{count} roll utdelad",
+    "other": "{count} roller utdelade"
+  },
+  "stepPrepare": "Förbered första natten",
   "createError": "Spelet kunde inte sparas. Försök igen.",
   "fillBag": "Fyll påsen",
+  "changeBag": "Ändra påsen",
+  "checkBag": "Spela med den här påsen?",
+  "bag": "I påsen",
   "defaultSeat": "Plats {n}",
   "discovery": "Rollvisning",
   "discoveryBack": "Tillbaka till förberedelsen",
@@ -22,9 +33,9 @@
   "discoveryReveal": "Visa rollen",
   "discoveryUnavailable": "Ge varje plats en roll innan rollerna visas.",
   "draw": "Dra brickor",
-  "drawBegin": "Låt spelarna dra",
+  "drawBegin": "Spelarna drar",
   "drawResume": "Fortsätt dragningen",
-  "dealRandom": "Dela ut slumpvis",
+  "dealRandom": "Slumpvis",
   "disguise": "{name} ser: {shown}",
   "disguiseChoose": "Välj vad {name} ser",
   "disguiseClear": "Rensa valet",

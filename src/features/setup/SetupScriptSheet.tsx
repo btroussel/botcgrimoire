@@ -14,6 +14,8 @@ import { bagTour } from '../../ui/tourSteps'
 import { useTour } from '../../ui/useTour'
 import { palette, radius, shadows, space, tabular, type } from '../../ui/theme'
 import { ShownPicker } from './BagPicker'
+import type { BagTeam } from './ChosenBag'
+import { BagCheck, BagPane, bagPaneWidth } from './ChosenBag'
 import { bagDisguises } from './draw'
 import { randomBag } from './randomBag'
 import { dealTarget, scriptLoose, seatedCharacters, showsCopies } from './setup'
@@ -30,6 +32,9 @@ const setupNotes: Readonly<Record<string, UiKey>> = {
   lordoftyphon: 'setup.prepareTyphon',
   lilmonsta: 'setup.prepareLilMonsta',
 }
+
+// From this width the sheet keeps its two columns with the bag beside it.
+export const paneFrom = 640 + bagPaneWidth
 
 export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCount, onBag, onShow, onCreate }: {
   readonly script: Script
@@ -53,6 +58,9 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   const [choosing, setChoosing] = useState<{ readonly character: CharacterId; readonly open: boolean }>()
   const { width } = useWindowDimensions()
   const compact = width < 640
+  const paned = width >= paneFrom
+  // Without the panel the bag is out of sight, so opening the grimoire shows it once more.
+  const [checking, setChecking] = useState(false)
   const { roles, roleById } = useMemo(() => {
     const map = new Map(listed(script, locale).map(role => [role.id, role]))
     return { roles: [...map.values()], roleById: map }
@@ -142,6 +150,8 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
       }),
     }
   })
+  const bagTeams = teams.map((group): BagTeam => ({ team: group.team, label: group.label, have: group.count?.have ?? 0, of: target[group.team],
+    tokens: group.rows.flatMap(row => Array.from({ length: row.inBag }, () => ({ id: row.id as CharacterId, name: row.name }))) }))
   const author = typeof script === 'string' ? editionAuthor : scriptAuthor(script)
   const shuffle = () => {
     const next = randomBag(roles, count)
@@ -155,8 +165,16 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   }
   // Both notices sit with the buttons that caused them, which may be far below the header.
   const notice = error ? t('setup.createError') : shuffleError ? t('setup.shuffleUnavailable') : undefined
-  return <View style={styles.root}>
-    <ScriptSheet mode="deal" teams={teams} jinxes={jinxes} djinn={djinn} selected={bag}
+  const surface = paned ? 'felt' : 'paper'
+  const stepper = <View style={[styles.stepper, compact && styles.centered, paned && styles.spread]}>
+    <IconButton icon="minus" label={t('setup.fewerPlayers')} surface={surface} style={styles.step}
+      disabled={busy || count <= 1} onPress={() => changeCount(count - 1)} />
+    <Text accessibilityLiveRegion="polite" style={[type.text.strong, tabular, styles.count, { color: paned ? palette.text : palette.ink }]}>{t('setup.playersCount', { count })}</Text>
+    <IconButton icon="add" label={t('setup.morePlayers')} surface={surface} style={styles.step}
+      disabled={busy || count >= 20} onPress={() => changeCount(count + 1)} />
+  </View>
+  return <View style={[styles.root, paned && styles.beside]}>
+    <ScriptSheet mode="deal" paned={paned} teams={teams} jinxes={jinxes} djinn={djinn} selected={bag}
     {...(unknown ? { notice: unknown } : {})}
     rules={rules}
     onTapCharacter={toggle} onLongPressCharacter={longPress}
@@ -169,15 +187,10 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
           {author ? <Text style={[type.text.detail, { color: palette.inkMuted }]}>{t('scripts.byAuthor', { author })}</Text> : null}
         </View>
       </View>
-      <View style={[styles.stepper, compact && styles.centered]}>
-        <IconButton icon="minus" label={t('setup.fewerPlayers')} surface="paper" style={styles.step}
-          disabled={busy || count <= 1} onPress={() => changeCount(count - 1)} />
-        <Text accessibilityLiveRegion="polite" style={[type.text.strong, tabular, styles.count, { color: palette.ink }]}>{t('setup.playersCount', { count })}</Text>
-        <IconButton icon="add" label={t('setup.morePlayers')} surface="paper" style={styles.step}
-          disabled={busy || count >= 20} onPress={() => changeCount(count + 1)} />
-      </View>
+      {paned ? null : stepper}
     </View>} />
-    <View style={styles.footer}>
+    {paned ? <BagPane teams={bagTeams} have={seated.length} count={count} busy={busy} notice={notice} stepper={stepper} t={t}
+      onTakeOut={removeCopy} onShuffle={shuffle} onOpen={onCreate} /> : <View style={styles.footer}>
       {notice ? <Text accessibilityRole="alert" style={[type.text.small, styles.notice, { color: palette.danger }]}>{notice}</Text> : null}
       <View style={styles.actions}>
         {/* A phone has room for one labelled button; the shuffle glyph is familiar enough alone. */}
@@ -186,9 +199,12 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
             disabled={busy || roles.length === 0} onPress={shuffle} />
           : <Button surface="paper" icon="shuffle" label={t('setup.shuffle')} accessibilityLabel={t('setup.shuffleBag')}
             disabled={busy || roles.length === 0} onPress={shuffle} />}
-        <Button style={styles.open} surface="paper" variant="primary" icon="play" label={t('setup.manualOpen')} disabled={busy} onPress={onCreate} />
+        <Button style={styles.open} surface="paper" variant="primary" icon="play" label={t('setup.manualOpen')} disabled={busy}
+          onPress={() => (bag.length > 0 ? setChecking(true) : onCreate())} />
       </View>
-    </View>
+    </View>}
+    <BagCheck teams={bagTeams} visible={checking && !paned} busy={busy} notice={error ? notice : undefined} t={t}
+      onClose={() => setChecking(false)} onOpen={onCreate} />
     <ShownPicker visible={!!choosing?.open && !!editing} name={editing ? nameOf(editing.character) : ''}
       choices={editing ? editing.choices.flatMap(id => roleById.get(id) ?? []) : []} chosen={editing?.chosen}
       onClose={closeChoice} onChoose={shown => { if (editing) onShow(editing.character, shown); closeChoice() }} />
@@ -211,6 +227,8 @@ const styles = StyleSheet.create({
   // Wide enough for "20 joueurs", so the buttons stay put while the number changes.
   count: { minWidth: 96, textAlign: 'center' },
   centered: { alignSelf: 'center' },
+  beside: { flexDirection: 'row' },
+  spread: { justifyContent: 'space-between' },
   footer: { flexShrink: 0, paddingVertical: space.sm, paddingHorizontal: space.sm,
     gap: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: palette.parchmentShade },
   notice: { maxWidth: 480, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.control,
