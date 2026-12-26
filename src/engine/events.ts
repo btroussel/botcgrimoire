@@ -127,7 +127,6 @@ export type Payload =
   | { readonly kind: 'revoke'; readonly grantedBy: EventId }
   | { readonly kind: 'override'; readonly note: string }
 
-export type EventKind = Payload['kind']
 export type Event = Envelope & Payload
 
 const boardEditKinds = new Set<string>([

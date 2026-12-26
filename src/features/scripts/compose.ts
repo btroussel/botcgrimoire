@@ -214,18 +214,11 @@ const foldedOf = (character: { readonly name: string; readonly englishName: stri
   return entry
 }
 
-// The picker's search: the name in the UI locale or in English, since players often learn
-// the English names first. Every word of the query has to appear.
-export const matchesSearch = (character: { readonly name: string; readonly englishName: string }, query: string): boolean => {
-  const words = folded(query).split(/\s+/).filter(word => word !== '')
-  if (words.length === 0) return true
-  const { names } = foldedOf(character)
-  return words.every(word => names.includes(word))
-}
-
-// People building a script often look for an effect ("poison", "drunk"), so the search also
-// reads abilities: the name matches first, then the rest whose name or ability holds every word,
-// each in roster order. One or two letters narrow by name only, rather than flooding the list.
+// The picker's search: the name in the UI locale or in English, since players often learn the
+// English names first. People building a script often look for an effect ("poison", "drunk"), so
+// the search also reads abilities: the name matches first, then the rest whose name or ability
+// holds every word, each in roster order. One or two letters narrow by name only, rather than
+// flooding the list.
 export interface CharacterSearch<T> {
   readonly shown: readonly T[]
   readonly named: number // how many of `shown`, from the start, match by name
