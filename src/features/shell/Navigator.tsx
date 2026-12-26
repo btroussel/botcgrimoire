@@ -28,7 +28,7 @@ export const Navigator = () => {
   useEffect(() => followPwaRoute(pathname), [pathname])
   const script = pathname.startsWith('/game/') ? store.session?.game.script : undefined
   useEffect(() => {
-    // Token discs and the neutral back are needed as soon as the board or discovery opens.
+    // Token discs and the neutral back are needed as soon as the board or a draw opens.
     if (!script) return
     for (const art of [tokenArt.character_back, tokenArt.character_bg, tokenArt.reminder_bg]) {
       if (art) void preloadImage(art.uri)

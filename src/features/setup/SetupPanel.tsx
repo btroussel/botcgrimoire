@@ -11,9 +11,8 @@ import { Panel, PanelActionsContext, PanelVisibilityContext } from '../../ui/Pan
 import { Token } from '../../ui/Token'
 import { space } from '../../ui/theme'
 import { BagPicker } from './BagPicker'
-import { canDiscover } from './discovery'
 import { FirstNightTokens } from './FirstNightTokens'
-import { bagContents, dealDraw, dealTaken, drawTurns, everyoneDrew, refillBag } from './draw'
+import { bagContents, dealDraw, dealTaken, drawTurns, refillBag } from './draw'
 import { inSheetOrder, looseEvents, seatedCharacters } from './setup'
 import { SetupStep } from './SetupStep'
 
@@ -46,10 +45,7 @@ export const SetupPanel = () => {
   const seats = board.seats.length
   const dealt = empty.length === 0
   const someDealt = empty.length < seats
-  return <Panel title={t('board.setup')} footer={<SetupStep number={3} state={someDealt ? 'now' : 'later'} last>
-    <Button surface="paper" variant={someDealt ? 'primary' : 'secondary'} label={t('setup.startFirstNight')} disabled={!live}
-      onPress={() => deal([...(draw ? dealTaken(board, draw, roles) : []), { kind: 'phase', to: 'night', night: 1 }])} />
-  </SetupStep>}>
+  return <Panel title={t('board.setup')}>
     <View>
       <SetupStep number={1} state={dealt ? 'done' : 'now'} title={dealt ? t('setup.stepDealt', { count: seats })
         : bag ? t('setup.stepDeal', { count: bag.tokens.length }) : t('setup.assignedCount', { have: seats - empty.length, of: seats })}>
@@ -75,16 +71,15 @@ export const SetupPanel = () => {
           {/* Before the deal, so the players can take their seats on their phones. */}
           {actions?.shareTown ? <Button surface="paper" variant="text" icon={actions.sharing ? 'check' : 'share'} label={t('town.share')} onPress={actions.shareTown} /> : null}
         </View>}
-        {/* Players who drew have seen their token; the ones dealt at random or by hand have not. */}
-        {canDiscover(board) && !(session?.dealt && everyoneDrew(board, session.dealt.draw)) ? <View style={styles.quiet}>
-          <Button surface="paper" variant="text" icon="show" label={t('setup.discoveryBegin')}
-            onPress={() => { countInGame('setup.discovery'); router.setParams({ discovery: 'ready' }) }} />
-        </View> : null}
       </SetupStep>
-      <SetupStep number={2} state={!someDealt ? 'later' : wantsFirstNight(board) ? 'now' : 'done'} title={t('setup.stepPrepare')} last>
+      <SetupStep number={2} state={!someDealt ? 'later' : wantsFirstNight(board) ? 'now' : 'done'} title={t('setup.stepPrepare')}>
         {/* Once the seats have characters, what the first night wants out before anyone wakes. */}
         {open && someDealt ? <FirstNightTokens board={board} bluffs={bluffs} locale={settings.locale} live={live} t={t}
           append={append} appendAll={appendAll} onBluffs={actions?.chooseBluffs} /> : null}
+      </SetupStep>
+      <SetupStep number={3} state={someDealt ? 'now' : 'later'} last>
+        <Button surface="paper" variant={someDealt ? 'primary' : 'secondary'} label={t('setup.startFirstNight')} disabled={!live}
+          onPress={() => deal([...(draw ? dealTaken(board, draw, roles) : []), { kind: 'phase', to: 'night', night: 1 }])} />
       </SetupStep>
     </View>
     <BagPicker visible={picking} onClose={() => setPicking(false)} script={board.script} count={room}

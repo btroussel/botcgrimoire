@@ -126,10 +126,6 @@ export const drawTurns = (g: Grimoire, draw: Draw): readonly SeatId[] => {
 // A bag with fewer tokens than empty seats runs out before every seat has drawn.
 export const drawRunsShort = (g: Grimoire, draw: Draw): boolean => emptySeats(g).size > drawTurns(g, draw).length
 
-// Whether every player at the table drew the token they were dealt, and so has seen it.
-export const everyoneDrew = (g: Grimoire, dealt: Draw): boolean =>
-  g.seats.every(seat => dealt.tokens.some(token => token.seat === seat.id))
-
 // The first player still to draw, or undefined once everyone has.
 export const nextDrawer = (g: Grimoire, draw: Draw): SeatId | undefined => {
   const holding = new Set(holders(g, draw))
@@ -158,6 +154,14 @@ export const drawPlayer = (g: Grimoire, draw: Draw, cursor: string, locale: Loca
   const character = token.shown ?? token.character
   const role = gameText(locale).role(character)
   return { ...turn, character, alignment: sideOf(roles)(character), roleName: role.name, ability: role.ability }
+}
+
+export type DrawPlayer = NonNullable<ReturnType<typeof drawPlayer>>
+
+// A player corrects their own name as they draw; an emptied field changes nothing.
+export const drawerRename = (seat: SeatId, previous: string, draft: string): Payload | undefined => {
+  const name = draft.trim()
+  return name && name !== previous ? { kind: 'renameSeat', seat, name } : undefined
 }
 
 export const takeToken = (g: Grimoire, draw: Draw, seat: SeatId, at: number): Draw | undefined => {

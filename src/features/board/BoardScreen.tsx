@@ -72,7 +72,7 @@ export interface BoardHistoryProps {
 export interface BoardScreenProps {
   readonly id: string // the game id the route was given
   readonly replay?: boolean | 'history'
-  readonly openSetup?: boolean // the board opens with its setup window up, as after discovery
+  readonly openSetup?: boolean // the board opens with its setup window up, as after a draw left early
   readonly deal?: boolean // the game was dealt just before it opened, so the ring deals it
   readonly panels: BoardPanels // each phase's node renders its own Panel into the slot
   readonly timer?: ReactNode

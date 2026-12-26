@@ -135,13 +135,13 @@ of them may be handing the device back.
 The new game sheet is long, so the bag it fills is drawn as tokens: beside the sheet where the
 window has room for both, else in a last look before the grimoire opens.
 
-Discovery and the draw hand the phone from player to player, so they must never leak a role:
+The draw hands the phone from player to player, so it must never leak a role:
 
 - The neutral back is the same for everyone, and nothing on the bag names a character or an
   alignment. A token's place in the bag says nothing, since the bag is shuffled when it is filled.
 - Hiding removes the face at once, with no closing animation that could leave a role readable.
 - The board is unmounted meanwhile, not just covered.
-- A player may hold the device, so these screens have no close control, and the way back to the
+- A player may hold the device, so its screens have no close control, and the way back to the
   grimoire warns that it reveals everything.
 
 ## The board

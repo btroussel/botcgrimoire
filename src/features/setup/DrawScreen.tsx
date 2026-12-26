@@ -14,9 +14,8 @@ import { useReducedMotion } from '../../ui/motion'
 import { Screen } from '../../ui/Screen'
 import { palette, type } from '../../ui/theme'
 import { useWakeLock } from '../../ui/wakeLock'
-import { discoveryName } from './discovery'
-import { Handoff, Player, stay } from './DiscoveryScreen'
-import { bagContents, dealDraw, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
+import { bagContents, dealDraw, drawerRename, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
+import { Handoff, Player, stay } from './PlayerTurn'
 import { askForShakes } from './shake'
 
 export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly cursor: string }) => {
@@ -60,9 +59,9 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
 
   // Only the Storyteller holds the device here, so this is the one screen with a way straight back.
   const count = permitted && cursor === 'ready' ? bagContents(permitted.board, permitted.draw).faceDown.length : 0
-  if (permitted && cursor === 'ready' && first) return <Screen {...header} onBack={leave} backLabel={t('setup.discoveryBack')}>
+  if (permitted && cursor === 'ready' && first) return <Screen {...header} onBack={leave} backLabel={t('setup.drawBack')}>
     <Handoff key="ready" tokens={count}>
-      <Text accessibilityRole="header" style={[type.display.page, styles.center, { color: palette.text }]}>{t('setup.discoveryReady')}</Text>
+      <Text accessibilityRole="header" style={[type.display.page, styles.center, { color: palette.text }]}>{t('setup.drawReady')}</Text>
       <Text style={[type.text.body, styles.center, { color: palette.text }]}>{t('setup.drawIntro')}</Text>
       <Button label={t('setup.drawStart')} variant="primary" onPress={() => {
         if (count > 1 && !reduced) void askForShakes().then(setShake)
@@ -82,7 +81,7 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
 
   if (permitted && returning) return <Screen {...header}>
     <Handoff key="return">
-      <Text accessibilityRole="header" style={[type.display.title, styles.center, { color: palette.text }]}>{t('setup.discoveryReturn')}</Text>
+      <Text accessibilityRole="header" style={[type.display.title, styles.center, { color: palette.text }]}>{t('setup.drawReturn')}</Text>
       <Text style={[type.text.body, styles.center, { color: palette.text }]}>{t('setup.drawReturnHelp')}</Text>
       <Button label={t('setup.manualOpen')} onPress={leave} variant="primary" />
       {player ? <Button label={t('setup.drawResume')} onPress={() => setReturning(false)} variant="text" /> : null}
@@ -94,7 +93,7 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
       <Text style={[type.display.title, styles.center, { color: palette.text }]}>{
         missing ? t('board.missing') : !board ? t('common.loading') : t('setup.drawUnavailable')
       }</Text>
-      <Button label={t('setup.discoveryBack')} onPress={leave} variant="primary" />
+      <Button label={t('setup.drawBack')} onPress={leave} variant="primary" />
     </Handoff>
   </Screen>
 
@@ -105,7 +104,7 @@ export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly curso
       return !!next
     } }}
     onBack={() => setReturning(true)}
-    onName={draft => { const event = discoveryName(player.id, player.name, draft); if (event) store.append(event) }}
+    onName={draft => { const event = drawerRename(player.id, player.name, draft); if (event) store.append(event) }}
     onNext={() => router.setParams({ draw: player.next ?? 'done' })} />
 }
 

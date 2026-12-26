@@ -107,7 +107,6 @@ export const usageCounters = [
   'setup.fillBag', // the bag filled again from the setup window
   'setup.dealRandom', // the bag dealt to the seats at random
   'setup.draw', // the players' draw begun or resumed
-  'setup.discovery', // the players' discovery begun
   'board.kill', // a player marked dead, other than by an execution
   'board.revive', // a player brought back
   'board.reminder', // a reminder token placed
