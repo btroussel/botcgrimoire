@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
-import type { CharacterId, Script, UiKey } from '../../content'
+import type { CharacterId, Script, Team, UiKey } from '../../content'
 import { editionAuthor, isLoose, scriptAuthor, scriptName, scriptRules } from '../../content'
 import { useStore } from '../../store'
 import { djinnText, jinxesAmong, listed, sheetGroups, sheetLabels, teamLabels, unknownNotice } from '../../store/scriptSheet'
@@ -13,12 +13,12 @@ import { Tour } from '../../ui/Tour'
 import { bagTour } from '../../ui/tourSteps'
 import { useTour } from '../../ui/useTour'
 import { palette, radius, shadows, space, tabular, type } from '../../ui/theme'
-import { ShownPicker } from './BagPicker'
+import { ShownPicker } from './ShownPicker'
 import type { BagTeam } from './ChosenBag'
 import { BagCheck, BagPane, bagPaneWidth } from './ChosenBag'
 import { bagDisguises } from './draw'
 import { randomBag } from './randomBag'
-import { dealTarget, scriptLoose, seatedCharacters, showsCopies } from './setup'
+import { scriptLoose, seatedCharacters, showsCopies } from './setup'
 
 const setupNotes: Readonly<Record<string, UiKey>> = {
   drunk: 'setup.prepareDrunk',
@@ -36,17 +36,22 @@ const setupNotes: Readonly<Record<string, UiKey>> = {
 // From this width the sheet keeps its two columns with the bag beside it.
 export const paneFrom = 640 + bagPaneWidth
 
-export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCount, onBag, onShow, onCreate }: {
+export const SetupScriptSheet = ({ script, count, target, bag, outside, shows, busy = false, error = false, editing = false, onCount, onBag, onShow, onDone }: {
   readonly script: Script
   readonly count: number
+  readonly target: Readonly<Partial<Record<Team, number>>> // the usual count of each team
   readonly bag: readonly CharacterId[]
+  readonly outside?: readonly CharacterId[] // held already by players of a game that is open
   readonly shows: ReadonlyMap<CharacterId, CharacterId> // what the Storyteller chose a disguise shows its player
-  readonly busy: boolean
-  readonly error: boolean
-  readonly onCount: (count: number) => void
+  readonly busy?: boolean
+  readonly error?: boolean
+  // The bag of a game already open: its seats set the count, and it is saved without a last look,
+  // since the setup window it goes back to shows the tokens.
+  readonly editing?: boolean
+  readonly onCount?: (count: number) => void
   readonly onBag: (bag: readonly CharacterId[]) => void
   readonly onShow: (character: CharacterId, shown: CharacterId | undefined) => void
-  readonly onCreate: () => void
+  readonly onDone: () => void
 }) => {
   const store = useStore()
   const { t, settings } = store
@@ -72,10 +77,9 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
     for (const id of bag) map.set(id, (map.get(id) ?? 0) + 1)
     return map
   }, [bag])
-  const target = useMemo(() => dealTarget(count, bag), [count, bag])
   // A disguise left alone shows what its setup note says; the Storyteller may pick instead.
-  const disguises = useMemo(() => bagDisguises(bag, roles, shows).filter(open => open.choices.length > 0), [bag, roles, shows])
-  const editing = disguises.find(open => open.character === choosing?.character)
+  const disguises = useMemo(() => bagDisguises(bag, roles, shows, outside).filter(open => open.choices.length > 0), [bag, roles, shows, outside])
+  const disguised = disguises.find(open => open.character === choosing?.character)
   const closeChoice = useCallback(() => setChoosing(current => current && { ...current, open: false }), [])
   const baseGroups = useMemo(() => sheetGroups(roles, teamLabels(t)), [roles, t])
   const jinxes = useMemo(() => jinxesAmong(roles, locale), [roles, locale])
@@ -161,18 +165,20 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
   }
   const changeCount = (next: number) => {
     setShuffleError(false)
-    onCount(next)
+    onCount?.(next)
   }
   // Both notices sit with the buttons that caused them, which may be far below the header.
   const notice = error ? t('setup.createError') : shuffleError ? t('setup.shuffleUnavailable') : undefined
   const surface = paned ? 'felt' : 'paper'
-  const stepper = <View style={[styles.stepper, compact && styles.centered, paned && styles.spread]}>
+  const stepper = editing ? null : <View style={[styles.stepper, compact && styles.centered, paned && styles.spread]}>
     <IconButton icon="minus" label={t('setup.fewerPlayers')} surface={surface} style={styles.step}
       disabled={busy || count <= 1} onPress={() => changeCount(count - 1)} />
     <Text accessibilityLiveRegion="polite" style={[type.text.strong, tabular, styles.count, { color: paned ? palette.text : palette.ink }]}>{t('setup.playersCount', { count })}</Text>
     <IconButton icon="add" label={t('setup.morePlayers')} surface={surface} style={styles.step}
       disabled={busy || count >= 20} onPress={() => changeCount(count + 1)} />
   </View>
+  const done = editing ? { label: t('common.save'), disabled: seated.length === 0, onPress: onDone }
+    : { label: t('setup.manualOpen'), icon: 'play' as const, disabled: busy, onPress: onDone }
   return <View style={[styles.root, paned && styles.beside]}>
     <ScriptSheet mode="deal" paned={paned} teams={teams} jinxes={jinxes} djinn={djinn} selected={bag}
     {...(unknown ? { notice: unknown } : {})}
@@ -187,10 +193,13 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
           {author ? <Text style={[type.text.detail, { color: palette.inkMuted }]}>{t('scripts.byAuthor', { author })}</Text> : null}
         </View>
       </View>
-      {paned ? null : stepper}
+      {paned ? null : stepper ?? <View style={[styles.stepper, compact && styles.centered]}>
+        <Text style={[type.display.title, { color: palette.ink }]}>{t('setup.bag')}</Text>
+        <Text accessibilityLiveRegion="polite" style={[type.display.title, tabular, { color: palette.wine }]}>{t('setup.ofCount', { have: seated.length, of: count })}</Text>
+      </View>}
     </View>} />
     {paned ? <BagPane teams={bagTeams} have={seated.length} count={count} busy={busy} notice={notice} stepper={stepper} t={t}
-      onTakeOut={removeCopy} onShuffle={shuffle} onOpen={onCreate} /> : <View style={styles.footer}>
+      onTakeOut={removeCopy} onShuffle={shuffle} done={done} /> : <View style={styles.footer}>
       {notice ? <Text accessibilityRole="alert" style={[type.text.small, styles.notice, { color: palette.danger }]}>{notice}</Text> : null}
       <View style={styles.actions}>
         {/* A phone has room for one labelled button; the shuffle glyph is familiar enough alone. */}
@@ -199,15 +208,15 @@ export const SetupScriptSheet = ({ script, count, bag, shows, busy, error, onCou
             disabled={busy || roles.length === 0} onPress={shuffle} />
           : <Button surface="paper" icon="shuffle" label={t('setup.shuffle')} accessibilityLabel={t('setup.shuffleBag')}
             disabled={busy || roles.length === 0} onPress={shuffle} />}
-        <Button style={styles.open} surface="paper" variant="primary" icon="play" label={t('setup.manualOpen')} disabled={busy}
-          onPress={() => (bag.length > 0 ? setChecking(true) : onCreate())} />
+        <Button style={styles.open} surface="paper" variant="primary" {...done}
+          onPress={() => (bag.length > 0 && !editing ? setChecking(true) : onDone())} />
       </View>
     </View>}
     <BagCheck teams={bagTeams} visible={checking && !paned} busy={busy} notice={error ? notice : undefined} t={t}
-      onClose={() => setChecking(false)} onOpen={onCreate} />
-    <ShownPicker visible={!!choosing?.open && !!editing} name={editing ? nameOf(editing.character) : ''}
-      choices={editing ? editing.choices.flatMap(id => roleById.get(id) ?? []) : []} chosen={editing?.chosen}
-      onClose={closeChoice} onChoose={shown => { if (editing) onShow(editing.character, shown); closeChoice() }} />
+      onClose={() => setChecking(false)} onOpen={onDone} />
+    <ShownPicker visible={!!choosing?.open && !!disguised} name={disguised ? nameOf(disguised.character) : ''}
+      choices={disguised ? disguised.choices.flatMap(id => roleById.get(id) ?? []) : []} chosen={disguised?.chosen}
+      onClose={closeChoice} onChoose={shown => { if (disguised) onShow(disguised.character, shown); closeChoice() }} />
     <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} />
   </View>
 }

@@ -1,11 +1,10 @@
 // Each player draws their own token from the face-down bag, so nobody can feel the Storyteller
 // chose for them. The device goes round in seating order; the Storyteller then deals what was
 // drawn, and the board opens on the deal.
-import { useIsFocused, useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useRouter } from 'expo-router'
+import { useState } from 'react'
 import { StyleSheet, Text } from 'react-native'
 
-import type { GameId } from '../../store'
 import { useStore } from '../../store'
 import { listed } from '../../store/scriptSheet'
 import { useBackStep } from '../../ui/back'
@@ -17,29 +16,21 @@ import { useWakeLock } from '../../ui/wakeLock'
 import { bagContents, dealDraw, drawerRename, drawPlayer, drawRunsShort, nextDrawer, takeToken } from './draw'
 import { Handoff, Player, stay } from './PlayerTurn'
 import { askForShakes } from './shake'
+import { useOpenGame } from './useOpenGame'
 
 export const DrawScreen = ({ id, cursor }: { readonly id: string; readonly cursor: string }) => {
   const store = useStore()
   const router = useRouter()
-  const focused = useIsFocused()
+  const { board, focused, missing } = useOpenGame(id)
   const reduced = useReducedMotion()
   const [shake, setShake] = useState(false)
-  const [missing, setMissing] = useState(false)
   const [returning, setReturning] = useState(false)
-  const open = store.session?.game.id === id
-  const { open: openGame, t } = store
+  const { t } = store
   const locale = store.settings.locale
-  useEffect(() => {
-    if (open || !focused) return
-    let active = true
-    void openGame(id as GameId).then(found => { if (active) setMissing(!found) })
-    return () => { active = false }
-  }, [id, open, focused, openGame])
 
   const leave = () => router.setParams({ draw: '' })
   const header = { title: t('setup.draw'), contentMax: 800 }
-  const board = open ? store.board : undefined
-  const draw = open ? store.session?.game.draw : undefined
+  const draw = board ? store.session?.game.draw : undefined
   const permitted = board && draw && store.session?.lookingAt === undefined && board.clock.phase === 'setup' ? { board, draw } : undefined
   useWakeLock(focused && !!permitted)
   const roles = permitted ? listed(permitted.board.script, locale) : []

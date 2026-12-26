@@ -135,6 +135,10 @@ of them may be handing the device back.
 The new game sheet is long, so the bag it fills is drawn as tokens: beside the sheet where the
 window has room for both, else in a last look before the grimoire opens.
 
+The Setup window changes a bag on that same sheet, so there is one way to pick characters for a bag.
+Sharing the town stands above the first step, since players sit down before the deal, and has no
+number, since most tables play without it.
+
 The draw hands the phone from player to player, so it must never leak a role:
 
 - The neutral back is the same for everyone, and nothing on the bag names a character or an

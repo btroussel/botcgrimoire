@@ -10,6 +10,7 @@ const GameLog = lazy(() => import('../../../features/history/GameLog').then((m) 
 const SetupPanel = lazy(() => import('../../../features/setup/SetupPanel').then((m) => ({ default: m.SetupPanel })))
 const SpectatorBoard = lazy(() => import('../../../features/board/SpectatorBoard').then((m) => ({ default: m.SpectatorBoard })))
 const DrawScreen = lazy(() => import('../../../features/setup/DrawScreen').then((m) => ({ default: m.DrawScreen })))
+const BagScreen = lazy(() => import('../../../features/setup/BagScreen').then((m) => ({ default: m.BagScreen })))
 
 // Each sub-panel keeps its own Suspense boundary so switching phase or opening History never
 // suspends the mounted board.
@@ -26,8 +27,8 @@ const LazyGameLog = (props: ComponentProps<typeof GameLogType>) => (
 )
 
 export default function GameRoute() {
-  const { id, replay, draw, setup, deal, view } = useLocalSearchParams<{
-    id: string; replay?: string; draw?: string; setup?: string; deal?: string; view?: string
+  const { id, replay, draw, bag, setup, deal, view } = useLocalSearchParams<{
+    id: string; replay?: string; draw?: string; bag?: string; setup?: string; deal?: string; view?: string
   }>()
   const router = useRouter()
   // A new game with a bag opens on the setup window that deals it, and a finished draw opens on
@@ -35,13 +36,14 @@ export default function GameRoute() {
   const [openSetup, setOpenSetup] = useState(setup === '1')
   const [dealing, setDealing] = useState(deal === '1')
   useEffect(() => { if (setup || deal) router.setParams({ setup: undefined, deal: undefined }) }, [setup, deal, router])
-  // The draw begins from the setup window, so leaving it lands back there, unless it ended in
-  // the deal.
-  const [shown, setShown] = useState(draw)
-  if (shown !== draw) {
-    setShown(draw)
-    setOpenSetup(!!shown && !draw && deal !== '1')
-    setDealing(!draw && deal === '1')
+  // The draw and a change of bag begin from the setup window, so leaving one lands back there,
+  // unless the draw ended in the deal.
+  const away = draw || bag
+  const [shown, setShown] = useState(away)
+  if (shown !== away) {
+    setShown(away)
+    setOpenSetup(!!shown && !away && deal !== '1')
+    setDealing(!away && deal === '1')
   }
   // The spectator view is a second window on the same game, for a screen the table watches. The
   // parameter names whose view it is: `spectator`, or `player3` for the player in the third seat.
@@ -50,6 +52,7 @@ export default function GameRoute() {
     return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={spectatorTimer} {...(player ? { player: Number(player) } : {})} /></Suspense>
   }
   if (draw) return <Suspense fallback={null}><DrawScreen key={id} id={id} cursor={draw} /></Suspense>
+  if (bag) return <Suspense fallback={null}><BagScreen key={id} id={id} /></Suspense>
   return (
     <Suspense fallback={null}>
       <BoardScreen key={id} id={id} replay={replay === 'history' ? 'history' : replay === '1'} openSetup={openSetup} deal={dealing} panels={panels} timer={timer} History={LazyGameLog} />

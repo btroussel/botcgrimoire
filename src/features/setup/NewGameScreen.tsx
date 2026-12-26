@@ -19,8 +19,8 @@ import { ScriptListRow, listedLogo, scriptDetails } from '../../ui/ScriptListRow
 import { SectionTitle } from '../../ui/Section'
 import { space } from '../../ui/theme'
 import { SetupScriptSheet, paneFrom } from './SetupScriptSheet'
-import { chosenTokens, fillBag } from './draw'
-import { looseEvents, openingEvents, scriptLoose, tableNames, trimBag } from './setup'
+import { chosenTokens, fillBag, withShown } from './draw'
+import { dealTarget, looseEvents, openingEvents, scriptLoose, tableNames, trimBag } from './setup'
 
 // The script sheet's New game names its script in the address, an edition by its id and a saved
 // script by its own, and this page then opens on that script's bag. It waits for the store: a
@@ -75,12 +75,6 @@ const NewGame = ({ preset, again }: { readonly preset?: Script; readonly again?:
   const back = () => { if (script && !preset) { setScript(undefined); setBag([]); setShows(new Map()); setError(false) } else backOrHome(router, locale) }
   // Back on the phone does the same, so the second step returns to the list, not to Home.
   useBackStep(script && !preset ? back : undefined)
-  const show = (character: CharacterId, shown: CharacterId | undefined) => setShows(current => {
-    const next = new Map(current)
-    if (shown) next.set(character, shown)
-    else next.delete(character)
-    return next
-  })
   const choose = (next: Script) => { setScript(next); setBag(scriptLoose(listed(next, locale))) }
   const open = async () => {
     if (!script || opening.current) return
@@ -103,7 +97,8 @@ const NewGame = ({ preset, again }: { readonly preset?: Script; readonly again?:
     {...(width >= paneFrom ? { contentMax: width } : {})}>
     <Enter>
       <SetupScriptSheet script={script} count={count} bag={bag} shows={shows} busy={busy} error={error}
-        onCount={next => { setCount(next); setBag(trimBag(bag, next)) }} onBag={setBag} onShow={show} onCreate={() => void open()} />
+        onCount={next => { setCount(next); setBag(trimBag(bag, next)) }} onBag={setBag} target={dealTarget(count, bag)}
+        onShow={(character, shown) => setShows(current => withShown(current, character, shown))} onDone={() => void open()} />
     </Enter>
   </Screen>
   return <Screen surface="village" title={t('setup.scriptStep')} onBack={back} backLabel={t('common.back')}>

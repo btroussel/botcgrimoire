@@ -56,11 +56,19 @@ const keptChoices = (seated: readonly CharacterId[], roles: readonly BagRole[], 
 export const chosenTokens = (shows: ReadonlyMap<CharacterId, CharacterId>): readonly DrawToken[] =>
   [...shows].map(([character, shown]) => ({ character, shown, chosen: true }))
 
+export const withShown = (shows: ReadonlyMap<CharacterId, CharacterId>, character: CharacterId, shown: CharacterId | undefined) => {
+  const next = new Map(shows)
+  if (shown) next.set(character, shown)
+  else next.delete(character)
+  return next
+}
+
 // The bag's Drunks and Lunatics while the characters are chosen, each with what
 // the Storyteller picked it shows, if that still fits the bag, and what it could show.
-export const bagDisguises = (bag: readonly CharacterId[], roles: readonly BagRole[], shows: ReadonlyMap<CharacterId, CharacterId>) => {
+export const bagDisguises = (bag: readonly CharacterId[], roles: readonly BagRole[], shows: ReadonlyMap<CharacterId, CharacterId>,
+  outside: readonly CharacterId[] = []) => {
   const seated = seatedCharacters(bag)
-  const present = new Set(seated)
+  const present = new Set([...seated, ...outside])
   const { chosen } = keptChoices(seated, roles, present, chosenTokens(shows))
   return [...new Set(seated.filter(id => disguises[id]))].map(character => ({
     character,
@@ -99,14 +107,18 @@ export const bagContents = (g: Grimoire, draw: Draw) => {
   return { taken: draw.tokens.filter((_, i) => held[i] !== undefined), faceDown: draw.tokens.filter((_, i) => held[i] === undefined) }
 }
 
+// What a disguise in the bag avoids besides the bag's own: the characters on the board, and those
+// the players who drew hold or were shown.
+export const outsideBag = (g: Grimoire, draw: Draw | undefined): readonly CharacterId[] =>
+  [...inPlay(g), ...(draw ? bagContents(g, draw).taken : []).flatMap(token => [token.character, ...(token.shown ? [token.shown] : [])])]
+
 // Filling the bag again during a draw replaces only what is still face down: a player who took
-// a token has seen it, so it stays theirs, and a new disguise avoids what they saw. What the
-// Storyteller chose for a face-down disguise carries over while it still fits the new bag.
+// a token has seen it, so it stays theirs, and a new disguise avoids what they saw. `kept`
+// holds what the Storyteller chose for the disguises, as in `fillBag`.
 export const refillBag = (g: Grimoire, draw: Draw | undefined, bag: readonly CharacterId[], roles: readonly BagRole[] = [],
-  random = Math.random): Draw | undefined => {
-  const { taken, faceDown } = draw ? bagContents(g, draw) : { taken: [], faceDown: [] }
-  const seen = taken.flatMap(token => [token.character, ...(token.shown ? [token.shown] : [])])
-  const tokens = [...taken, ...(fillBag(bag, roles, random, [...inPlay(g), ...seen], faceDown)?.tokens ?? [])]
+  kept: readonly DrawToken[] = [], random = Math.random): Draw | undefined => {
+  const taken = draw ? bagContents(g, draw).taken : []
+  const tokens = [...taken, ...(fillBag(bag, roles, random, outsideBag(g, draw), kept)?.tokens ?? [])]
   return tokens.length ? { tokens } : undefined
 }
 

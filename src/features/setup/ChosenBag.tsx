@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 
 import type { CharacterId, Team, Translate } from '../../content'
+import type { ButtonProps } from '../../ui/Button'
 import { Button } from '../../ui/Button'
 import { Drawer } from '../../ui/Drawer'
 import { Token } from '../../ui/Token'
@@ -66,17 +67,17 @@ export const BagCheck = ({ teams, visible, busy, notice, t, onClose, onOpen }: {
   </Drawer>
 }
 
-export const BagPane = ({ teams, have, count, busy, notice, stepper, t, onTakeOut, onShuffle, onOpen }: {
+export const BagPane = ({ teams, have, count, busy, notice, stepper, done, t, onTakeOut, onShuffle }: {
   readonly teams: readonly BagTeam[]
   readonly have: number
   readonly count: number
   readonly busy: boolean
   readonly notice: string | undefined
   readonly stepper: ReactNode
+  readonly done: Pick<ButtonProps, 'label' | 'icon' | 'disabled' | 'onPress'>
   readonly t: Translate
   readonly onTakeOut: (id: CharacterId) => void
   readonly onShuffle: () => void
-  readonly onOpen: () => void
 }) => <View style={styles.pane}>
   <PageVelvet />
   <View style={styles.head}>
@@ -105,7 +106,7 @@ export const BagPane = ({ teams, have, count, busy, notice, stepper, t, onTakeOu
     {notice ? <Text accessibilityRole="alert" style={[type.text.small, { color: palette.text }]}>{notice}</Text> : null}
     <View style={styles.actions}>
       <Button icon="shuffle" label={t('setup.shuffle')} accessibilityLabel={t('setup.shuffleBag')} disabled={busy} onPress={onShuffle} />
-      <Button variant="primary" icon="play" style={styles.open} label={t('setup.manualOpen')} disabled={busy} onPress={onOpen} />
+      <Button variant="primary" style={styles.open} {...done} />
     </View>
   </View>
 </View>
