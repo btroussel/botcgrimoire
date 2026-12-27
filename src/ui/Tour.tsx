@@ -34,7 +34,7 @@ const discBox = (): Box | undefined => {
   return discs.sort((a, b) => distance(a) - distance(b))[0]
 }
 
-// The paper tabs alone, not the strip they hang on, which runs the height of the board.
+// The tabs alone, not the strip they hang on, which runs the height of the board.
 const tabsBox = (): Box | undefined => {
   const tabs = Array.from(document.querySelectorAll('[data-tour="tabs"] [aria-expanded]')).map(boxOf).filter((box): box is Box => !!box)
   if (tabs.length === 0) return undefined

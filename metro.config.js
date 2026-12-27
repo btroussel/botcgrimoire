@@ -11,7 +11,7 @@ config.transformer.assetPlugins.push(require.resolve('./tools/asset-paths.js'))
 // Inline requires: a module runs when a screen first uses it, not when the bundle starts, so
 // opening one screen does not pay for the others. Code that must run at page load belongs in a
 // module the navigator reaches on its first render, as the service worker registration in
-// ui/pwa.ts.
+// features/shell/pwa.ts.
 const defaults = config.transformer.getTransformOptions
 config.transformer.getTransformOptions = async (...args) => {
   const options = await defaults(...args)
