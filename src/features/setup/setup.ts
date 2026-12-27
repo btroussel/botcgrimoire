@@ -1,4 +1,4 @@
-import { character, emptySeat, isDefaultSeat, isLoose, teamSide } from '../../content'
+import { character, emptySeat, isDefaultSeat, isLoose, teams, teamSide } from '../../content'
 import type { Alignment, CharacterId, Team } from '../../content'
 import { baseCounts, mintSeatId } from '../../engine'
 import type { Payload, SeatId } from '../../engine'
@@ -9,6 +9,12 @@ export const scriptLoose = (roles: readonly BagRole[]): readonly CharacterId[] =
   roles.filter(role => role.team === 'fabled' || role.team === 'loric').map(role => role.id)
 
 export const seatedCharacters = (bag: readonly CharacterId[]): readonly CharacterId[] => bag.filter(id => !isLoose(id))
+
+// A bag as the script sheet lists it, team by team, so what is in it reads the same everywhere.
+export const inSheetOrder = (bag: readonly CharacterId[], roles: readonly BagRole[]): readonly CharacterId[] => {
+  const order = teams.flatMap(team => roles.filter(role => role.team === team).map(role => role.id))
+  return [...bag].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+}
 
 // Legion and Village Idiot are meant to repeat, so their count controls come with the first
 // token. Any other seated character can repeat too, from a long press, and shows the controls
@@ -53,10 +59,16 @@ export const tableNames = (players: readonly string[], count: number, numbered: 
 export const looseEvents = (bag: readonly CharacterId[]): readonly Payload[] =>
   [...new Set(bag.filter(isLoose))].map((id): Payload => ({ kind: 'addLoose', character: id }))
 
-// A dealt character starts on its team's side; a homebrew team comes from the script.
-export const sideOf = (roles: readonly BagRole[] = []) => {
+// A homebrew character's team comes from the script.
+export const teamOf = (roles: readonly BagRole[] = []) => {
   const teams = new Map(roles.map(role => [role.id, role.team]))
-  return (id: CharacterId): Alignment => teamSide(teams.get(id) ?? character(id).team) ?? 'good'
+  return (id: CharacterId): Team => teams.get(id) ?? character(id).team
+}
+
+// A dealt character starts on its team's side.
+export const sideOf = (roles: readonly BagRole[] = []) => {
+  const team = teamOf(roles)
+  return (id: CharacterId): Alignment => teamSide(team(id)) ?? 'good'
 }
 
 // A seat takes the side of the character it really is, which a disguise's token is not.

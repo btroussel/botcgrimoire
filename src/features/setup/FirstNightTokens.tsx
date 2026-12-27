@@ -1,4 +1,4 @@
-// What the first night wants out before anyone wakes, at the foot of the Setup window: the Demon's
+// What the first night wants out before anyone wakes, a step of the Setup window: the Demon's
 // bluffs, from seven players, and the reminders the first night points at (the Washerwoman's
 // Townsfolk and Wrong, the Fortune Teller's red herring). A reminder's tap puts the window aside
 // and lets the Storyteller tap the seat it goes on; a reminder already out moves instead. Each
@@ -56,19 +56,17 @@ export const FirstNightTokens = memo(function FirstNightTokens({ board, bluffs, 
     })
   }
   return <View style={styles.root}>
-    {showBluffs ? <View style={styles.section}>
-      <Text accessibilityRole="header" style={[type.text.label, styles.heading]}>{t('board.bluffsTitle')}</Text>
-      {bluffs.length ? <Pressable {...focusRingProps('paper')} accessibilityRole="button" disabled={!live}
+    {showBluffs ? bluffs.length ? <View style={styles.section}>
+      <Text accessibilityRole="header" style={[type.text.strong, styles.ink]}>{t('board.bluffsTitle')}</Text>
+      <Pressable {...focusRingProps('paper')} accessibilityRole="button" disabled={!live}
         accessibilityLabel={`${t('board.bluffsTitle')}: ${bluffs.map(id => text.role(id).name).join(', ')}`}
         onPress={onBluffs} style={styles.bluffs}>
         {bluffs.map(id => <View key={id} style={styles.bluff}>
           <Token size={bluffSize} character={id} name={text.role(id).name} printName />
         </View>)}
-      </Pressable> : <Button surface="paper" icon="character" label={t('board.setBluffs')} disabled={!live} onPress={() => onBluffs?.()} />}
-    </View> : null}
-    {wanted.length ? <View style={styles.section}>
-      <Text accessibilityRole="header" style={[type.text.label, styles.heading]}>{t('setup.firstNightTokens')}</Text>
-      <View style={styles.chips}>
+      </Pressable>
+    </View> : <Button surface="paper" icon="character" label={t('board.setBluffs')} disabled={!live} onPress={() => onBluffs?.()} /> : null}
+    {wanted.length ? <View style={styles.chips}>
         {wanted.flatMap(entry => entry.reminders.map(reminder => {
           const label = text.reminder(reminder)
           const on = placedOn(entry.character, reminder).map(placed => placed.seat.name)
@@ -81,15 +79,13 @@ export const FirstNightTokens = memo(function FirstNightTokens({ board, bluffs, 
             <Text numberOfLines={1} style={[type.text.small, styles.ink, styles.centred]}>{on.length ? on.join(', ') : '\u00a0'}</Text>
           </View>
         }))}
-      </View>
     </View> : null}
   </View>
 })
 
 const styles = StyleSheet.create({
-  root: { gap: space.md, marginTop: space.xs },
+  root: { gap: space.md },
   section: { gap: space.sm },
-  heading: { color: palette.inkMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
   bluffs: { flexDirection: 'row', gap: space.sm, borderRadius: 8, alignSelf: 'flex-start' },
   bluff: { alignItems: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

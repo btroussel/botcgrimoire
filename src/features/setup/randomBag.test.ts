@@ -2,7 +2,7 @@ import { asCharacterId, character } from '../../content'
 import type { CharacterId, Team } from '../../content'
 import { baseCounts } from '../../engine'
 import { listed } from '../../store/scriptSheet'
-import { randomBag } from './randomBag'
+import { drawAround, randomBag } from './randomBag'
 
 const roles = (...ids: string[]) => ids.map(id => character(asCharacterId(id)))
 const townsfolk = ['washerwoman', 'librarian', 'investigator', 'chef', 'empath', 'fortuneteller', 'undertaker', 'monk', 'ravenkeeper', 'virgin', 'slayer', 'soldier', 'mayor']
@@ -40,5 +40,16 @@ test.each(['tb', 'bmr', 'snv'] as const)('%s shuffles respect setup counts acros
       expect(possible).toContain(countTeam(bag, 'outsider'))
       expect(countTeam(bag, 'townsfolk')).toBe(Math.min(count, 15) - base.minions - 1 - countTeam(bag, 'outsider'))
     }
+  }
+})
+
+test('characters who stay bring the counts that go with them', () => {
+  const pool = roles(...townsfolk, ...outsiders, 'poisoner', 'spy', 'scarletwoman', 'baron', 'imp')
+  for (let seed = 1; seed <= 20; seed++) {
+    const poisoned = drawAround([asCharacterId('chef'), asCharacterId('poisoner')], pool, 7, rng(seed))!
+    expect(poisoned).toEqual(expect.arrayContaining(['chef', 'poisoner', 'imp']))
+    expect(poisoned).toHaveLength(7)
+    expect(countTeam(poisoned, 'outsider')).toBe(0)
+    expect(countTeam(drawAround([asCharacterId('baron')], pool, 7, rng(seed))!, 'outsider')).toBe(2)
   }
 })

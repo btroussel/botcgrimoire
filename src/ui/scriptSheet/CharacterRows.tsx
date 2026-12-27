@@ -16,7 +16,7 @@ const Portrait = ({ row, size, lazy = false, dim = false }: { readonly row: Scri
 
 // The deal's band fills toward its count, since a bag is counted at a glance. Compose says the
 // count in words only: there the fill was a second, fainter copy of the number beside it.
-export const Band = ({ group, color, deal, p }: { readonly group: ScriptSheetTeam; readonly color: string; readonly deal: boolean; readonly p: Palette; }) => {
+export const Band = ({ group, color, deal, paperWidth, p }: { readonly group: ScriptSheetTeam; readonly color: string; readonly deal: boolean; readonly paperWidth: string; readonly p: Palette; }) => {
   const fill = deal && group.count && group.count.of > 0 ? Math.min(1, group.count.have / group.count.of) : 0
   // In compose, keep each plus at the same right edge even when a count changes.
   const rule = (progress: number) => (
@@ -30,7 +30,7 @@ export const Band = ({ group, color, deal, p }: { readonly group: ScriptSheetTea
   return (
     <View id={`script-sheet-band-${group.team}`} style={[styles.band, group.add ? styles.editableBand : null, { backgroundColor: p.parchment }]}>
       {/* Match the paper behind the sticky band, even beside the editor's open catalogue. */}
-      <PaperTexture page pageWidth={deal ? '100vw' : '100cqw'} />
+      <PaperTexture page pageWidth={paperWidth} />
       {!group.add && rule(Math.min(1, fill * 2))}
       <View style={[styles.bandLabel, group.add && styles.teamLabel]}>
         <Text style={[type.display.band, styles.teamTitle, { color }]} numberOfLines={1}>

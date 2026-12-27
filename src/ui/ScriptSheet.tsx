@@ -237,7 +237,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
     // Each team is its own block so its band sticks only until the team's last row leaves.
     children.push(
       <View key={`team-${group.team}`} id={`script-sheet-block-${group.team}`}>
-        <Band group={group} color={color} deal={mode === 'deal'} p={p} />
+        <Band group={group} color={color} deal={mode === 'deal'} paperWidth={mode === 'deal' && !props.paned ? '100vw' : '100cqw'} p={p} />
         <View id={`script-sheet-team-${group.team}`} style={styles.rows}>
           {columns.map((column, index) => (
             <View key={index} id={`script-sheet-column-${group.team}-${index}`} style={twoColumns && columns.length > 1 ? styles.half : styles.full}>
@@ -359,7 +359,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
 
   const hasToolbar = onBack !== undefined || actions !== undefined
   // New game already draws paper across the screen, beyond the sheet's text column.
-  const ownPaper = mode !== 'deal'
+  const ownPaper = mode !== 'deal' || props.paned === true
   // Only the controls and text keep clear of the notch. The deal is already inside Screen.
   const { insets } = props
   const toolbarInsets = insets && { paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }
@@ -389,7 +389,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
         showsVerticalScrollIndicator={false}
         style={[styles.grow, insets && { marginLeft: insets.left, marginRight: insets.right }]}
         onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}
-        contentContainerStyle={[styles.content, props.bottomInset ? { paddingBottom: props.bottomInset } : null]}
+        contentContainerStyle={[styles.content, props.paned ? styles.pane : null, props.bottomInset ? { paddingBottom: props.bottomInset } : null]}
         keyboardShouldPersistTaps="handled"
       >
         {children}
