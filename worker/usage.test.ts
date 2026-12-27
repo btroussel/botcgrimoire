@@ -56,7 +56,13 @@ const send = async (request: Request, over: Parameters<typeof makeUsage>[0] = {}
 describe('receiving usage counts', () => {
 
   it('keeps nothing but what the shared reader returns', async () => {
-    const { rows, keys } = await send(post(JSON.stringify(bundle())))
+    const { rows, keys, response } = await send(post(JSON.stringify(bundle())))
+    expect(response.status).toBe(204)
+    // Each row's kind, name and number: an ending's name is its deaths.
+    expect(rows.map(row => [row.indexes[0], row.blobs[11], row.doubles[0]])).toEqual([
+      ['day', '', 1], ['count', 'app.open', 1], ['count', 'game.play', 3], ['start', '', 1], ['end', '4-6', 2], ['left', '', 1],
+      ['character', 'imp', 1], ['character', 'washerwoman', 1], ['error', 'TypeError', 2],
+    ])
     const stored = rows.flatMap(row => [...row.blobs, ...row.indexes]).join('\n')
     for (const left of [address, agent, 'device-1234', 'Alice', 'made.up', 'iPhone']) expect(stored).not.toContain(left)
     // The address only ever reaches the host's rate limit, as its key.

@@ -69,6 +69,8 @@ describe('shared town relay', () => {
     expect(ana.last('own')).toMatchObject({ seat: 's1', token: { character: 'chef' } })
     await send(room, host, { t: 'own', seat: 's1', token: { character: 'imp' } })
     expect(ana.last('own')).toMatchObject({ token: { character: 'imp' } })
+    await send(room, ben, { t: 'claim', seat: 's1', key: 'ben-key' })
+    expect(ben.last('taken')).toEqual({ t: 'taken', seat: 's1' })
     expect(ben.last('own')).toBeUndefined()
   })
 

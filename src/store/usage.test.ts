@@ -55,12 +55,18 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('coming back to the app', () => {
 
-  test('does nothing with the switch off', async () => {
-    const { usage } = device()
+  test('counts with the switch on, then forgets and stops with it off', async () => {
+    const { world, usage } = device()
+    world.online = false
+    usage.configure(true, 'en', 'burgundy')
+    usage.resumed()
+    await settle()
+    expect((await stored())?.days.map((day) => day.counts)).toEqual([{ 'app.visit': 1, 'app.open': 1 }])
     usage.configure(false, 'en', 'burgundy')
     usage.resumed()
     await usage.flush()
     await settle()
     expect(await stored()).toBeUndefined()
+    expect(world.sent).toEqual([])
   })
 })

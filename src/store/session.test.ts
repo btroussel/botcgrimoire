@@ -20,6 +20,7 @@ describe('session', () => {
     const accepted = appendAll(start(), [{ kind: 'phase', to: 'night', night: 1 }, { kind: 'override', note: 'ready' }], 1001)
     const reopened = openSession(deserialize(serialize(accepted.game)))
     expect(undo(reopened, 1002).game.log).toEqual([])
+    expect(redo(undo(reopened, 1002), 1003).game.log).toEqual(accepted.game.log)
     const legacy = openSession({ ...accepted.game, log: accepted.game.log.map(({ batch: _batch, ...event }) => event) })
     expect(undo(legacy, 1003).game.log).toHaveLength(1)
     expect(boardOf(undo(legacy, 1003)).clock.phase).toBe('night')

@@ -2,7 +2,7 @@ import type { CustomScript } from '../content'
 import { reduce } from '../engine'
 import { deserialize, InvalidSavedGame, migrate, newGame, SAVED_VERSION, serialize } from './saved'
 
-// One fixture per format version, written by the app of that version and never edited: a small
+// One fixture for each of the first four formats, written by the app of that version and never edited: a small
 // but real game, two seats through the first night.
 const fixtures: Readonly<Record<number, unknown>> = {
   1: {
@@ -65,11 +65,17 @@ const fixtures: Readonly<Record<number, unknown>> = {
 
 describe('migrate', () => {
 
-  test.each(Object.keys(fixtures).map(Number))('a version %i game opens at the current version', (version) => {
+  test.each([
+    [1, ['Ann imp alive', 'Bob chef dead'], 'day', [[1000, 1007]]],
+    [2, ['Ann imp alive', 'Bob chef alive'], 'over', [[1000, 8000]]],
+    [3, ['Ann imp alive', 'Bob chef alive'], 'over', [[3000, 4000], [7000, 8000]]],
+    [4, ['Alice imp alive', 'Bob chef alive'], 'setup', []],
+  ] as const)('a version %i game opens with the board and play time it was saved with', (version, seats, phase, played) => {
     const game = migrate(fixtures[version])
-    expect(game.version).toBe(SAVED_VERSION)
-    expect(game.log.map((e) => e.id)).toEqual(game.log.map((_, i) => i))
-    expect(reduce(game.script, game.log).seats.length).toBe(2)
+    const board = reduce(game.script, game.log)
+    expect(board.seats.map((s) => `${s.name} ${s.character} ${s.alive ? 'alive' : 'dead'}`)).toEqual(seats)
+    expect(board.clock.phase).toBe(phase)
+    expect(game.playTime.map((span) => [span.start, span.end])).toEqual(played)
   })
 
   test('a newer version is refused', () => {

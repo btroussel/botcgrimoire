@@ -29,8 +29,8 @@ describe('the players draw from the bag', () => {
     expect(events).toHaveLength(3)
     expect(events).toContainEqual({ kind: 'setCharacter', seat: id('Bob'), to: 'imp', alignment: 'evil' })
     const dealt = reduce(g.script, [...log, ...events.map((event, i) => ({ ...event, id: asEventId(log.length + i), audience: 'storyteller' as const, manual: true as const }))])
-    expect(dealt.seats.map(seat => seat.character).sort()).toEqual(['chef', 'empath', 'imp', 'monk'])
-    expect(dealt.seats.find(seat => seat.id === id('Cat'))?.character).toBe('chef')
+    // This random source swaps the two tokens left, so Ann gets the second.
+    expect(dealt.seats.map(seat => seat.character)).toEqual(['monk', 'imp', 'chef', 'empath'])
   })
   const roles = [{ id: asCharacterId('drunk'), team: 'outsider' as const }, ...ids('monk', 'empath', 'mayor', 'chef').map(role => ({ id: role, team: 'townsfolk' as const }))]
 
@@ -67,7 +67,7 @@ describe('the players draw from the bag', () => {
   test('a character put on a seat by hand takes the place of a token from the bag', () => {
     const { g } = table()
     const left = (...characters: string[]) => bagFor(g, bag(...characters))!.tokens.map(token => token.character)
-    expect(left('imp', 'chef', 'empath', 'monk')).toEqual(['imp', 'empath', 'monk'])
+    expect(left('imp', 'empath', 'chef', 'monk')).toEqual(['imp', 'empath', 'monk'])
     // The bag held no Chef, so another Townsfolk makes room and the Demon stays.
     expect(left('imp', 'empath', 'monk', 'poisoner')).toEqual(['imp', 'monk', 'poisoner'])
     // Each seat takes one token at most, so the Poisoner seated beside the Chef takes the other Minion's.
