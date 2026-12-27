@@ -143,7 +143,7 @@ you look back, and every screen reads that one board from the React context in `
 - `appendAll` adds one gesture as one batch: one undo step and one write.
 - `deal` is `appendAll` for the deal: the same write also empties the bag, and the session keeps
   that bag so undoing the deal puts it back. Picking the characters again leaves a new bag the same
-  way. Like the redo stack it is not saved, so after a
+  way, and each of these steps keeps its own. Like the redo stack they are not saved, so after a
   reload undoing a deal only clears the seats.
 - `undo` takes off the last batch and `redo` puts it back. Undo never removes the batch that set
   up the table, a table of one seat included. No control calls `redo`

@@ -58,4 +58,18 @@ describe('session', () => {
     // A bag changed with nothing on the board to change is not a step to undo.
     expect(deal(s, [], 1002, after).game).toMatchObject({ draw: after, log: s.game.log })
   })
+
+  test('undoing a deal, a change of characters and a second deal puts back each bag in turn', () => {
+    const first = { tokens: [{ character: asCharacterId('imp') }] }
+    const second = { tokens: [{ character: asCharacterId('chef') }] }
+    let s = setDraw(append(start(), { kind: 'phase', to: 'setup' }, 1001), first)
+    s = deal(s, [{ kind: 'override', note: 'deal' }], 1002)
+    s = deal(s, [{ kind: 'override', note: 'change' }], 1003, second)
+    s = deal(s, [{ kind: 'override', note: 'deal again' }], 1004)
+    const bags = [1005, 1006, 1007].map((now) => {
+      s = undo(s, now)
+      return s.game.draw?.tokens[0]?.character
+    })
+    expect(bags).toEqual(['chef', undefined, 'imp'])
+  })
 })
