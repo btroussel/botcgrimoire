@@ -247,13 +247,12 @@ const FollowTown = ({ code }: { readonly code: string }) => {
   const ring = useMemo(() => (ringBase ? { ...ringBase, ...(reminderTarget ? { ringed: reminderTarget } : {}) } : undefined), [ringBase, reminderTarget])
 
   const another = () => router.replace(joinPath(locale))
-  if (town.ended) return <TownMessage>
-    <Text style={townMessageText}>{t(town.ended === 'unknown' ? 'town.unknown' : 'town.closed')}</Text>
+  // With no town to draw, the message keeps a way out: an installed app on an iPhone has no Back.
+  if (town.ended || !received || !view) return <TownMessage>
+    <Text style={townMessageText}>{t(town.ended === 'unknown' ? 'town.unknown' : town.ended ? 'town.closed'
+      : town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
     <Button label={t('town.otherCode')} onPress={another} />
     <Button label={t('common.home')} icon="home" onPress={() => router.replace(homePath(locale))} variant="text" />
-  </TownMessage>
-  if (!received || !view) return <TownMessage>
-    <Text style={townMessageText}>{t(town.status === 'offline' ? 'town.offline' : 'town.connecting')}</Text>
   </TownMessage>
 
   const clock = readingClock(received.view.played, received.at)
