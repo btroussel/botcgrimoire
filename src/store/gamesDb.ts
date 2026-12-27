@@ -202,27 +202,6 @@ export const deleteGame = async (id: GameId): Promise<void> => {
   await done(tx)
 }
 
-// Older versions kept deleted records for thirty days. Finish that cleanup without
-// exposing a restore path or retaining newly deleted games.
-export const purgeDeleted = async (now: number): Promise<number> => {
-  const db = await openDb()
-  const tx = db.transaction('games', 'readwrite')
-  const store = tx.objectStore('games')
-  const read = store.getAll()
-  let removed = 0
-  read.onsuccess = () => {
-    for (const game of read.result as SavedGame[]) {
-      if (game.deletedAt !== undefined && now - game.deletedAt > PURGE_AFTER_MS) {
-        store.delete(game.id)
-        removed++
-      }
-    }
-    tx.commit()
-  }
-  await done(tx)
-  return removed
-}
-
 // The startup scan may already be stale. Recheck just the rows that needed work.
 export const maintainGame = (id: GameId, now: number) => readGameForWrite(id, (store, saved, migrated) => {
   if (!saved) return

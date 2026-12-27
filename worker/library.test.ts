@@ -1,4 +1,3 @@
-import { sharedScriptLifetime } from '../src/store/scriptShareProtocol'
 import type { Art, Library, ShelvedScript } from './library'
 import { deposit, libraryLimits, read, remove } from './library'
 
@@ -57,7 +56,7 @@ describe('short script links', () => {
     const { library, code, key, expires } = await shelved()
     expect(code).toMatch(/^[A-Z2-9]{8}$/)
     expect(key).toHaveLength(32)
-    expect(expires).toBe(library.now() + sharedScriptLifetime)
+    expect(expires).toBe(library.now() + 90 * day)
     const answer = read(library, code)
     expect(answer.status).toBe(200)
     expect(JSON.parse((answer as { body: string }).body)).toEqual(JSON.parse(file()))

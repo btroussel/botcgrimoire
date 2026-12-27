@@ -3,6 +3,7 @@
 const { createHash } = require('node:crypto')
 const path = require('node:path')
 const { getDefaultConfig } = require('expo/metro-config')
+const unusedComponents = require('./tools/unused-components.js')
 
 const config = getDefaultConfig(__dirname)
 config.transformer.assetPlugins.push(require.resolve('./tools/asset-paths.js'))
@@ -10,12 +11,15 @@ config.transformer.assetPlugins.push(require.resolve('./tools/asset-paths.js'))
 // Inline requires: a module runs when a screen first uses it, not when the bundle starts, so
 // opening one screen does not pay for the others. Code that must run at page load belongs in a
 // module the navigator reaches on its first render, as the service worker registration in
-// ui/pwa.ts.
+// features/shell/pwa.ts.
 const defaults = config.transformer.getTransformOptions
 config.transformer.getTransformOptions = async (...args) => {
   const options = await defaults(...args)
   return { ...options, transform: { ...options.transform, inlineRequires: true } }
 }
+
+// The components nothing draws resolve to an empty module, so no page downloads them.
+const unusedComponent = new RegExp(`/react-native-web/dist/exports/(${unusedComponents.join('|')})/index\\.js$`)
 
 // Client web bundles load non-English locales lazily through dynamic import chunks; static
 // rendering on Node keeps all locales synchronous so every language's Home exports whole.
@@ -33,9 +37,11 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   ) {
     return { type: 'sourceFile', filePath: localesInitialClient }
   }
-  return defaultResolveRequest
+  const resolved = defaultResolveRequest
     ? defaultResolveRequest(context, moduleName, platform)
     : context.resolveRequest(context, moduleName, platform)
+  const file = resolved.type === 'sourceFile' ? resolved.filePath.replaceAll(path.sep, '/') : ''
+  return unusedComponent.test(file) ? { type: 'empty' } : resolved
 }
 
 // Module ids. Expo's default numbers modules in the order they are first reached, and an export

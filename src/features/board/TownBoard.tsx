@@ -6,7 +6,6 @@
 // sheet, the whole script with nothing marked in play, and its own controls in the top right
 // corner. A player's screen draws its own grimoire of the town on the ring instead, kept on that
 // device from the same view.
-import { useKeepAwake } from 'expo-keep-awake'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -40,6 +39,7 @@ import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { Tour } from '../../ui/Tour'
 import { drawerTour, townTour } from '../../ui/tourSteps'
 import { useTour } from '../../ui/useTour'
+import { useWakeLock } from '../../ui/wakeLock'
 
 // The Storyteller's corners hold controls; the spectator window has none but the plaque.
 const noControl = { width: 0, height: 0 }
@@ -96,7 +96,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const text = useMemo(() => gameText(locale), [locale])
   const roleName = useCallback((id: CharacterId) => text.role(id).name, [text])
   // A screen the table watches should not go dark mid-day.
-  useKeepAwake(undefined, { suppressDeactivateWarnings: true })
+  useWakeLock(true)
 
   // The reference opens on the sheet it last showed, as the Storyteller's does.
   const [tab, setTab] = useState<ReferenceTab | null>(null)

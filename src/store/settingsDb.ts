@@ -6,11 +6,6 @@ export const SETTINGS_KEY = 'settings'
 // record, read and rewritten whole a few times a session, so it is a key here too.
 const USAGE_KEY = 'usage'
 
-export const getSettings = async (): Promise<Partial<Settings> | undefined> => {
-  const db = await openDb()
-  return request(db.transaction('settings').objectStore('settings').get(SETTINGS_KEY))
-}
-
 // A tab can hold old preferences for hours. Merge only the fields it changed, while
 // holding the write transaction, so it cannot undo another tab's opt-out.
 export const putSettings = async (patch: Partial<Settings>, guard?: { ifLocale: Settings['locale'] | undefined }): Promise<void> => {
@@ -63,11 +58,6 @@ export const updateUsage = async <T>(change: (stored: unknown) => T | undefined)
 // back and checks its shape; here it is only a value under its own key.
 export type DraftSlot = 'script' | 'character'
 const draftKey = (slot: DraftSlot) => `draft.${slot}`
-
-export const getDraft = async (slot: DraftSlot): Promise<unknown> => {
-  const db = await openDb()
-  return request(db.transaction('settings').objectStore('settings').get(draftKey(slot)))
-}
 
 export const getDrafts = async (): Promise<{ readonly script: unknown; readonly character: unknown }> => {
   const db = await openDb()

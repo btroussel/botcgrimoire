@@ -1,6 +1,7 @@
 // Imports across src/ flow downward only.
 const { defineConfig } = require('eslint/config')
 const expoConfig = require('eslint-config-expo/flat')
+const unusedComponents = require('./tools/unused-components.js')
 
 // Each layer names the folders it may not import.
 const layers = {
@@ -21,6 +22,7 @@ const layering = Object.entries(layers).map(([layer, banned]) => ({
     'no-restricted-imports': [
       'error',
       {
+        paths: [{ name: 'react-native', importNames: unusedComponents, message: 'Left out of the bundle by tools/unused-components.js.' }],
         patterns: [
           ...banned.flatMap((other) => [
             { group: [`**/src/${other}`, `**/src/${other}/*`], message: `${layer}/ may not import ${other}/` },

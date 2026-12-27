@@ -56,5 +56,8 @@ from. A commit hash would not do: it would change the bundle on every push. `wra
   windows on one game need a manual try, in Safari too.
 - After an Expo upgrade, export twice with `--clear` and compare with `diff -r`: nothing checks that
   two builds still match.
+- After an Expo upgrade, also search its packages for the names in
+  [unused-components.js](../tools/unused-components.js): one that a new version starts drawing would
+  break its screen.
 - Green means the app records what the Storyteller enters. It says nothing about rulings.
 - Upstream changes are checked by hand with `node tools/sync-upstream.mjs --check`.

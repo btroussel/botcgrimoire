@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { test } from 'node:test'
 import { createHash, webcrypto } from 'node:crypto'
@@ -120,15 +122,15 @@ test('every exported asset is cached before installation succeeds', async () => 
   w.goOffline()
   const shell = [...w.storage.entries()].find(([name]) => name.startsWith('botc-grimoire-') && name !== 'botc-grimoire-old' && name !== 'botc-grimoire-assets')[1]
   const assets = w.storage.get('botc-grimoire-assets')
-  assert.ok(shell.has('/index.html'))
-  for (const drawing of ['roofs', 'woodland', 'lantern', 'tower', 'firs', 'stars', 'hills', 'birds', 'mist', 'street', 'hem']) assert.ok(shell.has(`/board/${drawing}.svg`))
-  assert.ok([...assets.keys()].some((key) => key.endsWith('.woff2')))
-  assert.ok([...assets.keys()].some((key) => key.endsWith('.webp')))
-  assert.ok([...assets.keys()].some((key) => key.endsWith('.js')))
-  for (const bucket of [shell, assets]) {
-    for (const [url, response] of bucket) {
-      assert.deepEqual(await bytesOf(await w.dispatch('fetch', { request: { url: origin + url, method: 'GET', mode: 'cors' } })), await bytesOf(response.clone()))
-    }
+  // Read from the export itself, so a file left out of the offline list shows here.
+  const online = ['sw.js', '_headers', '_redirects', 'search.jpg', 'robots.txt', 'sitemap.xml', '_sitemap.html', 'icons/favicon.png', '_expo/.routes.json']
+  const exported = (await readdir(root, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile())
+    .map((entry) => relative(fileURLToPath(root), join(entry.parentPath, entry.name)))
+    .filter((file) => !online.includes(file) && !file.endsWith('.map'))
+  for (const kind of ['.html', '.js', '.svg', '.webp', '.woff2']) assert.ok(exported.some((file) => file.endsWith(kind)))
+  for (const file of exported) {
+    assert.ok(shell.has(`/${file}`) || assets.has(`/${file}`), file)
+    assert.deepEqual(await bytesOf(await w.dispatch('fetch', { request: { url: `${origin}/${file}`, method: 'GET', mode: 'cors' } })), await readFile(new URL(file, root)), file)
   }
   assert.equal(w.network.length, 0)
   assert.ok(w.peak() <= 4)

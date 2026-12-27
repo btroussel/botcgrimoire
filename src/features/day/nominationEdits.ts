@@ -1,5 +1,5 @@
 import type { Event, EventId, Grimoire, Nomination, Payload, SeatId } from '../../engine'
-import { nominationThresholds, onTheBlock } from '../../engine'
+import { nominationThresholds, onTheBlock, today } from '../../engine'
 import { countOrder, recordedVoteWeight } from './votes'
 
 // The ghost votes a nomination's closing spent, so a later correction gives back exactly those.
@@ -80,16 +80,36 @@ export const countResult = (log: readonly Event[], nomination: Nomination): { re
   return { onBlock, before: before?.kind === 'markForExecution' ? before.seat : null }
 }
 
-export const cancelNomination = (log: readonly Event[], nomination: Nomination): readonly Payload[] => {
-  const spent = nominationGhostVotes(log, nomination.opened)
-  const marker = log.findLast(e => e.kind === 'markForExecution')
-  const ownsMarker = marker?.batch !== undefined && log.some(e => e.batch === marker.batch && e.kind === 'setVoteTotal' && e.nomination === nomination.opened)
-  return [
-    ...[...spent].map(seat => ({ kind: 'setGhostVote' as const, seat, available: true })),
-    ...(ownsMarker ? [{ kind: 'markForExecution' as const, seat: null }] : []),
-    { kind: 'cancelNomination', nomination: nomination.opened },
-  ]
+// Where the skull goes once a nomination is cancelled: where the day's other votes left it, by their
+// tally or by the Storyteller's word. A move belongs to the last vote closed before it, except the
+// one a cancellation makes, which belongs to none. Nobody stays on the block without a nomination
+// that is still there.
+const blockWithout = (board: Grimoire, log: readonly Event[], nomination: Nomination): readonly Payload[] => {
+  const day = log.slice(log.findLastIndex(e => e.kind === 'phase') + 1)
+  const cancellations = day.filter(e => e.kind === 'cancelNomination')
+  const gone = new Set<EventId>([nomination.opened, ...cancellations.map(e => e.nomination)])
+  const undone = new Set(cancellations.flatMap(e => e.batch ?? []))
+  let closed: EventId | undefined
+  let now: SeatId | null | undefined
+  let before: SeatId | null = null
+  for (const event of day) {
+    if (event.kind === 'setVoteTotal') closed = event.nomination
+    if (event.kind !== 'markForExecution') continue
+    now = event.seat
+    if (closed !== undefined && gone.has(closed)) continue
+    if (event.batch !== undefined && undone.has(event.batch)) continue
+    before = event.seat
+  }
+  const nominated = today(board)?.nominations.some(each => each.opened !== nomination.opened && !each.exile && each.of === before)
+  const seat = nominated ? before : null
+  return now === undefined || now === seat ? [] : [{ kind: 'markForExecution', seat }]
 }
+
+export const cancelNomination = (board: Grimoire, log: readonly Event[], nomination: Nomination): readonly Payload[] => [
+  ...[...nominationGhostVotes(log, nomination.opened)].map(seat => ({ kind: 'setGhostVote' as const, seat, available: true })),
+  ...blockWithout(board, log, nomination),
+  { kind: 'cancelNomination', nomination: nomination.opened },
+]
 
 // Ending the day with the player on the block executed records the execution, their death and
 // the night as one undo step. An execution that spares someone, as a Zombuul or Tea Lady can, is

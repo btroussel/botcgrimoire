@@ -1,4 +1,6 @@
 {
+  "2026-12-27.fix.cancelBlock": "En cancel·lar una nominació, el patíbul torna a quedar com estava abans d'aquella votació.",
+  "2026-12-27.fix.townAwake": "El mòbil d'un jugador que segueix un poble compartit torna a mantenir la pantalla encesa després de passar per una altra aplicació.",
   "2026-12-26.better.setupSteps": "La finestra Preparació ara va pas a pas: repartir les fitxes, preparar la primera nit i començar.",
   "2026-12-26.new.bagCheck": "Partida nova mostra les fitxes de la bossa abans d'obrir el grimori, perquè les pugueu revisar. A l'ordinador es queden a la dreta mentre trieu.",
   "2026-12-18.better.scriptHandoff": "Un guió que torna des del vostre altre telèfon o tauleta ara pot substituir el desat amb el mateix nom, i l'editor de guions també té Comparteix.",

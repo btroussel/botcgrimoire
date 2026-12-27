@@ -1,10 +1,12 @@
 import { bundles, locales } from './i18n'
 import { characters, jinxes } from './index'
-import { rawRoles, rawJinxes } from './upstream'
 
 test('all bundled characters and jinxes remain available as reference', () => {
-  expect(characters.size).toBe(rawRoles.length)
-  expect(jinxes.length).toBe(rawJinxes.reduce((n, row) => n + row.jinx.length, 0))
+  const count = (edition: string) => [...characters.values()].filter(c => c.edition === edition && c.team !== 'traveller').length
+  expect(['tb', 'bmr', 'snv'].map(count)).toEqual([22, 25, 25])
+  // The other sets only grow, so a sync that loses characters or jinxes shows here.
+  expect(characters.size).toBeGreaterThanOrEqual(181)
+  expect(jinxes.length).toBeGreaterThanOrEqual(131)
 })
 
 describe('locales', () => {

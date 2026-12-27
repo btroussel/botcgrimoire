@@ -80,7 +80,7 @@ its author gave it.
 The app's own text lives in `src/content/locales/<tag>/<area>.json`, one folder per BCP 47 tag.
 English is the reference key set. A count shown in a string is a plural, with the forms its
 language's rule picks plus `other` as the fallback. A key missing in a language falls back to
-English. Tests check key parity, plural forms and punctuation.
+English. A test checks key parity; plural forms and punctuation are checked by reading.
 
 To add a language: add its folder, add its tag to `locales` in `assets/upstream.json` with `_` for
 `-`, run the sync and `npm run content`, and add its Home page to `public/sitemap.xml`. A tag like

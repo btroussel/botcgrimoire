@@ -1,12 +1,16 @@
 import { asCharacterId, character } from '../../content'
 import type { CharacterId, Team } from '../../content'
-import { baseCounts } from '../../engine'
 import { listed } from '../../store/scriptSheet'
 import { drawAround, randomBag } from './randomBag'
 
 const roles = (...ids: string[]) => ids.map(id => character(asCharacterId(id)))
 const townsfolk = ['washerwoman', 'librarian', 'investigator', 'chef', 'empath', 'fortuneteller', 'undertaker', 'monk', 'ravenkeeper', 'virgin', 'slayer', 'soldier', 'mayor']
 const outsiders = ['butler', 'drunk', 'recluse', 'saint']
+// The official setup table: Townsfolk, Outsiders and Minions for each number of players, plus one Demon.
+const setup: Readonly<Record<number, readonly [townsfolk: number, outsiders: number, minions: number]>> = {
+  5: [3, 0, 1], 6: [3, 1, 1], 7: [5, 0, 1], 8: [5, 1, 1], 9: [5, 2, 1], 10: [7, 0, 2],
+  11: [7, 1, 2], 12: [7, 2, 2], 13: [9, 0, 3], 14: [9, 1, 3], 15: [9, 2, 3],
+}
 const countTeam = (bag: readonly CharacterId[], team: Team) => bag.filter(id => character(id).team === team).length
 const rng = (seed: number) => () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -30,15 +34,15 @@ test.each(['tb', 'bmr', 'snv'] as const)('%s shuffles respect setup counts acros
       expect(bag).toHaveLength(count)
       expect(new Set(bag).size).toBe(count)
       const has = (id: string) => bag.includes(asCharacterId(id))
-      const base = baseCounts(Math.min(count, 15))!
-      expect(countTeam(bag, 'minion')).toBe(base.minions)
+      const [townsfolk, outsiders, minions] = setup[Math.min(count, 15)]!
+      expect(countTeam(bag, 'minion')).toBe(minions)
       expect(countTeam(bag, 'demon')).toBe(1)
       expect(countTeam(bag, 'traveller')).toBe(Math.max(0, count - 15))
       const adjustment = (has('baron') ? 2 : 0) + (has('fanggu') ? 1 : 0) - (has('vigormortis') ? 1 : 0)
-      const expected = base.outsiders + adjustment
+      const expected = outsiders + adjustment
       const possible = has('godfather') ? [expected - 1, expected + 1].filter(n => n >= 0) : [Math.max(0, expected)]
       expect(possible).toContain(countTeam(bag, 'outsider'))
-      expect(countTeam(bag, 'townsfolk')).toBe(Math.min(count, 15) - base.minions - 1 - countTeam(bag, 'outsider'))
+      expect(countTeam(bag, 'townsfolk')).toBe(townsfolk + outsiders - countTeam(bag, 'outsider'))
     }
   }
 })

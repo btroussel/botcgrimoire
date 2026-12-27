@@ -32,15 +32,6 @@ export const setupStart = (log: readonly Event[]): number => {
   return cursor
 }
 
-// The phase in effect once `cursor` events have been applied: the last mark at or before it.
-export const phaseAt = (marks: readonly PhaseMark[], cursor: number): PhaseMark => {
-  let found: PhaseMark = marks[0] ?? { cursor: 0, phase: 'setup', night: 0 }
-  for (const m of marks) {
-    if (m.cursor <= cursor) found = m
-    else break
-  }
-  return found
-}
 // Begin after all setup placements, at the first night. Setup-only games show their latest state.
 export const replayStart = (log: readonly Event[]): number => {
   const firstNight = log.findIndex(event => event.kind === 'phase' && event.to === 'night')

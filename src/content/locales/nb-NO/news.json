@@ -1,4 +1,6 @@
 {
+  "2026-12-27.fix.cancelBlock": "Når en nominasjon avbrytes, blir skafottet igjen som det var før den avstemningen.",
+  "2026-12-27.fix.townAwake": "Mobilen til en spiller som følger en delt landsby, holder skjermen på også etter en tur innom en annen app.",
   "2026-12-26.better.setupSteps": "Oppsett-vinduet går nå steg for steg: del ut brikkene, forbered første natt, og start.",
   "2026-12-26.new.bagCheck": "Nytt spill viser brikkene i posen før Grimoire åpnes, så du kan sjekke dem. På en datamaskin står de til høyre mens du velger.",
   "2026-12-18.better.scriptHandoff": "Et manuskript sendt tilbake fra den andre telefonen eller nettbrettet kan nå erstatte det lagrede med samme navn, og manuskriptredigeringen har også Del.",

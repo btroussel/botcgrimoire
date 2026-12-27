@@ -78,8 +78,6 @@ export const deleteScript = async (id: SavedScriptId): Promise<readonly SavedScr
   return newestFirst(next as readonly SavedScript[])
 }
 
-export const listCharacters = (): Promise<readonly SavedCharacter[]> => listNow(CHARACTERS_KEY, charactersNow)
-
 // A saved script carries a copy of each character it uses, so saving the character replaces that
 // copy in the same write, and no script is left behind if the page closes in between.
 export const putCharacter = async (saved: SavedCharacter): Promise<{ readonly characters: readonly SavedCharacter[]; readonly scripts?: readonly SavedScript[] }> => {

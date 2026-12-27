@@ -66,8 +66,8 @@ Three optional pieces sit beside the log, because none is a board edit:
 
 - The discussion timer, saved once the Storyteller starts or adjusts it, with a deadline while it
   runs, so it keeps counting while the app is closed.
-- The bag between Open grimoire and the deal. Taking a token appends nothing, and
-  [the deal](#undo-and-replay) removes the bag.
+- The bag still to deal. Taking a token appends nothing, [the deal](#undo-and-replay) removes the
+  bag, and picking the characters again can leave a new one.
 - The seats and bluffs the Storyteller turned face up [after the ending](app.md#after-the-ending).
   Saving them lets the spectator window, which only reads, follow the reveal, and a reload keep it.
   They belong to one ending: undoing it or ending again clears them, while undoing a later edit
@@ -127,8 +127,8 @@ back. A game from a newer app is refused, and one that fails to migrate is left 
 bug cannot lose a log.
 
 A step reads only the raw record, never the board. It keeps what old events meant and never
-invents what the old format did not record: events saved before timing stay without a time. A
-step that rewrites data has a test with a fixture in the old shape.
+invents what the old format did not record: events saved before timing stay without a time. Fixtures
+in the first formats test that old games still open; try a step that rewrites data on a real old game.
 
 The `content` pin is separate from the format version. A character the current content no longer
 has stays readable by its id, and an old reminder keeps its saved name. A mismatch is reported,
@@ -143,7 +143,7 @@ you look back, and every screen reads that one board from the React context in `
 - `appendAll` adds one gesture as one batch: one undo step and one write.
 - `deal` is `appendAll` for the deal: the same write also empties the bag, and the session keeps
   that bag so undoing the deal puts it back. Picking the characters again leaves a new bag the same
-  way. Like the redo stack it is not saved, so after a
+  way, and each of these steps keeps its own. Like the redo stack they are not saved, so after a
   reload undoing a deal only clears the seats.
 - `undo` takes off the last batch and `redo` puts it back. Undo never removes the batch that set
   up the table, a table of one seat included. No control calls `redo`

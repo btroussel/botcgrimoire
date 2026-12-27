@@ -19,7 +19,6 @@
   "revealSeat": "Paljasta {name}",
   "revealBluffs": "Paljasta bluffit",
   "revealHint": "Paljasta merkki napauttamalla sitä",
-  "alive": "Elossa",
   "dead": "Kuollut",
   "markDead": "Merkitse kuolleeksi",
   "markAlive": "Merkitse eläväksi",

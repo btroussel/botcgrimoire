@@ -1,4 +1,6 @@
 {
+  "2026-12-27.fix.cancelBlock": "När en nominering avbryts är det åter samma spelare som är dömd som före den omröstningen.",
+  "2026-12-27.fix.townAwake": "Mobilen hos en spelare som följer en delad by håller skärmen tänd även efter ett besök i en annan app.",
   "2026-12-26.better.setupSteps": "Fönstret Förberedelse går nu steg för steg: dela ut brickorna, förbered första natten och starta.",
   "2026-12-26.new.bagCheck": "Nytt spel visar påsens brickor innan grimoaren öppnas, så att du kan kontrollera dem. På en dator syns de till höger medan du väljer.",
   "2026-12-18.better.scriptHandoff": "Ett manus som skickas tillbaka från din andra telefon eller surfplatta kan nu ersätta det sparade med samma namn, och manusredigeraren har också Dela.",

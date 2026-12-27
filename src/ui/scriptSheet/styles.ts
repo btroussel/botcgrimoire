@@ -62,7 +62,6 @@ export const styles = StyleSheet.create({
   below: { gap: space.xxs }, // the row text's gap, kept between the pieces hung under it
   jinx: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.sm },
   jinxPair: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 0 },
-  jinxHeading: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   referenceRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   referenceText: { gap: space.xxs },
   jinxList: { gap: space.xs },

@@ -14,9 +14,9 @@ export interface Session {
   readonly game: SavedGame
   readonly redo: readonly Event[] // reversed removed events, next to restore last; emptied by append
   readonly lookingAt?: number // when set, the board shows reduce(log.slice(0, lookingAt))
-  // The bag before the last deal or change of characters, the one after it, and the log length it
-  // was made at. Like redo, it is not saved.
-  readonly dealt?: { readonly at: number; readonly draw?: Draw; readonly left?: Draw }
+  // For each deal or change of characters, the bag before it, the one after it, and the log length
+  // it was made at. Like redo, it is not saved.
+  readonly dealt?: readonly { readonly at: number; readonly draw?: Draw; readonly left?: Draw }[]
 }
 
 export const openSession = (game: SavedGame): Session => ({ game, redo: [] })
@@ -88,7 +88,7 @@ export const appendAll = (s: Session, payloads: readonly Payload[], now: number)
     for (let i = 0; i < events.length; i++) events[i] = { ...events[i]!, batch: asEventId(from) }
   }
   // An action recorded where the deal was undone replaces it, so its bag is no longer owed.
-  return { game: withLog(s, [...s.game.log, ...events], now), redo: [], ...(s.dealt && s.dealt.at < from ? { dealt: s.dealt } : {}) }
+  return { game: withLog(s, [...s.game.log, ...events], now), redo: [], dealt: s.dealt?.filter(each => each.at < from) ?? [] }
 }
 
 export const append = (s: Session, payload: Payload, now: number): Session =>
@@ -100,9 +100,9 @@ export const deal = (s: Session, payloads: readonly Payload[], now: number, left
   const next = appendAll(s, payloads, now)
   const { draw, ...game } = next.game
   if (!draw && !left) return next
-  const bag = left ? { left } : {}
+  const step = { at: s.game.log.length, ...(draw ? { draw } : {}), ...(left ? { left } : {}) }
   return { ...next, game: { ...game, ...(left ? { draw: left } : {}) },
-    ...(next === s ? {} : { dealt: { at: s.game.log.length, ...(draw ? { draw } : {}), ...bag } }) }
+    ...(next === s ? {} : { dealt: [...(next.dealt ?? []), step] }) }
 }
 
 // The redo stack stores a removed batch backwards. Contiguous equal ids identify its
@@ -133,7 +133,8 @@ export const undo = (s: Session, now: number): Session => {
   const from = lastGroupStart(s.game.log)
   const removed = s.game.log.slice(from)
   const { draw, ...game } = withLog(s, s.game.log.slice(0, from), now)
-  const bag = s.dealt?.at === from ? s.dealt.draw : draw
+  const step = s.dealt?.find(each => each.at === from)
+  const bag = step ? step.draw : draw
   return { ...s, game: { ...game, ...(bag ? { draw: bag } : {}) }, redo: [...s.redo, ...removed.reverse()] }
 }
 
@@ -143,7 +144,8 @@ export const redo = (s: Session, now: number): Session => {
   const restored = s.redo.slice(from).reverse()
   const { draw, ...game } = withLog(s, [...s.game.log, ...restored], now)
   // Redoing the deal leaves the bag as it did.
-  const bag = s.dealt?.at === s.game.log.length ? s.dealt.left : draw
+  const step = s.dealt?.find(each => each.at === s.game.log.length)
+  const bag = step ? step.left : draw
   return { ...s, game: { ...game, ...(bag ? { draw: bag } : {}) }, redo: s.redo.slice(0, from) }
 }
 
