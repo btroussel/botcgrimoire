@@ -59,7 +59,7 @@ import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 import { Tour } from '../../ui/Tour'
-import { useBackCloses } from '../../ui/back'
+import { useBackCloses, useBackStep } from '../../ui/back'
 import { useTour } from '../../ui/useTour'
 import { arrangeTour, boardTour, drawerTour } from '../../ui/tourSteps'
 
@@ -364,6 +364,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // Back ends what Escape ends on the board itself: a pick, the arrangement, a vote, the reference.
   // Windows, drawers, the card and a seat's menu hold Back on their own.
   useBackCloses(live && (!!pick || arranging || hasCenterPanel || referenceTab !== null))
+  // A replay entered from this board has no page of its own to go back from, so Back returns to the
+  // board, as Exit replay does. One opened from History leaves for its page there.
+  useBackStep(b.focused && b.lookingBack && replay !== 'history' ? b.returnToPresent : undefined)
 
   if (b.missing) {
     return (
