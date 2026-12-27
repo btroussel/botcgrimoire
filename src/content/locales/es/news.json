@@ -1,4 +1,5 @@
 {
+  "2026-12-27.fix.cancelBlock": "Al cancelar una nominación, el patíbulo vuelve a quedar como estaba antes de esa votación.",
   "2026-12-26.better.setupSteps": "La ventana Preparación ahora va paso a paso: repartir las fichas, preparar la primera noche y empezar.",
   "2026-12-26.new.bagCheck": "Nueva partida muestra las fichas de la bolsa antes de abrir el Grimorio, para que las revises. En un ordenador se quedan a la derecha mientras eliges.",
   "2026-12-18.better.scriptHandoff": "Un guion que vuelve desde tu otro móvil o tableta ya puede sustituir al guardado con el mismo nombre, y el editor de guiones también tiene Compartir.",

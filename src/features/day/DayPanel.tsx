@@ -53,11 +53,11 @@ export const DayPanel = () => {
 
   const closeVoting = useCallback(() => setActiveId(undefined), [])
   const cancel = useCallback((nomination: Nomination) => {
-    if (!session || replaying) return
-    appendAll(cancelNomination(session.game.log, nomination))
+    if (!board || !session || replaying) return
+    appendAll(cancelNomination(board, session.game.log, nomination))
     if (expanded === nomination.opened) setExpanded(undefined)
     if (current?.opened === nomination.opened) closeVoting()
-  }, [session, replaying, appendAll, expanded, current, closeVoting])
+  }, [board, session, replaying, appendAll, expanded, current, closeVoting])
 
   // Ref-backed handlers let DayPanel register nominate, exile and vote tapping once instead of
   // tearing down and re-registering through BoardInteractionProvider on every board edit.
