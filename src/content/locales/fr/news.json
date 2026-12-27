@@ -1,5 +1,6 @@
 {
   "2026-12-27.fix.cancelBlock": "Annuler une nomination remet le billot comme il était avant ce vote.",
+  "2026-12-27.fix.townAwake": "Le téléphone d'un joueur qui suit un village partagé reste de nouveau allumé après un passage par une autre application.",
   "2026-12-26.better.setupSteps": "La fenêtre Préparation avance maintenant étape par étape : distribuer les jetons, préparer la première nuit, commencer.",
   "2026-12-26.new.bagCheck": "Nouvelle partie montre les jetons du sac avant d’ouvrir le grimoire, pour les vérifier. Sur ordinateur, ils restent à droite pendant que vous choisissez.",
   "2026-12-18.better.scriptHandoff": "Un script renvoyé depuis votre autre téléphone ou tablette peut maintenant remplacer celui enregistré sous le même nom, et l'éditeur de script a aussi Partager.",
