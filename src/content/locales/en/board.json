@@ -19,7 +19,6 @@
   "revealSeat": "Reveal {name}",
   "revealBluffs": "Reveal the bluffs",
   "revealHint": "Tap a token to reveal it",
-  "alive": "Alive",
   "dead": "Dead",
   "markDead": "Mark dead",
   "markAlive": "Mark alive",
