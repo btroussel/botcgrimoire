@@ -1,9 +1,11 @@
 // The app's menus, the board's More, Start day and seat menu and the script sheet's More on a
 // phone, share a burgundy surface and compact rows that grow on touch screens.
-import type { CSSProperties } from 'react'
+import type { ComponentProps, CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { Pressable, StyleSheet, Text } from 'react-native'
 
 import { focusRingProps, isHovered } from './Button'
+import { hasPopovers, openPopover } from './focus'
 import { Icon } from './icons'
 import type { IconName } from './icons'
 import { durationFor } from './motion'
@@ -48,6 +50,42 @@ export const MenuItem = ({ icon, label, onPress, disabled = false, armed = false
   </Pressable></>
 )
 
+// The menu itself. A popover draws over the whole page wherever it stands; without popovers it stands
+// at the end of the page instead, or a scroller around it would shift it and rows would cover it.
+export const Menu = (props: ComponentProps<'div'>) => {
+  const menu = <div {...props} popover="auto" />
+  return hasPopovers || typeof document === 'undefined' ? menu : createPortal(menu, document.body)
+}
+
+const announce = (popup: HTMLDivElement, newState: 'open' | 'closed') => popup.dispatchEvent(Object.assign(new Event('toggle'), { newState }))
+
+// What the browser does for a popover, for one that has none: a tap outside or Escape closes it.
+// Its own button is left to close it as a second press.
+const showWithoutPopovers = (popup: HTMLDivElement, anchor: HTMLDivElement) => {
+  popup.dataset.open = ''
+  announce(popup, 'open')
+  const watching = new AbortController()
+  const options = { capture: true, signal: watching.signal }
+  popup.addEventListener('toggle', () => watching.abort(), { once: true })
+  document.addEventListener('pointerdown', ({ target }) => {
+    if (!(target instanceof Node && (popup.contains(target) || anchor.contains(target)))) hidePopover(popup)
+  }, options)
+  // Closed once every listener has heard the key, so none under the menu takes it for its own.
+  document.addEventListener('keydown', ({ key }) => { if (key === 'Escape') setTimeout(() => hidePopover(popup), 0) }, options)
+}
+
+export const hidePopover = (popup: HTMLDivElement | null) => {
+  if (!popup) return
+  if (hasPopovers) { popup.hidePopover(); return }
+  if (popup.dataset.open === undefined) return
+  delete popup.dataset.open
+  announce(popup, 'closed')
+}
+
+// The menu whose own button was pressed while it was open. The browser closes a popover on a press
+// outside it, its button included, before the click arrives, which would open it again.
+let pressedOpen: HTMLDivElement | undefined
+
 // Opens a menu against the edge of its control nearest the board's centre: below a
 // toolbar button, above the status plaque. Both align to the control's right edge; a control at
 // the left of its page, as the logo on a script being composed, takes the menu from its left edge.
@@ -55,15 +93,19 @@ export const MenuItem = ({ icon, label, onPress, disabled = false, armed = false
 // edge, so every row shows without scrolling the menu.
 export const togglePopover = (popup: HTMLDivElement | null, anchorElement: HTMLDivElement | null,
   { above = false, left = false, reduced }: { readonly above?: boolean; readonly left?: boolean; readonly reduced: boolean }) => {
-  const anchor = anchorElement?.getBoundingClientRect()
-  if (!popup || !anchor) return
-  if (popup.matches(':popover-open')) { popup.hidePopover(); return }
+  if (!popup || !anchorElement) return
+  const second = pressedOpen === popup
+  pressedOpen = undefined
+  if (second || popup.matches(openPopover)) { hidePopover(popup); return }
+  const anchor = anchorElement.getBoundingClientRect()
   popup.style.left = left ? `${Math.max(space.xs, anchor.left)}px` : 'auto'
   popup.style.right = left ? 'auto' : `${Math.max(space.xs, window.innerWidth - anchor.right)}px`
   popup.style.top = above ? 'auto' : `${anchor.bottom + space.xs}px`
   popup.style.bottom = above ? `${window.innerHeight - anchor.top + space.xs}px` : 'auto'
   popup.style.maxHeight = `${Math.max(touch, (above ? anchor.top : window.innerHeight - anchor.bottom) - 2 * space.xs)}px`
-  popup.showPopover()
+  if (hasPopovers) popup.showPopover()
+  else showWithoutPopovers(popup, anchorElement)
+  anchorElement.onpointerdown = () => { pressedOpen = popup.matches(openPopover) ? popup : undefined }
   const room = window.innerHeight - 2 * space.xs
   if (!above && popup.scrollHeight > popup.clientHeight) {
     popup.style.maxHeight = `${room}px`

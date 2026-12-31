@@ -1,4 +1,5 @@
 {
+  "2026-12-31.fix.olderIpad": "Sur un iPad ou un iPhone d'avant iOS 17, le grimoire s'ouvre de nouveau au lieu de rester vide.",
   "2026-12-27.fix.cancelBlock": "Annuler une nomination remet le billot comme il était avant ce vote.",
   "2026-12-27.fix.townAwake": "Le téléphone d'un joueur qui suit un village partagé reste de nouveau allumé après un passage par une autre application.",
   "2026-12-26.better.setupSteps": "La fenêtre Préparation avance maintenant étape par étape : distribuer les jetons, préparer la première nuit, commencer.",

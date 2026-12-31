@@ -17,7 +17,7 @@ import { Icon } from './icons'
 import { grain, InkTexture } from './InkTexture'
 import { durationFor, useReducedMotion } from './motion'
 import { PaperTexture } from './PaperTexture'
-import { MenuItem, menuClass, menuSurface, togglePopover } from './popover'
+import { hidePopover, Menu, MenuItem, menuClass, menuSurface, togglePopover } from './popover'
 import { Band, JinxLine, Row } from './scriptSheet/CharacterRows'
 import { fitPrintedRoles, printCss } from './scriptSheet/print'
 import { CountTable, NightOrder, ReferenceRow, ReferenceTeam, SheetLogo } from './scriptSheet/Reference'
@@ -44,7 +44,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   const logoButton = useRef<HTMLDivElement>(null)
   const logoMenu = useRef<HTMLDivElement>(null)
   const fromLogoMenu = (action: () => void) => {
-    logoMenu.current?.hidePopover()
+    hidePopover(logoMenu.current)
     logoButton.current?.querySelector<HTMLElement>('[role="button"]')?.focus()
     action()
   }
@@ -148,10 +148,10 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
               </View>
             </Pressable>
             {logoField.own ? (
-              <div ref={logoMenu} popover="auto" aria-label={logoField.label} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
+              <Menu ref={logoMenu} aria-label={logoField.label} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
                 <MenuItem icon="edit" label={logoField.own.pick} onPress={() => fromLogoMenu(logoField.onPick)} />
                 <MenuItem icon="trash" label={logoField.own.remove} onPress={() => fromLogoMenu(logoField.own!.onRemove)} />
-              </div>
+              </Menu>
             ) : null}
           </div>
         ) : logo !== undefined ? (

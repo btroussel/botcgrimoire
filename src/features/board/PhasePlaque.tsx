@@ -4,7 +4,7 @@ import type { Translate } from '../../content'
 import { Clock } from './Clock'
 import type { ClockProps } from './Clock'
 import { useReducedMotion } from '../../ui/motion'
-import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
+import { hidePopover, Menu, MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 import { palette, space, type } from '../../ui/theme'
 
 // The status plaque is the phase control: the reading of where the game stands is what the
@@ -23,9 +23,9 @@ export const PhasePlaque = memo(function PhasePlaque({ t, clock, onPhase, onStar
   const menu = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const reduced = useReducedMotion()
-  useEffect(() => { menu.current?.hidePopover() }, [clock.phase])
+  useEffect(() => { hidePopover(menu.current) }, [clock.phase])
   const startDay = useCallback(() => {
-    menu.current?.hidePopover()
+    hidePopover(menu.current)
     anchor.current?.querySelector<HTMLButtonElement>('[role="button"]')?.focus()
     onStartDay?.()
   }, [onStartDay])
@@ -39,7 +39,7 @@ export const PhasePlaque = memo(function PhasePlaque({ t, clock, onPhase, onStar
         onPress: handlePress,
         expanded: onStartDay ? menuOpen : windowOpen } : {})} />
     </div>
-    <div ref={menu} popover="auto" aria-label={clock.phase} className={menuClass}
+    <Menu ref={menu} aria-label={clock.phase} className={menuClass}
       onToggle={event => setMenuOpen(event.newState === 'open')} style={menuSurface(176)}>
       {onStartDay ? <>
         <View style={styles.deaths}>
@@ -51,7 +51,7 @@ export const PhasePlaque = memo(function PhasePlaque({ t, clock, onPhase, onStar
         <View style={menuStyles.rule} />
         <MenuItem icon="sun" label={t('night.startDay')} onPress={startDay} />
       </> : null}
-    </div>
+    </Menu>
   </>
 })
 

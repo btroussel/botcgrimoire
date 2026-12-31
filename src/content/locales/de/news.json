@@ -1,4 +1,5 @@
 {
+  "2026-12-31.fix.olderIpad": "Auf einem iPad oder iPhone mit einer Version vor iOS 17 öffnet sich das Grimoire wieder, statt leer zu bleiben.",
   "2026-12-27.fix.cancelBlock": "Wird eine Nominierung aufgehoben, ist der Richtblock wieder so besetzt wie vor dieser Abstimmung.",
   "2026-12-27.fix.townAwake": "Das Handy eines Spielers, das einem geteilten Dorf folgt, bleibt auch nach einem Wechsel in eine andere App wieder an.",
   "2026-12-26.better.setupSteps": "Das Fenster Aufbau geht jetzt Schritt für Schritt: Plättchen austeilen, die erste Nacht vorbereiten, beginnen.",

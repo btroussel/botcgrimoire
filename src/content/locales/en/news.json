@@ -1,4 +1,5 @@
 {
+  "2026-12-31.fix.olderIpad": "On an iPad or iPhone older than iOS 17, the grimoire opens again instead of staying blank.",
   "2026-12-27.fix.cancelBlock": "Cancelling a nomination puts the block back as it was before that vote.",
   "2026-12-27.fix.townAwake": "A player's phone following a shared town stays awake again after a trip to another app.",
   "2026-12-26.better.setupSteps": "The Setup window now goes step by step: deal the tokens, prepare the first night, then start.",

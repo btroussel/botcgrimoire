@@ -53,11 +53,16 @@ const windowCss = `
 
 // A board menu fades out when it closes by any path, a tap outside and Escape included, which no
 // script sees. It opens by script, so only the way out is here, and a closing menu takes no taps.
-// A browser without discrete transitions hides it at once.
+// A browser without discrete transitions hides it at once. One without popovers, iOS before 17,
+// would draw every menu open, so the menus' own mark shows and hides them there (ui/popover.tsx).
 const fade = `${motion.duration.fade}ms linear`
 const popoverCss = `
 [popover] { transition: opacity ${fade}, overlay ${fade} allow-discrete, display ${fade} allow-discrete; }
 [popover]:not(:popover-open) { opacity: 0; pointer-events: none; }
+@supports not selector(:popover-open) {
+  [popover]:not([data-open]) { display: none; }
+  [popover] { z-index: 40; }
+}
 `
 const focusCss = `
 [data-focus] { outline: none; }
