@@ -1,4 +1,5 @@
 {
+  "2026-12-31.fix.olderIpad": "iPadilla tai iPhonella, jossa on iOS 17:ää vanhempi versio, Loitsukirja avautuu taas eikä jää tyhjäksi.",
   "2026-12-27.fix.cancelBlock": "Kun nimitys perutaan, pölkky palaa siihen tilaan, jossa se oli ennen sitä äänestystä.",
   "2026-12-27.fix.townAwake": "Jaettua kylää seuraavan pelaajan puhelimen näyttö pysyy taas päällä, kun pelaaja palaa toisesta sovelluksesta.",
   "2026-12-26.better.setupSteps": "Valmistelu-ikkuna etenee nyt vaiheittain: jaa merkit, valmistele ensimmäinen yö ja aloita.",

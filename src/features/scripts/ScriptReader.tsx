@@ -20,7 +20,7 @@ import { Button, IconButton } from '../../ui/Button'
 import type { IconName } from '../../ui/icons'
 import { grain } from '../../ui/InkTexture'
 import { useReducedMotion } from '../../ui/motion'
-import { MenuItem, menuClass, menuSurface, togglePopover } from '../../ui/popover'
+import { hidePopover, Menu, MenuItem, menuClass, menuSurface, togglePopover } from '../../ui/popover'
 import { ScriptSheet } from '../../ui/ScriptSheet'
 import { palette, space, type } from '../../ui/theme'
 import { PrintPreview } from './PrintPreview'
@@ -56,7 +56,7 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
   const menu = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const choose = (action: () => void) => {
-    menu.current?.hidePopover()
+    hidePopover(menu.current)
     trigger.current?.querySelector<HTMLElement>('[role="button"]')?.focus()
     action()
   }
@@ -120,9 +120,9 @@ export const ScriptReader = ({ script, onBack, onPlay, onExport, onEdit, onCopy,
               <div ref={trigger}>
                 <IconButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} />
               </div>
-              <div ref={menu} popover="auto" aria-label={t('common.more')} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
+              <Menu ref={menu} aria-label={t('common.more')} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
                 {more.map(item => <MenuItem key={item.icon} icon={item.icon} label={item.label} onPress={() => choose(item.onPress)} />)}
-              </div>
+              </Menu>
             </> : more.map(item => <IconButton key={item.icon} icon={item.icon} label={item.label} onPress={item.onPress} />)}
           </View>
         }

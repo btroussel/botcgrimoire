@@ -1,4 +1,5 @@
 {
+  "2026-12-31.fix.olderIpad": "iOS 17-nél régebbi iPaden vagy iPhone-on a grimoár újra megnyílik, és nem marad üres.",
   "2026-12-27.fix.cancelBlock": "Egy gyanúsítás törlésekor újra az vár kivégzésre, aki az a szavazás előtt várt rá.",
   "2026-12-27.fix.townAwake": "A megosztott falut követő játékos telefonja egy másik alkalmazásból visszatérve is ébren marad.",
   "2026-12-26.better.setupSteps": "Az Előkészítés ablak most lépésről lépésre halad: jelölők kiosztása, az első éjszaka előkészítése, majd indítás.",

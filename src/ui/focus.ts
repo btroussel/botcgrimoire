@@ -42,9 +42,14 @@ export const useFocusVisible = (): boolean => {
 export const domElement = (node: unknown): HTMLElement | null =>
   typeof HTMLElement !== 'undefined' && node instanceof HTMLElement ? node : null
 
+// iOS and iPadOS had no popovers before 17, where the selector below throws rather than match
+// nothing: the menus mark themselves open there (popover.tsx).
+export const hasPopovers = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
+export const openPopover = hasPopovers ? ':popover-open' : '[popover][data-open]'
+
 // Escape belongs to the topmost layer: a modal window, an open dialog or menu, or a popover. A
 // window kept mounted while closed has no box, so it is not a layer. `except` is the caller's own
 // window, which is not above itself.
 export const layerAbove = (except?: Element | null): boolean =>
-  Array.from(document.querySelectorAll('[aria-modal="true"], [role="dialog"], [role="alertdialog"], [data-layer], :popover-open'))
+  Array.from(document.querySelectorAll(`[aria-modal="true"], [role="dialog"], [role="alertdialog"], [data-layer], ${openPopover}`))
     .some(element => element !== except && element.getClientRects().length > 0)

@@ -1,4 +1,5 @@
 {
+  "2026-12-31.fix.olderIpad": "På en iPad eller iPhone äldre än iOS 17 öppnas grimoaren igen i stället för att förbli tom.",
   "2026-12-27.fix.cancelBlock": "När en nominering avbryts är det åter samma spelare som är dömd som före den omröstningen.",
   "2026-12-27.fix.townAwake": "Mobilen hos en spelare som följer en delad by håller skärmen tänd även efter ett besök i en annan app.",
   "2026-12-26.better.setupSteps": "Fönstret Förberedelse går nu steg för steg: dela ut brickorna, förbered första natten och starta.",

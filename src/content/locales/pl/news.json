@@ -1,4 +1,5 @@
 {
+  "2026-12-31.fix.olderIpad": "Na iPadzie lub iPhonie z systemem starszym niż iOS 17 Grymuar znów się otwiera, zamiast pozostawać pusty.",
   "2026-12-27.fix.cancelBlock": "Po anulowaniu nominacji szafot wraca do stanu sprzed tego głosowania.",
   "2026-12-27.fix.townAwake": "Telefon gracza, który śledzi udostępnione miasteczko, nie wygasza ekranu także po powrocie z innej aplikacji.",
   "2026-12-26.better.setupSteps": "Okno Przygotowanie prowadzi teraz krok po kroku: rozdaj żetony, przygotuj pierwszą noc i zacznij.",
