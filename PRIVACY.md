@@ -59,7 +59,7 @@ the next time.
 
 The bundle goes to the app's own site, botcgrimoire.com, where a Cloudflare Worker keeps only the
 fields listed above, drops anything else, and stores them in Cloudflare Workers Analytics Engine.
-The developer reads the totals on a private page that Cloudflare Access opens to them alone.
+The developer alone reads the totals, in a private dashboard, through their own Cloudflare account.
 
 The counts are never sold, shared or used for ads. The app loads no third-party script, sets no
 cookie and sends the counts to no other site.
