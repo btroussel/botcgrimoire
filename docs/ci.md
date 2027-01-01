@@ -59,5 +59,9 @@ from. A commit hash would not do: it would change the bundle on every push. `wra
 - After an Expo upgrade, also search its packages for the names in
   [unused-components.js](../tools/unused-components.js): one that a new version starts drawing would
   break its screen.
+- The export splits code with Expo's experimental granular chunking (`experiments.chunking` in
+  `app.json`), because the default put all code two screens share in one file that every page
+  loaded first, so Home downloaded the board's code before its own. After an Expo upgrade, check
+  that the option still exists and that Home loads no board chunk.
 - Green means the app records what the Storyteller enters. It says nothing about rulings.
 - Upstream changes are checked by hand with `node tools/sync-upstream.mjs --check`.

@@ -1,6 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 
-const SettingsScreen = lazy(() => import('../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
+import { preloadable } from '../features/shell/preloadable'
+
+export const SettingsScreen = preloadable(() => import('../features/settings/SettingsScreen').then((m) => m.SettingsScreen))
 
 export default function SettingsRoute() {
   return <Suspense fallback={null}><SettingsScreen /></Suspense>
