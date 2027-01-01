@@ -102,6 +102,9 @@ width, never the device name.
 
 The app is meant to run installed or full screen, since the browser bars take space the board needs.
 
+Draw a screen first at 390 by 664 points, the window most phones leave once the browser has taken
+its bars. Most visits are on a phone, and large tables of eleven players or more are common.
+
 ## Tokens and art
 
 Alignment is the tint of the art and nothing else: blue for good, red for evil, no extra ring or
@@ -206,3 +209,24 @@ colours on the document. Two colours are read before any theme is chosen and are
 change both copies together: `defaultFelt` in `theme.ts` repeats the first theme's `--felt`, and the
 manifest's `theme_color` repeats `phoneBar` in `barColour.ts`. The print layout and the QR code stay
 independent of the theme.
+
+## Ideas already turned down
+
+The developer has refused these. Do not propose them again without a new reason.
+
+- **The board**: anything in its middle by day, a strip of the night order at the foot, role names
+  under the players, a control for the size of the tokens, other buttons on the seat menu's ring, a
+  character's card or wiki page inside the drawer.
+- **Day and seats**: putting a player on the block from the seat menu, a popup or a dark veil for the
+  block question, a swap of characters anywhere but in Arrange, a tap outside that ends Arrange.
+- **Cards**: ready phrases that ask whether a player voted or nominated today, seat names as keys on
+  the Minion and Demon cards, brighter or moving scenery behind a card, which makes a player wonder
+  where to look.
+- **Setup**: a step that passes the phone round so each player sees their character.
+- **Home and the app**: painted or 3D animated scenes on Home, an Install button, an unread dot on
+  What's new, a reload when a piece of the app fails to load during an update.
+- **Settings**: text size, animation and left-handed options, a list of what the usage counts send.
+
+What is asked for instead: few words and a clear order of importance, no small grey captions, a flow
+that leads to its next step by itself, and a key that opens something on demand rather than one more
+control always on screen.
