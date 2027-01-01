@@ -1,4 +1,4 @@
-// Keeps the screen awake on the web while a live game, draw or discovery turn is on screen.
+// Keeps the screen awake on the web while a live game or a draw is on screen.
 // Browsers release a wake lock as soon as the tab hides, so the hook asks again when it returns
 // and releases a lock that resolves after the screen leaves or hides.
 import { useEffect } from 'react'

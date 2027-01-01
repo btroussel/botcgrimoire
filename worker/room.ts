@@ -1,5 +1,5 @@
 // One shared town: the relay between the Storyteller's device and the screens that follow it
-// (docs/model.md, The shared town). It keeps the last script, view and own tokens it was sent,
+// (docs/app.md, The shared town). It keeps the last script, view and own tokens it was sent,
 // so a screen that joins late is caught up at once, and hands each own token only to the screen
 // that claimed its seat. It never reads a view or a token: it passes on the text it was given.
 //

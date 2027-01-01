@@ -4,26 +4,31 @@
 // and each player's own token goes to the one screen holding their seat. The game itself stays
 // here and never waits on the network.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import type { Script, Translate } from '../../content'
+import type { BoardColour, Script, Translate } from '../../content'
 import { scriptName } from '../../content'
 import type { SeatId } from '../../engine'
-import { reduce } from '../../engine'
 import type { GameId } from '../../store'
 import { countUse, townJoined, useStore } from '../../store'
 import { isWeb } from '../../store/browser'
 import { elapsedClockStart, elapsedPlayTime, gameClock } from '../../store/gameTiming'
 import { readOpenBallot, watchOpenBallot } from '../../store/openBallot'
+import { boardOf, openSession } from '../../store/session'
 import type { HostedTown, TownConnection, TownStatus } from '../../store/town'
 import { connectTown, forgetHostedTown, readHostedTown, startHostedTown } from '../../store/town'
 import type { HostMessage, TownSeat } from '../../store/townProtocol'
 import { townLimits, townPagePath } from '../../store/townProtocol'
-import { Button, focusStyle, isFocused } from '../../ui/Button'
-import { useFocusVisible } from '../../ui/focus'
+import { useBackCloses } from '../../ui/back'
+import { Button, IconButton, focusRingProps } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import type { IconName } from '../../ui/icons'
+import { usePresence } from '../../ui/motion'
 import { Sheet } from '../../ui/Sheet'
+import { TableGround, tableWords } from '../../ui/TableGround'
+import { useViewport } from '../../ui/Viewport'
 import { font, hairline, palette, radius, space, tabular, type } from '../../ui/theme'
 import { boardView } from './board'
 import type { SeatView } from './board'
@@ -45,59 +50,66 @@ export interface TownShare {
 }
 
 const noBallot = () => undefined
+const noWatch = () => () => {}
 
 // Keeps the shared town in step with the game while the board is open. Whatever the Storyteller
-// does, replay included, the town shows the game as it stands.
+// does, replay included, the town shows the game as it stands. When the game is not shared,
+// skip all derived views so normal board edits pay nothing for sharing.
 export const useTownShare = (id: GameId): TownShare => {
   const store = useStore()
   const [town, setTown] = useState(() => readHostedTown(id))
   const [status, setStatus] = useState<TownStatus>('connecting')
   const [presence, setPresence] = useState<Pick<TownShare, 'watching' | 'seats'>>({ watching: 0, seats: [] })
+  const active = town !== undefined
 
   const session = store.session?.game.id === id ? store.session : undefined
   const game = session?.game
-  const live = useMemo(() => !game ? undefined : session?.lookingAt === undefined && store.board ? store.board : reduce(game.script, game.log),
-    [game, session?.lookingAt, store.board])
+  const live = useMemo(() => !active || !game ? undefined : session?.lookingAt === undefined && store.board ? store.board : boardOf(openSession(game)),
+    [active, game, session?.lookingAt, store.board])
   const locale = store.settings.locale
   const colour = store.settings.boardColour
-  const watchBallot = useCallback((changed: () => void) => watchOpenBallot(id, changed), [id])
-  const ballot = useSyncExternalStore(watchBallot, () => readOpenBallot(id), noBallot)
-  const seats = useMemo(() => (live && game ? boardView(live, game.log, locale).seats : undefined), [live, game, locale])
+  const watchBallot = useCallback((changed: () => void) => (active ? watchOpenBallot(id, changed) : noWatch()), [active, id])
+  const readBallot = useCallback(() => (active ? readOpenBallot(id) : undefined), [active, id])
+  const ballot = useSyncExternalStore(watchBallot, readBallot, noBallot)
+  const seats = useMemo(() => (active && live && game ? boardView(live, game.log, locale).seats : undefined), [active, live, game, locale])
   // The play clock as the Storyteller's plaque runs it: from a start while it runs, a total once paused.
-  const playStart = game ? elapsedClockStart(game, store.playStartedAt) : undefined
-  const playTotal = useMemo(() => (game ? elapsedPlayTime(game, game.log, gameClock(game.log).endedAt) ?? 0 : 0), [game])
+  const playStart = active && game ? elapsedClockStart(game, store.playStartedAt) : undefined
+  const playTotal = useMemo(() => (active && game ? elapsedPlayTime(game, game.log, gameClock(game.log).endedAt) ?? 0 : 0), [active, game])
 
   // What is sent, made at the moment of sending so the clocks in it read right.
   const make = useCallback((now: number): TownView | undefined => {
-    if (!live || !game || !seats) return undefined
-    return townView({ board: live, log: game.log, seats, revealed: game.revealed ?? [],
+    if (!active || !live || !game || !seats) return undefined
+    return townView({ game: game.id, board: live, log: game.log, seats, revealed: game.revealed ?? [],
       bluffsRevealed: game.bluffsRevealed ?? false, ballot, name: scriptName(live.script, locale), colour,
       played: playStart !== undefined ? { ms: now - playStart, running: true } : { ms: playTotal, running: false },
       timer: game.dayTimer, now })
-  }, [live, game, seats, ballot, colour, playStart, playTotal, locale])
-  const owns = useMemo(() => (live && game && seats ? playerTokens(live, game.log, seats, game.revealed ?? []) : undefined), [live, game, seats])
-  const script: Script | undefined = game?.script
+  }, [active, live, game, seats, ballot, colour, playStart, playTotal, locale])
+  const owns = useMemo(() => (active && live && game && seats ? playerTokens(live, game.log, seats, game.revealed ?? []) : undefined), [active, live, game, seats])
+  const script: Script | undefined = active ? game?.script : undefined
 
   // The latest of each, for a socket that opens or reopens to catch the relay up.
-  const latest = useRef({ make, owns, script })
-  useEffect(() => { latest.current = { make, owns, script } }, [make, owns, script])
+  const latest = useRef({ make, owns, script, seats })
+  useEffect(() => { latest.current = { make, owns, script, seats } }, [make, owns, script, seats])
   const sent = useRef<{ town?: string; script?: Script; owns: Map<string, string> }>({ owns: new Map() })
   const connection = useRef<TownConnection | undefined>(undefined)
   // Whether another screen has followed this town, for the usage counts, which count it once.
   const joined = useRef(false)
 
   const hello = useCallback((secret: string): HostMessage[] => {
-    const { make, owns, script } = latest.current
+    const { make, owns, script, seats } = latest.current
     const view = make(Date.now())
     sent.current = { owns: new Map(), ...(script !== undefined ? { script } : {}), ...(view ? { town: stable(view) } : {}) }
     return [
       { t: 'host', secret },
       ...(script !== undefined ? [{ t: 'script', script: sharedScript(script) } as const] : []),
-      ...(view ? [{ t: 'town', view } as const] : []),
-      ...[...owns ?? []].map(([seat, token]) => {
-        sent.current.owns.set(seat, JSON.stringify(token))
-        return { t: 'own', seat, token } as const
+      // Each seat's own token before the town, and none where this game has none yet: a town
+      // played again keeps its seats, and the last game's tokens must not reach the new one.
+      ...(seats ?? []).map(({ id }) => {
+        const token = owns?.get(id)
+        if (token !== undefined) sent.current.owns.set(id, JSON.stringify(token))
+        return { t: 'own', seat: id, token: token ?? null } as const
       }),
+      ...(view ? [{ t: 'town', view } as const] : []),
     ]
   }, [])
 
@@ -122,8 +134,9 @@ export const useTownShare = (id: GameId): TownShare => {
   // script when the game's changes, and an own token when that seat's does.
   useEffect(() => {
     const link = connection.current
+    if (!link) return
     const view = make(Date.now())
-    if (!link || !view) return
+    if (!view) return
     const key = stable(view)
     if (key === sent.current.town) return
     sent.current.town = key
@@ -175,6 +188,20 @@ export const useTownShare = (id: GameId): TownShare => {
     for (const key of [...named.current]) if (!waiting.some(each => `${each.seat}:${each.name}` === key)) named.current.delete(key)
   }, [presence.seats, present, append])
 
+  // A seat held from a phone that is no longer on the board, removed, or left behind by a smaller
+  // table played again, is freed, so its player can choose another.
+  const freed = useRef(new Set<string>())
+  useEffect(() => {
+    const link = connection.current
+    if (!link || !present) return
+    for (const { seat } of presence.seats) {
+      if (freed.current.has(seat) || present.seats.some(each => each.id === seat)) continue
+      freed.current.add(seat)
+      link.send({ t: 'release', seat })
+    }
+    for (const seat of [...freed.current]) if (!presence.seats.some(each => each.seat === seat)) freed.current.delete(seat)
+  }, [presence.seats, present])
+
   const start = useCallback(() => setTown(readHostedTown(id) ?? startHostedTown(id)), [id])
   const stop = useCallback(() => {
     countUse('town.stop', id)
@@ -195,8 +222,9 @@ const stable = (view: TownView): string => JSON.stringify({
   ...(view.timer ? { timer: view.timer.running ? { until: Math.round((Date.now() + view.timer.ms) / 1000) } : view.timer } : {}),
 })
 
-export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
+export const ShareTown = ({ visible, share, seats, colour, t, onOpenWindow, onClose }: {
   readonly visible: boolean
+  readonly colour: BoardColour // the board's scenery, which the code stands on
   readonly share: TownShare
   readonly seats: readonly SeatView[]
   readonly t: Translate
@@ -229,39 +257,102 @@ export const ShareTown = ({ visible, share, seats, t, onOpenWindow, onClose }: {
   const statusLine = status === 'open' ? t('town.watching', { count: share.watching })
     : status === 'connecting' ? t('town.connecting') : t('town.offline')
 
-  return (
-    <Sheet visible={visible} title={t('town.share')} onClose={close} closeLabel={t('common.close')}>
-      {/* Stopping closes the window, so it is empty only while it fades. */}
-      {!town ? null : stopping ? <>
-        {/* Asking turns the whole window into the question: the code it ends, who loses the town, then the two answers. */}
-        <Text role="heading" style={[type.display.title, styles.centred, { color: p.ink }]}>{t('town.stopTitle')}</Text>
-        <Text aria-hidden style={[styles.code, tabular, styles.struck, { color: p.inkMuted }]}>{town.code}</Text>
-        <View style={styles.facts}>
-          {share.watching > 0 ? <Fact icon="screen" text={t('town.stopScreens', { count: share.watching })} /> : null}
-          {held.length === 1 ? <Fact icon="player" text={t('town.stopSeat', { name: held[0]?.name ?? '' })} />
-            : held.length > 1 ? <Fact icon="players" text={t('town.stopSeats', { count: held.length })} /> : null}
-          <Fact icon="close" text={t('town.stopMessage')} />
+  // Asking turns the screen into the question: the code it ends, who loses the town, then the two answers.
+  const question = <Sheet visible={visible && !!town && stopping} title={t('town.share')} onClose={close} closeLabel={t('common.close')} hideBehind>
+    {town ? <>
+      <Text role="heading" style={[type.display.title, styles.centred, { color: p.ink }]}>{t('town.stopTitle')}</Text>
+      <Text aria-hidden style={[styles.code, tabular, styles.struck, { color: p.inkMuted }]}>{town.code}</Text>
+      <View style={styles.facts}>
+        {share.watching > 0 ? <Fact icon="screen" text={t('town.stopScreens', { count: share.watching })} /> : null}
+        {held.length === 1 ? <Fact icon="player" text={t('town.stopSeat', { name: held[0]?.name ?? '' })} />
+          : held.length > 1 ? <Fact icon="players" text={t('town.stopSeats', { count: held.length })} /> : null}
+        <Fact icon="close" text={t('town.stopMessage')} />
+      </View>
+      <Button label={t('town.stop')} onPress={() => { close(); share.stop() }} variant="danger" surface="paper" />
+      <Button label={t('town.keepSharing')} onPress={() => setStopping(false)} surface="paper" />
+    </> : null}
+  </Sheet>
+  return <>
+    <TableScreen visible={visible && !!town && !stopping} colour={colour} title={t('town.share')} closeLabel={t('common.close')} onClose={close}
+      heading={t('town.joinTitle')}
+      qr={link ? <Suspense fallback={null}>
+        <View style={styles.tile}><ShareQr link={link} label={t('town.qrLabel')} tooLong="" fill /></View>
+      </Suspense> : null}>
+      {town ? <Text accessibilityLabel={t('town.codeLabel', { code: town.code.split('').join(' ') })}
+        selectable style={[styles.code, styles.codeLarge, tabular, tableWords]}>{town.code}</Text> : null}
+      <View style={styles.foot}>
+        <View style={styles.keys}>
+          <Button label={copied === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={copied === 'yes' ? 'check' : 'link'} onPress={copy} />
+          {onOpenWindow ? <Button label={t('town.openWindow')} icon="screen" onPress={() => { close(); onOpenWindow() }} /> : null}
         </View>
-        <Button label={t('town.stop')} onPress={() => { close(); share.stop() }} variant="danger" surface="paper" />
-        <Button label={t('town.keepSharing')} onPress={() => setStopping(false)} surface="paper" />
-      </> : <>
-        <Text accessibilityLabel={t('town.codeLabel', { code: town.code.split('').join(' ') })}
-          selectable style={[styles.code, tabular, { color: p.ink }]}>{town.code}</Text>
-        {visible && link ? <Suspense fallback={null}>
-          <ShareQr link={link} label={t('town.qrLabel')} tooLong="" />
-        </Suspense> : null}
-        <Button label={copied === 'yes' ? t('scripts.linkCopied') : t('scripts.copyLink')} icon={copied === 'yes' ? 'check' : 'link'} onPress={copy} surface="paper" />
-        {onOpenWindow ? <Button label={t('town.openWindow')} icon="screen" onPress={() => { close(); onOpenWindow() }} surface="paper" /> : null}
-        {copied === 'failed' && link ? <Text selectable style={[type.text.small, styles.link, { color: p.ink }]}>{link}</Text> : null}
-        <Text role="status" aria-live="polite" style={[type.text.small, styles.centred, { color: status === 'open' ? p.inkMuted : p.danger }]}>{statusLine}</Text>
+        {copied === 'failed' && link ? <Text selectable style={[type.text.small, styles.link, styles.centred, { color: p.text }]}>{link}</Text> : null}
+        <Text role="status" aria-live="polite" style={[type.text.small, styles.centred, { color: status === 'open' ? p.muted : p.evilOnFelt }]}>{statusLine}</Text>
         {held.length > 0 ? <View style={styles.seats}>
-          <Text style={[type.text.label, { color: p.inkMuted }]}>{t('town.seatsTaken')}</Text>
+          <Text style={[type.text.label, { color: p.muted }]}>{t('town.seatsTaken')}</Text>
           {held.map(seat => <SeatRow key={seat.id} name={seat.name} online={seat.online} t={t} onRelease={() => share.release(seat.id)} />)}
         </View> : null}
-        <Button label={t('town.stop')} onPress={() => setStopping(true)} variant="dangerText" surface="paper" />
-      </>}
-    </Sheet>
-  )
+        <Button label={t('town.stop')} onPress={() => setStopping(true)} variant="dangerText" />
+      </View>
+    </TableScreen>
+    {question}
+  </>
+}
+
+// The share screen is turned to the table for the players to scan, so it fills the screen and the
+// grimoire never shows around it. The code stands on the ground of every such screen.
+const barHeight = 52
+
+const TableScreen = ({ visible, colour, title, closeLabel, onClose, heading, qr: code, children }: {
+  readonly visible: boolean
+  readonly heading: string
+  readonly qr: ReactNode
+  readonly colour: BoardColour
+  readonly title: string
+  readonly closeLabel: string
+  readonly onClose: () => void
+  readonly children: ReactNode
+}) => {
+  const insets = useSafeAreaInsets()
+  const viewport = useViewport()
+  const { mounted, windowRef, surface, backdrop } = usePresence(visible)
+  useBackCloses(visible)
+  if (!mounted) return null
+  // As large as the screen lets it be. Upright, the title and the code take the room over and under
+  // it; on its side, the code takes the height and the rest stands beside it.
+  const width = viewport.width - insets.left - insets.right
+  const height = viewport.height - insets.top - insets.bottom
+  const sideways = width > height * 1.2
+  const qr = sideways
+    ? Math.max(160, Math.min(height - barHeight - space.lg * 2, width / 2 - space.xl * 2, 440))
+    : Math.max(160, Math.min(width - space.xl * 2, height * 0.42, 440))
+  return <Modal visible transparent animationType="none" onRequestClose={onClose} aria-label={title}>
+    <View style={[styles.screen, viewport, { pointerEvents: visible ? 'auto' : 'none' }]}>
+      <div {...backdrop} style={{ backgroundColor: palette.felt, overflow: 'hidden' }}>
+        <TableGround colour={colour} centreX={viewport.width / 2} />
+      </div>
+      <View ref={windowRef} {...surface} style={[styles.screen, viewport]}>
+        <View style={[styles.bar, { minHeight: barHeight + insets.top, paddingTop: insets.top + space.xs, paddingLeft: insets.left + space.md, paddingRight: insets.right + space.xs }]}>
+          <Text style={[type.text.label, styles.barTitle]}>{title}</Text>
+          <IconButton icon="close" label={closeLabel} onPress={onClose} />
+        </View>
+        <ScrollView style={styles.scroll} contentContainerStyle={[styles.body, {
+          paddingLeft: insets.left + space.lg, paddingRight: insets.right + space.lg, paddingBottom: insets.bottom + space.lg,
+        }]}>
+          {sideways ? <View style={styles.sideways}>
+            <View style={{ width: qr }}>{code}</View>
+            <View style={[styles.column, height < 500 ? styles.tight : null, { width: Math.min(360, width / 2 - space.xl) }]}>
+              <Text accessibilityRole="header" style={[height < 500 ? type.display.title : type.display.hero, styles.centred, tableWords]}>{heading}</Text>
+              {children}
+            </View>
+          </View> : <View style={[styles.column, { width: qr }]}>
+            <Text accessibilityRole="header" style={[type.display.hero, styles.centred, tableWords]}>{heading}</Text>
+            {code}
+            {children}
+          </View>}
+        </ScrollView>
+      </View>
+    </View>
+  </Modal>
 }
 
 // One thing stopping does, after a wax glyph.
@@ -272,26 +363,38 @@ const Fact = ({ icon, text }: { readonly icon: IconName; readonly text: string }
 
 // A seat a player holds from their phone: who, whether their screen is connected, and a way to
 // free the seat for someone else, such as a player who swapped phones.
-const SeatRow = ({ name, online, t, onRelease }: { readonly name: string; readonly online: boolean; readonly t: Translate; readonly onRelease: () => void }) => {
-  const focusVisible = useFocusVisible()
-  return <View style={styles.seatRow}>
-    <View aria-hidden style={[styles.dot, { backgroundColor: online ? palette.aliveOnPaper : palette.inkMuted }]} />
-    <Text style={[type.text.body, styles.seatName, { color: palette.ink }]} numberOfLines={1}>
+const SeatRow = ({ name, online, t, onRelease }: { readonly name: string; readonly online: boolean; readonly t: Translate; readonly onRelease: () => void }) => (
+  <View style={styles.seatRow}>
+    <View aria-hidden style={[styles.dot, { backgroundColor: online ? palette.accent : palette.muted }]} />
+    <Text style={[type.text.body, styles.seatName, { color: palette.text }]} numberOfLines={1}>
       {name}
     </Text>
-    <Text style={[type.text.small, { color: palette.inkMuted }]}>{online ? t('town.online') : t('town.away')}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('town.releaseSeat', { name })} onPress={onRelease}
-      style={state => [styles.release, focusStyle(palette, focusVisible && isFocused(state), 'paper')]}>
-      <Text style={[type.text.small, { color: palette.ink, fontFamily: font.body.bold }]}>{t('town.release')}</Text>
+    <Text style={[type.text.small, { color: palette.muted }]}>{online ? t('town.online') : t('town.away')}</Text>
+    <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={t('town.releaseSeat', { name })} onPress={onRelease}
+      style={styles.release}>
+      <Text style={[type.text.small, { color: palette.text, fontFamily: font.body.bold }]}>{t('town.release')}</Text>
     </Pressable>
   </View>
-}
+)
 
 const styles = StyleSheet.create({
   code: { fontFamily: font.body.bold, fontSize: 40, lineHeight: 48, letterSpacing: 6, textAlign: 'center' },
   centred: { textAlign: 'center' },
   link: { wordBreak: 'break-all' } as object,
-  seats: { gap: space.xs, borderTopWidth: hairline, borderTopColor: palette.inkMuted, paddingTop: space.sm },
+  seats: { alignSelf: 'stretch', gap: space.xs, borderTopWidth: hairline, borderTopColor: palette.line, paddingTop: space.sm },
+  screen: { position: 'absolute', top: 0, left: 0 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  barTitle: { color: palette.muted, textTransform: 'uppercase', letterSpacing: 2 },
+  scroll: { flex: 1 },
+  body: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingTop: space.md },
+  column: { alignItems: 'center', gap: space.lg },
+  sideways: { flexDirection: 'row', alignItems: 'center', gap: space.xl * 2 },
+  tight: { gap: space.sm },
+  // Black on white for the camera, as every QR code in the app.
+  tile: { alignSelf: 'stretch', borderRadius: radius.sheet, overflow: 'hidden', backgroundColor: '#fff', boxShadow: '0 6px 28px #000b' } as object,
+  codeLarge: { fontSize: 48, lineHeight: 56, letterSpacing: 10 },
+  foot: { alignSelf: 'stretch', gap: space.sm, alignItems: 'center' },
+  keys: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
   seatRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40 },
   seatName: { flex: 1 },
   dot: { width: 10, height: 10, borderRadius: 5 },

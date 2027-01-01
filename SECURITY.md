@@ -15,9 +15,9 @@ starts the first two:
   text and addresses, and never a name, a note, anything typed or an identifier. The site keeps
   only the listed fields, for three months. [PRIVACY.md](PRIVACY.md) lists them.
 
-A private page, behind Cloudflare Access for the maintainer alone, shows the totals of those
-counts and changes nothing. A script's file, exported from the device, goes through no server of
-ours.
+The site has no page for the totals of those counts: the maintainer reads them in a private
+dashboard, through their own Cloudflare account. A script's file, exported from the device, goes
+through no server of ours.
 
 ## Reporting a vulnerability
 

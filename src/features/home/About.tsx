@@ -28,7 +28,7 @@ export const About = memo(function About({ t, dialog }: AboutProps) {
   const close = () => dialog.current?.close()
   return (
     // A tap on the scrim lands on the dialog itself, around its card.
-    <dialog ref={dialog} className="home-about" aria-labelledby="home-about-title" onClick={(event) => { if (event.target === event.currentTarget) close() }}>
+    <dialog ref={dialog} data-shade={scrim.dialog} className="home-about" aria-labelledby="home-about-title" onClick={(event) => { if (event.target === event.currentTarget) close() }}>
       <style href="grimoire-about" precedence="default">{aboutCss}</style>
       <View style={styles.card}>
         <PaperTexture page />

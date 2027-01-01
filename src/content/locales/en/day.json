@@ -33,6 +33,8 @@
   "noHand": "No hand",
   "handUp": "Hand up",
   "undoBlock": "Undo block change",
+  "blockQuestion": "Put {name} on the block?",
+  "blockNo": "No",
   "endVote": "End vote",
   "asked": "Voting now",
   "votesToExecute": {

@@ -16,10 +16,12 @@ import type { DayTimerAction } from './dayTimer'
 import type { Draw } from './draw'
 import type { ContentMismatch, GameId, SavedGame } from './saved'
 import { contentMismatch, newGame } from './saved'
+import { writeOpenBallot } from './openBallot'
 import * as cursor from './session'
 import type { Session } from './session'
 import type { Settings } from './settings'
 import { defaultSettings, usageOn, withDefaults } from './settings'
+import { forgetHostedTown } from './town'
 import { configureUsage, countUse, startUsage, usageGame } from './usage'
 import { countEdits, countLeft } from './usageEdits'
 import { useGameSync } from './useGameSync'
@@ -27,8 +29,8 @@ import { usePlayClock } from './usePlayClock'
 import { usePreferences } from './usePreferences'
 
 export type { SavedScript, SavedScriptId } from './customScripts'
-export { mintScriptId, sameScriptFile, serializeScript } from './customScripts'
-export { flushDraftSync, getDraft, getDrafts, putDraft } from './db'
+export { mintScriptId, namesake, sameScriptFile, serializeScript } from './customScripts'
+export { flushDraftSync, getDrafts, putDraft } from './db'
 export type { Draw, DrawToken } from './draw'
 export type { SavedCharacter } from './homebrew'
 export { mintCharacterId } from './homebrew'
@@ -63,7 +65,7 @@ export interface Store {
   readonly importGame: (text: string) => Promise<GameId>
   readonly append: (payload: Payload) => void
   readonly appendAll: (payloads: readonly Payload[]) => void // one commit
-  readonly deal: (payloads: readonly Payload[]) => void // one commit that also empties the bag
+  readonly deal: (payloads: readonly Payload[], left?: Draw) => void // one commit that also empties the bag, or leaves another
   readonly undo: () => void
   readonly redo: () => void
   readonly lookAt: (n: number) => void
@@ -246,6 +248,8 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       // A started game deleted without an ending is described on its way out.
       countLeft(held.current.games.filter((game) => game.id === id), Date.now(), true)
       await db.deleteGame(id)
+      forgetHostedTown(id)
+      writeOpenBallot(id, undefined)
       countUse('history.delete')
       announce(id)
       leave(id)
@@ -335,10 +339,10 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     [change],
   )
   const deal = useCallback(
-    (payloads: readonly Payload[]) => {
+    (payloads: readonly Payload[], left?: Draw) => {
       const now = Date.now()
       const before = live.current
-      change((s) => cursor.deal(s, payloads, now))
+      change((s) => cursor.deal(s, payloads, now, left))
       countEdits(before, live.current, payloads, true)
     },
     [change],

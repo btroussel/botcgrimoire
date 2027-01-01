@@ -2,9 +2,10 @@
 // entirely while the ring answers a pick or holds the voting controls.
 import { createContext, memo, useContext, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useBackCloses } from './back'
 import { IconButton } from './Button'
 import { domElement, layerAbove } from './focus'
 import { usePresence } from './motion'
@@ -21,7 +22,6 @@ export interface BoardPanels {
 
 export interface PanelProps {
   readonly title: string
-  readonly status?: string
   readonly footer?: ReactNode
   readonly children: ReactNode
 }
@@ -32,19 +32,30 @@ export const PanelVisibilityContext = createContext<{
   readonly closeLabel: string
 } | null>(null)
 
+// What the board offers a phase's window besides its own controls: the setup window shares the
+// town from where the game starts, so the players can sit before the tokens are dealt.
+export const PanelActionsContext = createContext<{
+  readonly shareTown?: (() => void) | undefined
+  readonly sharing: boolean // the town is shared now
+  readonly chooseBluffs?: (() => void) | undefined // opens the Demon's bluffs, as the tray does
+  readonly watchDeal: () => void // closes the window while the dealt tokens land, then opens it again
+} | null>(null)
+
 // Dealing changes the panel's buttons and height in the same update that closes it.
 // Keep the outgoing rows for the fade, then let the hidden panel update as usual.
 const PanelContents = memo(function PanelContents({ children }: { readonly closing: boolean; readonly children: ReactNode }) {
   return <>{children}</>
 }, (_, next) => next.closing)
 
-export const Panel = ({ title, status, children, footer }: PanelProps) => {
+export const Panel = ({ title, children, footer }: PanelProps) => {
   const visibility = useContext(PanelVisibilityContext)
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const open = visibility?.open ?? true
   const margin = width < 600 ? space.md : space.xl
   const { mounted, windowRef, surface, backdrop } = usePresence(open)
+  // Only a window that can close takes Back, as only it hears Escape.
+  useBackCloses(open && !!visibility)
   useEffect(() => {
     if (!open) return
     const element = domElement(windowRef.current)
@@ -88,22 +99,17 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
         paddingTop: insets.top + margin, paddingBottom: insets.bottom + margin },
       !mounted && styles.hidden,
     ]}>
-      <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.sheet }]}>
-        <Pressable accessible={false} focusable={false} style={styles.fill} onPress={visibility?.onClose} />
-      </View>
+      <div {...backdrop} onClick={visibility?.onClose} style={{ backgroundColor: scrim.sheet }} />
       <View ref={windowRef} {...surface} role={open ? 'dialog' : undefined} accessibilityLabel={title} accessibilityViewIsModal={open} style={[
         styles.panel,
         { width: Math.max(0, Math.min(440, width - insets.left - insets.right - margin * 2)),
           maxHeight: Math.max(120, height - insets.top - insets.bottom - margin * 2) },
       ]}>
         <PanelContents closing={!open && mounted}>
-          <PaperTexture radius={radius.sheet} />
+          {mounted ? <PaperTexture radius={radius.sheet} /> : null}
           <View style={[styles.header, headerSurface]}>
-            <Frieze />
-            <View style={styles.heading}>
-              <Text accessibilityRole="header" style={[type.display.title, styles.light]}>{title}</Text>
-              {status ? <Text style={[type.text.small, styles.muted]}>{status}</Text> : null}
-            </View>
+            {mounted ? <Frieze /> : null}
+            <Text accessibilityRole="header" style={[type.display.title, styles.title]}>{title}</Text>
             {visibility ? (
               <IconButton icon="close" label={visibility.closeLabel} onPress={visibility.onClose} />
             ) : null}
@@ -113,7 +119,7 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
             contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
-          {footer ? <View style={styles.footer}><PaperTexture />{footer}</View> : null}
+          {footer ? <View style={styles.footer}>{mounted ? <PaperTexture /> : null}{footer}</View> : null}
         </PanelContents>
       </View>
     </View>
@@ -121,7 +127,6 @@ export const Panel = ({ title, status, children, footer }: PanelProps) => {
 }
 
 const styles = StyleSheet.create({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   layer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 30, alignItems: 'center', justifyContent: 'center' },
   panel: {
     flexShrink: 1,
@@ -136,9 +141,7 @@ const styles = StyleSheet.create({
   // The sheets' header inset, corner and gutters, since both are windows over the same board.
   header: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs,
     paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
-  heading: { flex: 1, minWidth: 0, gap: space.xxs },
-  light: { color: palette.text },
-  muted: { color: palette.parchmentShade },
+  title: { flex: 1, minWidth: 0, color: palette.text },
   scroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
   body: { padding: space.lg, gap: space.md },
   footer: { flexShrink: 0, padding: space.lg, backgroundColor: palette.parchment, borderTopWidth: hairline, borderTopColor: palette.parchmentShade },

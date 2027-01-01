@@ -14,8 +14,9 @@ export interface Session {
   readonly game: SavedGame
   readonly redo: readonly Event[] // reversed removed events, next to restore last; emptied by append
   readonly lookingAt?: number // when set, the board shows reduce(log.slice(0, lookingAt))
-  // The bag the deal emptied and the log length it was dealt at. Like redo, it is not saved.
-  readonly dealt?: { readonly at: number; readonly draw: Draw }
+  // For each deal or change of characters, the bag before it, the one after it, and the log length
+  // it was made at. Like redo, it is not saved.
+  readonly dealt?: readonly { readonly at: number; readonly draw?: Draw; readonly left?: Draw }[]
 }
 
 export const openSession = (game: SavedGame): Session => ({ game, redo: [] })
@@ -87,18 +88,21 @@ export const appendAll = (s: Session, payloads: readonly Payload[], now: number)
     for (let i = 0; i < events.length; i++) events[i] = { ...events[i]!, batch: asEventId(from) }
   }
   // An action recorded where the deal was undone replaces it, so its bag is no longer owed.
-  return { game: withLog(s, [...s.game.log, ...events], now), redo: [], ...(s.dealt && s.dealt.at < from ? { dealt: s.dealt } : {}) }
+  return { game: withLog(s, [...s.game.log, ...events], now), redo: [], dealt: s.dealt?.filter(each => each.at < from) ?? [] }
 }
 
 export const append = (s: Session, payload: Payload, now: number): Session =>
   appendAll(s, [payload], now)
 
 // The deal's edits and the bag they empty are one action, so undoing the deal puts the bag back.
-export const deal = (s: Session, payloads: readonly Payload[], now: number): Session => {
+// Picking the characters again is the same, with a new bag `left` in place of an empty one.
+export const deal = (s: Session, payloads: readonly Payload[], now: number, left?: Draw): Session => {
   const next = appendAll(s, payloads, now)
   const { draw, ...game } = next.game
-  if (!draw) return next
-  return next === s ? { ...s, game } : { ...next, game, dealt: { at: s.game.log.length, draw } }
+  if (!draw && !left) return next
+  const step = { at: s.game.log.length, ...(draw ? { draw } : {}), ...(left ? { left } : {}) }
+  return { ...next, game: { ...game, ...(left ? { draw: left } : {}) },
+    ...(next === s ? {} : { dealt: [...(next.dealt ?? []), step] }) }
 }
 
 // The redo stack stores a removed batch backwards. Contiguous equal ids identify its
@@ -128,9 +132,10 @@ export const undo = (s: Session, now: number): Session => {
   if (!canUndo(s)) return s
   const from = lastGroupStart(s.game.log)
   const removed = s.game.log.slice(from)
-  const game = withLog(s, s.game.log.slice(0, from), now)
-  const bag = s.dealt?.at === from ? { draw: s.dealt.draw } : {}
-  return { ...s, game: { ...game, ...bag }, redo: [...s.redo, ...removed.reverse()] }
+  const { draw, ...game } = withLog(s, s.game.log.slice(0, from), now)
+  const step = s.dealt?.find(each => each.at === from)
+  const bag = step ? step.draw : draw
+  return { ...s, game: { ...game, ...(bag ? { draw: bag } : {}) }, redo: [...s.redo, ...removed.reverse()] }
 }
 
 export const redo = (s: Session, now: number): Session => {
@@ -138,9 +143,10 @@ export const redo = (s: Session, now: number): Session => {
   const from = lastGroupStart(s.redo)
   const restored = s.redo.slice(from).reverse()
   const { draw, ...game } = withLog(s, [...s.game.log, ...restored], now)
-  // Redoing the deal empties the bag again.
-  const bag = draw && s.dealt?.at !== s.game.log.length ? { draw } : {}
-  return { ...s, game: { ...game, ...bag }, redo: s.redo.slice(0, from) }
+  // Redoing the deal leaves the bag as it did.
+  const step = s.dealt?.find(each => each.at === s.game.log.length)
+  const bag = step ? step.left : draw
+  return { ...s, game: { ...game, ...(bag ? { draw: bag } : {}) }, redo: s.redo.slice(0, from) }
 }
 
 export const lookAt = (s: Session, n: number): Session => ({
@@ -156,17 +162,19 @@ export const returnToPresent = (s: Session): Session => {
 // The board, derived from the log and the cursor, so no two screens can disagree. Reducing is a
 // left fold, so a board already reduced over the same leading events is continued rather than
 // recomputed: an append applies one event, and stepping a replay forward applies the step. A
-// whole log keeps its board while the log lives; only the last cursor looked at keeps one, so
-// scrubbing a replay holds one board rather than one per position.
+// whole log keeps its board while the log lives; replay also keeps periodic checkpoints for the
+// one log being inspected so scrubbing backwards stays bounded instead of replaying from event 0.
 interface Reduced {
   readonly script: Script
   readonly log: readonly Event[]
   readonly upTo: number
   readonly board: Grimoire
 }
+const checkpointStep = 16
 const whole = new WeakMap<readonly Event[], Reduced>()
 let latest: Reduced | undefined // the last whole log reduced: the next append extends it
 let looked: Reduced | undefined // the last cursor reduced
+let replayCheckpoints: { readonly script: Script; readonly log: readonly Event[]; readonly points: Map<number, Grimoire> } | undefined
 
 // Events are immutable, so a log holding the same objects in the same places has the same prefix.
 const continues = (from: Reduced | undefined, script: Script, log: readonly Event[], upTo: number): from is Reduced => {
@@ -182,24 +190,50 @@ export const boardOf = (s: Session): Grimoire => {
   const atEnd = upTo === log.length
   const known = atEnd ? whole.get(log) : looked?.log === log && looked.upTo === upTo ? looked : undefined
   if (known) return known.board
-  let from: Reduced | undefined
+  let fromUpTo = 0
+  let board: Grimoire | undefined
   for (const candidate of [latest, looked]) {
-    if (continues(candidate, script, log, upTo) && candidate.upTo > (from?.upTo ?? -1)) from = candidate
+    if (continues(candidate, script, log, upTo) && candidate.upTo > fromUpTo) {
+      fromUpTo = candidate.upTo
+      board = candidate.board
+    }
   }
-  let board = from?.board ?? emptyGrimoire(script)
-  for (let i = from?.upTo ?? 0; i < upTo; i++) board = apply(board, log[i]!)
-  const reduced = { script, log, upTo, board }
+  if (!atEnd) {
+    if (!replayCheckpoints || replayCheckpoints.script !== script || replayCheckpoints.log !== log) {
+      replayCheckpoints = { script, log, points: new Map() }
+    }
+    const exact = replayCheckpoints.points.get(upTo)
+    if (exact) {
+      looked = { script, log, upTo, board: exact }
+      return exact
+    }
+    for (let at = Math.floor(upTo / checkpointStep) * checkpointStep; at > fromUpTo; at -= checkpointStep) {
+      const point = replayCheckpoints.points.get(at)
+      if (point) {
+        fromUpTo = at
+        board = point
+        break
+      }
+    }
+  }
+  let current = board ?? emptyGrimoire(script)
+  for (let i = fromUpTo; i < upTo; i++) {
+    current = apply(current, log[i]!)
+    if (!atEnd && (i + 1) % checkpointStep === 0) replayCheckpoints!.points.set(i + 1, current)
+  }
+  const reduced = { script, log, upTo, board: current }
   if (atEnd) {
     whole.set(log, reduced)
     latest = reduced
   } else looked = reduced
-  return board
+  return current
 }
 
 // Drop module-level strong references when closing a game or leaving replay so old logs and
 // reduced boards can be collected.
 export const releaseSessionCache = (scope: 'all' | 'looked' = 'all'): void => {
   looked = undefined
+  replayCheckpoints = undefined
   if (scope === 'all') latest = undefined
 }
 

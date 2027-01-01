@@ -55,15 +55,15 @@
     "cannibal-juggler": "Hvis Gjøgleren gjetter på sin første dag og dør ved henrettelse, får den levende Kannibalen vite i natt hvor mange gjetninger Gjøgleren fikk riktig.",
     "cannibal-princess": "Hvis Kannibalen nominerte, henrettet og drepte Prinsessen i dag, dreper ikke Demonen i natt.",
     "cannibal-zealot": "Hvis Kannibalen får Fanatiker-egenskapen, får Kannibalen vite dette.",
-    "cerenovus-goblin": "Cerenov kan velge å gjøre en spiller gal om at de er Goblinen.",
+    "cerenovus-goblin": "Hjernevaskeren kan velge å gjøre en spiller gal om at de er Goblinen.",
     "chambermaid-mathematician": "Kammerpiken kan oppdage om Matematikeren vil våkne i natt.",
     "clockmaker-summoner": "Åndemaneren registreres som Demonen hos Urmakeren.",
     "courtier-summoner": "Hvis den levende Åndemaneren ikke har noen egenskap, har Fortelleren Åndemaner-egenskapen.",
     "courtier-vizier": "Hvis Vesiren mister egenskapen sin, får de vite dette, og kan ikke dø i løpet av dagen.",
     "cultleader-pithag": "Hvis Trollkjerringen forvandler en ond spiller til Kultleder, kan de ikke bli god på grunn av sine egne egenskaper.",
-    "damsel-pithag": "Hvis en Trollkjerring skaper en Ungfrue, velger Fortelleren hvilken spiller det er.",
-    "damsel-spy": "Hvis Spionen er (eller har vært) i spill, er Ungfruen forgiftet.",
-    "damsel-widow": "Hvis Enken er (eller har vært) i spill, er Ungfruen forgiftet.",
+    "damsel-pithag": "Hvis en Trollkjerring skaper en Frøken, velger Fortelleren hvilken spiller det er.",
+    "damsel-spy": "Hvis Spionen er (eller har vært) i spill, er Frøkenen forgiftet.",
+    "damsel-widow": "Hvis Enken er (eller har vært) i spill, er Frøkenen forgiftet.",
     "drunk-mathematician": "Matematikeren får vite om Fyllikens egenskap ga falsk informasjon eller ikke fungerte som den skulle.",
     "engineer-legion": "Hvis Legion opprettes, blir alle onde spillere til Legion. Hvis Legion er i spill, starter Ingeniøren med å få vite dette, men har ingen egenskap.",
     "engineer-summoner": "Hvis den levende Åndemaneren fjernes fra spillet, har Fortelleren Åndemaner-egenskapen.",
@@ -89,7 +89,7 @@
     "heretic-pithag": "Bare 1 jinxet rolle kan være i spill.",
     "heretic-spy": "Bare 1 jinxet rolle kan være i spill.",
     "heretic-widow": "Bare 1 jinxet rolle kan være i spill.",
-    "huntsman-marionette": "Hvis Marionetten tror at de er Jegeren, ble Ungfruen lagt til under oppsettet.",
+    "huntsman-marionette": "Hvis Marionetten tror at de er Jegeren, ble Frøkenen lagt til under oppsettet.",
     "innkeeper-leviathan": "Hvis Leviatan nominerer og henretter en spiller som er beskyttet av Gjestgiveren, vinner de gode.",
     "innkeeper-riot": "Hvis Opptøyene nominerer og henretter en spiller som er beskyttet av Gjestgiver, vinner de gode.",
     "investigator-vizier": "Fortelleren erklærer ikke at Vesiren er i spill.",
@@ -116,7 +116,7 @@
     "lilmonsta-scarletwoman": "Hvis Lille Monster dør med 5 eller flere spillere i live, passer Skarlagenskvinnen på Lille Monster resten av spillet.",
     "lilmonsta-vizier": "Hvis Vesiren passer på Lille Monster, dør de når de henrettes.",
     "lleech-mastermind": "Hvis Konspiratøren er i live og Iigle-verten dør ved henrettelse, lever Iiglen, men mister egenskapen sin.",
-    "lleech-slayer": "Hvis Dragedreperen dreper Iigle-verten, dør verten.",
+    "lleech-slayer": "Hvis Demonjegeren dreper Iigle-verten, dør verten.",
     "lordoftyphon-summoner": "Hvis en Tyfonfyrste blir manet frem, må de være nabo til en Undersått, og den andre naboen blir en ond Undersått.",
     "lunatic-mathematician": "Matematikeren får vite om Galningen angriper en annen spiller enn den virkelige Demonen.",
     "magician-marionette": "Hvis Magikeren er i live, vet ikke Demonen hvilken nabo som er Marionetten.",
@@ -279,7 +279,7 @@
     },
     "artist": {
       "ability": "Én gang per spill, i løpet av dagen, still Fortelleren et ja/nei-spørsmål privat.",
-      "name": "Artist"
+      "name": "Kunstner"
     },
     "assassin": {
       "ability": "Én gang per spill, om natten*, velg en spiller: De dør, selv om de av en eller annen grunn ikke kunne det.",
@@ -384,9 +384,9 @@
     },
     "cerenovus": {
       "ability": "Hver natt, velg en spiller og en god rolle: De er «gal» om at de er den rollen, hvis ikke kan de bli henrettet.",
-      "first": "Cerenoven peker mot en spiller, så på en rolle på rollearket. :reminder: Vekk spilleren, vis dem *DENNE ROLLEN VALGTE DEG*-brikken, så Cerenov-brikken. Vis dem den valgte rollebrikken. Om spilleren ikke er gal om at de er den rollen i morgen, kan de henrettes.",
-      "name": "Cerenov",
-      "other": "Cerenoven peker mot en spiller, så på en rolle på rollearket. :reminder: Vekk spilleren, vis dem *DENNE ROLLEN VALGTE DEG*-brikken, så Cerenov-brikken. Vis dem den valgte rollebrikken. Om spilleren ikke er gal om at de er den rollen i morgen, kan de henrettes."
+      "first": "Hjernevaskeren peker mot en spiller, så på en rolle på rollearket. :reminder: Vekk spilleren, vis dem *DENNE ROLLEN VALGTE DEG*-brikken, så Hjernevasker-brikken. Vis dem den valgte rollebrikken. Om spilleren ikke er gal om at de er den rollen i morgen, kan de henrettes.",
+      "name": "Hjernevasker",
+      "other": "Hjernevaskeren peker mot en spiller, så på en rolle på rollearket. :reminder: Vekk spilleren, vis dem *DENNE ROLLEN VALGTE DEG*-brikken, så Hjernevasker-brikken. Vis dem den valgte rollebrikken. Om spilleren ikke er gal om at de er den rollen i morgen, kan de henrettes."
     },
     "chambermaid": {
       "ability": "Hver natt, velg 2 levende spillere (ikke deg selv): Du får vite hvor mange av dem som våknet i natt på grunn av egenskapen sin.",
@@ -422,10 +422,10 @@
       "other": "Kultlederen kan endre lagtilhørighet. Vis i så fall *DU ER*-infobrikken og gi et tommelsignal."
     },
     "damsel": {
-      "ability": "Alle Undersåtter vet at en Ungfrue er i spill. Hvis en Undersått gjetter deg offentlig (én gang), taper laget ditt.",
-      "first": "Under Undersått-info, vis Undersåttene Ungfrue-brikken. Hvis du ikke har gjort dette ennå, gjør det nå. Hvis Ungfruen ble valgt av Jegeren, vis *DU ER*-infobrikken og deres nye rollebrikke.",
-      "name": "Ungfrue",
-      "other": "Hvis Ungfruen ble valgt av Jegeren, vis *DU ER*-infobrikken og deres nye rollebrikke."
+      "ability": "Alle Undersåtter vet at en Frøken er i spill. Hvis en Undersått gjetter deg offentlig (én gang), taper laget ditt.",
+      "first": "Under Undersått-info, vis Undersåttene Frøken-brikken. Hvis du ikke har gjort dette ennå, gjør det nå. Hvis Frøkenen ble valgt av Jegeren, vis *DU ER*-infobrikken og deres nye rollebrikke.",
+      "name": "Frøken",
+      "other": "Hvis Frøkenen ble valgt av Jegeren, vis *DU ER*-infobrikken og deres nye rollebrikke."
     },
     "dawn": {
       "first": "Vent noen sekunder. Avslutt nattfasen.",
@@ -549,8 +549,8 @@
     },
     "gambler": {
       "ability": "Hver natt*, velg en spiller og gjett rollen deres: Hvis du gjetter feil, dør du.",
-      "name": "Lykkejeger",
-      "other": "Spilleren velger en spiller og en rolle. :reminder:"
+      "name": "Storspiller",
+      "other": "Storspilleren velger en spiller og en rolle. :reminder:"
     },
     "gangster": {
       "ability": "Én gang hver dag kan du velge å drepe en levende nabo, hvis den andre levende naboen din samtykker.",
@@ -605,7 +605,7 @@
     },
     "gunslinger": {
       "ability": "Hver dag, etter at den første avstemmingen er telt opp, kan du velge en spiller som stemte: De dør.",
-      "name": "Revolvermann"
+      "name": "Duellant"
     },
     "harlot": {
       "ability": "Hver natt*, velg en levende spiller: Om de er enig, får du vite rollen deres, men dere kan begge dø.",
@@ -646,10 +646,10 @@
       "name": "Hindu"
     },
     "huntsman": {
-      "ability": "Én gang per spill, om natten, velg en levende spiller: Hvis Ungfruen blir valgt, blir de til en Bygdefolk som ikke er i spill. [+Ungfrue]",
-      "first": "Jegeren kan velge en spiller. :reminder: Hvis de valgte Ungfruen: La Jegeren sove. Vekk den valgte spilleren. Vis *DU ER*-infobrikken og deres nye rollebrikke.",
+      "ability": "Én gang per spill, om natten, velg en levende spiller: Hvis Frøkenen blir valgt, blir de til en Bygdefolk som ikke er i spill. [+Frøken]",
+      "first": "Jegeren kan velge en spiller. :reminder: Hvis de valgte Frøkenen: La Jegeren sove. Vekk den valgte spilleren. Vis *DU ER*-infobrikken og deres nye rollebrikke.",
       "name": "Jeger",
-      "other": "Jegeren kan velge en spiller. :reminder: Hvis de valgte Ungfruen: La Jegeren sove. Vekk den valgte spilleren. Vis *DU ER*-infobrikken og deres nye rollebrikke."
+      "other": "Jegeren kan velge en spiller. :reminder: Hvis de valgte Frøkenen: La Jegeren sove. Vekk den valgte spilleren. Vis *DU ER*-infobrikken og deres nye rollebrikke."
     },
     "imp": {
       "ability": "Hver natt*, velg en spiller: De dør. Hvis du dreper deg selv på denne måten, blir en Undersått til Djevelen.",
@@ -986,7 +986,7 @@
     },
     "slayer": {
       "ability": "Én gang per spill, i løpet av dagen, velg en spiller offentlig: Hvis de er Demonen, dør de.",
-      "name": "Dragedreper"
+      "name": "Demonjeger"
     },
     "snakecharmer": {
       "ability": "Hver natt, velg en levende spiller: En valgt Demon bytter roller og lagtilhørighet med deg og blir deretter forgiftet.",
@@ -1016,7 +1016,7 @@
     "steward": {
       "ability": "Du starter med å få vite 1 god spiller.",
       "first": "Vis spilleren merket *VET*.",
-      "name": "Stuert"
+      "name": "Stattholder"
     },
     "stormcatcher": {
       "ability": "Nevn en god rolle. Hvis de er i spill, kan de bare dø ved henrettelse, men onde spillere får vite hvilken spiller det er.",

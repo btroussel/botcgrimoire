@@ -1,5 +1,5 @@
-// A homebrew character being written (docs/app.md, Scripts): the form's draft, the record it
-// saves as, and where on each night sheet it wakes. Pure, no React; the editor draws it.
+// A homebrew character being written (docs/content.md, Homebrew characters): the form's draft, the
+// record it saves as, and where on each night sheet it wakes. Pure, no React; the editor draws it.
 import type { CharacterId, Homebrew, Locale, NightMarker, Team, Translate } from '../../content'
 import { characters, demonNight, gameText, homebrewWake, nightSheet, stepBefore, wakeJustAfter } from '../../content'
 

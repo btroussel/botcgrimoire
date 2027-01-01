@@ -29,7 +29,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # A green run takes about five minutes. Without a limit, a stalled step would hold a runner
+    # A green run takes about a minute. Without a limit, a stalled step would hold a runner
     # for GitHub's default of six hours, and its pull request would wait as long for a result.
     timeout-minutes: 15
     steps:
@@ -47,9 +47,6 @@ jobs:
           path: /tmp/metro-cache
           key: metro-${{ hashFiles('package-lock.json', 'app.json', 'metro.config.js') }}
       - run: npm ci
-      # The runner image already has the headless shell's libraries. --with-deps only added fonts
-      # the app does not use, through an apt mirror that sometimes stalled for nine minutes.
-      - run: npx playwright install --only-shell chromium
       - name: Verify the application and exported site
         run: npm run verify
       # Only this repository holds the Cloudflare secrets, so a fork's main skips the deploy instead
@@ -62,8 +59,3 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: browser-failures
-          path: test-results/

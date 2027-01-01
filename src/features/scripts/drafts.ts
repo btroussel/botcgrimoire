@@ -1,4 +1,4 @@
-// The editors' unsaved work, kept on the device as it changes (docs/app.md, Scripts), so a
+// The editors' unsaved work, kept on the device as it changes (docs/store.md, Drafts), so a
 // reload, an automatic update, the browser's Back or a closed tab never loses it. Each editor
 // keeps its own: the script composer its draft, the character editor its own, and the screen
 // reopens whichever it finds. A record is read back through a shape check, since it may have

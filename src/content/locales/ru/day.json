@@ -39,6 +39,8 @@
   "noHand": "Нет руки",
   "handUp": "Рука поднята",
   "undoBlock": "Отменить смену на плахе",
+  "blockQuestion": "{name} на плаху?",
+  "blockNo": "Нет",
   "endVote": "Завершить голосование",
   "asked": "Голосует сейчас",
   "votesToExecute": {

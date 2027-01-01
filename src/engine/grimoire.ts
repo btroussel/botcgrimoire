@@ -1,4 +1,5 @@
-// What is shown: the board rebuilt from the log (docs/model.md). None of it is ever saved.
+// What is shown: the board rebuilt from the log (docs/store.md, Rebuilding the board). None of it
+// is ever saved.
 import type { Alignment, CharacterId, Script, TokenRef } from '../content'
 import type { Phase } from './events'
 import type { EventId, SeatId } from './ids'

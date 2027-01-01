@@ -262,7 +262,7 @@
       "name": "Alsaahir"
     },
     "amnesiac": {
-      "ability": "Nie znasz swojej umiejętności. Każdego dnia, prywatnie zgadnij ją: dowiadujesz się, jak blisko jesteś.",
+      "ability": "Nie znasz swojej umiejętności. Każdego dnia, zgadnij ją na osobności: dowiadujesz się, jak blisko jesteś.",
       "first": "Zrób wszystko, co trzeba, aby zaspokoić umiejętność Sklerotyka.",
       "name": "Sklerotyk",
       "other": "Zrób wszystko, co trzeba, aby zaspokoić umiejętność Sklerotyka."
@@ -334,7 +334,7 @@
       "name": "Laborant"
     },
     "bonecollector": {
-      "ability": "Raz na grę, nocą*, wybierz gracza: ponownie otrzymuje swoją umiejętność do zmroku.",
+      "ability": "Raz na grę, nocą*, wybierz martwego gracza: ponownie otrzymuje swoją umiejętność do zmroku.",
       "name": "Kolekcjoner kości",
       "other": "Kolekcjoner kości może wybrać martwego gracza. :reminder: Jeśli trzeba, obudź wybranego gracza, aby użył swojej umiejętności."
     },

@@ -12,9 +12,30 @@ function fitTitle(title: HTMLElement, height: number) {
   name.style.fontSize = ''
   if (author) author.style.fontSize = ''
   const fits = () => bounds(title).height <= height * mm && title.scrollWidth <= title.clientWidth + 1
-  let size = parseFloat(getComputedStyle(name).fontSize) * .75
+  if (fits()) return true
+  const initial = parseFloat(getComputedStyle(name).fontSize) * .75
+  let ceiling = Math.floor(initial)
   for (const min of [17, 10]) {
-    while (!fits() && size > min) name.style.fontSize = --size + 'pt'
+    if (fits()) return true
+    let hi = ceiling
+    let lo = min
+    let best = -1
+    let applied = -1
+    if (hi >= lo) {
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1
+        name.style.fontSize = mid + 'pt'
+        applied = mid
+        if (fits()) { best = mid; lo = mid + 1 }
+        else hi = mid - 1
+      }
+      if (best !== -1) {
+        if (applied !== best) name.style.fontSize = best + 'pt'
+        return true
+      }
+      if (applied !== min) name.style.fontSize = min + 'pt'
+      ceiling = min
+    }
     if (fits()) return true
     over.hidden = true
   }
@@ -31,21 +52,36 @@ function fitCharacters(page: HTMLElement) {
   const space = bounds(area).height
   const count = all(area, '.entry').length
   const lines = sections.reduce((n, section) => n + child(section, '.roles').childElementCount, 0)
-  page.style.setProperty('--gap', '0px')
   // Put the name and ability on one line before reducing the type further.
   for (const inline of [false, true]) {
     page.classList.toggle('inline', inline)
     const start = inline ? 96 : count < 17 ? 125 : 101
-    for (let tenths = start; tenths >= (inline ? 81 : 89); tenths--) {
+    const min = inline ? 81 : 89
+    const measure = (tenths: number): boolean => {
       const size = tenths / 10
+      page.style.setProperty('--gap', '0px')
       page.style.setProperty('--body', size + 'pt')
       page.style.setProperty('--pic', Math.max(9.7, (inline ? 1.19 : 1.32) * size) + 'mm')
       const used = sections.reduce((n, section) => n + bounds(section).height, 0)
-      if (used > space - 5) continue
+      if (used > space - 5) return false
       page.style.setProperty('--gap', Math.min(11 * mm, (space - used - 5) / lines) + 'px')
       if (bounds(sections[sections.length - 1]!).bottom <= bounds(area).bottom) return true
       page.style.setProperty('--gap', '0px')
+      return false
     }
+    if (measure(start)) return true
+    let lo = min, hi = start - 1, best = -1, last = start
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      last = mid
+      if (measure(mid)) { best = mid; lo = mid + 1 }
+      else hi = mid - 1
+    }
+    if (best !== -1) {
+      if (last !== best) measure(best)
+      return true
+    }
+    if (last !== min) measure(min)
   }
   return false
 }

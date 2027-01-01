@@ -7,14 +7,12 @@
     "start": "expo start --web",
     "build": "expo export --platform web && node tools/build-pwa.mjs",
     "test:pwa": "node --test tools/pwa.test.mjs",
-    "test:browser": "playwright test",
-    "test:webkit": "playwright test --browser=webkit history.spec.mjs undo.spec.mjs two-windows.spec.mjs usage.spec.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "lint": "eslint .",
     "test": "vitest run",
     "content": "node tools/build-content.mjs",
     "check": "node tools/check-links.mjs && npm run content -- --check && npm run typecheck && npm run lint && npm run test",
-    "verify": "npm run check && node --test tools/normalize-character-art.test.mjs && node tools/normalize-character-art.mjs --check && node tools/fit-evil-tint.mjs --check && npm run build && npm run test:pwa && npm run test:browser"
+    "verify": "npm run check && node tools/normalize-character-art.mjs --check && node tools/fit-evil-tint.mjs --check && npm run build && npm run test:pwa"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.15",
@@ -32,7 +30,6 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",

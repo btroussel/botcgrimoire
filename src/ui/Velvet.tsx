@@ -16,7 +16,10 @@ export const velvetArt: Readonly<Record<BoardColour | 'plum', ArtSource>> = {
 
 export const VelvetColourContext = createContext<BoardColour>('burgundy')
 
-export const PageVelvet = () => <Velvet colour={useContext(VelvetColourContext)} />
+export const PageVelvet = () => <>
+  <Velvet colour={useContext(VelvetColourContext)} />
+  <div aria-hidden className="felt-edges" />
+</>
 
 // The cloth shows through a wash of its own colour. It needs to stay quiet under names,
 // and the corners stay free for the board controls even on a narrow phone.
@@ -34,7 +37,7 @@ const vignetteStyle: CSSProperties = {
 export const Velvet = memo(function Velvet({ colour }: { readonly colour: BoardColour }) {
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: cloth[colour] }]} pointerEvents="none" aria-hidden>
-      <Art source={velvetArt[colour]} fit="cover" style={{ position: 'absolute', inset: 0, opacity: 0.42 }} />
+      <Art source={velvetArt[colour]} fit="cover" decoding="async" style={{ position: 'absolute', inset: 0, opacity: 0.42 }} />
       <div style={vignetteStyle} />
     </View>
   )

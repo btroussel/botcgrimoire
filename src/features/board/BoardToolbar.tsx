@@ -5,7 +5,7 @@ import { EdgeButton } from '../../ui/EdgeButton'
 import type { IconName } from '../../ui/icons'
 import { useReducedMotion } from '../../ui/motion'
 import { hairline, palette, radius, shadows, space } from '../../ui/theme'
-import { MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
+import { hidePopover, Menu, MenuItem, menuClass, menuStyles, menuSurface, togglePopover } from '../../ui/popover'
 
 export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDisabled, onShow, onArrange,
   onLoose, looseDisabled, onHistory, historyDisabled, onShareTown, sharing = false, over = false, onReveal, revealed = false, onEnd, onHome, arrange }: {
@@ -38,7 +38,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
   const [menuOpen, setMenuOpen] = useState(false)
   const reduced = useReducedMotion()
   const choose = (action: () => void) => {
-    menu.current?.hidePopover()
+    hidePopover(menu.current)
     trigger.current?.querySelector<HTMLButtonElement>('[role="button"]')?.focus()
     action()
   }
@@ -60,7 +60,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         <EdgeButton icon="more" label={t('common.more')} onPress={() => togglePopover(menu.current, trigger.current, { reduced })} expanded={menuOpen} armed={arranging} />
       </div>
     </View>}
-    <div ref={menu} popover="auto" aria-label={t('common.more')}
+    <Menu ref={menu} aria-label={t('common.more')}
       onToggle={(event) => setMenuOpen(event.newState === 'open')} className={menuClass} style={menuSurface(176)}>
       {over ? <>
         {onShareTown ? item({ icon: 'share', label: t('town.share'), action: onShareTown, armed: sharing }) : null}
@@ -77,7 +77,7 @@ export const BoardToolbar = memo(function BoardToolbar({ t, arranging, arrangeDi
         {item({ icon: 'flag', label: t('board.endGame'), action: onEnd })}
         {item({ icon: 'home', label: t('common.home'), action: onHome })}
       </>}
-    </div>
+    </Menu>
   </>
 })
 const styles = StyleSheet.create({

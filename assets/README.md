@@ -48,7 +48,7 @@ unless a line says otherwise.
   cache includes every layer.
 - [public/print](../public/print) adapts the village and board illustrations to A4 headers,
   frames, reference sheets and illustrated backs. The preview uses the same SVGs offline.
-- [art/paper](art/paper) contains the original SVG grain tiled over the paper and ink of the
+- [art/paper](art/paper) contains the original SVG grain source (`grain.svg`) and its pre-rasterised 192px tile (`grain.png`) tiled over the paper and ink of the
   navigation pages, scripts and controls. The board keeps its AI-generated warm vellum texture.
 - [art/velvet](art/velvet): AI-generated burgundy, forest, midnight and plum fabric textures, each
   cropped to cover the board or page. These WebPs are the only copies, so they are the sources.
@@ -72,7 +72,8 @@ fictional game for both board images. Keep the game, player count and night in s
 
 Wait for the fonts and tokens to load and capture at double resolution before reducing the
 images. Check that the phase and timer leave the last night step visible.
-[Search and sharing](../docs/app.md#search-and-sharing) explains the two formats.
+[Search engines and link previews](../docs/app.md#search-engines-and-link-previews) explains the two
+formats.
 
 ## Icons
 
@@ -82,7 +83,7 @@ stays legible at 16 pixels. Keep the two drawings in sync. After changing either
 `node tools/build-icons.mjs` and `npm run build`. Browsers load the PNGs from `public/icons/`.
 
 - `icon-192.png`, `icon-512.png`: the usual PWA icons. Search results use the 192 one
-  ([App](../docs/app.md#search-and-sharing)).
+  ([App](../docs/app.md#search-engines-and-link-previews)).
 - `icon-maskable-512.png` includes the extra sky outside the usual crop. The spire and windows
   fit inside the central safe circle, whose radius is 40% of the width.
 - `apple-touch-icon.png`: 180px, without rounded corners baked in.

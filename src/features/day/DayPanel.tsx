@@ -6,16 +6,15 @@ import { asEventId, exileThreshold, nominationThresholds, onTheBlock, today } fr
 import { useStore } from '../../store'
 import { readOpenBallot, writeOpenBallot } from '../../store/openBallot'
 import { useBoardInteraction } from '../../ui/BoardInteraction'
-import { Button, IconButton, focusStyle, isFocused } from '../../ui/Button'
+import { Button, IconButton, focusRingProps } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
 import { Icon, NominationArrow } from '../../ui/icons'
-import { useFocusVisible } from '../../ui/focus'
 import { palette, radius, space, type } from '../../ui/theme'
 import { DayTimerControls } from './DayTimer'
 import { askedSeats, countOrder, votingOrder } from './votes'
 import { NominationControls } from './NominationControls'
 import type { VoteKeys } from './NominationControls'
-import { cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
+import { blockByHand, cancelNomination, confirmNomination, countEdits, countResult, endDay } from './nominationEdits'
 
 export const DayPanel = () => {
   const { board, session, append, appendAll, t } = useStore()
@@ -54,11 +53,11 @@ export const DayPanel = () => {
 
   const closeVoting = useCallback(() => setActiveId(undefined), [])
   const cancel = useCallback((nomination: Nomination) => {
-    if (!session || replaying) return
-    appendAll(cancelNomination(session.game.log, nomination))
+    if (!board || !session || replaying) return
+    appendAll(cancelNomination(board, session.game.log, nomination))
     if (expanded === nomination.opened) setExpanded(undefined)
     if (current?.opened === nomination.opened) closeVoting()
-  }, [session, replaying, appendAll, expanded, current, closeVoting])
+  }, [board, session, replaying, appendAll, expanded, current, closeVoting])
 
   // Ref-backed handlers let DayPanel register nominate, exile and vote tapping once instead of
   // tearing down and re-registering through BoardInteractionProvider on every board edit.
@@ -130,6 +129,11 @@ export const DayPanel = () => {
     return () => setExile(undefined)
   }, [exile, setExile])
 
+  // A vote that closes without putting its nominee on the block asks whether to put them there
+  // anyway, in the dock itself where its Done would be, so the board stays in view.
+  const byHand = useMemo(() => board && current && result && !result.onBlock && !replaying ? blockByHand(board, current) : [],
+    [board, current, result, replaying])
+
   const controls = useMemo(() => {
     if (!board || !current || !log || replaying) return null
     // Leaving a count early closes it as the last answer would, the seats not reached keeping
@@ -144,10 +148,11 @@ export const DayPanel = () => {
     const keys: VoteKeys = asked ? { kind: 'count', asked: name(asked), onAnswer: up => appendAll(countEdits(board, log, current, asked, up)),
       onEnd: () => appendAll(confirmNomination(board, log, current)) }
       : result?.onBlock ? { kind: 'block', onKeep: closeVoting, onCancel: () => { append({ kind: 'markForExecution', seat: result.before }); closeVoting() } }
+      : byHand.length ? { kind: 'ask', onNo: closeVoting, onBlock: () => { appendAll(byHand); closeVoting() } }
       : { kind: 'done', onDone: close }
     return <NominationControls title={ballotTitle(current)} by={name(current.by)} of={name(current.of)} exile={!!current.exile} count={current.weight}
       thresholds={current.exile ? { execute: exileThreshold(board) } : nominationThresholds(board, current.opened)} keys={keys} onEscape={close} t={t} />
-  }, [board, current, log, replaying, result, asked, ballotTitle, name, t, closeVoting, append, appendAll])
+  }, [board, current, log, replaying, result, asked, byHand, ballotTitle, name, t, closeVoting, append, appendAll])
   useEffect(() => {
     setCenterPanel(controls)
   }, [controls, setCenterPanel])
@@ -201,14 +206,13 @@ const NominationRow = ({ by, of, exile, count, voters, onBlock, expanded, t, onT
   readonly t: Translate
   readonly onToggle: () => void
   readonly onCancel: () => void
-}) => {
-  const focusVisible = useFocusVisible()
-  return <View style={styles.row}>
+}) => (
+  <View style={styles.row}>
     <View style={styles.rowLine}>
-      <Pressable accessibilityRole="button" aria-expanded={expanded}
+      <Pressable {...focusRingProps('paper')} accessibilityRole="button" aria-expanded={expanded}
         accessibilityLabel={[t(exile ? 'day.manualExile' : 'day.manualNomination', { by, of, count }), onBlock ? t('board.onBlock') : ''].filter(Boolean).join('. ')}
         onPress={onToggle}
-        style={state => [styles.summary, (expanded || state.pressed) && styles.summaryOpen, focusStyle(palette, focusVisible && isFocused(state), 'paper')]}>
+        style={state => [styles.summary, (expanded || state.pressed) && styles.summaryOpen]}>
         <View style={styles.names}>
           <Text style={[type.text.strong, styles.ink]}>
             {exile ? t('day.exileOf', { of }) : <>{by} <NominationArrow color={palette.wine} /> {of}</>}
@@ -231,7 +235,7 @@ const NominationRow = ({ by, of, exile, count, voters, onBlock, expanded, t, onT
         : <Text style={[type.text.small, styles.muted]}>{t('day.noVoters')}</Text>}
     </View> : null}
   </View>
-}
+)
 
 const styles = StyleSheet.create({
   row: { borderBottomWidth: 1, borderColor: palette.parchmentShade },

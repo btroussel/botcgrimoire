@@ -8,6 +8,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { Translate } from '../../content'
+import { useBackCloses } from '../../ui/back'
 import { IconButton, focusStyle, isFocused, isHovered } from '../../ui/Button'
 import { useFocusVisible } from '../../ui/focus'
 import { durationFor, useReducedMotion } from '../../ui/motion'
@@ -37,6 +38,7 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
   const stage = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(visible)
   const [picked, setPicked] = useState<Winner>()
+  useBackCloses(visible)
   if (visible && !mounted) {
     setMounted(true)
     setPicked(undefined)
@@ -96,7 +98,7 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
       ], { duration: durationFor(whole, reduced, true), fill: 'forwards' })
       if (winner) runs.unshift(winner)
     } else {
-      runs = play([root], here, gone, d.sheetOut, leave)
+      runs = play(Array.from(root.querySelectorAll<HTMLElement>(':scope > *')), here, gone, d.sheetOut, leave)
     }
     const last = runs.at(-1)
     // A way out with nothing to wait for is over at once.
@@ -112,8 +114,11 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
   return <Modal visible transparent animationType="none" onRequestClose={onClose} aria-label={t('board.endGame')}>
     {/* A window on its way out takes no taps. */}
     <div ref={stage} style={{ position: 'absolute', inset: 0, display: 'flex', pointerEvents: visible ? 'auto' : 'none' }}>
-      <div data-part="veil" style={{ position: 'absolute', inset: 0, backgroundColor: scrim.table }} />
-      <Pressable accessible={false} focusable={false} style={StyleSheet.absoluteFill} onPress={onClose} />
+      <div data-part="veil" aria-hidden data-shade={scrim.table} data-closing={!visible} onClick={onClose}
+        style={{ position: 'absolute', inset: 0, backgroundColor: scrim.table }} />
+      <div data-part="title" style={{ position: 'absolute', ...plate }}>
+        <View style={styles.plate}><IconButton icon="close" label={t('common.close')} onPress={onClose} /></View>
+      </div>
       <View pointerEvents="box-none" style={[styles.centre, { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.lg }]}>
         <View pointerEvents="box-none" style={[styles.column, { width }]}>
           <View pointerEvents="none" style={styles.heading}>
@@ -148,9 +153,6 @@ export const EndGame = ({ visible, t, window, onClose, onEnd }: {
           </View>
         </View>
       </View>
-      <div data-part="title" style={{ position: 'absolute', ...plate }}>
-        <View style={styles.plate}><IconButton icon="close" label={t('common.close')} onPress={onClose} /></View>
-      </div>
     </div>
   </Modal>
 }

@@ -9,12 +9,12 @@ const DayPanel = preloadable(() => import('../../../features/day/DayPanel').then
 const DayTimerSummary = preloadable(() => import('../../../features/day/DayTimer').then((m) => m.DayTimerSummary))
 const GameLog = preloadable(() => import('../../../features/history/GameLog').then((m) => m.GameLog))
 const SetupPanel = preloadable(() => import('../../../features/setup/SetupPanel').then((m) => m.SetupPanel))
-const DiscoveryScreen = preloadable(() => import('../../../features/setup/DiscoveryScreen').then((m) => m.DiscoveryScreen))
 const SpectatorBoard = preloadable(() => import('../../../features/board/SpectatorBoard').then((m) => m.SpectatorBoard))
 const DrawScreen = preloadable(() => import('../../../features/setup/DrawScreen').then((m) => m.DrawScreen))
+const BagScreen = preloadable(() => import('../../../features/setup/BagScreen').then((m) => m.BagScreen))
 
 // What the root layout loads ahead, the board and its setup window first.
-export const gameScreens = [BoardScreen, SetupPanel, DayPanel, DayTimerSummary, GameLog, DrawScreen, DiscoveryScreen, SpectatorBoard]
+export const gameScreens = [BoardScreen, SetupPanel, DayPanel, DayTimerSummary, GameLog, DrawScreen, BagScreen, SpectatorBoard]
 
 // Each sub-panel keeps its own Suspense boundary so switching phase or opening History never
 // suspends the mounted board.
@@ -31,8 +31,8 @@ const LazyGameLog = (props: ComponentProps<typeof GameLogType>) => (
 )
 
 export default function GameRoute() {
-  const { id, replay, discovery, draw, setup, deal, view } = useLocalSearchParams<{
-    id: string; replay?: string; discovery?: string; draw?: string; setup?: string; deal?: string; view?: string
+  const { id, replay, draw, bag, setup, deal, view } = useLocalSearchParams<{
+    id: string; replay?: string; draw?: string; bag?: string; setup?: string; deal?: string; view?: string
   }>()
   const router = useRouter()
   // A new game with a bag opens on the setup window that deals it, and a finished draw opens on
@@ -40,9 +40,9 @@ export default function GameRoute() {
   const [openSetup, setOpenSetup] = useState(setup === '1')
   const [dealing, setDealing] = useState(deal === '1')
   useEffect(() => { if (setup || deal) router.setParams({ setup: undefined, deal: undefined }) }, [setup, deal, router])
-  // Discovery and the draw begin from the setup window, so leaving one lands back there, unless
-  // the draw ended in the deal.
-  const away = discovery || draw
+  // The draw and a change of bag begin from the setup window, so leaving one lands back there,
+  // unless the draw ended in the deal.
+  const away = draw || bag
   const [shown, setShown] = useState(away)
   if (shown !== away) {
     setShown(away)
@@ -55,8 +55,8 @@ export default function GameRoute() {
   if (view === 'spectator' || player) {
     return <Suspense fallback={null}><SpectatorBoard key={id} id={id} timer={spectatorTimer} {...(player ? { player: Number(player) } : {})} /></Suspense>
   }
-  if (discovery) return <Suspense fallback={null}><DiscoveryScreen key={id} id={id} cursor={discovery} /></Suspense>
   if (draw) return <Suspense fallback={null}><DrawScreen key={id} id={id} cursor={draw} /></Suspense>
+  if (bag) return <Suspense fallback={null}><BagScreen key={id} id={id} /></Suspense>
   return (
     <Suspense fallback={null}>
       <BoardScreen key={id} id={id} replay={replay === 'history' ? 'history' : replay === '1'} openSetup={openSetup} deal={dealing} panels={panels} timer={timer} History={LazyGameLog} />

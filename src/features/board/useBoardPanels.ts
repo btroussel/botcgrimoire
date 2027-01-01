@@ -4,6 +4,7 @@ import type { SeatId } from '../../engine'
 import { countInGame } from '../../store'
 import type { useBoardInteraction } from '../../ui/BoardInteraction'
 import { layerAbove } from '../../ui/focus'
+import { motion } from '../../ui/theme'
 import type { ReferenceTab } from './ReferenceRail'
 import type { useBoard } from './useBoard'
 
@@ -13,10 +14,26 @@ const none: readonly SeatId[] = []
 // night's own opening at dusk is not counted.
 const countReference = (tab: ReferenceTab) => countInGame(tab === 'characters' ? 'board.scriptSheet' : 'board.nightOrder')
 
-export const useBoardPanels = (b: ReturnType<typeof useBoard>, interaction: ReturnType<typeof useBoardInteraction>, openSetup: boolean) => {
+export const useBoardPanels = (b: ReturnType<typeof useBoard>, interaction: ReturnType<typeof useBoardInteraction>, openSetup: boolean, dealt: boolean) => {
   const [referenceTab, setReferenceTab] = useState<ReferenceTab | null>(null)
   const [phaseOpen, setPhaseOpen] = useState(openSetup)
   const closePhase = useCallback(() => setPhaseOpen(false), [])
+  // The setup window steps aside while the tokens land and then returns, on what comes next. A
+  // Storyteller who has started on the board meanwhile keeps it.
+  const [watchingDeal, setWatchingDeal] = useState(dealt)
+  const watchDeal = useCallback(() => { setPhaseOpen(false); setWatchingDeal(true) }, [])
+  useEffect(() => {
+    if (!watchingDeal) return
+    const stay = () => setWatchingDeal(false)
+    const back = setTimeout(() => { setWatchingDeal(false); setPhaseOpen(true) }, motion.duration.dealWatch)
+    document.addEventListener('pointerdown', stay, true)
+    document.addEventListener('keydown', stay, true)
+    return () => {
+      clearTimeout(back)
+      document.removeEventListener('pointerdown', stay, true)
+      document.removeEventListener('keydown', stay, true)
+    }
+  }, [watchingDeal])
   const lastReferenceTab = useRef<ReferenceTab>('characters')
   useEffect(() => { if (referenceTab) lastReferenceTab.current = referenceTab }, [referenceTab])
   const openReference = useCallback(() => { countReference(lastReferenceTab.current); setReferenceTab(lastReferenceTab.current); setPhaseOpen(false) }, [])
@@ -25,7 +42,13 @@ export const useBoardPanels = (b: ReturnType<typeof useBoard>, interaction: Retu
   const [hovered, setHovered] = useState<readonly SeatId[]>(none)
   const [located, setLocated] = useState<readonly SeatId[]>(none)
   const locator = useMemo(() => ({
-    preview: setHovered,
+    preview: (ids: readonly SeatId[]) => {
+      setHovered(previous => {
+        if (ids.length === 0) return previous.length === 0 ? previous : none
+        if (previous.length === ids.length && previous.every((id, index) => id === ids[index])) return previous
+        return ids
+      })
+    },
     find: (id: SeatId) => {
       setReferenceTab(null)
       setLocated([id])
@@ -153,7 +176,7 @@ export const useBoardPanels = (b: ReturnType<typeof useBoard>, interaction: Retu
   }, [arranging, cancelRequest])
   const stopArranging = useCallback(() => setArranging(false), [])
 
-  return { phaseOpen, setPhaseOpen, closePhase, referenceTab, setReferenceTab, openReference, closeReference,
+  return { phaseOpen, setPhaseOpen, closePhase, watchDeal, watchingDeal, referenceTab, setReferenceTab, openReference, closeReference,
     locator, referenceSeats: referenceTab ? hovered : located,
     changeReference, arranging, toggleArrange, stopArranging, chosenSeat, setChosenSeat, trading, trade }
 }

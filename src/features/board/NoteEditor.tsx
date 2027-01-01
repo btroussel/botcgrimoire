@@ -2,7 +2,7 @@
 // or a placed note opened from its disc on the board, rewritten in place or taken off. The disc
 // clips a long note, so this is where it reads in full.
 // Reminders from characters have no text to edit, so their tap still removes them.
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import type { EventId, SeatId } from '../../engine'
@@ -22,7 +22,7 @@ export interface NoteEditorProps {
   readonly onClose: () => void
 }
 
-export const NoteEditor = ({ target, onClose }: NoteEditorProps) => {
+export const NoteEditor = memo(function NoteEditor({ target, onClose }: NoteEditorProps) {
   const e = useEdits()
   const seats = e.board?.seats ?? []
   const found = target?.kind === 'new'
@@ -66,7 +66,7 @@ export const NoteEditor = ({ target, onClose }: NoteEditorProps) => {
       <Field label={e.t('board.note')} value={text} onChange={setText} multiline lines={3} autoFocus />
     </Sheet>
   )
-}
+})
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },

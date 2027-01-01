@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import type { Locale, Translate } from '../../content'
-import { focusStyle, isFocused, isHovered } from '../../ui/Button'
-import { useFocusVisible } from '../../ui/focus'
+import { focusRingProps, isHovered } from '../../ui/Button'
 import { Icon } from '../../ui/icons'
 import { Picker } from '../../ui/Picker'
 import { Screen } from '../../ui/Screen'
@@ -68,14 +67,12 @@ const Languages = ({ t, options, onChange }: {
   readonly onChange: (locale: Locale) => void
 }) => {
   const [open, setOpen] = useState(false)
-  const focusVisible = useFocusVisible()
   const current = options.find((o) => o.selected)
   return (
     <>
-      <Pressable accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={`${t('common.language')}, ${current?.name ?? ''}`}
+      <Pressable {...focusRingProps()} accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={`${t('common.language')}, ${current?.name ?? ''}`}
         onPress={() => setOpen(true)}
-        style={(state) => [styles.languageRow, (isHovered(state) || state.pressed) && { backgroundColor: hoverWash.felt },
-          focusStyle(palette, isFocused(state) && focusVisible)]}>
+        style={(state) => [styles.languageRow, (isHovered(state) || state.pressed) && { backgroundColor: hoverWash.felt }]}>
         <span className="settings-letters"><Icon name="letters" color={palette.text} size={22} /></span>
         <span className="settings-language" lang={current?.locale}>{current?.name}</span>
         <Icon name="chevronDown" color={palette.text} size={16} />

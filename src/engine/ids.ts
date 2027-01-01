@@ -1,5 +1,6 @@
-// Branded ids (docs/engine.md). A seat id is minted when the seat is added and never reused
-// within a game; an event id is the event's index in the log. A character id is content's.
+// Branded ids (docs/store.md, Rebuilding the board). A seat id is minted when the seat is added and
+// never reused within a game; an event id is the event's index in the log. A character id is
+// content's.
 export type SeatId = string & { readonly __brand: 'SeatId' }
 export type EventId = number & { readonly __brand: 'EventId' }
 

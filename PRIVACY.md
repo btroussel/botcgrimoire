@@ -9,7 +9,7 @@ wrong on which devices. This page lists everything a bundle can hold. Settings t
 Games, scripts, homebrew characters, notes and settings stay in the browser's storage on your
 device, and a game never needs the network. A Storyteller can choose to send two things: sharing
 the town, so other screens follow the game, and a custom script's short link.
-[SECURITY.md](SECURITY.md) and [docs/model.md](docs/model.md#the-shared-town) say what each one
+[SECURITY.md](SECURITY.md) and [docs/app.md](docs/app.md#the-shared-town) say what each one
 sends and how long it is kept.
 
 ## What is counted
@@ -59,7 +59,7 @@ the next time.
 
 The bundle goes to the app's own site, botcgrimoire.com, where a Cloudflare Worker keeps only the
 fields listed above, drops anything else, and stores them in Cloudflare Workers Analytics Engine.
-The developer reads the totals on a private page that Cloudflare Access opens to them alone.
+The developer alone reads the totals, in a private dashboard, through their own Cloudflare account.
 
 The counts are never sold, shared or used for ads. The app loads no third-party script, sets no
 cookie and sends the counts to no other site.
@@ -119,7 +119,6 @@ In a game:
 | `setup.fillBag` | The bag filled again from the setup window. |
 | `setup.dealRandom` | The bag dealt to the seats at random. |
 | `setup.draw` | The players' draw begun or resumed. |
-| `setup.discovery` | The players' discovery begun. |
 | `board.kill` | A player marked dead, other than by an execution. |
 | `board.revive` | A player brought back. |
 | `board.reminder` | A reminder token placed. |
@@ -197,8 +196,8 @@ Outside a game:
 
 The code is public. [src/store/usageProtocol.ts](src/store/usageProtocol.ts) holds the list of
 everything that can be counted, and the reader the site passes every bundle through, so a field
-that is not on the list cannot be stored. [docs/admin.md](docs/admin.md) describes the site's side,
-and [docs/model.md](docs/model.md#usage-counts) says why it works this way.
+that is not on the list cannot be stored. [docs/usage.md](docs/usage.md#taking-counts-in) describes the
+site's side, and [docs/usage.md](docs/usage.md#what-may-be-counted) says why it works this way.
 
 ## Contact
 

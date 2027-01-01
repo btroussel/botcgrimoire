@@ -1,12 +1,11 @@
 // The town as the table may see it, drawn from a `TownView` (town.ts) and nothing else: the
 // velvet, the ring in the Storyteller's layout, the count while one is open, the result, the
 // bluffs face down and the plaque. The spectator window draws it from its own device's store, and a screen following a
-// shared town from what the relay sent (docs/model.md), so the two look the same and neither can
-// draw a fact the view left out. Each screen adds the Storyteller's reference sheet, the whole
-// script with nothing marked in play, and its own controls in the top right corner. A player's
-// screen draws its own grimoire of the town on the ring instead, kept on that device from the
-// same view.
-import { useKeepAwake } from 'expo-keep-awake'
+// shared town from what the relay sent (docs/app.md, The spectator view), so the two look the same
+// and neither can draw a fact the view left out. Each screen adds the Storyteller's reference
+// sheet, the whole script with nothing marked in play, and its own controls in the top right
+// corner. A player's screen draws its own grimoire of the town on the ring instead, kept on that
+// device from the same view.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -40,6 +39,7 @@ import { VictoryAnnouncement } from './VictoryAnnouncement'
 import { Tour } from '../../ui/Tour'
 import { drawerTour, townTour } from '../../ui/tourSteps'
 import { useTour } from '../../ui/useTour'
+import { useWakeLock } from '../../ui/wakeLock'
 
 // The Storyteller's corners hold controls; the spectator window has none but the plaque.
 const noControl = { width: 0, height: 0 }
@@ -96,7 +96,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const text = useMemo(() => gameText(locale), [locale])
   const roleName = useCallback((id: CharacterId) => text.role(id).name, [text])
   // A screen the table watches should not go dark mid-day.
-  useKeepAwake(undefined, { suppressDeactivateWarnings: true })
+  useWakeLock(true)
 
   // The reference opens on the sheet it last showed, as the Storyteller's does.
   const [tab, setTab] = useState<ReferenceTab | null>(null)
@@ -119,7 +119,10 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const geometry = useMemo(() => boardGeometry({ width, height, landscape, live: false, reserved, toolbar: controls,
     bluffs: hasBluffs ? bluffsSize : noControl, clockHeight, seats: seats.length, strip: 0 }),
   [width, height, landscape, reserved, controls, hasBluffs, bluffsSize, clockHeight, seats.length])
-  const places = useMemo(() => seats.map(seat => seat.place), [seats])
+  const placesKey = seats.map(seat => (seat.place ? `${seat.place.x},${seat.place.y}` : '')).join(';')
+  const places = useMemo(() => seats.map(seat => seat.place),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [placesKey])
   const free = isFree(places)
   const ring = useMemo(() => free ? { ...geometry.ring, positions: layoutPositions(geometry.ring, places, seatMetrics) } : geometry.ring,
     [free, geometry.ring, places])
@@ -129,8 +132,9 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   const name = (seat: SeatId | 'storyteller') => seat === 'storyteller' ? t('board.storyteller') : seats.find(s => s.id === seat)?.name ?? ''
   // The count goes in the middle of the ring, or where a laid-out room leaves space, or at the foot.
   const voteWidth = centrePanelWidth(ring.band.width, ring.size)
-  const voteAt = vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
-    : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined
+  const voteAt = useMemo(() => vote ? free ? centreSpot(centreBoxes(ring, seatMetrics, voteWidth), voteWidth, voteHeight)
+    : { x: ring.band.width / 2, y: ring.band.height / 2 } : undefined, [vote, free, ring, voteWidth])
+  const resultBoxes = useMemo(() => winner ? centreBoxes(ring, seatMetrics, resultWidth) : undefined, [winner, ring])
   const alive = seats.filter(seat => !seat.dead).length
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
   const sheet = useMemo(() => (reference ? { ...reference, moment: `${view.night}:${status}` } : undefined), [reference, view.night, status])
@@ -140,7 +144,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: palette.felt }]} accessibilityLabel={view.name}>
-        <BoardBackground colour={view.colour} animate={store.settings.boardMotion !== false}
+        <BoardBackground colour={view.colour}
           paused={!!vote || !!card || tab !== null || status === 'over' || tour.steps.length > 0}
           centreX={insets.left + geometry.columnWidth / 2} />
         <View ref={tableView} style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
@@ -153,8 +157,8 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
                   : { readOnly: true })}
                 {...(vote ? { hands: vote.hands } : {})} />
             </View>
-            {winner ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
-              boxes={centreBoxes(ring, seatMetrics, resultWidth)} band={ring.band} left={left} top={top} /> : null}
+            {winner && resultBoxes ? <VictoryAnnouncement winner={winner} label={t(winner === 'good' ? 'board.goodWins' : 'board.evilWins')}
+              boxes={resultBoxes} band={ring.band} left={left} top={top} /> : null}
             {vote ? <VoteCount vote={vote} name={name} width={voteWidth} t={t}
               style={voteAt ? { left: left + voteAt.x - voteWidth / 2, top: top + voteAt.y - voteHeight / 2 }
                 : { left: (geometry.columnWidth - voteWidth) / 2, bottom: space.md }} /> : null}
@@ -183,7 +187,7 @@ const Town = ({ view, t, clock, timer, lit = noSeats, grimoire, toolbar, referen
             timer={status === 'day' && !winner ? timer : null} />
         </View>
         {/* Only a player's screen has the eye that brings one up. */}
-        {card ? <PlayerCard spec={card} /> : null}
+        {card ? <PlayerCard spec={card} colour={view.colour} /> : null}
         {grimoire ? <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} /> : null}
       </View>
     </PageEnter>

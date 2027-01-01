@@ -1,8 +1,8 @@
-// Writing a homebrew character (docs/app.md, Scripts): its token as it will look on the board,
-// which is also where its images are chosen, the schema's fields, its reminder tokens, when it
-// wakes and its one jinx. A changed draft is kept on the device until it is saved or discarded,
-// and leaving it in the app asks first. Saving hands the record back; the screen that opened the
-// editor decides where it goes.
+// Writing a homebrew character (docs/content.md, Homebrew characters): its token as it will look on
+// the board, which is also where its images are chosen, the schema's fields, its reminder tokens,
+// when it wakes and its one jinx. A changed draft is kept on the device until it is saved or
+// discarded, and leaving it in the app asks first. Saving hands the record back; the screen that
+// opened the editor decides where it goes.
 import { useEffect, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -15,13 +15,13 @@ import { pickFile } from '../../store/browser'
 import type { Listed } from '../../store/scriptSheet'
 import { sheetTeams, teamLabels } from '../../store/scriptSheet'
 import { Art } from '../../ui/Art'
+import { useBackStep } from '../../ui/back'
 import { usePhone, useWindowWidth } from '../../ui/breakpoint'
-import { Button, focusStyle, isFocused } from '../../ui/Button'
+import { Button, focusRingProps } from '../../ui/Button'
 import { CharacterIcon, useEvilCopies } from '../../ui/CharacterIcon'
 import { Confirm } from '../../ui/Confirm'
-import { evilCopy } from '../../ui/evilTint'
+import { evilCopy } from '../../ui/evilCopies'
 import { Field } from '../../ui/Field'
-import { useFocusVisible } from '../../ui/focus'
 import { Icon } from '../../ui/icons'
 import { Screen } from '../../ui/Screen'
 import { PrintedName } from '../../ui/Token'
@@ -86,6 +86,8 @@ export const CharacterEditor = ({ initial, resume, defaultTeam, onDirtyChange, s
   useEffect(() => onDirtyChange?.(changed), [changed, onDirtyChange])
   useKept(keepCharacter, useMemo(() => (changed ? { draft, ...(initial ? { initial } : {}) } : undefined), [changed, draft, initial]))
   const back = () => (changed ? setLeaving(true) : onBack())
+  const stepBack = preview ? () => setPreview(false) : back
+  useBackStep(stepBack)
   // Saved, the kept draft goes; failed, it stays, and so does the editor, saying so.
   const save = () => {
     if (problem || saving) return
@@ -166,7 +168,7 @@ export const CharacterEditor = ({ initial, resume, defaultTeam, onDirtyChange, s
 
   return (
     <Screen surface="paper" scroll={false} title={t(preview ? 'scripts.preview' : initial ? 'scripts.editCharacter' : 'scripts.newCharacter')}
-      onBack={preview ? () => setPreview(false) : back} backLabel={t('common.back')}
+      onBack={stepBack} backLabel={t('common.back')}
       right={<Button icon={preview ? 'edit' : 'show'} label={t(preview ? 'scripts.edit' : 'scripts.preview')} variant="text" onPress={() => setPreview(!preview)} />}>
       <EditorStyles />
       <View style={styles.fill}>
@@ -285,18 +287,15 @@ const ImageButton = ({ children, label, disabled, onPress }: {
   readonly label: string
   readonly disabled: boolean
   readonly onPress: () => void
-}) => {
-  const focusVisible = useFocusVisible()
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
-      style={(state) => [styles.disc, focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-      {children}
-      <View style={[styles.badge, { backgroundColor: palette.wine }]}>
-        <Icon name="edit" color={palette.text} size={18} />
-      </View>
-    </Pressable>
-  )
-}
+}) => (
+  <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
+    style={(state) => [styles.disc, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+    {children}
+    <View style={[styles.badge, { backgroundColor: palette.wine }]}>
+      <Icon name="edit" color={palette.text} size={18} />
+    </View>
+  </Pressable>
+)
 
 const ChoiceMark = () => <span className="editor-check"><Icon name="check" color={palette.text} size={16} /></span>
 

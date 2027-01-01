@@ -45,15 +45,16 @@ export const QrCode = memo(function QrCode({ modules, label }: { readonly module
 })
 
 // Encodes and renders a link's QR code inside this lazy chunk so ShareScript never imports `qr` eagerly.
-export const ShareQr = memo(function ShareQr({ link, label, tooLong }: {
+export const ShareQr = memo(function ShareQr({ link, label, tooLong, fill = false }: {
   readonly link: string
   readonly label: string
   readonly tooLong: string
+  readonly fill?: boolean // as wide as the window, for a code read from across the table
 }) {
   const modules = useMemo(() => qrModules(link), [link])
   if (!modules) return <Text style={[type.text.body, { color: palette.inkMuted }]}>{tooLong}</Text>
   return (
-    <View style={[styles.code, { maxWidth: Math.max(240, modules.length * 3) }]}>
+    <View style={[styles.code, fill ? null : { maxWidth: Math.max(240, modules.length * 3) }]}>
       <QrCode modules={modules} label={label} />
     </View>
   )

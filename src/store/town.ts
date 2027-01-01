@@ -1,5 +1,5 @@
 // The shared town's connection, and what a device keeps about the towns it shares or follows
-// (docs/store.md, The shared town). Sharing is the one thing in the app that uses the network,
+// (docs/app.md, The shared town). Sharing is the one thing in the app that uses the network,
 // and only once the Storyteller asks for it: a game never waits on it, and losing the connection
 // only stops the other screens following until it comes back.
 import type { Alignment } from '../content'
@@ -109,6 +109,14 @@ export const startHostedTown = (game: string): HostedTown => {
   return town
 }
 export const forgetHostedTown = (game: string) => write(hostKey(game), undefined)
+// Play again carries the town on to the next game, so the players' screens follow it there under
+// the same code and the same link.
+export const moveHostedTown = (from: string, to: string) => {
+  const town = readHostedTown(from)
+  if (!town) return
+  write(hostKey(to), town)
+  forgetHostedTown(from)
+}
 
 // A player's side: the key that holds their seat, the same for every town this device follows,
 // and the seat they hold in each, or null once the screen chose only to watch, so a television is
@@ -144,6 +152,7 @@ export interface TownSeen {
 export interface TownGrimoire {
   readonly log: readonly Event[]
   readonly seen?: TownSeen
+  readonly game?: string // the Storyteller's game it follows: a town played again starts a clean one
 }
 
 const grimoireKey = (code: string) => `botcgrimoire-town-grimoire:${code}`

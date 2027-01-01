@@ -1,9 +1,10 @@
 // Temporary editing and reading windows share a centered parchment surface. The feature owns
 // its contents and dismissal; the window owns its arrival, viewport bounds and scrolling.
 import type { ReactNode } from 'react'
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useBackCloses } from './back'
 import { IconButton } from './Button'
 import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
@@ -25,9 +26,10 @@ export interface SheetProps {
   readonly footer?: ReactNode
   readonly right?: ReactNode
   readonly contentPaddingHorizontal?: number
+  readonly hideBehind?: boolean // for a window turned to the table: nothing behind it shows
 }
 
-export const Sheet = ({ page = false, visible, title, onClose, closeLabel, children, width = 440, onBack, backLabel, footer, right, contentPaddingHorizontal = space.lg }: SheetProps) => {
+export const Sheet = ({ page = false, visible, title, onClose, closeLabel, children, width = 440, onBack, backLabel, footer, right, contentPaddingHorizontal = space.lg, hideBehind = false }: SheetProps) => {
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { height: windowHeight, width: windowWidth } = viewport
@@ -37,20 +39,20 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
     maxHeight: Math.max(0, windowHeight - insets.top - insets.bottom - margin * 2),
   }
   const { mounted, windowRef, surface, backdrop } = usePresence(visible)
+  useBackCloses(visible)
 
   if (!mounted) return null
 
   return (
-    // The Modal is the one dialog node, so it carries the window's name.
-    <Modal visible transparent animationType="none" onRequestClose={onClose} aria-label={title}>
+    // The Modal is the one dialog node, so it carries the window's name. Escape, and so Back, takes a
+    // window with a way back one step back, as its arrow does.
+    <Modal visible transparent animationType="none" onRequestClose={onBack ?? onClose} aria-label={title}>
       {/* A closing window fades without taking a second tap on its rows or buttons. */}
       <View style={[styles.centre, viewport, { pointerEvents: visible ? 'auto' : 'none',
         paddingTop: insets.top + margin, paddingBottom: insets.bottom + margin,
         paddingLeft: insets.left + margin, paddingRight: insets.right + margin,
       }]}>
-        <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.sheet }]}>
-          <Pressable accessible={false} focusable={false} onPress={onClose} style={styles.fill} />
-        </View>
+        <div {...backdrop} onClick={onClose} style={{ backgroundColor: hideBehind ? scrim.hide : scrim.sheet }} />
         <View ref={windowRef} {...surface} style={[styles.paper, windowBounds]}>
           <PaperTexture page={page} radius={radius.sheet} />
           <View style={headerSurface}>
@@ -80,7 +82,6 @@ export const Sheet = ({ page = false, visible, title, onClose, closeLabel, child
 }
 
 const styles = StyleSheet.create({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   centre: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   paper: {
     flexShrink: 1, overflow: 'hidden', backgroundColor: palette.parchment,

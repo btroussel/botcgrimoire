@@ -3,8 +3,8 @@
 // nominator, open the vote in the ring's centre and mark where the count starts, without importing the
 // board, and to open a Traveller's exile from the seat menu. The card request serves the board's
 // own Show a card. It lives in ui/ because it is the one shape two features share and neither may
-// import the other (docs/app.md); ui/ knows no engine type, so a seat is a plain string id here,
-// and a card is only what it comes up with, since showing one records nothing.
+// import the other (docs/README.md, Source folders); ui/ knows no engine type, so a seat is a plain
+// string id here, and a card is only what it comes up with, since showing one records nothing.
 //
 // A request: `requestSeats` puts the ring in pick mode, with no prompt or phase controls. Only
 // `allowed` seats take a tap. The board calls `pickSeat` on a ring tap, which completes the

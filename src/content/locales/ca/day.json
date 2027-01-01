@@ -33,6 +33,8 @@
   "noHand": "Sense mà",
   "handUp": "Mà alçada",
   "undoBlock": "Desfés el canvi al patíbul",
+  "blockQuestion": "Posar {name} al patíbul?",
+  "blockNo": "No",
   "endVote": "Acaba la votació",
   "asked": "Vota ara",
   "votesToExecute": {

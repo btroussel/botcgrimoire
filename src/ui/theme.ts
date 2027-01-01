@@ -40,6 +40,9 @@ export interface Palette {
 }
 
 export const defaultFelt = '#29101a'
+// What a felt surface ends in at the foot of the screen: the colour of the phone's bar where the
+// phone keeps one for every theme (shell/barColour.ts), the cloth elsewhere.
+export const feltFoot = 'var(--ground, var(--felt))'
 
 export const palette: Palette = {
   felt: 'var(--felt)',
@@ -92,8 +95,9 @@ export const palette: Palette = {
 
 // The scrims behind a sheet and behind the one dialog. `table` puts the board almost out behind
 // the two tokens that end a game: they stand wider than the ring's middle, over the seats.
-// `drawer` is light, since the seats a drawer fills stay readable behind it.
-export const scrim = { sheet: 'rgba(0,0,0,0.35)', drawer: 'rgba(0,0,0,0.18)', dialog: 'rgba(0,0,0,0.5)',
+// `drawer` is light, since the seats a drawer fills stay readable behind it. `hide` is opaque, for a
+// window the Storyteller turns to the table, which must not show the grimoire around it.
+export const scrim = { sheet: 'rgba(0,0,0,0.35)', drawer: 'rgba(0,0,0,0.18)', dialog: 'rgba(0,0,0,0.5)', hide: 'rgb(10,5,7)',
   // The tour's shade: half dark, so the board stays readable around the control it lights.
   tour: 'rgba(10,7,6,0.5)', table: 'rgba(10,5,7,0.86)' } as const
 
@@ -195,10 +199,10 @@ export const velvetPanel: ViewStyle = { backgroundColor: 'var(--panel)', borderC
 // mistaken for a selection.
 export const hoverWash = { felt: '#ffffff12', paper: 'var(--paperInset)' } as const
 
-// A reference tab is cut from its sheet's paper, like the index tab of a ledger. The tabs that
-// are not open lie under an ink wash, a shade darker, so the open one reads as part of its
-// sheet; a pointer over one lifts part of the wash. The shadow falls to the left, off the sheet.
-export const indexTab = { wash: 'var(--wash)', hover: 'var(--over)', shadow: '-3px 1px 4px -1px rgba(0,0,0,0.5)' } as const
+// The open reference tab is cut from its sheet's paper, like the index tab of a ledger. The others
+// take the table's dark cloth, so paper means open and nothing pale stands beside the seats. The
+// shadow falls to the left, off the sheet.
+export const indexTabShadow = '-3px 1px 4px -1px rgba(0,0,0,0.5)'
 
 // The screen gutter: lg on a phone, xl from tablet width.
 export const gutter = { phone: space.lg, tablet: space.xl } as const
@@ -311,7 +315,7 @@ export const card = {
   // The card's keys: docked at the foot of an upright window, at most this share of its
   // height, or a column on the right of a wide one, which has no height to give.
   keys: { heightShare: 0.5, sideShare: 0.5, sideMaximum: 628 },
-  presetWidth: 440, // a written note's presets, one line each, read down a short column
+  presetWidth: 440, // a written note's presets, one line each, read down a short column, and the keyboard switch under them
 } as const
 
 // The token keyboard: printed tokens as keys, laid out for reading (tokenKeysLayout). As many
@@ -394,6 +398,7 @@ export const motion = {
     deal: 360,
     dealStagger: 42,
     dealSpread: 320, // the last token leaves the centre by then
+    dealWatch: 1500, // the tokens land and stay in sight a moment before the setup window returns
     move: 260, // a seat returning to the ring or moving one place
     swap: 440,
     win: 720,

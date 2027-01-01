@@ -19,7 +19,9 @@ const rule = `${hairline}px solid color-mix(in srgb, ${palette.parchmentShade} 6
 const launch = palette.wine
 
 // The list, a game's page and the board's window each draw these rules, and the document keeps one copy.
-export const HistoryStyles = () => <style href="grimoire-history" precedence="default">{`
+export const HistoryStyles = () => <style href="grimoire-history" precedence="default">{historyCss}</style>
+
+const historyCss = `
   .history-search { display: grid; gap: ${space.xs}px; color: ${palette.inkMuted}; font: 14px/20px ${font.body.regular}; }
   .history-search-label { display: flex; flex-wrap: wrap; column-gap: ${space.md}px; justify-content: space-between; }
   .history-search-label label { color: ${palette.ink}; font-family: ${font.body.bold}; }
@@ -52,7 +54,7 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
   /* A link and, beside it, one action: never a button inside the link. */
   .history-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: ${space.sm}px;
-    scroll-margin: ${space.md}px;
+    scroll-margin: ${space.md}px; content-visibility: auto; contain-intrinsic-size: auto 84px;
   }
   .history-row + .history-row { border-top: 1px solid ${palette.parchmentShade}; }
   .history-row-link {
@@ -274,4 +276,4 @@ export const HistoryStyles = () => <style href="grimoire-history" precedence="de
     .history-vote-chevron, .history-row-link { transition: none; }
     .history-rows, .history-sides { animation-duration: ${motion.duration.fade}ms; }
   }
-`}</style>
+`

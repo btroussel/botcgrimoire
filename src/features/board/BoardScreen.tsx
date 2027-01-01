@@ -17,7 +17,7 @@ import { BoardCard } from './BoardCard'
 import { Confirm } from '../../ui/Confirm'
 import { Empty } from '../../ui/Empty'
 import type { BoardPanels } from '../../ui/Panel'
-import { PanelVisibilityContext } from '../../ui/Panel'
+import { PanelActionsContext, PanelVisibilityContext } from '../../ui/Panel'
 import { PageEnter, Screen } from '../../ui/Screen'
 import { usePhone } from '../../ui/breakpoint'
 import { hairline, layout, palette, radius, seatMetrics, shadows, space, tokenSize, type, voteDock } from '../../ui/theme'
@@ -59,6 +59,7 @@ import { ShareTown, useTownShare } from './ShareTown'
 import { GameOverActions, actionsRoom, revealHintRoom } from './GameOverActions'
 import { fitsUnder } from './victory'
 import { Tour } from '../../ui/Tour'
+import { useBackCloses, useBackStep } from '../../ui/back'
 import { useTour } from '../../ui/useTour'
 import { arrangeTour, boardTour, drawerTour } from '../../ui/tourSteps'
 
@@ -71,7 +72,7 @@ export interface BoardHistoryProps {
 export interface BoardScreenProps {
   readonly id: string // the game id the route was given
   readonly replay?: boolean | 'history'
-  readonly openSetup?: boolean // the board opens with its setup window up, as after discovery
+  readonly openSetup?: boolean // the board opens with its setup window up, as after a draw left early
   readonly deal?: boolean // the game was dealt just before it opened, so the ring deals it
   readonly panels: BoardPanels // each phase's node renders its own Panel into the slot
   readonly timer?: ReactNode
@@ -85,6 +86,7 @@ const resultWidth = 560
 // A narrow vote stacks the tally under a heading that may take two lines.
 const stackedVoteHeight = 200
 const noSeats: readonly SeatId[] = []
+const noDeaths: readonly { readonly name: string; readonly character: string }[] = []
 
 // A landscape board this tall has room for the bluff tray's title; a phone on its side does not.
 const tallBoard = 600
@@ -131,9 +133,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const [looseOpen, setLooseOpen] = useState(false)
   const closeLoose = useCallback(() => setLooseOpen(false), [])
   const closeHistory = useCallback(() => setHistoryOpen(false), [])
-  const { phaseOpen, setPhaseOpen, closePhase, referenceTab, setReferenceTab, openReference, closeReference,
+  const { phaseOpen, setPhaseOpen, closePhase, watchDeal, watchingDeal, referenceTab, setReferenceTab, openReference, closeReference,
     locator, referenceSeats, changeReference, arranging, toggleArrange, stopArranging, chosenSeat, setChosenSeat, trading, trade } =
-    useBoardPanels(b, interaction, openSetup)
+    useBoardPanels(b, interaction, openSetup, deal)
   const [toolbarSize, setToolbarSize] = useState({ width: 260, height: 50 })
   const [exitSize, setExitSize] = useState({ width: 120, height: 44 })
   // A first guess at the tray, its title included where it shows, so the first fit is the last.
@@ -148,6 +150,11 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const [reminderTarget, setReminderTarget] = useState<SeatId | undefined>(undefined)
   const closeReminder = useCallback(() => setReminderTarget(undefined), [])
   const [noteTarget, setNoteTarget] = useState<NoteTarget | undefined>(undefined)
+  const closeNote = useCallback(() => setNoteTarget(undefined), [])
+  const closeShare = useCallback(() => setShareOpen(false), [])
+  const closeEnd = useCallback(() => setEndOpen(false), [])
+  const cancelHome = useCallback(() => setConfirmHome(false), [])
+  const openBluffsToShow = useCallback(() => openBluffs(true), [openBluffs])
   const writeNoteFromReminder = useCallback((seat: SeatId) => { setReminderTarget(undefined); setNoteTarget({ kind: 'new', seat }) }, [])
   const choosingSeats = !!interaction.pick || !!interaction.seatAction
   const { pick, cancelRequest } = interaction
@@ -219,6 +226,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const seatsRight = free ? Math.max(-Infinity, ...ring.positions.map(at => at.x + ring.size / 2)) : geometry.seatsRight
   const boardScript = b.board?.script
   const hasLooseChoices = useMemo(() => (boardScript ? looseChoices(boardScript).length > 0 : false), [boardScript])
+  const panelActions = useMemo(() => ({ shareTown: openShare, sharing: shared, chooseBluffs: openBluffsFromTray, watchDeal }), [openShare, shared, openBluffsFromTray, watchDeal])
   const panelVisibility = useMemo(
     () => ({ open: !pick && !hasCenterPanel && (phaseOpen || choosingSeats), onClose: closePhase, closeLabel: t('common.close') }),
     [pick, hasCenterPanel, phaseOpen, choosingSeats, closePhase, t],
@@ -254,13 +262,96 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   const updateTurnSize = useCallback((size: Size) =>
     setTurnSize(previous => previous && previous.width === size.width && previous.height === size.height ? previous : size), [])
 
+  const currentBoard = b.board
+  const currentView = b.view
+  const aliveCount = useMemo(() => currentBoard ? currentBoard.seats.filter(seat => seat.alive).length : 0, [currentBoard])
+  const unrevealed = useMemo(
+    () => (live && over && currentView ? currentView.seats.filter(seat => !b.revealed.includes(seat.id)).map(seat => seat.id) : noSeats),
+    [live, over, currentView, b.revealed],
+  )
+  const phaseAction = live && !over
+  const currentPhase = currentBoard?.clock.phase
+  const currentNight = currentBoard?.clock.night ?? 0
+  const clockProps = useMemo(() => ({
+    width: geometry.clockWidth,
+    // A result on the velvet says the game is over; an older ending without one needs saying here.
+    phase: over && !winner ? b.phaseLabel
+      : b.statusPhase === 'setup' ? t('board.setup') : t(b.statusPhase === 'day' ? 'board.day' : 'board.night', { n: currentNight }),
+    timer: !b.lookingBack && currentPhase === 'day' ? timer : null,
+    phaseIcon: (b.statusPhase === 'setup' ? 'setup' : b.statusPhase === 'day' ? 'sun' : 'order') as 'setup' | 'sun' | 'order',
+    aliveLabel: t('board.aliveCount', { alive: aliveCount, total: seatCount }),
+    ...(b.elapsedStartedAt !== undefined ? { startedAt: b.elapsedStartedAt } : { elapsedMs: b.elapsedMs ?? 0 }),
+  }), [geometry.clockWidth, over, winner, b.phaseLabel, b.statusPhase, currentNight, b.lookingBack, currentPhase, timer, aliveCount, seatCount, b.elapsedStartedAt, b.elapsedMs, t])
+  const diedTonight = useMemo(() => {
+    if (!currentView || currentView.diedTonight.length === 0) return noDeaths
+    return currentView.diedTonight.flatMap(seatId => currentView.seats.filter(seat => seat.id === seatId)
+      .map(seat => ({ name: seat.name, character: seat.characterName })))
+  }, [currentView])
+  const handlePhase = useCallback(() => {
+    if (pick) cancelRequest()
+    if (!phaseOpen && currentPhase === 'day') countInGame('day.sheet')
+    setPhaseOpen(!phaseOpen)
+    setReferenceTab(null)
+  }, [pick, cancelRequest, phaseOpen, currentPhase, setPhaseOpen, setReferenceTab])
+  const handleStartDay = useCallback(() => {
+    cancelRequest()
+    append({ kind: 'phase', to: 'day' })
+    setReferenceTab(null)
+    setPhaseOpen(false)
+  }, [cancelRequest, append, setReferenceTab, setPhaseOpen])
+
+  // In a laid-out room a seat added or moved into a gap sits between its new neighbours, unless
+  // both are on the circle, where it takes its place on the circle too.
+  const betweenPlaced = useCallback((gap: number) =>
+    currentBoard ? [currentBoard.seats[gap - 1], currentBoard.seats[gap % seatCount]].some(seat => seat?.place) : false,
+  [currentBoard, seatCount])
+  const addSeat = useCallback((at: number, spot: Point) => {
+    if (!currentBoard || seatCount >= maxSeats) return
+    let nextNumber = seatCount + 1
+    while (currentBoard.seats.some(seat => seat.name === t('setup.defaultSeat', { n: nextNumber }))) nextNumber++
+    const add = edits.addSeat(t('setup.defaultSeat', { n: nextNumber }), at, emptySeat, 'good')
+    appendAll(add.kind === 'addSeat' && betweenPlaced(at) ? [add, edits.placeSeat(add.seat, toPlace(spot, ring.band))] : [add])
+  }, [currentBoard, seatCount, t, appendAll, betweenPlaced, ring.band])
+  const turnSeats = useCallback((direction: 'clockwise' | 'counterclockwise') => {
+    if (!currentBoard || !live) return
+    const edit = edits.turnSeats(currentBoard.seats.map(seat => seat.id), direction)
+    if (edit) appendAll(edits.keepSpots(currentBoard, [edit]))
+  }, [currentBoard, live, appendAll])
+  // Onto another seat the two swap; into a gap the seat takes that place.
+  const moveSeat = useCallback((seat: SeatId, to: SeatId | number, spot?: Point) => {
+    if (!currentBoard || !live) return
+    const ids = currentBoard.seats.map(s => s.id)
+    if (typeof to !== 'number') {
+      const swap = edits.swapSeats(ids, seat, to)
+      if (swap.length > 0) appendAll(edits.keepSpots(currentBoard, swap))
+      return
+    }
+    const insert = edits.insertSeat(ids, seat, to)
+    if (!insert) return
+    const placedSeat = betweenPlaced(to) && spot ? [edits.placeSeat(seat, toPlace(spot, ring.band))]
+      : currentBoard.seats.find(s => s.id === seat)?.place ? [edits.placeSeat(seat)] : []
+    appendAll([insert, ...placedSeat])
+  }, [currentBoard, live, appendAll, betweenPlaced, ring.band])
+  const placeSeat = useCallback((seat: SeatId, at: Point) => {
+    if (live) append(edits.placeSeat(seat, toPlace(at, ring.band)))
+  }, [live, append, ring.band])
+  const backToCircle = useCallback(() => {
+    if (!currentBoard || !live) return
+    const back = edits.backToCircle(currentBoard)
+    if (back.length > 0) appendAll(back)
+  }, [currentBoard, live, appendAll])
+  const arrangeProp = useMemo(
+    () => (arranging ? { onTurn: seatCount > 1 ? turnSeats : undefined, onBackToCircle: free ? backToCircle : undefined, onDone: stopArranging } : undefined),
+    [arranging, seatCount, turnSeats, free, backToCircle, stopArranging],
+  )
+
   // The tour waits for a quiet board: a live game by day or before the first night, with every
   // window, vote and drawer closed, and tokens on the seats. Arranging has its own step.
   const dealt = b.view?.seats.some(seat => seat.character !== '') ?? false
   const boardClear = live && !over && b.focused && !arranging && !phaseOpen
     && referenceTab === null && !interaction.card && !hasCenterPanel && !choosingSeats && reminderTarget === undefined
     && noteTarget === undefined && !bluffsOpen && !looseOpen && !historyOpen && !shareOpen && !endOpen && !confirmHome
-  const boardQuiet = boardClear && dealt && (phase === 'setup' || phase === 'day')
+  const boardQuiet = boardClear && !watchingDeal && dealt && (phase === 'setup' || phase === 'day')
   const arrangeQuiet = arranging && live && !hasCenterPanel && chosenSeat === undefined && seatCount > 1
   // A sheet of the reference out for the first time, at any phase, says it pulls wider.
   const drawerQuiet = live && !over && b.focused && referenceTab !== null && !arranging && !interaction.card && !hasCenterPanel && !choosingSeats
@@ -270,6 +361,12 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   // A locked phone mid-night is worse than a bright one. Hold the lock only while a live game is
   // on screen and active, and release it once the game ends, enters replay or loses focus.
   useWakeLock(b.focused && !b.missing && !!b.board && !b.lookingBack && b.board.clock.phase !== 'over')
+  // Back ends what Escape ends on the board itself: a pick, the arrangement, a vote, the reference.
+  // Windows, drawers, the card and a seat's menu hold Back on their own.
+  useBackCloses(live && (!!pick || arranging || hasCenterPanel || referenceTab !== null))
+  // A replay entered from this board has no page of its own to go back from, so Back returns to the
+  // board, as Exit replay does. One opened from History leaves for its page there.
+  useBackStep(b.focused && b.lookingBack && replay !== 'history' ? b.returnToPresent : undefined)
 
   if (b.missing) {
     return (
@@ -298,51 +395,13 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
       ? t('board.grantOwn', { character: e.name(characterId) })
       : t('board.grantFrom', { character: e.name(characterId), name: from })
 
-  // In a laid-out room a seat added or moved into a gap sits between its new neighbours, unless
-  // both are on the circle, where it takes its place on the circle too.
-  const betweenPlaced = (gap: number) => [board.seats[gap - 1], board.seats[gap % seatCount]].some(seat => seat?.place)
-  const addSeat = (at: number, spot: Point) => {
-    if (seatCount >= maxSeats) return
-    let nextNumber = seatCount + 1
-    while (board.seats.some(seat => seat.name === t('setup.defaultSeat', { n: nextNumber }))) nextNumber++
-    const add = edits.addSeat(t('setup.defaultSeat', { n: nextNumber }), at, emptySeat, 'good')
-    e.appendAll(add.kind === 'addSeat' && betweenPlaced(at) ? [add, edits.placeSeat(add.seat, toPlace(spot, ring.band))] : [add])
-  }
-  const turnSeats = (direction: 'clockwise' | 'counterclockwise') => {
-    const edit = edits.turnSeats(board.seats.map(seat => seat.id), direction)
-    if (edit && live) e.appendAll(edits.keepSpots(board, [edit]))
-  }
-  // Onto another seat the two swap; into a gap the seat takes that place.
-  const moveSeat = (seat: SeatId, to: SeatId | number, spot?: Point) => {
-    const ids = board.seats.map(s => s.id)
-    if (!live) return
-    if (typeof to !== 'number') {
-      const swap = edits.swapSeats(ids, seat, to)
-      if (swap.length > 0) e.appendAll(edits.keepSpots(board, swap))
-      return
-    }
-    const insert = edits.insertSeat(ids, seat, to)
-    if (!insert) return
-    const placed = betweenPlaced(to) && spot ? [edits.placeSeat(seat, toPlace(spot, ring.band))]
-      : board.seats.find(s => s.id === seat)?.place ? [edits.placeSeat(seat)] : []
-    e.appendAll([insert, ...placed])
-  }
-  const placeSeat = (seat: SeatId, at: Point) => { if (live) e.append(edits.placeSeat(seat, toPlace(at, ring.band))) }
-  const backToCircle = () => {
-    const back = edits.backToCircle(board)
-    if (back.length > 0 && live) e.appendAll(back)
-  }
-
-  // After the ending a tap on a token shows it to the spectators, once, and its ring goes.
-  const unrevealed = live && over ? view.seats.filter(seat => !b.revealed.includes(seat.id)).map(seat => seat.id) : noSeats
   // The bluffs the Storyteller saved go up the same way, from the tray.
   const bluffsHidden = live && over && view.bluffs.length > 0 && !b.bluffsRevealed
   const revealHint = revealing ? unrevealed.length > 0 || bluffsHidden ? t('board.revealHint') : '' : undefined
-  const phaseAction = live && !over
   const canLocate = phaseAction && !choosingSeats && !arranging && !hasCenterPanel
   const toolbar = <BoardToolbar t={t}
     arranging={arranging} onArrange={toggleArrange}
-    {...(arranging ? { arrange: { onTurn: seatCount > 1 ? turnSeats : undefined, onBackToCircle: free ? backToCircle : undefined, onDone: stopArranging } } : {})}
+    {...(arrangeProp ? { arrange: arrangeProp } : {})}
     arrangeDisabled={seatCount >= maxSeats && (seatCount < 2 || hasCenterPanel)}
     onShow={openShow}
     onLoose={openLoose} looseDisabled={!hasLooseChoices}
@@ -434,7 +493,7 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
   return (
     <PageEnter>
       <View style={[styles.root, { backgroundColor: p.felt }]} accessibilityLabel={scriptName(board.script, b.locale)}>
-        <BoardBackground colour={b.boardColour} animate={store.settings.boardMotion !== false}
+        <BoardBackground colour={b.boardColour}
           paused={!boardClear || tour.steps.length > 0} centreX={insets.left + columnWidth / 2} />
         <View ref={tableView} style={[styles.root, styles.row]}>
           {table}
@@ -443,28 +502,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           style={[styles.clockCorner, { right: insets.right + space.md, bottom: insets.bottom + space.md + replayHeight },
             footOccupied ? styles.aside : null]}>
           <PhasePlaque t={t} windowOpen={phaseAction && (phaseOpen || choosingSeats)}
-            clock={{ width: clockWidth,
-              // A result on the velvet says the game is over; an older ending without one needs saying here.
-              phase: over && !winner ? b.phaseLabel
-                : b.statusPhase === 'setup' ? t('board.setup') : t(b.statusPhase === 'day' ? 'board.day' : 'board.night', { n: board.clock.night }),
-              timer: !b.lookingBack && board.clock.phase === 'day' ? timer : null,
-              phaseIcon: b.statusPhase === 'setup' ? 'setup' : b.statusPhase === 'day' ? 'sun' : 'order',
-              aliveLabel: t('board.aliveCount', { alive: board.seats.filter((seat) => seat.alive).length, total: seatCount }),
-              ...(b.elapsedStartedAt !== undefined ? { startedAt: b.elapsedStartedAt } : { elapsedMs: b.elapsedMs ?? 0 }) }}
-            onPhase={phaseAction && board.clock.phase !== 'night' ? () => {
-              if (pick) cancelRequest()
-              if (!phaseOpen && board.clock.phase === 'day') countInGame('day.sheet')
-              setPhaseOpen(!phaseOpen)
-              setReferenceTab(null)
-            } : undefined}
-            diedTonight={b.view?.diedTonight.flatMap(id => b.view?.seats.filter(seat => seat.id === id)
-              .map(seat => ({ name: seat.name, character: seat.characterName })) ?? [])}
-            onStartDay={phaseAction && board.clock.phase === 'night' ? () => {
-              cancelRequest()
-              e.append({ kind: 'phase', to: 'day' })
-              setReferenceTab(null)
-              setPhaseOpen(false)
-            } : undefined} />
+            clock={clockProps}
+            onPhase={phaseAction && board.clock.phase !== 'night' ? handlePhase : undefined}
+            diedTonight={diedTonight}
+            onStartDay={phaseAction && board.clock.phase === 'night' ? handleStartDay : undefined} />
         </View>
         {panelDocked && live ? <View pointerEvents="box-none" style={[styles.dockedPanel, {
           left: insets.left + (availableWidth - dockWidth) / 2, width: dockWidth, bottom: insets.bottom + space.xs }]}>
@@ -494,7 +535,9 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
           height={window.height - insets.top - insets.bottom - toolbarHeight - space.sm} bottomClearance={panelDocked ? layout.statusBand : clockHeight + space.md}
           onTabChange={changeReference} onOpen={openReference} onClose={closeReference} onReserve={setReservedWidth} />
         {live ? <PanelVisibilityContext.Provider value={panelVisibility}>
-          {panels[board.clock.phase]}
+          <PanelActionsContext.Provider value={panelActions}>
+            {panels[board.clock.phase]}
+          </PanelActionsContext.Provider>
         </PanelVisibilityContext.Provider> : null}
         {b.lookingBack ? <>
           <View onLayout={event => {
@@ -507,14 +550,14 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
         </> : null}
 
         <ReminderPicker target={reminderTarget} onClose={closeReminder} onWriteNote={writeNoteFromReminder} />
-        <NoteEditor target={noteTarget} onClose={() => setNoteTarget(undefined)} />
+        <NoteEditor target={noteTarget} onClose={closeNote} />
         <BluffPicker board={board} bluffs={view.bluffs} canEdit={live} showFirst={bluffsToShow} visible={bluffsOpen} onClose={closeBluffs} />
         <LooseCharacters board={board} disabled={b.lookingBack} visible={looseOpen} onClose={closeLoose} />
         <History visible={historyOpen && live} chapters={b.chapters} onClose={closeHistory} />
-        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} t={t}
-          onOpenWindow={secondWindow ? openSpectators : undefined} onClose={() => setShareOpen(false)} />
+        <ShareTown visible={shareOpen && live} share={share} seats={view.seats} colour={b.boardColour} t={t}
+          onOpenWindow={secondWindow ? openSpectators : undefined} onClose={closeShare} />
         <EndGame visible={endOpen} t={t} window={window}
-          onClose={() => setEndOpen(false)} onEnd={winner => {
+          onClose={closeEnd} onEnd={winner => {
             if (b.lookingBack || over) return
             e.append({ kind: 'endGame', winner })
             setEndOpen(false)
@@ -533,10 +576,10 @@ const Board = ({ id, replay = false, openSetup = false, deal = false, panels, ti
             setConfirmHome(false)
             b.goHome()
           }}
-          onCancel={() => setConfirmHome(false)}
+          onCancel={cancelHome}
         />
         {live ? <Tour steps={tour.steps} t={t} firstGameAt={tour.firstGameAt} onSeen={tour.onSeen} /> : null}
-        {interaction.card ? <BoardCard spec={interaction.card} bluffs={view.bluffs} onBluffs={() => openBluffs(true)} /> : null}
+        {interaction.card ? <BoardCard spec={interaction.card} colour={b.boardColour} bluffs={view.bluffs} onBluffs={openBluffsToShow} /> : null}
       </View>
     </PageEnter>
   )

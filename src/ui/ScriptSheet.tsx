@@ -10,14 +10,14 @@ import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } fro
 import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native'
 
 import type { Team } from '../content'
-import { IconButton, focusStyle, isFocused, isHovered } from './Button'
+import { IconButton, focusRingProps, isHovered } from './Button'
 import { CharacterIcon } from './CharacterIcon'
-import { useFocusVisible } from './focus'
+import { Frieze } from './Frieze'
 import { Icon } from './icons'
 import { grain, InkTexture } from './InkTexture'
 import { durationFor, useReducedMotion } from './motion'
 import { PaperTexture } from './PaperTexture'
-import { MenuItem, menuClass, menuSurface, togglePopover } from './popover'
+import { hidePopover, Menu, MenuItem, menuClass, menuSurface, togglePopover } from './popover'
 import { Band, JinxLine, Row } from './scriptSheet/CharacterRows'
 import { fitPrintedRoles, printCss } from './scriptSheet/print'
 import { CountTable, NightOrder, ReferenceRow, ReferenceTeam, SheetLogo } from './scriptSheet/Reference'
@@ -40,12 +40,11 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   const teensyville = props.teensyville === true
   const [nameFocused, setNameFocused] = useState(false)
   const [authorFocused, setAuthorFocused] = useState(false)
-  const focusVisible = useFocusVisible()
   const reduced = useReducedMotion()
   const logoButton = useRef<HTMLDivElement>(null)
   const logoMenu = useRef<HTMLDivElement>(null)
   const fromLogoMenu = (action: () => void) => {
-    logoMenu.current?.hidePopover()
+    hidePopover(logoMenu.current)
     logoButton.current?.querySelector<HTMLElement>('[role="button"]')?.focus()
     action()
   }
@@ -140,19 +139,19 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
       <View style={styles.identity}>
         {logo !== undefined && logoField ? (
           <div ref={logoButton} style={{ flexShrink: 0 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={logoField.label}
+            <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={logoField.label}
               onPress={logoField.own ? () => togglePopover(logoMenu.current, logoButton.current, { left: true, reduced }) : logoField.onPick}
-              style={(state) => [styles.logoButton, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+              style={(state) => [styles.logoButton, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
               <View id="script-sheet-logo"><SheetLogo source={logo} /></View>
               <View id="script-sheet-logo-badge" style={[styles.logoBadge, { backgroundColor: p.parchment, borderColor: p.fieldEdge }]}>
                 <Icon name="edit" color={p.wine} size={14} />
               </View>
             </Pressable>
             {logoField.own ? (
-              <div ref={logoMenu} popover="auto" aria-label={logoField.label} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
+              <Menu ref={logoMenu} aria-label={logoField.label} className={menuClass} style={{ ...menuSurface(176), backgroundImage: grain }}>
                 <MenuItem icon="edit" label={logoField.own.pick} onPress={() => fromLogoMenu(logoField.onPick)} />
                 <MenuItem icon="trash" label={logoField.own.remove} onPress={() => fromLogoMenu(logoField.own!.onRemove)} />
-              </div>
+              </Menu>
             ) : null}
           </div>
         ) : logo !== undefined ? (
@@ -238,7 +237,7 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
     // Each team is its own block so its band sticks only until the team's last row leaves.
     children.push(
       <View key={`team-${group.team}`} id={`script-sheet-block-${group.team}`}>
-        <Band group={group} color={color} deal={mode === 'deal'} p={p} />
+        <Band group={group} color={color} deal={mode === 'deal'} paperWidth={mode === 'deal' && !props.paned ? '100vw' : '100cqw'} p={p} />
         <View id={`script-sheet-team-${group.team}`} style={styles.rows}>
           {columns.map((column, index) => (
             <View key={index} id={`script-sheet-column-${group.team}-${index}`} style={twoColumns && columns.length > 1 ? styles.half : styles.full}>
@@ -273,8 +272,8 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
   if (offered.length > 0) children.push(
     <View key="offered" id="script-sheet-offered" style={[styles.offered, { borderTopColor: p.parchmentShade }]}>
       {offered.map((group) => (
-        <Pressable key={group.team} accessibilityRole="button" accessibilityLabel={group.add!.label} onPress={group.add!.onPress}
-          style={(state) => [styles.offer, isHovered(state) ? { backgroundColor: hoverWash.paper } : null, focusStyle(p, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+        <Pressable {...focusRingProps('paper')} key={group.team} accessibilityRole="button" accessibilityLabel={group.add!.label} onPress={group.add!.onPress}
+          style={(state) => [styles.offer, isHovered(state) ? { backgroundColor: hoverWash.paper } : null, { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
           <Icon name="add" color={p.ink} size={20} />
           <Text style={[type.text.strong, { color: p.teamOnPaper[group.team] }]}>{group.label}</Text>
         </Pressable>
@@ -360,15 +359,20 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
 
   const hasToolbar = onBack !== undefined || actions !== undefined
   // New game already draws paper across the screen, beyond the sheet's text column.
-  const ownPaper = mode !== 'deal'
+  const ownPaper = mode !== 'deal' || props.paned === true
+  // Only the controls and text keep clear of the notch. The deal is already inside Screen.
+  const { insets } = props
+  const toolbarInsets = insets && { paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }
   return (
-    <View id="script-sheet" style={[styles.paper, ownPaper && { backgroundColor: p.parchment }]} onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}>
+    <View id="script-sheet" style={[styles.paper, ownPaper && { backgroundColor: p.parchment }]}>
       {ownPaper && <PaperTexture page />}
       <style href="script-sheet-layout" precedence="default">
         {printCss}
       </style>
       {hasToolbar ? (
-        <View id="script-sheet-toolbar" style={styles.masthead} {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
+        <View id="script-sheet-toolbar" style={[styles.masthead, toolbarInsets]}
+          {...(props.onToolbarHeight ? { onLayout: (event: LayoutChangeEvent) => props.onToolbarHeight?.(event.nativeEvent.layout.height) } : {})}>
+          <Frieze />
           <InkTexture />
           <View style={styles.toolbar}>
             {onBack ? <IconButton icon="back" label={backLabel ?? ''} onPress={onBack} /> : null}
@@ -383,8 +387,9 @@ export const ScriptSheet = (props: ScriptSheetProps) => {
         ref={scroll}
         id="script-sheet-scroll"
         showsVerticalScrollIndicator={false}
-        style={styles.grow}
-        contentContainerStyle={[styles.content, props.bottomInset ? { paddingBottom: props.bottomInset } : null]}
+        style={[styles.grow, insets && { marginLeft: insets.left, marginRight: insets.right }]}
+        onLayout={event => setSheetWidth(event.nativeEvent.layout.width)}
+        contentContainerStyle={[styles.content, props.paned ? styles.pane : null, props.bottomInset ? { paddingBottom: props.bottomInset } : null]}
         keyboardShouldPersistTaps="handled"
       >
         {children}

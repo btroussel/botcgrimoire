@@ -30,6 +30,8 @@
   "noHand": "ไม่ยกมือ",
   "handUp": "ยกมือ",
   "undoBlock": "ยกเลิกการเปลี่ยนตัวผู้รอประหาร",
+  "blockQuestion": "ให้ {name} ขึ้นแท่นประหารไหม",
+  "blockNo": "ไม่",
   "endVote": "จบการโหวต",
   "asked": "กำลังโหวต",
   "votesToExecute": {

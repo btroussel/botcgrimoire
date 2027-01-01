@@ -17,7 +17,9 @@ import { editionArt } from '../../content/generated/art'
 import { useStore } from '../../store'
 import { pickFile } from '../../store/browser'
 import { isTeensyville, composeTarget, djinnText, jinxesAmong, sheetGroups, teamCounts, unknownNotice } from '../../store/scriptSheet'
-import { Button } from '../../ui/Button'
+import { useBackStep } from '../../ui/back'
+import { usePhone } from '../../ui/breakpoint'
+import { Button, IconButton } from '../../ui/Button'
 import { Confirm } from '../../ui/Confirm'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { ScriptSheet } from '../../ui/ScriptSheet'
@@ -42,16 +44,21 @@ export interface ScriptComposerProps {
   readonly resumeCharacter?: KeptCharacter // a character being written from the catalogue or the sheet
   readonly onBack: () => void
   readonly onSave: (draft: Draft) => Promise<unknown>
+  readonly onShare?: (draft: Draft) => Promise<unknown> // saves it, then shares the saved script
 }
 
-export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSave }: ScriptComposerProps) => {
+export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSave, onShare }: ScriptComposerProps) => {
   const { t, settings, characters, saveCharacter } = useStore()
   const locale = settings.locale
   const p = palette
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { width } = viewport
-  const wide = width >= 800
+  const wide = width - insets.left - insets.right >= 800
+  const phone = usePhone()
+  // A phone's toolbar has no room for the title beside Share and Save; the sheet below says what
+  // is being written.
+  const titled = !(phone && onShare)
   const words = useSheetWords()
   const defaultName = t('scripts.defaultName')
   const [draft, setDraft] = useState<Draft>(() => resume ?? { ...initial, name: initial.name.trim() || defaultName })
@@ -110,16 +117,21 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   }
 
   const own = useMemo(() => characters.map((c) => c.character), [characters])
-  const carried = draft.homebrew
+  const { ids: draftCharacterIds, rules: draftRules, homebrew: carried } = draft
   const records = useMemo(() => recordsOf(carried, own), [carried, own])
   const openEditor = useCallback((id: string) => {
     const initial = records.get(id)
     if (initial) setWriting({ initial })
   }, [records])
   const roster = useMemo(() => composeRoster(locale, records), [locale, records])
+  // Isolate character and rule membership from name, author and logo edits so typing in those
+  // fields never rebuilds the roster selection, jinx list or character picker.
+  const membership = useMemo<Draft>(() => ({
+    name: '', author: '', ids: draftCharacterIds, ...(draftRules ? { rules: draftRules } : {}), ...(carried ? { homebrew: carried } : {}),
+  }), [draftCharacterIds, draftRules, carried])
   // Homebrew characters or rules bring the Bootlegger, which stays while they do.
-  const shown = useMemo(() => draftIds(draft, records), [draft, records])
-  const bootlegged = draftNeedsBootlegger(draft, records)
+  const shown = useMemo(() => draftIds(membership, records), [membership, records])
+  const bootlegged = useMemo(() => draftNeedsBootlegger(membership, records), [membership, records])
   // The script's homebrew characters in the order its file lists them, which a character written
   // here can wake after.
   const onSheet = useMemo(() => orderIds(shown, records).flatMap((id) => records.get(id) ?? []), [shown, records])
@@ -145,7 +157,9 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   )
   const jinxes = useMemo(() => jinxesAmong(chosen, locale), [chosen, locale])
   const djinn = useMemo(() => djinnText(locale), [locale])
-  const unknown = useMemo(() => unknownNotice(fileOf(draft, own), t), [draft, own, t])
+  const unknown = useMemo(() => unknownNotice(fileOf(membership, own), t), [membership, own, t])
+  const removeLabel = useCallback((name: string) => t('scripts.removeCharacter', { name }), [t])
+  const editLabel = useCallback((name: string) => t('scripts.editCharacterNamed', { name }), [t])
   const conjunction = useMemo(() => new Intl.ListFormat(locale, { type: 'conjunction' }), [locale])
 
   const namedDraft = { ...draft, name: draft.name.trim() || defaultName }
@@ -161,16 +175,20 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   // A draft with no saved script behind it, a new one or a copy, has something to save from the start.
   const unsaved = changed || initial.id === undefined
   const back = () => (changed ? setLeaving(true) : onBack())
-  // Saved, the kept draft goes; failed, it stays, and so does the screen, saying so.
-  const save = () => {
+  useBackStep(back)
+  // Saved, the kept draft goes; failed, it stays, and so does the screen, saying so. Share saves
+  // first, since a link is made from a saved script, and a draft is handed to another device as
+  // often as a finished one.
+  const store = (then: (draft: Draft) => Promise<unknown>) => {
     if (saving) return
     setSaving(true)
     setSaveFailed(false)
-    onSave(namedDraft).then(() => keepScript(undefined), () => {
+    then(namedDraft).then(() => keepScript(undefined), () => {
       setSaving(false)
       setSaveFailed(true)
     })
   }
+  const save = () => store(onSave)
   const toggle = useCallback((id: string) => setDraft((d) => ({ ...d, ids: toggleId(d.ids, id as CharacterId) })), [])
   // A cross on the sheet removes at once, and a line at the foot offers back everything removed
   // while it shows, so a second tap landing on the cross that slid under the finger loses nothing.
@@ -232,12 +250,12 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
   const updateFrame = useCallback((next: LayoutRectangle) => setFrame((prev) =>
     prev && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height ? prev : next), [])
 
+  const sheetInsets = wide && picking ? { ...insets, right: 0 } : insets
   return (
-    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top,
-      paddingLeft: insets.left, paddingRight: insets.right, paddingTop: insets.top }]}>
+    <View style={[styles.root, { maxHeight: viewport.height || undefined, top: viewport.top }]}>
       <View style={styles.sheet} onFocus={() => setShortStop('closed')} onLayout={event => updateFrame(event.nativeEvent.layout)}>
         <ScriptSheet teensyville={isTeensyville(counts)}
-          mode="compose"
+          mode="compose" insets={sheetInsets}
           {...(draft.logo ? { logo: { uri: draft.logo } } : editionArt.custom !== undefined ? { logo: editionArt.custom } : {})}
           logoField={{
             label: t(draft.logo ? 'scripts.changeLogo' : 'scripts.chooseLogo'),
@@ -271,15 +289,16 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           selected={shown}
           labels={words.labels}
           onRemoveCharacter={remove}
-          removeLabel={name => t('scripts.removeCharacter', { name })}
+          removeLabel={removeLabel}
           onEditCharacter={openEditor}
-          editLabel={name => t('scripts.editCharacterNamed', { name })}
+          editLabel={editLabel}
           onBack={back}
           backLabel={t('common.back')}
-          {...(!saveFailed ? { toolbarTitle: t('scripts.compose') } : {})}
+          {...(!saveFailed && titled ? { toolbarTitle: t('scripts.compose') } : {})}
           actions={
             <View style={styles.actions}>
               {saveFailed ? <Text accessibilityRole="alert" style={[type.text.small, styles.failed, { color: p.text }]}>{t('scripts.saveFailed')}</Text> : null}
+              {onShare ? <IconButton icon="share" label={t('scripts.share')} onPress={() => store(onShare)} disabled={saving} /> : null}
               {/* An outline while there is nothing to save, so the ink one means there is. */}
               <Button
                 label={t('common.save')}
@@ -303,7 +322,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           </View>
         )}
         {/* Mounted before anything is removed, so a screen reader hears the line when it comes. */}
-        <View accessibilityLiveRegion="polite" pointerEvents="box-none" style={[styles.undo, { bottom: undoBottom }]}>
+        <View accessibilityLiveRegion="polite" pointerEvents="box-none" style={[styles.undo, { bottom: undoBottom, marginLeft: insets.left, marginRight: sheetInsets.right }]}>
           {undoShown ? (
             <div onFocus={() => setHeld(h => ({ ...h, focus: true }))} onBlur={() => setHeld(h => ({ ...h, focus: false }))}
               onPointerEnter={() => setHeld(h => ({ ...h, hover: true }))} onPointerLeave={() => setHeld(h => ({ ...h, hover: false }))}
@@ -316,7 +335,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           ) : null}
         </View>
       </View>
-      <View pointerEvents="box-none" onFocus={() => setShortStop('full')} style={wide ? picking ? [styles.picker, { borderLeftColor: p.parchmentShade }] : styles.closedPicker
+      <View pointerEvents="box-none" onFocus={() => setShortStop('full')} style={wide ? picking ? [styles.picker, { width: 380 + insets.right, borderLeftColor: p.parchmentShade }] : styles.closedPicker
         : [styles.drawerFrame, frame ? { left: frame.x, top: frame.y, width: frame.width, height: frame.height } : styles.closedPicker]}>
         {wide || frame ? (
           <ScriptCharacterPicker stop={stop} onStop={setStop} wide={wide} heights={heights} onBarHeight={setBar} roster={roster} selected={shown} counts={counts} target={target} team={team} onTeamChange={setTeam} onToggle={toggle} onCreate={openCreator} />
@@ -326,7 +345,7 @@ export const ScriptComposer = ({ initial, resume, resumeCharacter, onBack, onSav
           Web modals stack in the order they mount, so the editor mounts only when it opens, above
           the phone catalogue. */}
       {writing ? (
-        <Modal visible animationType="fade" onRequestClose={() => {}}>
+        <Modal visible transparent animationType="none" onRequestClose={() => {}}>
           <CharacterEditor
             {...(writing.initial ? { initial: writing.initial } : {})}
             {...(writing.resume ? { resume: writing.resume } : {})}
@@ -361,7 +380,7 @@ const undoFor = 5000
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row', backgroundColor: palette.masthead },
   sheet: { flex: 1, minWidth: 0, overflow: 'hidden' },
-  picker: { width: 380, borderLeftWidth: 1, overflow: 'hidden' },
+  picker: { borderLeftWidth: 1, overflow: 'hidden' },
   closedPicker: { width: 0 },
   drawerFrame: { position: 'absolute', overflow: 'hidden' },
   undo: { position: 'absolute', left: space.sm, right: space.sm },

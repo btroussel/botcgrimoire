@@ -11,7 +11,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import type { CustomScript, Homebrew, Script, UiKey } from '../../content'
 import { editionAuthor, gameText, isCustom, scriptAuthor } from '../../content'
 import type { SavedScript } from '../../store'
-import { countUse, sameScriptFile, useStore } from '../../store'
+import { countUse, namesake, sameScriptFile, useStore } from '../../store'
 import { isWeb, pickTextFile } from '../../store/browser'
 import { linkKey } from '../../store/scriptLink'
 import { shortLinkKey } from '../../store/scriptShareProtocol'
@@ -19,10 +19,9 @@ import { artIds } from '../../store/scriptSheet'
 import { backOrHome } from '../../ui/homePath'
 import { Button, IconButton } from '../../ui/Button'
 import { Confirm } from '../../ui/Confirm'
-import { Enter } from '../../ui/Enter'
 import { PaperTexture } from '../../ui/PaperTexture'
 import { preloadArt } from '../../ui/preloadArt'
-import { Screen } from '../../ui/Screen'
+import { PageEnter, Screen } from '../../ui/Screen'
 import { SectionTitle } from '../../ui/Section'
 import { ScriptListRow, scriptDetails } from '../../ui/ScriptListRow'
 import { Token } from '../../ui/Token'
@@ -38,7 +37,8 @@ import { ScriptComposer } from './ScriptComposer'
 import { ScriptReader } from './ScriptReader'
 import { useScripts } from './useScripts'
 
-type Reading = { readonly kind: 'read'; readonly script: Script; readonly saved?: SavedScript }
+// share: a draft saved from the editor in order to share it opens on the share window.
+type Reading = { readonly kind: 'read'; readonly script: Script; readonly saved?: SavedScript; readonly share?: boolean }
 
 type Open =
   | { readonly kind: 'list' }
@@ -193,12 +193,19 @@ export const ScriptsScreen = () => {
     () => (open.kind === 'received' ? scripts.custom.find((c) => sameScriptFile(c.saved.script, open.script))?.saved : undefined),
     [open, scripts.custom],
   )
+  // An edited version of a script already here, handed back from another device, offers to take
+  // the saved one's place, so each round trip does not add a copy.
+  const receivedOlder = useMemo(
+    () => (open.kind === 'received' && receivedSame === undefined ? namesake(scripts.custom.map((c) => c.saved), open.script) : undefined),
+    [open, receivedSame, scripts.custom],
+  )
 
   if (open.kind === 'received') {
     // The same script already on this device reads as that one, so a link or file opened twice
     // or a double tap on Save keeps one copy.
     const shared = open.script
     const same = receivedSame
+    const older = receivedOlder
     const leave = () => {
       forgetLink()
       void reopened().then(show)
@@ -208,8 +215,13 @@ export const ScriptsScreen = () => {
       setKeepFailed(false)
       scripts.keep(shared).then(forgetLink, () => setKeepFailed(true)).finally(() => setKeeping(false))
     }
+    const replace = (old: SavedScript) => {
+      setKeeping(true)
+      setKeepFailed(false)
+      scripts.replace(old, shared).then(forgetLink, () => setKeepFailed(true)).finally(() => setKeeping(false))
+    }
     return (
-      <Enter key="received">
+      <PageEnter key="received">
         <ScriptReader
           script={same?.script ?? shared}
           onBack={leave}
@@ -220,9 +232,9 @@ export const ScriptsScreen = () => {
                 onEdit: () => { forgetLink(); edit(same, true) },
                 onCopy: () => { forgetLink(); copyFrom({ kind: 'read', script: same.script, saved: same })?.() },
               }
-            : keeping ? {} : { onSave: keep, saveFailed: keepFailed })}
+            : keeping ? {} : { onSave: keep, ...(older ? { onReplace: () => replace(older) } : {}), saveFailed: keepFailed })}
         />
-      </Enter>
+      </PageEnter>
     )
   }
 
@@ -230,15 +242,16 @@ export const ScriptsScreen = () => {
     const saved = open.saved
     const copy = copyFrom(open)
     return (
-      <Enter key={`read-${saved?.id ?? String(open.script)}`}>
+      <PageEnter key={`read-${saved?.id ?? String(open.script)}`}>
         <ScriptReader
           script={open.script}
           onBack={list}
+          share={open.share ?? false}
           onPlay={() => play(saved?.id ?? String(open.script))}
           {...(saved ? { onExport: () => scripts.exportFile(saved), onEdit: () => edit(saved, true) } : {})}
           {...(copy ? { onCopy: copy } : {})}
         />
-      </Enter>
+      </PageEnter>
     )
   }
 
@@ -265,35 +278,36 @@ export const ScriptsScreen = () => {
   if (open.kind === 'character') {
     const editing = open.character
     return (
-      <Enter key={`character-${editing?.id ?? 'new'}`}>
-        <CharacterEditor
+      <>
+        <CharacterEditor key={editing?.id ?? 'new'}
           {...(editing ? { initial: editing, onDelete: () => setDeletingCharacter(editing) } : {})}
           {...(open.resume ? { resume: open.resume } : {})}
           onBack={list}
           onSave={(character) => scripts.saveCharacter(character).then(list)}
         />
         {confirmCharacterDelete}
-      </Enter>
+      </>
     )
   }
 
   if (open.kind === 'compose') {
     const from = open.from
     return (
-      <Enter key="compose">
+      <PageEnter key="compose">
         <ScriptComposer
           initial={open.draft}
           {...(open.resume ? { resume: open.resume } : {})}
           {...(open.character ? { resumeCharacter: open.character } : {})}
           onBack={from ? () => show(from) : list}
           onSave={(draft) => scripts.save(draft).then(readSaved)}
+          onShare={(draft) => scripts.save(draft).then((saved) => show({ kind: 'read', script: saved.script, saved, share: true }))}
         />
-      </Enter>
+      </PageEnter>
     )
   }
 
   return (
-    <Enter key="list">
+    <>
       <Screen surface="village" title={t('scripts.title')} onBack={back} backLabel={t('common.back')}>
         <SectionTitle label={t('scripts.editions')} />
         <View>
@@ -376,7 +390,6 @@ export const ScriptsScreen = () => {
             setDeleting(undefined)
           }}
         />
-        {confirmCharacterDelete}
         <ImportScript
           // Never on the first render of a direct load, which has to match the exported page.
           visible={importOpen && ready}
@@ -394,7 +407,8 @@ export const ScriptsScreen = () => {
           }}
         />
       </Screen>
-    </Enter>
+      {confirmCharacterDelete}
+    </>
   )
 }
 

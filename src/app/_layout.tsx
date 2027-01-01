@@ -8,10 +8,11 @@ import { GameHistoryScreen } from './history'
 import { GameScreen } from './history/[id]'
 import { NewGameScreen } from './new'
 import { ScriptsScreen } from './scripts'
+import { SettingsScreen } from './settings'
 import { RemoteTown } from './town'
 
 // Every screen that loads on first use, most likely first: a new game, then its board.
-const screens = [NewGameScreen, ...gameScreens, ScriptsScreen, GameHistoryScreen, GameScreen, RemoteTown]
+const screens = [NewGameScreen, ...gameScreens, ScriptsScreen, SettingsScreen, GameHistoryScreen, GameScreen, RemoteTown]
 
 export default function RootLayout() {
   usePreload(screens)

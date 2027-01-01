@@ -1,12 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import type { CharacterId, Script, ScriptId } from '../../content'
 import { editionAuthor, editions, gameText, scriptAuthor } from '../../content'
 import { editionArt } from '../../content/generated/art'
-import type { SavedGame } from '../../store'
+import type { SeatId } from '../../engine'
+import type { GameId, SavedGame } from '../../store'
 import { boardOf, countUse, useStore } from '../../store'
+import { moveHostedTown } from '../../store/town'
 import { artIds, listed, scriptCharacterCount } from '../../store/scriptSheet'
+import { useBackStep } from '../../ui/back'
 import { Button } from '../../ui/Button'
 import { Enter } from '../../ui/Enter'
 import { backOrHome } from '../../ui/homePath'
@@ -15,9 +18,9 @@ import { Screen } from '../../ui/Screen'
 import { ScriptListRow, listedLogo, scriptDetails } from '../../ui/ScriptListRow'
 import { SectionTitle } from '../../ui/Section'
 import { space } from '../../ui/theme'
-import { SetupScriptSheet } from './SetupScriptSheet'
-import { chosenTokens, fillBag } from './draw'
-import { looseEvents, openingEvents, scriptLoose, tableNames, trimBag } from './setup'
+import { SetupScriptSheet, paneFrom } from './SetupScriptSheet'
+import { chosenTokens, fillBag, withShown } from './draw'
+import { dealTarget, looseEvents, openingEvents, scriptLoose, tableNames, trimBag } from './setup'
 
 // The script sheet's New game names its script in the address, an edition by its id and a saved
 // script by its own, and this page then opens on that script's bag. It waits for the store: a
@@ -30,15 +33,25 @@ export const NewGameScreen = () => {
   const preset: Script | undefined = !ready || !named ? undefined
     : editions.some(e => e.id === named) ? named as ScriptId : scripts.find(saved => saved.id === named)?.script
   const source = ready && from ? games.find(game => game.id === from) : undefined
-  const players = useMemo(() => source ? boardOf({ game: source, redo: [] }).seats.map(seat => seat.name) : undefined, [source])
-  return <NewGame key={preset ? named : ''} {...(preset ? { preset } : {})} {...(players && players.length <= 20 ? { players } : {})} />
+  const seats = useMemo(() => source ? boardOf({ game: source, redo: [] }).seats : undefined, [source])
+  const again = seats && seats.length <= 20 && source ? { from: source.id, players: seats.map(seat => seat.name), kept: seats.map(seat => seat.id) } : undefined
+  return <NewGame key={preset ? named : ''} {...(preset ? { preset } : {})} {...(again ? { again } : {})} />
 }
 
-const NewGame = ({ preset, players }: { readonly preset?: Script; readonly players?: readonly string[] }) => {
+// The game Play again came from: its players' names and seats, in the order they sat.
+interface Again {
+  readonly from: GameId
+  readonly players: readonly string[]
+  readonly kept: readonly SeatId[]
+}
+
+const NewGame = ({ preset, again }: { readonly preset?: Script; readonly again?: Again }) => {
+  const players = again?.players
   const store = useStore()
   const { t } = store
   const router = useRouter()
   const [script, setScript] = useState(preset)
+  const { width } = useWindowDimensions()
   const locale = store.settings.locale
   const games = store.games
   const art = useMemo(() => (script ? artIds(script, locale) : []), [script, locale])
@@ -60,30 +73,32 @@ const NewGame = ({ preset, players }: { readonly preset?: Script; readonly playe
   const text = gameText(store.settings.locale)
   // Back from a script chosen here returns to the list; from one the script sheet named, to that sheet.
   const back = () => { if (script && !preset) { setScript(undefined); setBag([]); setShows(new Map()); setError(false) } else backOrHome(router, locale) }
-  const show = (character: CharacterId, shown: CharacterId | undefined) => setShows(current => {
-    const next = new Map(current)
-    if (shown) next.set(character, shown)
-    else next.delete(character)
-    return next
-  })
+  // Back on the phone does the same, so the second step returns to the list, not to Home.
+  useBackStep(script && !preset ? back : undefined)
   const choose = (next: Script) => { setScript(next); setBag(scriptLoose(listed(next, locale))) }
   const open = async () => {
     if (!script || opening.current) return
     opening.current = true
     setBusy(true); setError(false)
     try {
-      const seats = openingEvents(tableNames(players ?? [], count, n => t('setup.defaultSeat', { n })))
+      const seats = openingEvents(tableNames(players ?? [], count, n => t('setup.defaultSeat', { n })), again?.kept)
       // The tokens wait in the bag, so the board opens empty on the setup window that deals them.
       const draw = fillBag(bag, listed(script, locale), Math.random, [], chosenTokens(shows))
       const id = await store.create(script, { payloads: [...seats, ...looseEvents(bag)], ...(draw ? { draw } : {}) })
-      if (players) countUse('setup.playAgain', id)
+      if (again) {
+        countUse('setup.playAgain', id)
+        // A town shared from the last game goes on to this one: same code, same link, same seats.
+        moveHostedTown(again.from, id)
+      }
       router.replace({ pathname: '/game/[id]', params: { id, ...(draw ? { setup: '1' } : {}) } })
     } catch { setError(true) } finally { opening.current = false; setBusy(false) }
   }
-  if (script) return <Screen title={t('setup.newGame')} onBack={back} backLabel={t('common.back')} surface="paper" scroll={false}>
+  if (script) return <Screen title={t('setup.newGame')} onBack={back} backLabel={t('common.back')} surface="paper" scroll={false}
+    {...(width >= paneFrom ? { contentMax: width } : {})}>
     <Enter>
       <SetupScriptSheet script={script} count={count} bag={bag} shows={shows} busy={busy} error={error}
-        onCount={next => { setCount(next); setBag(trimBag(bag, next)) }} onBag={setBag} onShow={show} onCreate={() => void open()} />
+        onCount={next => { setCount(next); setBag(trimBag(bag, next)) }} onBag={setBag} target={dealTarget(count, bag)}
+        onShow={(character, shown) => setShows(current => withShown(current, character, shown))} onDone={() => void open()} />
     </Enter>
   </Screen>
   return <Screen surface="village" title={t('setup.scriptStep')} onBack={back} backLabel={t('common.back')}>

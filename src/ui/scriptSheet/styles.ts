@@ -17,6 +17,7 @@ export const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', minHeight: touch, padding: space.sm, gap: space.xs,
     width: '100%', maxWidth: layout.contentMax, alignSelf: 'center' },
   content: { paddingBottom: space.xl, width: '100%', maxWidth: layout.contentMax, alignSelf: 'center' },
+  pane: { maxWidth: 960 },
   head: { alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.lg },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.md, alignSelf: 'stretch' },
   identityText: { flex: 1, minWidth: 0, gap: space.xxs },
@@ -53,14 +54,14 @@ export const styles = StyleSheet.create({
   readRowBody: { paddingRight: 0 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingRight: space.xs },
   rowAction: { gap: space.xxs, borderRadius: radius.tile },
-  // Faint enough to tell from full strength at a glance, with pale art still recognisable.
-  dimmed: { opacity: 0.32 },
+  // Faint enough to tell from full strength at a glance, but still a character on offer: fainter
+  // reads as one that cannot be picked.
+  dimmed: { opacity: 0.55 },
   iconHit: { width: rowIcon, height: rowIcon, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: rowIcon / 2 },
   rowText: { flex: 1, gap: space.xxs, paddingTop: space.xxs },
   below: { gap: space.xxs }, // the row text's gap, kept between the pieces hung under it
   jinx: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.sm },
   jinxPair: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 0 },
-  jinxHeading: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   referenceRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   referenceText: { gap: space.xxs },
   jinxList: { gap: space.xs },

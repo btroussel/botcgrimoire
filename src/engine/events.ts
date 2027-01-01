@@ -1,4 +1,4 @@
-// The closed event set (docs/engine.md). The log is the saved state and every event is
+// The closed event set (docs/store.md, The event log). The log is the saved state and every event is
 // self-contained: an `info` carries what was told rather than pointing at a board field.
 import type { Alignment, CharacterId, TokenRef } from '../content'
 import type { Place } from './grimoire'
@@ -127,7 +127,6 @@ export type Payload =
   | { readonly kind: 'revoke'; readonly grantedBy: EventId }
   | { readonly kind: 'override'; readonly note: string }
 
-export type EventKind = Payload['kind']
 export type Event = Envelope & Payload
 
 const boardEditKinds = new Set<string>([

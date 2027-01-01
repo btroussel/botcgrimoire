@@ -3,9 +3,10 @@
 // contents and dismissal; the drawer owns its edge, its arrival and its scrolling.
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useBackCloses } from './back'
 import { IconButton } from './Button'
 import { InkTexture } from './InkTexture'
 import { usePresence } from './motion'
@@ -44,6 +45,7 @@ export const Drawer = ({ page = false, visible, title, onClose, closeLabel, chil
   const insets = useSafeAreaInsets()
   const viewport = useViewport()
   const { mounted, windowRef, surface, backdrop } = usePresence(visible, 'drawer')
+  useBackCloses(visible)
   if (!mounted) return null
 
   const width = Math.min(drawer.maximum, viewport.width)
@@ -56,9 +58,7 @@ export const Drawer = ({ page = false, visible, title, onClose, closeLabel, chil
     // The Modal is the one dialog node, so it carries the drawer's name.
     <Modal visible transparent animationType="none" onRequestClose={onClose} aria-label={title}>
       <View style={[styles.frame, viewport, { pointerEvents: visible ? 'auto' : 'none' }]}>
-        <View {...backdrop} style={[styles.fill, { backgroundColor: scrim.drawer }]}>
-          <Pressable accessible={false} focusable={false} onPress={onClose} style={styles.fill} />
-        </View>
+        <div {...backdrop} onClick={onClose} style={{ backgroundColor: scrim.drawer }} />
         <View ref={windowRef} {...surface} style={[styles.paper, { width, maxHeight, paddingBottom: insets.bottom }]}>
           <PaperTexture page={page} />
           <View style={[headerSurface, styles.header]}>
@@ -77,7 +77,6 @@ export const Drawer = ({ page = false, visible, title, onClose, closeLabel, chil
 }
 
 const styles = StyleSheet.create({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   frame: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end' },
   // The sheet's corners and brass edge on the side away from the foot.
   paper: { overflow: 'hidden', backgroundColor: palette.parchment, borderColor: palette.masthead, borderWidth: hairline, borderBottomWidth: 0,

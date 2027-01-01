@@ -33,6 +33,8 @@
   "noHand": "Keine Hand",
   "handUp": "Hand oben",
   "undoBlock": "Richtblock zurücksetzen",
+  "blockQuestion": "{name} auf den Richtblock setzen?",
+  "blockNo": "Nein",
   "endVote": "Abstimmung beenden",
   "asked": "Stimmt jetzt ab",
   "votesToExecute": {

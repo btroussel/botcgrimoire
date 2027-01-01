@@ -6,7 +6,7 @@ import type { Alignment, HomebrewArt, Team } from '../content'
 import { homebrewArt, homebrewOf, teamSide } from '../content'
 import type { CharacterArt } from '../content/generated/art'
 import { characterArt } from '../content/generated/art'
-import { evilCopy } from './evilTint'
+import { evilCopy } from './evilCopies'
 
 // `own` is the side the character's team plays.
 export type IconTint = Alignment | 'own'

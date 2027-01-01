@@ -6,8 +6,7 @@ import { useStore } from '../../store'
 import { dayTimerBounds, dayTimerStep, remainingDayTime } from '../../store/dayTimer'
 import type { DayTimer } from '../../store/dayTimer'
 import { dayTimerOf } from '../../store/session'
-import { useFocusVisible } from '../../ui/focus'
-import { focusStyle, IconButton, isFocused, isHovered } from '../../ui/Button'
+import { focusRingProps, IconButton, isHovered } from '../../ui/Button'
 import { formatElapsed } from '../../ui/elapsed'
 import { Icon } from '../../ui/icons'
 import { PanelVisibilityContext } from '../../ui/Panel'
@@ -48,7 +47,6 @@ const useRemaining = (timer: DayTimer | undefined, active: boolean) => {
 export const DayTimerSummary = ({ interactive = false }: { readonly interactive?: boolean }) => {
   const { board, session, t, updateDayTimer } = useStore()
   const focused = useIsFocused()
-  const focusVisible = useFocusVisible()
   // Only the Storyteller sees the suggested time before starting or adjusting it.
   const timer = interactive && session ? dayTimerOf(session) : session?.game.dayTimer
   const visible = !!timer && board?.clock.phase === 'day' && session?.lookingAt === undefined
@@ -72,10 +70,9 @@ export const DayTimerSummary = ({ interactive = false }: { readonly interactive?
         {status ? <Text style={[type.text.strong, styles.extra]}>{t('day.timerStep', { step: `+${seconds}` })}</Text>
           : <Icon name={running ? 'pause' : 'play'} size={18} color={running ? palette.text : palette.wine} />}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={action}
+      <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={action}
         onPress={() => updateDayTimer(status ? 'lastCall' : running ? 'pause' : 'start')}
-        style={state => [StyleSheet.absoluteFill, styles.hit, (state.pressed || isHovered(state)) && styles.hover,
-          focusStyle(palette, focusVisible && isFocused(state))]} />
+        style={state => [StyleSheet.absoluteFill, styles.hit, (state.pressed || isHovered(state)) && styles.hover]} />
     </View>
   }
   return <View style={styles.summary}>
@@ -92,7 +89,6 @@ export const DayTimerControls = () => {
   const { session, t, updateDayTimer } = useStore()
   const focused = useIsFocused()
   const visibility = useContext(PanelVisibilityContext)
-  const focusVisible = useFocusVisible()
   const timer = session ? dayTimerOf(session) : undefined
   const active = focused && (visibility?.open ?? true) && !!timer && session?.lookingAt === undefined
   const remaining = useRemaining(timer, active)
@@ -103,11 +99,10 @@ export const DayTimerControls = () => {
     const seconds = dayTimerStep(remaining, add ? 'add' : 'subtract') / 1000
     const label = t('day.timerStep', { step: `${add ? '+' : '−'}${seconds}` })
     const disabled = add ? timer.durationMs >= dayTimerBounds.longest : timer.durationMs <= dayTimerBounds.shortest
-    return <Pressable accessibilityRole="button" disabled={disabled}
+    return <Pressable {...focusRingProps('paper')} accessibilityRole="button" disabled={disabled}
       accessibilityLabel={t(add ? 'day.timerAddSeconds' : 'day.timerSubtractSeconds', { seconds })}
       onPress={() => updateDayTimer(add ? 'addTime' : 'subtractTime')}
-      style={state => [styles.step, disabled && styles.disabled, (state.pressed || isHovered(state)) && styles.stepHover,
-        focusStyle(palette, focusVisible && isFocused(state), 'paper')]}>
+      style={state => [styles.step, disabled && styles.disabled, (state.pressed || isHovered(state)) && styles.stepHover]}>
       <Text style={[type.text.strong, tabular, styles.increment, label.length > 5 && styles.longStep]}>{label}</Text>
     </Pressable>
   }

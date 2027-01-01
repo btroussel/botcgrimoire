@@ -1,5 +1,5 @@
-// What the app and the site's Worker agree on for the anonymous usage counts (docs/model.md,
-// Usage counts): the address, the closed lists a count may come from, and the reader that keeps
+// What the app and the site's Worker agree on for the anonymous usage counts (docs/usage.md,
+// What may be counted): the address, the closed lists a count may come from, and the reader that keeps
 // only what is on them. A bundle holds counts and ranges, never a name, a note, anything typed, a
 // game's id or an id of the device. The Worker reads every bundle through `readUsage`, so a field
 // that is not listed here cannot be stored, whatever a device sends.
@@ -107,7 +107,6 @@ export const usageCounters = [
   'setup.fillBag', // the bag filled again from the setup window
   'setup.dealRandom', // the bag dealt to the seats at random
   'setup.draw', // the players' draw begun or resumed
-  'setup.discovery', // the players' discovery begun
   'board.kill', // a player marked dead, other than by an execution
   'board.revive', // a player brought back
   'board.reminder', // a reminder token placed

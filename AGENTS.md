@@ -28,20 +28,23 @@ free, non-commercial.
 
 `docs/` holds what has to stay true, one file per concern. [docs/README.md](docs/README.md) maps
 each concern and source folder to its contract and explains how to resolve disagreements. Read the
-relevant contract before changing its concern, [docs/model.md](docs/model.md) for architectural
-reasoning and the scope of character support, and [docs/content.md](docs/content.md) for static
-character references.
+relevant contract before changing its concern, [docs/app.md](docs/app.md) for what the app leaves to
+the Storyteller and the scope of character support, and [docs/content.md](docs/content.md) for
+static character references.
 
 ## Working in the repository
 
-[docs/ci.md](docs/ci.md) owns the verification commands and what each proves. While working, `npm run check` is the quick loop; before a pull request, `npm run verify`
-runs it, then builds and tests the site offline and in a browser. A change to Markdown alone needs
-only `node tools/check-links.mjs` and a read for consistency with the code.
+[docs/ci.md](docs/ci.md) owns the verification commands and what each proves. While working,
+`npm run check` is the quick loop, and it should pass before a pull request. `npm run verify` runs
+it, then builds the site and tests it offline. CI runs it on every pull request and a pull request
+can only merge on green CI, so run it yourself only when you change the offline tests or want their answer
+sooner. Nothing tests the screens: look at a change in a browser, at phone size too. A change to
+Markdown alone needs only `node tools/check-links.mjs` and a read for consistency with the code.
+`npm start` serves the app without the Worker, so the shared town and short script links fail there:
+[docs/ci.md](docs/ci.md#current-checks) says how to try them by hand.
 [CONTRIBUTING.md](CONTRIBUTING.md) sets the scope a change must keep to and the rules for interface
 text and dependencies; the [pull request template](.github/pull_request_template.md) says what a
-pull request states. Most browser specs find controls by their English labels and only
-`npm run verify` runs them, so rewording an English string means searching `tools/browser/` for the
-old text and updating the specs in the same change.
+pull request states.
 
 A pull request with a change worth telling players and Storytellers about, such as a new thing to
 do, a screen that works differently or a bug they may have hit, adds a line to What's new, Home's
@@ -53,11 +56,20 @@ matters: small polish, renames, refactors, tests, docs and CI add none.
 
 The app sends anonymous usage counts to its own origin, as [PRIVACY.md](PRIVACY.md) describes.
 Anything counted is a count or a range from the closed lists in `src/store/usageProtocol.ts`, listed
-in PRIVACY.md in the same change, and never a name, a note, typed text or an id.
+in PRIVACY.md in the same change, and never a name, a note, typed text or an id. The app sends
+raw facts and whoever reads them decides what they mean: a filter such as what counts as a real game
+belongs in the maintainer's dashboard, as [docs/usage.md](docs/usage.md#real-games) explains, never
+in the app.
 
-A push to `main` deploys botcgrimoire.com once the checks pass. `main` takes changes only through
-pull requests: merge one only when the developer asks or approves. On your own working branch,
-commit the files you changed and push freely.
+A push to `main` deploys botcgrimoire.com once the checks pass, and `main` takes changes only through
+pull requests. A finished change becomes a ready pull request by itself, and the developer's "merge"
+takes it live. Once `npm run check` passes, run `/code-review low` with Opus (from another model,
+give it to an Opus subagent), fix what is really wrong and rerun the check. Then push your branch,
+open the pull request, say it is ready and stop there, with auto-merge off. "Merge", in the request
+or later, covers the rest: run `gh pr merge --squash --auto` and follow it until the site is live; a
+change to Markdown alone deploys nothing. Stop and ask if a check stays red, or before a change that
+loses players' games or adds to what the app collects. An outside contributor's pull request always
+waits for the developer.
 
 Other agents may be working in the same checkout. Re-read a file before editing it, preserve
 unrelated changes, and never reset the working tree to make a task easier. Expo guidance about
@@ -92,9 +104,8 @@ These are good defaults rather than hard rules: the developer's preferences can 
 - **Format when the content has parts.** Headings and lists for things that really are lists; an
   answer to a question is prose. Sentence case headings, bold only for a term being defined, no
   decorative emojis.
-- **A doc holds the architecture, constraints and decisions that last.** Not a tour of the files,
-  not a changelog, not the code in prose. Give it a shape of its own, keep each decision in its
-  owning file, and update it when the product changes.
+- **A doc holds the context the code cannot show.** Before writing in `docs/`, read
+  [what belongs there](docs/README.md#what-belongs-in-the-docs).
 - **A commit or PR tells one story.** Conventional-commit title,
   `fix(board): the seat sheet no longer swallows the first tap`. Body: the problem, then the fix.
   Small related changes can ride along, unrelated ones get their own. A UI pull request carries

@@ -1,4 +1,4 @@
-// The short script links' shelf (docs/model.md, Short script links): a script file deposited
+// The short script links' shelf (docs/app.md, Short script links): a script file deposited
 // under a code, given back to whoever has the code, and forgotten ninety days after it was last
 // opened. A deposit is a script file as the app exports it. Its embedded images are set aside as
 // bytes under their SHA-256, so the same icon in ten scripts is kept once, and put back when the
@@ -232,13 +232,6 @@ export const remove = async (library: Library, code: string, key: string): Promi
   library.shelf.remove(code)
   return { status: 204 }
 }
-
-// The admin's totals of the shelf: how many scripts it keeps and what they weigh, never which. The
-// Worker asks for them at an address of its own making. The public router hands the shelf only a
-// request for /api/scripts or one of its codes on the site's own host, so no request from outside
-// can carry this address.
-export const shelfStatsAddress = 'https://library.internal/stats'
-export const asksShelfStats = (request: Request): boolean => request.method === 'GET' && request.url === shelfStatsAddress
 
 // Once a day: every script nobody opened for ninety days goes, with the images only it used.
 export const purge = ({ shelf, now }: Library): number => {

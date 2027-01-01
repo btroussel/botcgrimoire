@@ -31,7 +31,7 @@
   "history": "Historique",
   "resumeGame": "Reprendre la partie",
   "newGame": "Nouvelle partie",
-  "noGames": "Aucune partie pour le moment. Commencez-en une, elle est enregistrée ici.",
+  "noGames": "Aucune partie pour le moment. Vos parties seront enregistrées ici.",
   "deleteGame": "Supprimer {name}",
   "deleteGameTitle": "Supprimer cette partie ?",
   "deleteGameMessage": "La partie et son journal seront définitivement supprimés. Cette action est irréversible.",

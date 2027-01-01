@@ -1,7 +1,7 @@
-// A custom script carried in a link (docs/store.md, Script links): the script file rides in the
-// address fragment, which a browser never sends to the host. The app made such links before the
-// site kept scripts, and the official Script Tool still makes its own, so both are read here and
-// open offline. Sharing now creates a short link instead (scriptShare.ts).
+// A custom script carried in a link (docs/app.md, Links that carry the script): the script file
+// rides in the address fragment, which a browser never sends to the host. The app made such links
+// before the site kept scripts, and the official Script Tool still makes its own, so both are read
+// here and open offline. Sharing now creates a short link instead (scriptShare.ts).
 import type { CustomScript } from '../content'
 import { embeddedLogo } from '../content'
 

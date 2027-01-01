@@ -39,6 +39,8 @@
   "noHand": "Bez ręki",
   "handUp": "Ręka w górze",
   "undoBlock": "Cofnij zmianę na szafocie",
+  "blockQuestion": "Czy {name} trafia na szafot?",
+  "blockNo": "Nie",
   "endVote": "Zakończ głosowanie",
   "asked": "Głosuje teraz",
   "votesToExecute": {

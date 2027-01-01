@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react'
 
 import { homeLocalePayload, homeLocaleScriptId, t as translate } from '../../content'
 import type { Translate } from '../../content'
-import { defaultFelt, motion, palette } from '../../ui/theme'
+import { defaultFelt, focusRing, motion, palette } from '../../ui/theme'
 import { homeOf } from './homePages'
 import { pageTags } from './pageTags'
 
@@ -22,19 +22,22 @@ const pressCss = `
 }
 `
 // Keep the paper and the dimming of the board independent. Only the paper moves.
+// A shade with an explicit colour owns its animation, as the end of the game does.
 // A browser without starting-style opens the window at rest.
 const windowCss = `
-[data-surface], [data-shade] {
+[data-shade=""] { position: absolute; inset: 0; }
+[data-shade][aria-hidden="true"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[data-surface], [data-shade=""] {
   transition: opacity ${motion.duration.mark}ms ${motion.css.ease}, transform ${motion.duration.sheetIn}ms ${motion.css.ease};
 }
-[data-closing="true"] {
+:where([data-surface], [data-shade=""])[data-closing="true"] {
   opacity: 0;
   transition-duration: ${motion.duration.sheetOut}ms;
   transition-timing-function: linear, ${motion.css.easeIn};
 }
 [data-closing="true"], [data-closing="true"] * { pointer-events: none !important; }
 @starting-style {
-  [data-surface], [data-shade] { opacity: 0; }
+  [data-surface], [data-shade=""] { opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-surface="drawer"][data-closing="true"] { transform: translateY(12px); }
@@ -44,17 +47,27 @@ const windowCss = `
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-surface], [data-shade] { transition: opacity ${motion.duration.fade}ms linear; }
+  [data-surface], [data-shade=""] { transition: opacity ${motion.duration.fade}ms linear; }
 }
 `
 
 // A board menu fades out when it closes by any path, a tap outside and Escape included, which no
 // script sees. It opens by script, so only the way out is here, and a closing menu takes no taps.
-// A browser without discrete transitions hides it at once.
+// A browser without discrete transitions hides it at once. One without popovers, iOS before 17,
+// would draw every menu open, so the menus' own mark shows and hides them there (ui/popover.tsx).
 const fade = `${motion.duration.fade}ms linear`
 const popoverCss = `
 [popover] { transition: opacity ${fade}, overlay ${fade} allow-discrete, display ${fade} allow-discrete; }
 [popover]:not(:popover-open) { opacity: 0; pointer-events: none; }
+@supports not selector(:popover-open) {
+  [popover]:not([data-open]) { display: none; }
+  [popover] { z-index: 40; }
+}
+`
+const focusCss = `
+[data-focus] { outline: none; }
+[data-focus="felt"]:focus-visible { outline: ${focusRing.width}px solid ${palette.accent}; outline-offset: ${focusRing.offset}px; }
+[data-focus="paper"]:focus-visible { outline: ${focusRing.width}px solid ${palette.ink}; outline-offset: ${focusRing.offset}px; }
 `
 
 // Chrome on Android draws a page that asks for cover under the gesture bar, and with its keyboard
@@ -103,7 +116,7 @@ export const Document = ({ children, pathname = '' }: PropsWithChildren<{ readon
           * { scrollbar-width: none !important; }
           *::-webkit-scrollbar { display: none; }
           :where([role="button"], button, label, input, select, textarea, a) { touch-action: manipulation; }
-        ${pressCss}${windowCss}${popoverCss}`}</style>
+        ${pressCss}${windowCss}${popoverCss}${focusCss}`}</style>
         {pageTags(pathname, t).map((tag) => cloneElement(tag, { 'data-rh': 'true' }))}
         {embeddedLocale ? <script id={homeLocaleScriptId} type="application/json" dangerouslySetInnerHTML={{ __html: embeddedLocale }} /> : null}
         {headNodes}

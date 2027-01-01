@@ -1,16 +1,16 @@
-// A script laid out for the printed player sheet (docs/app.md, Scripts): the listed characters
-// by team in the fixed order, the jinxes between pairs both on the sheet, the distribution table
-// from the engine's base counts, and the two night orders from the engine's sheet order, every
-// listed character in play or not. Pure, no React. It lives here because three features draw the
-// sheet, setup, the board's edge and the scripts screen, and a feature may not import another; the
-// shapes it returns are the ScriptSheet piece's props, spelled out again since this layer may
-// not import ui/.
+// A script laid out for the printed player sheet (docs/ui.md, The script sheet): the listed
+// characters by team in the fixed order, the jinxes between pairs both on the sheet, the
+// distribution table from the engine's base counts, and the two night orders from the engine's
+// sheet order, every listed character in play or not. Pure, no React. It lives here because three
+// features draw the sheet, setup, the board's edge and the scripts screen, and a feature may not
+// import another; the shapes it returns are the ScriptSheet piece's props, spelled out again since
+// this layer may not import ui/.
 import type { CharacterId, CustomScript, Homebrew, HomebrewJinx, Locale, NightMarker, Script, Team, Translate } from '../content'
 import { asCharacterId, characters, gameText, homebrewCharacter, impliesBootlegger, isCustom, jinxes, scriptCharacters, scriptHomebrew, teams } from '../content'
 import { baseCounts, sheetOrder } from '../engine'
 
 // The teams a player sheet shows, in the printed order. A script's Fabled and Loric are its own
-// rules, so they print after its Travellers (docs/ui.md).
+// rules, so they print after its Travellers (docs/content.md, Script data).
 export const sheetTeams: readonly Team[] = teams
 
 // A character as the sheet lists it, in the UI locale. A homebrew character comes from the

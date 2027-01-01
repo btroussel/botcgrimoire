@@ -1,14 +1,14 @@
 // The players draw their own tokens: the bag lies face down, each player in seating order takes
 // one, and the Storyteller deals what they took. Until the deal nothing is on the board, so a
 // draw can stop and resume, and the Storyteller can deal the rest at random instead.
-import { character as characterOf, gameText, isEmptySeat } from '../../content'
+import { character as characterOf, emptySeat, gameText, isEmptySeat, isLoose } from '../../content'
 import type { CharacterId, Locale, Team } from '../../content'
-import { inPlay } from '../../engine'
-import type { Grimoire, Payload, SeatId } from '../../engine'
+import { isIdentityMarker, markedCharacters } from '../../engine'
+import type { Grimoire, Payload, Seat, SeatId } from '../../engine'
 import type { Draw, DrawToken } from '../../store'
 import type { BagRole } from './randomBag'
 import { shuffled } from './randomBag'
-import { dealing, seatedCharacters, sideOf } from './setup'
+import { dealing, seatedCharacters, sideOf, teamOf } from './setup'
 
 // These players never see their own token: theirs shows a character of this team instead.
 // The Marionette takes no token from the bag: an extra Townsfolk sits in its place, as on paper.
@@ -56,11 +56,24 @@ const keptChoices = (seated: readonly CharacterId[], roles: readonly BagRole[], 
 export const chosenTokens = (shows: ReadonlyMap<CharacterId, CharacterId>): readonly DrawToken[] =>
   [...shows].map(([character, shown]) => ({ character, shown, chosen: true }))
 
+export const withShown = (shows: ReadonlyMap<CharacterId, CharacterId>, character: CharacterId, shown: CharacterId | undefined) => {
+  const next = new Map(shows)
+  if (shown) next.set(character, shown)
+  else next.delete(character)
+  return next
+}
+
 // The bag's Drunks and Lunatics while the characters are chosen, each with what
 // the Storyteller picked it shows, if that still fits the bag, and what it could show.
-export const bagDisguises = (bag: readonly CharacterId[], roles: readonly BagRole[], shows: ReadonlyMap<CharacterId, CharacterId>) => {
-  const seated = seatedCharacters(bag)
-  const present = new Set(seated)
+export const bagDisguises = (bag: readonly CharacterId[], roles: readonly BagRole[], shows: ReadonlyMap<CharacterId, CharacterId>,
+  settled: readonly DrawToken[] = []) => {
+  const seated = [...seatedCharacters(bag)]
+  const present = new Set([...seated, ...settled.flatMap(token => token.shown ?? [])])
+  // A player who has their token has seen what it shows, so there is nothing left to choose.
+  for (const { character } of settled) {
+    const at = seated.indexOf(character)
+    if (at >= 0) seated.splice(at, 1)
+  }
   const { chosen } = keptChoices(seated, roles, present, chosenTokens(shows))
   return [...new Set(seated.filter(id => disguises[id]))].map(character => ({
     character,
@@ -99,15 +112,73 @@ export const bagContents = (g: Grimoire, draw: Draw) => {
   return { taken: draw.tokens.filter((_, i) => held[i] !== undefined), faceDown: draw.tokens.filter((_, i) => held[i] === undefined) }
 }
 
-// Filling the bag again during a draw replaces only what is still face down: a player who took
-// a token has seen it, so it stays theirs, and a new disguise avoids what they saw. What the
-// Storyteller chose for a face-down disguise carries over while it still fits the new bag.
-export const refillBag = (g: Grimoire, draw: Draw | undefined, bag: readonly CharacterId[], roles: readonly BagRole[] = [],
-  random = Math.random): Draw | undefined => {
-  const { taken, faceDown } = draw ? bagContents(g, draw) : { taken: [], faceDown: [] }
-  const seen = taken.flatMap(token => [token.character, ...(token.shown ? [token.shown] : [])])
-  const tokens = [...taken, ...(fillBag(bag, roles, random, [...inPlay(g), ...seen], faceDown)?.tokens ?? [])]
-  return tokens.length ? { tokens } : undefined
+// The bag as the board leaves it. A character put on a seat by hand takes the place of its own
+// token, or of another from its team, else of a Townsfolk, so the bag never holds more than the seats left and a deal
+// never leaves the Demon out by chance. Clearing the seat brings the token back, until a player
+// draws.
+export const bagFor = (g: Grimoire, draw: Draw | undefined, roles: readonly BagRole[] = []): Draw | undefined => {
+  const open = emptySeats(g).size
+  if (!draw || open === 0) return undefined
+  const team = teamOf(roles)
+  const taken = new Set(bagContents(g, draw).taken)
+  const tokens = [...draw.tokens]
+  const takeOut = (fits: (id: CharacterId) => boolean): boolean => {
+    const at = tokens.length > open ? tokens.findIndex(token => !taken.has(token) && fits(token.character)) : -1
+    if (at >= 0) tokens.splice(at, 1)
+    return at >= 0
+  }
+  const others = g.seats.filter(seat => !isEmptySeat(seat.character)).map(roleOf).filter(role => !takeOut(id => id === role))
+  for (const role of others) if (!takeOut(id => team(id) === team(role))) takeOut(id => team(id) === 'townsfolk')
+  return { tokens }
+}
+
+// Who a seat really is: the Drunk sits as the character its player saw, under Is The Drunk. The
+// Marionette takes no token from the bag, so its seat counts as the Townsfolk it sits as.
+const roleOf = (seat: Seat): CharacterId => markedCharacters(seat).find(id => !isLoose(id)) ?? seat.character
+
+// The players the bag was never for: a Traveller comes on top of the usual counts, and a Marionette
+// seated by hand has no token there. They keep their seats whatever the bag becomes.
+export const besideBag = (g: Grimoire, roles: readonly BagRole[] = []): ReadonlySet<SeatId> => {
+  const team = teamOf(roles)
+  return new Set(g.seats.filter(seat => !isEmptySeat(seat.character) && (isLoose(seat.character) || team(seat.character) === 'traveller')).map(seat => seat.id))
+}
+
+// The tokens that have left the bag, each with its seat: on the board, or drawn by a player.
+export const settledTokens = (g: Grimoire, draw: Draw | undefined, roles: readonly BagRole[] = []): readonly DrawToken[] => [
+  ...g.seats.filter(seat => !isEmptySeat(seat.character) && !besideBag(g, roles).has(seat.id)).map((seat): DrawToken => {
+    const character = roleOf(seat)
+    const shown = character === seat.character ? seat.shown : seat.character
+    return { character, seat: seat.id, ...(shown ? { shown } : {}) }
+  }),
+  ...(draw ? bagContents(g, draw).taken : []),
+]
+
+// The table after its characters are picked again. A player whose character is still among them
+// keeps it; the others give theirs back, and what nobody holds is the new bag. `kept` holds what
+// the Storyteller chose for the disguises, as in `fillBag`.
+export const recast = (g: Grimoire, draw: Draw | undefined, cast: readonly CharacterId[], roles: readonly BagRole[] = [],
+  kept: readonly DrawToken[] = [], random = Math.random): { readonly events: readonly Payload[]; readonly draw: Draw | undefined } => {
+  const left = [...seatedCharacters(cast)]
+  const staying = settledTokens(g, draw, roles).filter(({ character }) => {
+    const at = left.indexOf(character)
+    if (at >= 0) left.splice(at, 1)
+    return at >= 0
+  })
+  const seats = new Set([...staying.map(token => token.seat), ...besideBag(g, roles)])
+  const empty = emptySeats(g)
+  const events = g.seats.filter(seat => !empty.has(seat.id) && !seats.has(seat.id)).flatMap((seat): Payload[] => [
+    { kind: 'setCharacter', seat: seat.id, to: emptySeat, alignment: 'good' },
+    // What named the character that left goes with it; any other reminder is the Storyteller's.
+    ...(seat.shown ? [{ kind: 'setShown', seat: seat.id } as const] : []),
+    ...seat.tokens.filter(token => isIdentityMarker(token.def)).map(({ placedBy }): Payload => ({ kind: 'removeToken', placedBy })),
+  ])
+  const seen = staying.flatMap(token => [token.character, ...(token.shown ? [token.shown] : [])])
+  const tokens = [...staying.filter(token => token.seat && empty.has(token.seat)), ...(fillBag(left, roles, random, seen, kept)?.tokens ?? [])]
+  // With one token left for one seat there is nothing to deal: it goes there.
+  const open = g.seats.filter(seat => !seats.has(seat.id))
+  const last = tokens.length === 1 && open.length === 1 && g.seats.length > 1 ? tokens[0] : undefined
+  if (last && !last.seat) return { events: [...events, ...dealToken(dealing(roles), open[0]!.id, last)], draw: undefined }
+  return { events, draw: tokens.length ? { tokens } : undefined }
 }
 
 // Who draws, in seating order: the empty seats that hold a token, and as many of the others as
@@ -154,6 +225,14 @@ export const drawPlayer = (g: Grimoire, draw: Draw, cursor: string, locale: Loca
   const character = token.shown ?? token.character
   const role = gameText(locale).role(character)
   return { ...turn, character, alignment: sideOf(roles)(character), roleName: role.name, ability: role.ability }
+}
+
+export type DrawPlayer = NonNullable<ReturnType<typeof drawPlayer>>
+
+// A player corrects their own name as they draw; an emptied field changes nothing.
+export const drawerRename = (seat: SeatId, previous: string, draft: string): Payload | undefined => {
+  const name = draft.trim()
+  return name && name !== previous ? { kind: 'renameSeat', seat, name } : undefined
 }
 
 export const takeToken = (g: Grimoire, draw: Draw, seat: SeatId, at: number): Draw | undefined => {

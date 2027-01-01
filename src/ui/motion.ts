@@ -63,6 +63,8 @@ export const usePresence = (visible: boolean, kind: 'dialog' | 'drawer' = 'dialo
     mounted,
     windowRef: ref,
     surface: { dataSet: { surface: kind, closing } } as object,
-    backdrop: { dataSet: { shade: '', closing } } as object,
+    // Pressable adds a tab stop even with focusable=false. The modal would focus its
+    // full-screen shade first, drawing a blue frame around the page in WebKit.
+    backdrop: { 'aria-hidden': true, 'data-shade': mounted ? '' : undefined, 'data-closing': closing },
   }
 }

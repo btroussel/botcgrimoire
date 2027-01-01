@@ -15,6 +15,7 @@ import { artIds } from '../../store/scriptSheet'
 import { preloadArt, preloadImage } from '../../ui/preloadArt'
 import { palette } from '../../ui/theme'
 import '../../ui/themes.css'
+import { followShades, keepsOneBar, phoneBar } from './barColour'
 import { followPwaRoute, registerPwa } from './pwa'
 import { VelvetColourContext } from '../../ui/Velvet'
 import { pageTags } from './pageTags'
@@ -27,8 +28,11 @@ export const Navigator = () => {
   useEffect(() => followPwaRoute(pathname), [pathname])
   const script = pathname.startsWith('/game/') ? store.session?.game.script : undefined
   useEffect(() => {
-    // The neutral back is needed before any private face, including the discovery introduction.
-    if (script && tokenArt.character_back) void preloadImage(tokenArt.character_back.uri)
+    // Token discs and the neutral back are needed as soon as the board or a draw opens.
+    if (!script) return
+    for (const art of [tokenArt.character_back, tokenArt.character_bg, tokenArt.reminder_bg]) {
+      if (art) void preloadImage(art.uri)
+    }
   }, [script])
   const { locale, boardColour, boardMotion } = store.settings
   // The dialog layer sits outside the stack, so the document owns the theme.
@@ -36,8 +40,10 @@ export const Navigator = () => {
     const root = document.documentElement
     root.dataset.theme = themes[boardColour]
     root.dataset.animate = String(boardMotion !== false)
-    const felt = getComputedStyle(root).getPropertyValue('--felt').trim()
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', felt)
+    // Where the phone keeps one bar colour under the page, every theme's foot sinks into it.
+    if (keepsOneBar(navigator.userAgent, !window.matchMedia('(display-mode: browser)').matches)) root.style.setProperty('--ground', phoneBar)
+    // The phone's bars take the cloth, dimmed under any open shade.
+    return followShades(getComputedStyle(root).getPropertyValue('--felt').trim())
   }, [boardColour, boardMotion])
   // Warm only the active game's sheet (including Travellers) instead of decoding the full catalogue.
   useEffect(() => (script ? preloadArt(artIds(script, locale)) : undefined), [script, locale])

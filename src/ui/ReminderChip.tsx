@@ -13,9 +13,8 @@ import type { Alignment } from '../content'
 import { tokenArt } from '../content/generated/art'
 import { Appear } from './Appear'
 import { Art } from './Art'
-import { focusStyle, isFocused } from './Button'
+import { focusRingProps } from './Button'
 import { CharacterIcon } from './CharacterIcon'
-import { useFocusVisible } from './focus'
 import { Icon } from './icons'
 import { PrintedName } from './Token'
 import { TokenDisc } from './TokenDisc'
@@ -63,11 +62,10 @@ export const ReminderChip = memo(function ReminderChip({
   onPress,
   accessibilityLabel,
 }: ReminderChipProps) {
-  const p = palette
-  const focusVisible = useFocusVisible()
   const inert = !onPress
   return (
     <Pressable
+      {...focusRingProps()}
       accessibilityRole={inert ? undefined : 'button'}
       accessibilityLabel={accessibilityLabel ?? label}
       disabled={inert || disabled}
@@ -76,7 +74,6 @@ export const ReminderChip = memo(function ReminderChip({
         styles.slot,
         { width: size + 2 * space.xs, minHeight: Math.max(touch, size + 2 * space.xs) },
         discHitArea ? { width: size, minHeight: size, borderRadius: size / 2, pointerEvents: inert || disabled ? 'none' : 'auto' } : null,
-        focusStyle(p, isFocused(state) && focusVisible),
         { opacity: state.pressed ? motion.pressedOpacity : 1 },
       ]}
     >
@@ -139,18 +136,15 @@ export interface AddSlotProps {
 
 // An empty place for the next token among reminder discs: the dashed circle the board uses for
 // an empty seat, with a plus.
-export const AddSlot = ({ size, label, onPress }: AddSlotProps) => {
-  const focusVisible = useFocusVisible()
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={(state) => [styles.slot, { width: size + 2 * space.xs, minHeight: Math.max(touch, size + 2 * space.xs), borderRadius: size / 2 + space.xs },
-        focusStyle(palette, isFocused(state) && focusVisible, 'paper'), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-      <View style={[styles.empty, { width: size, height: size, borderRadius: size / 2, borderColor: palette.inkMuted }]}>
-        <Icon name="add" color={palette.inkMuted} />
-      </View>
-    </Pressable>
-  )
-}
+export const AddSlot = ({ size, label, onPress }: AddSlotProps) => (
+  <Pressable {...focusRingProps('paper')} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={(state) => [styles.slot, { width: size + 2 * space.xs, minHeight: Math.max(touch, size + 2 * space.xs), borderRadius: size / 2 + space.xs },
+      { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+    <View style={[styles.empty, { width: size, height: size, borderRadius: size / 2, borderColor: palette.inkMuted }]}>
+      <Icon name="add" color={palette.inkMuted} />
+    </View>
+  </Pressable>
+)
 
 export interface AddBadgeProps {
   readonly shown?: boolean // a mouse points at the seat; keyboard focus also reveals it
@@ -165,7 +159,6 @@ export interface AddBadgeProps {
 // at rest so seven of them do not crowd the board; touch reaches the same action from the seat menu.
 export const AddBadge = memo(function AddBadge({ shown = false, bindShown, onPress, accessibilityLabel, style }: AddBadgeProps) {
   const p = palette
-  const focusVisible = useFocusVisible()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
   useEffect(() => {
@@ -176,6 +169,7 @@ export const AddBadge = memo(function AddBadge({ shown = false, bindShown, onPre
   const visible = shown || hovered || focused
   return (
     <Pressable
+      {...focusRingProps()}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
@@ -183,7 +177,6 @@ export const AddBadge = memo(function AddBadge({ shown = false, bindShown, onPre
       onBlur={() => setFocused(false)}
       style={(state) => [
         styles.badgeSlot,
-        focusStyle(p, isFocused(state) && focusVisible),
         { opacity: !visible ? 0 : state.pressed ? motion.pressedOpacity : 1, pointerEvents: visible ? 'auto' : 'none' },
         style,
       ]}

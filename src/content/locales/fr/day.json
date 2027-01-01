@@ -33,6 +33,8 @@
   "noHand": "Pas de main",
   "handUp": "Main levée",
   "undoBlock": "Annuler la mise au billot",
+  "blockQuestion": "Mettre {name} sur le billot ?",
+  "blockNo": "Non",
   "endVote": "Terminer le vote",
   "asked": "Vote maintenant",
   "votesToExecute": {

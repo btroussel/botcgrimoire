@@ -1,5 +1,5 @@
 // The tour that points at what the board does but does not show: a long press, a drag, the
-// paper tabs, the plaque, the bluffs, the eye. Each step is shown once on a device. A step added later is shown
+// tabs, the plaque, the bluffs, the eye. Each step is shown once on a device. A step added later is shown
 // alone to someone who has already played, under a seal saying it is new; someone new sees the
 // whole tour once, at a quiet moment of their first game. The person can skip a tour.
 // The steps a device has been shown, by name, as the settings keep them.

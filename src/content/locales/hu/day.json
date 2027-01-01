@@ -33,6 +33,8 @@
   "noHand": "Nincs kéz",
   "handUp": "Kéz fent",
   "undoBlock": "Kivégzésre váró visszaállítása",
+  "blockQuestion": "{name} kivégzésre vár?",
+  "blockNo": "Nem",
   "endVote": "Szavazás lezárása",
   "asked": "Most szavaz",
   "votesToExecute": {

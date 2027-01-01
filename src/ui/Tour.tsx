@@ -6,6 +6,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native'
 
 import type { Translate } from '../content'
 import { Appear } from './Appear'
+import { useBackCloses } from './back'
 import { Button } from './Button'
 import { PaperTexture } from './PaperTexture'
 import { hairline, palette, radius, scrim, shadows, space, type } from './theme'
@@ -33,7 +34,7 @@ const discBox = (): Box | undefined => {
   return discs.sort((a, b) => distance(a) - distance(b))[0]
 }
 
-// The paper tabs alone, not the strip they hang on, which runs the height of the board.
+// The tabs alone, not the strip they hang on, which runs the height of the board.
 const tabsBox = (): Box | undefined => {
   const tabs = Array.from(document.querySelectorAll('[data-tour="tabs"] [aria-expanded]')).map(boxOf).filter((box): box is Box => !!box)
   if (tabs.length === 0) return undefined
@@ -86,6 +87,7 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
   const [mouse] = useState(() => globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true)
   const step = steps[at]
   const target = step ? tourSteps[step].target : undefined
+  useBackCloses(!!step && !!target)
   if (steps.length === 0 && at !== 0) setAt(0)
 
   // The control is measured once the board has drawn, again for each step, since two steps can
@@ -124,7 +126,7 @@ export const Tour = ({ steps, t, firstGameAt, onSeen }: TourProps) => {
   return (
     <Modal visible transparent animationType="none" onRequestClose={end} aria-label={title}>
       {/* Taps on the board wait until the card is answered; the light only shows where to look. */}
-      <View style={[styles.fill, styles.clip]}>
+      <View {...({ dataSet: { shade: scrim.tour } } as object)} style={[styles.fill, styles.clip]}>
         {/* The shade is the light's own shadow spread over the whole screen, so the hole is exact. */}
         {light ? <div aria-hidden style={{ position: 'absolute', left: light.x, top: light.y, width: light.width, height: light.height,
           borderRadius: light.radius, border: `2px solid ${palette.accent}`, boxSizing: 'border-box', pointerEvents: 'none',

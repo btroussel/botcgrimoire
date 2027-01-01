@@ -1,7 +1,7 @@
 // The browser's side of files: a file out and a file in. History and
-// scripts both need them, so they live here below both (docs/app.md). The app is web only, so
-// these reach the DOM directly and do nothing anywhere else; each fails quietly, since none of
-// them is needed to run a game. File read failures reach the caller for an inline error.
+// scripts both need them, so they live here below both (docs/README.md, Source folders). The app is
+// web only, so these reach the DOM directly and do nothing anywhere else; each fails quietly, since
+// none of them is needed to run a game. File read failures reach the caller for an inline error.
 import { Platform } from 'react-native'
 
 export const isWeb = Platform.OS === 'web' && typeof document !== 'undefined' && typeof window !== 'undefined'

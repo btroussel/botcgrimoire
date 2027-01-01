@@ -33,6 +33,8 @@
   "noHand": "Ingen hand",
   "handUp": "Hand upp",
   "undoBlock": "Ångra byte av dömd",
+  "blockQuestion": "Döma {name}?",
+  "blockNo": "Nej",
   "endVote": "Avsluta omröstningen",
   "asked": "Röstar nu",
   "votesToExecute": {

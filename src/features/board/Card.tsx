@@ -1,4 +1,4 @@
-// The card turned to a player: large words on felt and character tokens where needed, or the
+// The card turned to a player: large words on the table's ground and character tokens where needed, or the
 // tokens alone, as one block sized to the window. There is one card and it is always its own
 // editor, so what the Storyteller sees is what the player will: the words are typed on the card
 // itself, the tokens come from the token keys, where a second tap takes one back off, and a tap on
@@ -9,14 +9,16 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDime
 import type { TextInputInstance, TextStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import type { BoardColour } from '../../content'
 import type { CardSpec, PrintedCharacter } from '../../ui/BoardInteraction'
-import { IconButton, focusStyle, isFocused } from '../../ui/Button'
+import { IconButton, focusRingProps, focusStyle } from '../../ui/Button'
 import { usePhone } from '../../ui/breakpoint'
 import { Enter } from '../../ui/Enter'
 import { fieldCount } from '../../ui/fieldCount'
 import { useFocusVisible } from '../../ui/focus'
 import { durationFor, useReducedMotion } from '../../ui/motion'
 import { PaperTexture } from '../../ui/PaperTexture'
+import { TableGround, tableWords } from '../../ui/TableGround'
 import { border, card, focusRing, font, gutter, hairline, motion, palette, radius, space, tabular, tokenSize, touch, type } from '../../ui/theme'
 import type { Size } from '../../ui/theme'
 import { Icon } from '../../ui/icons'
@@ -61,6 +63,7 @@ type Up = 'none' | 'letters' | 'tokens'
 
 export interface CardProps {
   readonly spec: CardSpec // what the card comes up with
+  readonly colour: BoardColour // the board's scenery, which the card stands on
   readonly keys: readonly TokenKeyGroup[]
   readonly answers: readonly (readonly CardPreset[])[] // short answers a tap writes, a row each
   readonly presets: readonly CardPreset[]
@@ -68,7 +71,7 @@ export interface CardProps {
   readonly labels: CardLabels
 }
 
-export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardProps) => {
+export const Card = ({ spec, colour, keys, answers, presets, onDismiss, labels }: CardProps) => {
   const p = palette
   const insets = useSafeAreaInsets()
   const phone = usePhone()
@@ -113,7 +116,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
 
   // The words wrap differently in every locale, so the block is laid out from their measured
   // height, starting from one line until the first measure arrives under the token's rise.
-  const [box, setBox] = useState<Size>({ width: page.width, height: page.height - insets.top - insets.bottom })
+  const [box, setBox] = useState<Size>({ width: page.width - insets.left - insets.right, height: page.height - insets.top - insets.bottom })
   const [wordsHeight, setWordsHeight] = useState<number>(wordsStyle.lineHeight ?? 0)
   const [belowHeight, setBelowHeight] = useState(0)
   const tokens = cardTokens({
@@ -221,15 +224,17 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
         height: dock ? Math.max(viewport.height, page.height - viewport.top) : viewport.height } as const
     : { position: 'relative', flex: 1 } as const
   return (
-    // The felt reaches behind the device's keyboard, under the card that stays above it.
-    <div style={{ flex: 1, position: 'relative', backgroundColor: p.felt }}>
+    // The ground reaches behind the device's keyboard, under the card that stays above it.
+    <div style={{ flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: p.felt }}>
+      <TableGround colour={colour} centreX={page.width / 2} />
       {/* A long press on a phone would start a drag of the art. */}
       <div ref={root} onPointerDown={(event) => { pressed.current = event.target instanceof Element ? event.target : null }} onClick={tapFelt} onDragStart={(event: DragEvent<HTMLDivElement>) => event.preventDefault()}
-        style={{ ...frame, display: 'flex', flexDirection: side ? 'row' : 'column', minHeight: 0, backgroundColor: p.felt }}>
-        <View style={[styles.root, { paddingTop: insets.top, paddingBottom: keysUp && !side ? 0 : insets.bottom }]}>
+        style={{ ...frame, display: 'flex', flexDirection: side ? 'row' : 'column', minHeight: 0 }}>
+        <View style={[styles.root, { paddingLeft: insets.left, paddingRight: side ? 0 : insets.right,
+          paddingTop: insets.top, paddingBottom: keysUp && !side ? 0 : insets.bottom }]}>
           {/* Leaves the card; a tap is enough, since nothing on it is kept. First in the card, so
               the focus lands here as it comes up. */}
-          <View style={[styles.corner, { top: insets.top + space.md, left: space.md }]}>
+          <View style={[styles.corner, { top: insets.top + space.md, left: insets.left + space.md }]}>
             <IconButton icon="close" label={labels.close} onPress={onDismiss} />
           </View>
           <ScrollView
@@ -259,7 +264,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
                       <View style={[styles.cell, { width: cell }]}>
                         <Token character={c.id} name={c.name} size={size} printName={!captioned} markers={false} {...(spec.tint ? { alignment: spec.tint } : {})} />
                         {captioned ? (
-                          <Text style={[type.display.title, styles.caption, captionStyle, { color: p.text }]} numberOfLines={card.captionLines}>
+                          <Text style={[type.display.title, styles.caption, captionStyle, tableWords]} numberOfLines={card.captionLines}>
                             {c.name}
                           </Text>
                         ) : null}
@@ -272,7 +277,7 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
                 <Text
                   onLayout={(event) => setBelowHeight(event.nativeEvent.layout.height)}
                   // Who the card is about is half of what it says, so the name is set as large as the words.
-                  style={[large ? type.display.heroLarge : type.display.hero, styles.caption, { color: p.text, paddingHorizontal: horizontal, marginTop: card.captionGap }]}
+                  style={[large ? type.display.heroLarge : type.display.hero, styles.caption, tableWords, { paddingHorizontal: horizontal, marginTop: card.captionGap }]}
                 >
                   {spec.caption}
                 </Text>
@@ -308,8 +313,10 @@ export const Card = ({ spec, keys, answers, presets, onDismiss, labels }: CardPr
 }
 
 // The two keyboards a note is typed from, one up at a time: native radios drawn as a switch of
-// two, so the pair is one tab stop and the arrows move between them. Each half writes its word
-// beside its glyph: alone, the token glyph was too small and too strange to find at a table. A
+// two, so the pair is one tab stop and the arrows move between them. Centred under the card, its
+// halves share the presets' width, which on a phone is the whole width inside the gutters. Each
+// half writes its word beside its glyph: alone, the token glyph was too small and too strange to
+// find at a table. A
 // checked radio fires no change, so a second press on the one that is up is caught as a click and
 // puts it away. From a keyboard a checked radio sends no click either, so its Space and Enter are
 // read as keys.
@@ -318,12 +325,13 @@ const Keyboards = ({ up, labels, onUp }: { readonly up: Up; readonly labels: Car
   const focusVisible = useFocusVisible()
   const [focused, setFocused] = useState<Up>()
   return (
-    <div role="radiogroup" aria-label={labels.keyboard} style={{ display: 'flex', borderRadius: radius.control, backgroundColor: palette.feltRaised }}>
+    <div role="radiogroup" aria-label={labels.keyboard} style={{ display: 'flex', borderRadius: radius.control, backgroundColor: palette.feltRaised,
+      width: card.presetWidth, maxWidth: '100%' }}>
       {([['letters', 'letters', labels.letters], ['tokens', 'token', labels.tokens]] as const).map(([on, icon, label]) => {
         const checked = up === on
         return (
           <label key={icon} style={{
-            position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.sm,
+            position: 'relative', display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm,
             minWidth: touch, height: keyboardHeight, paddingLeft: space.md, paddingRight: space.lg, boxSizing: 'border-box',
             cursor: 'pointer', borderRadius: radius.control, borderStyle: 'solid', borderWidth: border,
             borderColor: checked ? palette.accent : 'transparent',
@@ -369,7 +377,7 @@ const NoteField = ({ inputRef, value, onChange, onFocus, onBlur, style, label, p
           setFocused(false)
           onBlur()
         }}
-        style={[StyleSheet.absoluteFill, style, styles.words, styles.input, { color: palette.text },
+        style={[StyleSheet.absoluteFill, style, styles.words, styles.input, tableWords,
           focusStyle(palette, focused && focusVisible)]} />
     </View>
   )
@@ -403,16 +411,13 @@ const Presets = ({ answers, presets, onPick }: {
   </View>
 )
 
-const Preset = ({ label, short = false, onPress, children }: { readonly label: string; readonly short?: boolean; readonly onPress: () => void; readonly children: ReactNode }) => {
-  const focusVisible = useFocusVisible()
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={(state) => [short ? styles.answer : styles.preset, { backgroundColor: palette.feltRaised },
-        focusStyle(palette, isFocused(state) && focusVisible), { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
-      {children}
-    </Pressable>
-  )
-}
+const Preset = ({ label, short = false, onPress, children }: { readonly label: string; readonly short?: boolean; readonly onPress: () => void; readonly children: ReactNode }) => (
+  <Pressable {...focusRingProps()} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={(state) => [short ? styles.answer : styles.preset, { backgroundColor: palette.feltRaised },
+      { opacity: state.pressed ? motion.pressedOpacity : 1 }]}>
+    {children}
+  </Pressable>
+)
 
 // The keys come up from the foot, or in from the side, as a device's keyboard does.
 const KeysDock = ({ side, onLayout, children }: {
@@ -441,8 +446,8 @@ const styles = StyleSheet.create({
   caption: { textAlign: 'center' },
   corner: { position: 'absolute', zIndex: 1 },
   offers: { alignItems: 'center', marginTop: card.wordsGap, gap: space.sm, paddingHorizontal: space.md },
-  // The bar sits on the felt over the keys.
-  bar: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
+  // The bar sits on the felt over the keys, centred under the card.
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm },
   dockFoot: { flexShrink: 0 },
   // The keys lie on the sheet's paper, its top corners and brass edge, where a keyboard lives.
   paper: { overflow: 'hidden', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet,

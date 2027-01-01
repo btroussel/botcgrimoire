@@ -1,4 +1,4 @@
-// A script's short link (docs/store.md, Script links): the app's side of depositing a
+// A script's short link (docs/app.md, Short script links): the app's side of depositing a
 // script file with the site's Worker, reading one back by its code, and deleting it. With the
 // shared town it is the only thing in the app that uses the network, and only when asked: the
 // Storyteller opens Share on a script, or someone opens a link. A link from before, which carries

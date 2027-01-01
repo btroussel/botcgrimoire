@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { EdgeInsets } from 'react-native-safe-area-context'
 import type { NightMarker, Team } from '../../content'
 import type { ArtSource } from '../Art'
 
@@ -81,6 +82,7 @@ export interface ScriptSheetLogoField {
 }
 
 export interface ScriptSheetProps {
+  readonly insets?: EdgeInsets
   readonly scrollHeader?: ReactNode // introductory controls that scroll away with the paper
   readonly bottomInset?: number // space to scroll the last character clear of floating controls
   // compose: a row just added, scrolled into the view above the bottom inset and washed for a
@@ -90,6 +92,7 @@ export interface ScriptSheetProps {
   readonly onToolbarHeight?: (height: number) => void // what a drawer over the sheet stops under
 
   readonly mode: ScriptSheetMode
+  readonly paned?: boolean // deal: another panel stands beside it, so it draws its own paper and spreads over its own part
   readonly teensyville?: boolean // classified by the feature
   readonly title?: string
   readonly author?: string

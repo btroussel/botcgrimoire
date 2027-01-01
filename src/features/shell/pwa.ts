@@ -1,15 +1,5 @@
-import { useSyncExternalStore } from 'react'
-
-type Status = 'unavailable' | 'downloading' | 'ready' | 'update' | 'error' | 'updateError'
-let status: Status = 'unavailable'
 let registration: ServiceWorkerRegistration | undefined
-const listeners = new Set<() => void>()
-const publish = (next: Status) => { status = next; listeners.forEach((listener) => listener()) }
-const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
-const snapshot = () => status
-const serverSnapshot = (): Status => 'unavailable'
 
-export const usePwa = () => useSyncExternalStore(subscribe, snapshot, serverSnapshot)
 // A new build reloads every window it takes over. A game in view keeps the build it has until the
 // Storyteller leaves it or the page is hidden: a reload there would close a card being shown to a
 // player and drop an open sheet. A shared town in view waits the same way, so a player's open
@@ -36,7 +26,7 @@ export function registerPwa() {
   let interval: number | undefined
   const changed = () => {
     if (hadController) window.location.reload()
-    else { hadController = true; publish('ready') }
+    else hadController = true
   }
   const check = () => {
     if (document.visibilityState !== 'visible' || navigator.onLine === false || registration?.installing) return
@@ -66,7 +56,6 @@ export function registerPwa() {
   document.addEventListener('visibilitychange', visibility)
   window.addEventListener('online', check)
   startPolling()
-  publish('downloading')
   void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((result) => {
     if (disposed) return
     registration = result
@@ -74,21 +63,13 @@ export function registerPwa() {
       const worker = result.installing
       if (!worker) return
       worker.addEventListener('statechange', () => {
-        if (disposed) return
-        if (worker.state === 'installed') {
-          publish(result.waiting ? 'update' : 'ready')
-          applyPwaUpdate()
-        }
-        if (worker.state === 'redundant' && (!result.installing || result.installing === worker)) {
-          publish(result.waiting ? 'update' : result.active ? 'updateError' : 'error')
-        }
+        if (!disposed && worker.state === 'installed') applyPwaUpdate()
       })
     }
     result.addEventListener('updatefound', observe)
     observe()
-    publish(result.waiting ? 'update' : result.active ? 'ready' : 'downloading')
     applyPwaUpdate()
-  }).catch(() => { if (!disposed) publish('error') })
+  }).catch(() => {})
   return () => {
     disposed = true
     clearTimeout(settling)

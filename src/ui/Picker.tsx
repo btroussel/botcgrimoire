@@ -4,8 +4,7 @@
 // the rows and translates every word.
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { focusStyle, isFocused } from './Button'
-import { useFocusVisible } from './focus'
+import { focusRingProps } from './Button'
 import { Icon } from './icons'
 import { Sheet } from './Sheet'
 import { palette, radius, space, touch, type } from './theme'
@@ -28,7 +27,6 @@ export interface PickerProps {
 
 export const Picker = ({ visible, title, onClose, closeLabel, rows, onPick, selected = [] }: PickerProps) => {
   const p = palette
-  const focusVisible = useFocusVisible()
   return (
     <Sheet page visible={visible} title={title} onClose={onClose} closeLabel={closeLabel} width={640}>
       <View style={styles.list}>
@@ -36,6 +34,7 @@ export const Picker = ({ visible, title, onClose, closeLabel, rows, onPick, sele
           const on = selected.includes(row.id)
           return (
             <Pressable
+              {...focusRingProps('paper')}
               key={row.id}
               accessibilityRole="button"
               aria-pressed={on}
@@ -43,7 +42,7 @@ export const Picker = ({ visible, title, onClose, closeLabel, rows, onPick, sele
               accessibilityLabel={row.name}
               {...(row.lang ? { lang: row.lang } : {})}
               onPress={() => onPick(row.id)}
-              style={(state) => [styles.row, { backgroundColor: state.pressed ? p.paperPressed : 'transparent' }, focusStyle(p, isFocused(state) && focusVisible, 'paper')]}
+              style={(state) => [styles.row, { backgroundColor: state.pressed ? p.paperPressed : 'transparent' }]}
             >
               <View style={styles.rowHeading}>
                 <View style={styles.rowText}>
