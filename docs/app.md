@@ -37,6 +37,10 @@ believes, under their own reminder and on their real side, and that reminder cou
 character as in play. A Lunatic keeps its own token with the Demon it was shown. Nothing works out a
 shown character during play. Characters can also sit outside the ring.
 
+The deal sets each side from the character. Later, a new character leaves the player's side as it
+was, because in the game it need not change: a good player whom the Pit-Hag turns into the Poisoner
+stays good. When the side does change, the Storyteller sets it by hand.
+
 ## One offline device
 
 A game needs no account, server or network. An account may come later, but it stays optional for play
