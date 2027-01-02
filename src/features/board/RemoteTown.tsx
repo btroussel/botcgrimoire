@@ -78,7 +78,12 @@ const useFollowTown = (code: string) => {
   useEffect(() => {
     countUse('town.follow')
     const key = deviceKey()
+    // The relay hands over the town before the seat's own token. So after a dropped connection, a
+    // town that is on another game since would take the token of the last one.
+    let game: string | undefined
+    let ownIsCurrent = false
     const hello = (): ViewerMessage[] => {
+      ownIsCurrent = false
       const seat = wanted.current
       return [{ t: 'watch' }, ...(seat ? [{ t: 'claim', seat, key } as const] : [])]
     }
@@ -91,10 +96,14 @@ const useFollowTown = (code: string) => {
         }
         case 'town': {
           const view = receivedView(message.view)
-          if (view) setReceived({ view, at: Date.now() - message.age })
+          if (!view) return
+          if (view.game !== game && !ownIsCurrent) setOwn(undefined)
+          game = view.game
+          setReceived({ view, at: Date.now() - message.age })
           return
         }
         case 'own':
+          ownIsCurrent = true
           setOwn(message.token !== null && typeof message.token === 'object' ? message.token as SeatView : undefined)
           return
         case 'seat': {

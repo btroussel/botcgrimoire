@@ -74,6 +74,16 @@ describe('shared town relay', () => {
     expect(ben.last('own')).toBeUndefined()
   })
 
+  it('tells a screen that comes back that its seat has no token any more', async () => {
+    const { room, connect, host } = await hosted()
+    await send(room, host, { t: 'own', seat: 's1', token: { character: 'imp' } })
+    await send(room, host, { t: 'own', seat: 's1', token: null })
+    const ana = connect()
+    await send(room, ana, { t: 'watch' })
+    await send(room, ana, { t: 'claim', seat: 's1', key: 'ana-key' })
+    expect(ana.last('own')).toEqual({ t: 'own', seat: 's1', age: 0, token: null })
+  })
+
   it('ignores a screen that tries to push', async () => {
     const { room, connect, host, store } = await hosted()
     await send(room, host, { t: 'town', view: { real: true } })
