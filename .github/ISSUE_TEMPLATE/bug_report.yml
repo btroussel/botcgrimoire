@@ -9,7 +9,7 @@ body:
       description: The steps, in order. Mention the script and number of seats if they matter.
       placeholder: |
         1. New game with Trouble Brewing and 8 seats
-        2. Let players draw
+        2. Players draw
         3. ...
     validations:
       required: true

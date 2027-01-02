@@ -55,18 +55,6 @@ export const newGame = (script: Script, now: number, mode: GameMode = 'free'): S
   playTime: [],
 })
 
-// A game played on other content may show a renamed token or a changed character; the load path
-// reports the two pins once so the Storyteller knows why, and nothing else changes.
-export interface ContentMismatch {
-  readonly saved: ContentPin
-  readonly current: ContentPin
-}
-
-export const contentMismatch = (game: Pick<SavedGame, 'content'>): ContentMismatch | undefined =>
-  game.content.release === contentPin.release && game.content.translations === contentPin.translations
-    ? undefined
-    : { saved: game.content, current: contentPin }
-
 // One entry per step, keyed by the version it migrates from. A migration takes the raw object
 // of the older version and returns the next; it never reads the grimoire, only the raw log.
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>

@@ -131,7 +131,7 @@ invents what the old format did not record: events saved before timing stay with
 in the first formats test that old games still open; try a step that rewrites data on a real old game.
 
 The `content` pin is separate from the format version. A character the current content no longer
-has stays readable by its id, and an old reminder keeps its saved name. A mismatch is reported,
+has stays readable by its id, and an old reminder keeps its saved name. A difference is
 never fixed by rewriting the log.
 
 ## Undo and replay

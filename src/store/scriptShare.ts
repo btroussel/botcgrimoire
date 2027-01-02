@@ -1,8 +1,8 @@
 // A script's short link (docs/app.md, Short script links): the app's side of depositing a
-// script file with the site's Worker, reading one back by its code, and deleting it. With the
-// shared town it is the only thing in the app that uses the network, and only when asked: the
-// Storyteller opens Share on a script, or someone opens a link. A link from before, which carries
-// the whole script in its address (scriptLink.ts), is still read and needs no server.
+// script file with the site's Worker, reading one back by its code, and deleting it. It uses the
+// network only when asked: the Storyteller opens Share on a script, or someone opens a link. A
+// link from before, which carries the whole script in its address (scriptLink.ts), is still read
+// and needs no server.
 import type { SharedScriptReceipt } from './scriptShareProtocol'
 import { sharedScriptLifetime, sharedScriptPath, sharedScriptsPath } from './scriptShareProtocol'
 
