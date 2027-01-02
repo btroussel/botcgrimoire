@@ -3,7 +3,7 @@ import { today } from './grimoire'
 import type { EventId, SeatId } from './ids'
 
 // Half the living players rounded up, and at least one, so zero votes never reach it.
-const halfAlive = (g: Grimoire): number => Math.max(1, Math.ceil(g.seats.filter(seat => seat.alive).length / 2))
+export const halfAlive = (g: Grimoire): number => Math.max(1, Math.ceil(g.seats.filter(seat => seat.alive).length / 2))
 
 // Exiles are their own count: they neither set nor reach the execution's target.
 const executions = (day: Day | undefined) => day?.nominations.filter(nomination => !nomination.exile) ?? []

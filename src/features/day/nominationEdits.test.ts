@@ -99,4 +99,23 @@ describe('cancelling a nomination', () => {
     const again = vote(cancel(vote(vote(start, 'Bob', 3), 'Eve', 1), 'Bob'), 'Bob', 1)
     expect(onTheBlock(boardOf(cancel(again, 'Eve')))).toBeUndefined()
   })
+
+  test('counts the remaining votes again when none of them left a mark', () => {
+    const tied = vote(vote(start, 'Cara', 3), 'Dan', 3)
+    expect(onTheBlock(boardOf(cancel(tied, 'Cara')))).toBe(id('Dan'))
+    const beaten = vote(vote(vote(start, 'Alice', 3), 'Bob', 5), 'Dan', 4)
+    expect(onTheBlock(boardOf(cancel(beaten, 'Bob')))).toBe(id('Dan'))
+    const three = vote(vote(vote(start, 'Alice', 3), 'Dan', 4), 'Eve', 3)
+    expect(onTheBlock(boardOf(cancel(three, 'Dan')))).toBeUndefined()
+  })
+
+  test('keeps a mark made by hand, and the count needed when each vote closed', () => {
+    const byHand = vote(vote(start, 'Bob', 4), 'Dan', 1)
+    const marked = appendAll(byHand, blockByHand(boardOf(byHand), nominationOf(byHand, 'Dan')), 5)
+    expect(onTheBlock(boardOf(cancel(marked, 'Bob')))).toBe(id('Dan'))
+    // Two votes were not enough with five alive, and a death afterwards doesn't make them so.
+    const short = vote(vote(start, 'Bob', 2), 'Dan', 3)
+    const death = append(short, { kind: 'kill', seat: id('Eve'), cause: 'ability' }, 5)
+    expect(onTheBlock(boardOf(cancel(death, 'Dan')))).toBeUndefined()
+  })
 })
