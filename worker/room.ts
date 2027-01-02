@@ -83,9 +83,10 @@ const forgetName = async (room: Room, seat: string) => {
   if (gone !== undefined) await room.storage.put('names', rest)
 }
 
+// A seat with no token is told so: a screen back after Play again may still show the last game's.
 const sendOwn = async (room: Room, socket: RoomSocket, seat: string) => {
   const own = await room.storage.get<Kept>(`own:${seat}`)
-  if (own) socket.send(ownText(seat, own.text, Math.max(0, room.now() - own.at)))
+  socket.send(own ? ownText(seat, own.text, Math.max(0, room.now() - own.at)) : ownText(seat, 'null', 0))
 }
 
 const fromHost = async (room: Room, socket: RoomSocket, message: HostMessage) => {

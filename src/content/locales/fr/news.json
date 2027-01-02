@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "Le Démon reste dans le sac quand vous retirez une place ou placez un personnage à la main avant la distribution.",
+  "2027-01-02.fix.townToken": "Après Rejouer, le téléphone d'un joueur qui s'était absenté n'affiche plus son jeton de la partie précédente.",
   "2026-12-31.fix.olderIpad": "Sur un iPad ou un iPhone d'avant iOS 17, le grimoire s'ouvre de nouveau au lieu de rester vide.",
   "2026-12-27.fix.cancelBlock": "Annuler une nomination remet le billot comme il était avant ce vote.",
   "2026-12-27.fix.townAwake": "Le téléphone d'un joueur qui suit un village partagé reste de nouveau allumé après un passage par une autre application.",

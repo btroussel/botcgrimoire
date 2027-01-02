@@ -1,5 +1,5 @@
 import type { Event, EventId, Grimoire, Nomination, Payload, SeatId } from '../../engine'
-import { nominationThresholds, onTheBlock, today } from '../../engine'
+import { halfAlive, nominationThresholds, onTheBlock, reduce, today } from '../../engine'
 import { countOrder, recordedVoteWeight } from './votes'
 
 // The ghost votes a nomination's closing spent, so a later correction gives back exactly those.
@@ -80,29 +80,38 @@ export const countResult = (log: readonly Event[], nomination: Nomination): { re
   return { onBlock, before: before?.kind === 'markForExecution' ? before.seat : null }
 }
 
-// Where the skull goes once a nomination is cancelled: where the day's other votes left it, by their
-// tally or by the Storyteller's word. A move belongs to the last vote closed before it, except the
-// one a cancellation makes, which belongs to none. Nobody stays on the block without a nomination
-// that is still there.
+// Where the skull goes once a nomination is cancelled: the day's other votes are counted again
+// without it, since a tie or a losing vote left no mark to go back to, and the Storyteller's own
+// marks are kept. A mark belongs to the last vote closed before it, and goes with it. Nobody stays
+// on the block without a nomination that is still there.
 const blockWithout = (board: Grimoire, log: readonly Event[], nomination: Nomination): readonly Payload[] => {
-  const day = log.slice(log.findLastIndex(e => e.kind === 'phase') + 1)
-  const cancellations = day.filter(e => e.kind === 'cancelNomination')
-  const gone = new Set<EventId>([nomination.opened, ...cancellations.map(e => e.nomination)])
-  const undone = new Set(cancellations.flatMap(e => e.batch ?? []))
+  const start = log.findLastIndex(e => e.kind === 'phase') + 1
+  const day = log.slice(start)
+  const now = day.findLast(e => e.kind === 'markForExecution')?.seat
+  if (now === undefined) return []
+  const left = new Map(today(board)?.nominations.filter(each => each.opened !== nomination.opened).map(each => [each.opened, each]))
+  // The marks made by a closing vote or by a cancellation, which the count below replaces.
+  const counted = new Set(day.flatMap(e => e.kind === 'setVoteTotal' || e.kind === 'cancelNomination' ? e.batch ?? [] : []))
   let closed: EventId | undefined
-  let now: SeatId | null | undefined
-  let before: SeatId | null = null
-  for (const event of day) {
-    if (event.kind === 'setVoteTotal') closed = event.nomination
-    if (event.kind !== 'markForExecution') continue
-    now = event.seat
-    if (closed !== undefined && gone.has(closed)) continue
-    if (event.batch !== undefined && undone.has(event.batch)) continue
-    before = event.seat
+  let seat: SeatId | 'storyteller' | null = null
+  let highest = 0
+  for (const [i, event] of day.entries()) {
+    if (event.kind === 'markForExecution') {
+      const byHand = event.batch === undefined || !counted.has(event.batch)
+      if (byHand && (closed === undefined || left.has(closed))) seat = event.seat
+    }
+    if (event.kind !== 'setVoteTotal') continue
+    closed = event.nomination
+    const vote = left.get(closed)
+    if (!vote || vote.exile) continue
+    // Half of those alive when the vote closed: a death later in the day changes nothing to it.
+    const minimum = halfAlive(reduce(board.script, log.slice(0, start + i)))
+    if (event.total >= Math.max(minimum, highest + 1)) seat = vote.of
+    else if (highest >= minimum && event.total === highest) seat = null
+    highest = Math.max(highest, event.total)
   }
-  const nominated = today(board)?.nominations.some(each => each.opened !== nomination.opened && !each.exile && each.of === before)
-  const seat = nominated ? before : null
-  return now === undefined || now === seat ? [] : [{ kind: 'markForExecution', seat }]
+  const nominee = [...left.values()].some(each => !each.exile && each.of === seat) ? board.seats.find(each => each.id === seat)?.id ?? null : null
+  return now === nominee ? [] : [{ kind: 'markForExecution', seat: nominee }]
 }
 
 export const cancelNomination = (board: Grimoire, log: readonly Event[], nomination: Nomination): readonly Payload[] => [

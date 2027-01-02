@@ -5,7 +5,7 @@ import { append, appendAll, boardOf, openSession, redo, undo } from '../../store
 import type { Session } from '../../store/session'
 import { deserialize, mintGameId, SAVED_VERSION, serialize } from '../../store/saved'
 import { chronicleOf } from '../../store/chronicle'
-import { blockByHand, cancelNomination, confirmNomination, endDay } from './nominationEdits'
+import { blockByHand, cancelNomination, confirmNomination, countEdits, endDay } from './nominationEdits'
 
 const prepare = () => {
   const fixture = game().seat('Alice', 'chef').seat('Bob', 'imp').seat('Ghost', 'monk')
@@ -98,5 +98,57 @@ describe('cancelling a nomination', () => {
     // Nominated again, Bob is not put back by the vote that was cancelled.
     const again = vote(cancel(vote(vote(start, 'Bob', 3), 'Eve', 1), 'Bob'), 'Bob', 1)
     expect(onTheBlock(boardOf(cancel(again, 'Eve')))).toBeUndefined()
+  })
+
+  test('counts the remaining votes again when none of them left a mark', () => {
+    const tied = vote(vote(start, 'Cara', 3), 'Dan', 3)
+    expect(onTheBlock(boardOf(cancel(tied, 'Cara')))).toBe(id('Dan'))
+    const beaten = vote(vote(vote(start, 'Alice', 3), 'Bob', 5), 'Dan', 4)
+    expect(onTheBlock(boardOf(cancel(beaten, 'Bob')))).toBe(id('Dan'))
+    const three = vote(vote(vote(start, 'Alice', 3), 'Dan', 4), 'Eve', 3)
+    expect(onTheBlock(boardOf(cancel(three, 'Dan')))).toBeUndefined()
+  })
+
+  test('keeps a mark made by hand, and the count needed when each vote closed', () => {
+    const byHand = vote(vote(start, 'Bob', 4), 'Dan', 1)
+    const marked = appendAll(byHand, blockByHand(boardOf(byHand), nominationOf(byHand, 'Dan')), 5)
+    expect(onTheBlock(boardOf(cancel(marked, 'Bob')))).toBe(id('Dan'))
+    // Two votes were not enough with five alive, and a death afterwards doesn't make them so.
+    const short = vote(vote(start, 'Bob', 2), 'Dan', 3)
+    const death = append(short, { kind: 'kill', seat: id('Eve'), cause: 'ability' }, 5)
+    expect(onTheBlock(boardOf(cancel(death, 'Dan')))).toBeUndefined()
+  })
+})
+
+describe('counting round the ring', () => {
+  const fixture = game().seat('Ann', 'chef').seat('Bob', 'imp').seat('Cat', 'monk').seat('Dan', 'soldier').seat('Gus', 'beggar')
+    .night(1, [kill('Cat')]).day().build()
+  const { id } = fixture
+  const open = (exile: boolean) => appendAll(openSession({ version: SAVED_VERSION, id: mintGameId(), createdAt: 1, updatedAt: 1,
+    script: 'tb', content: contentPin, mode: 'free', playTime: [], log: fixture.log }),
+  [{ kind: 'markForExecution', seat: null }, { kind: 'nominate', by: id('Ann'), of: id(exile ? 'Gus' : 'Bob'), ...(exile ? { exile: true as const } : {}) }], 2)
+  const answer = (s: Session, who: string, up: boolean) =>
+    appendAll(s, countEdits(boardOf(s), s.game.log, today(boardOf(s))!.nominations[0]!, id(who), up), 3)
+  const spent = (s: Session) => boardOf(s).seats.filter(seat => !seat.ghostVote).map(seat => seat.name)
+
+  test('the nominee answers last, which closes the vote with every hand in it', () => {
+    let s = answer(answer(open(false), 'Cat', true), 'Dan', true)
+    // Dan's hand was a slip: it comes down and takes its vote back.
+    s = answer(s, 'Dan', false)
+    expect(today(boardOf(s))!.nominations[0]).toMatchObject({ votes: [id('Cat')], weight: 1 })
+    expect(onTheBlock(boardOf(s))).toBeUndefined()
+    const closed = answer(s, 'Bob', true)
+    expect(today(boardOf(closed))!.nominations[0]).toMatchObject({ votes: [id('Cat'), id('Bob')], weight: 2 })
+    expect(onTheBlock(boardOf(closed))).toBe(id('Bob'))
+    // Cat is dead, Bob is not.
+    expect(spent(closed)).toEqual(['Cat'])
+    expect(boardOf(undo(closed, 4))).toEqual(boardOf(s))
+  })
+
+  test('an exile spends no ghost vote and leaves the block alone', () => {
+    const closed = ['Ann', 'Bob', 'Cat', 'Dan', 'Gus'].reduce((s, who) => answer(s, who, true), open(true))
+    expect(today(boardOf(closed))!.nominations[0]).toMatchObject({ exile: true, weight: 5 })
+    expect(onTheBlock(boardOf(closed))).toBeUndefined()
+    expect(spent(closed)).toEqual([])
   })
 })

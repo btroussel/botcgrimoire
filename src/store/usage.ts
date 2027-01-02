@@ -241,14 +241,6 @@ export const createUsage = (env: UsageEnv) => {
     },
     flush,
     sendIfDue,
-    // Exactly what would be sent now, for Settings to show.
-    pending: async (): Promise<UsageBundle | undefined> => {
-      if (state !== 'on') return undefined
-      await flush()
-      if (state !== 'on') return undefined
-      const stored = await inTurn(() => env.update((value) => value))
-      return isKept(stored) ? usageBundle(prune(stored, today()).days, env.facts(), today()) : undefined
-    },
     isOn: () => state === 'on',
   }
 }

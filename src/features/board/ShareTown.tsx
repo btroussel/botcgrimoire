@@ -105,9 +105,9 @@ export const useTownShare = (id: GameId): TownShare => {
       // Each seat's own token before the town, and none where this game has none yet: a town
       // played again keeps its seats, and the last game's tokens must not reach the new one.
       ...(seats ?? []).map(({ id }) => {
-        const token = owns?.get(id)
-        if (token !== undefined) sent.current.owns.set(id, JSON.stringify(token))
-        return { t: 'own', seat: id, token: token ?? null } as const
+        const token = owns?.get(id) ?? null
+        sent.current.owns.set(id, JSON.stringify(token))
+        return { t: 'own', seat: id, token } as const
       }),
       ...(view ? [{ t: 'town', view } as const] : []),
     ]
@@ -132,6 +132,20 @@ export const useTownShare = (id: GameId): TownShare => {
 
   // Each change goes out once: the view when anything in it but the running clocks moves, the
   // script when the game's changes, and an own token when that seat's does.
+  // The own tokens go first, as in `hello`. A seat without one is told so too, since a socket can
+  // open before the game is read.
+  useEffect(() => {
+    const link = connection.current
+    if (!link || !owns || !seats) return
+    const before = sent.current.owns
+    for (const seat of new Set([...seats.map(each => each.id), ...[...before.keys()] as SeatId[]])) {
+      const token = owns.get(seat) ?? null
+      const text = JSON.stringify(token)
+      if (before.get(seat) === text) continue
+      before.set(seat, text)
+      link.send({ t: 'own', seat, token })
+    }
+  }, [owns, seats])
   useEffect(() => {
     const link = connection.current
     if (!link) return
@@ -148,22 +162,6 @@ export const useTownShare = (id: GameId): TownShare => {
     sent.current.script = script
     link.send({ t: 'script', script: sharedScript(script) })
   }, [script])
-  useEffect(() => {
-    const link = connection.current
-    if (!link || !owns) return
-    const before = sent.current.owns
-    for (const [seat, token] of owns) {
-      const text = JSON.stringify(token)
-      if (before.get(seat) === text) continue
-      before.set(seat, text)
-      link.send({ t: 'own', seat, token })
-    }
-    for (const seat of [...before.keys()]) {
-      if (owns.has(seat as SeatId)) continue
-      before.delete(seat)
-      link.send({ t: 'own', seat, token: null })
-    }
-  }, [owns])
 
   // A player may type their name as they take a seat. It is recorded once as the Storyteller's
   // own rename, which they can change or undo like any other, and the relay is told to forget it.

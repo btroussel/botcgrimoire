@@ -1,7 +1,7 @@
 // The shared town's connection, and what a device keeps about the towns it shares or follows
-// (docs/app.md, The shared town). Sharing is the one thing in the app that uses the network,
-// and only once the Storyteller asks for it: a game never waits on it, and losing the connection
-// only stops the other screens following until it comes back.
+// (docs/app.md, The shared town). Sharing uses the network only once the
+// Storyteller asks for it: a game never waits on it, and losing the connection only stops the
+// other screens following until it comes back.
 import type { Alignment } from '../content'
 import type { Event, Phase } from '../engine'
 import type { HostMessage, RelayMessage, ViewerMessage } from './townProtocol'

@@ -1,8 +1,8 @@
-import { asCharacterId } from '../../content'
-import { asEventId, reduce } from '../../engine'
+import { asCharacterId, character } from '../../content'
+import { asEventId, playerIdentity, reduce } from '../../engine'
 import { game } from '../../engine/testing/board'
 import type { Draw } from '../../store'
-import { bagDisguises, bagFor, chosenTokens, dealDraw, nextDrawer, recast, settledTokens, takeToken } from './draw'
+import { bagDisguises, bagFor, chosenTokens, dealDraw, drawPlayer, fillBag, nextDrawer, recast, settledTokens, takeToken } from './draw'
 
 const ids = (...names: string[]) => names.map(asCharacterId)
 // Four seats, the third already given a character by hand.
@@ -32,6 +32,28 @@ describe('the players draw from the bag', () => {
     // This random source swaps the two tokens left, so Ann gets the second.
     expect(dealt.seats.map(seat => seat.character)).toEqual(['monk', 'imp', 'chef', 'empath'])
   })
+
+  test('a Drunk and a Lunatic draw the character they believe in, and the deal keeps the secret', () => {
+    const { g, id, log } = game('bmr').seat('Ann', '_empty').seat('Bob', '_empty').seat('Cat', '_empty').build()
+    const pool = ids('drunk', 'lunatic', 'chef', 'monk', 'zombuul').map(role => ({ id: role, team: character(role).team }))
+    let draw = fillBag(ids('chef', 'drunk', 'lunatic'), pool, () => 0)!
+    for (const name of ['Ann', 'Bob', 'Cat']) {
+      draw = takeToken(g, draw, id(name), draw.tokens.findIndex(token => !token.seat))!
+    }
+    const drawn = g.seats.map(seat => {
+      const seen = drawPlayer(g, draw, seat.id, 'en')
+      expect(JSON.stringify(seen)).not.toMatch(/drunk|lunatic/i)
+      return seen && 'character' in seen ? { character: seen.character, alignment: seen.alignment } : undefined
+    })
+    expect(drawn.map(each => `${each?.character} ${each?.alignment}`).sort()).toEqual(['chef good', 'monk good', 'zombuul evil'])
+    const board = reduce(g.script, [...log, ...dealDraw(g, draw).map((event, i) => ({ ...event, id: asEventId(log.length + i), audience: 'storyteller' as const, manual: true as const }))])
+    // A card or a shared town still tells each player what they drew.
+    expect(board.seats.map(seat => playerIdentity(board, seat.id))).toEqual(drawn)
+    // Only the Storyteller's board says who they are.
+    expect(board.seats.flatMap(seat => seat.tokens.map(token => token.def[1]))).toEqual(['Is The Drunk'])
+    expect(board.seats.map(seat => seat.character)).toContain('lunatic')
+  })
+
   const roles = [{ id: asCharacterId('drunk'), team: 'outsider' as const }, ...ids('monk', 'empath', 'mayor', 'chef').map(role => ({ id: role, team: 'townsfolk' as const }))]
 
   test('characters picked again leave the players who still have theirs, and keep the disguise chosen', () => {
@@ -75,6 +97,18 @@ describe('the players draw from the bag', () => {
     expect(bagFor(both, bag('chef', 'monk', 'spy', 'imp'))!.tokens.map(token => token.character)).toEqual(['monk', 'imp'])
     // A second Chef meant for the bag stays, since the bag has a place for each of its tokens.
     expect(left('chef', 'imp', 'empath')).toHaveLength(3)
+  })
+
+  test('the Demon stays in a bag that holds more tokens than the seats left', () => {
+    const seats = (...characters: string[]) => characters.reduce((b, character, i) => b.seat(`P${i}`, character), game()).build().g
+    const left = (g: ReturnType<typeof seats>, ...characters: string[]) => bagFor(g, bag(...characters))!.tokens.map(token => token.character)
+    // A seat removed before the deal.
+    expect(left(seats('_empty', '_empty', '_empty', '_empty'), 'imp', 'chef', 'monk', 'poisoner', 'mayor')).toEqual(['imp', 'monk', 'poisoner', 'mayor'])
+    // The Mayor and the Chef seated, with one Townsfolk in the bag.
+    expect(left(seats('mayor', 'chef', '_empty', '_empty', '_empty', '_empty'), 'imp', 'chef', 'drunk', 'recluse', 'saint', 'baron'))
+      .toEqual(['imp', 'recluse', 'saint', 'baron'])
+    // The Marionette has no token in the bag, so the Poisoner stays.
+    expect(left(seats('marionette', '_empty', '_empty', '_empty'), 'poisoner', 'chef', 'monk', 'imp')).toEqual(['poisoner', 'monk', 'imp'])
   })
 
   test('a Traveller already seated keeps the seat whatever is picked again', () => {

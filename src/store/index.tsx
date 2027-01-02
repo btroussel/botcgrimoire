@@ -14,8 +14,8 @@ import type { SavedCharacter } from './homebrew'
 import { registryOf } from './homebrew'
 import type { DayTimerAction } from './dayTimer'
 import type { Draw } from './draw'
-import type { ContentMismatch, GameId, SavedGame } from './saved'
-import { contentMismatch, newGame } from './saved'
+import type { GameId, SavedGame } from './saved'
+import { newGame } from './saved'
 import { writeOpenBallot } from './openBallot'
 import * as cursor from './session'
 import type { Session } from './session'
@@ -55,7 +55,6 @@ export interface Store {
   readonly setSettings: (patch: Partial<Settings>) => void
   readonly session?: Session
   readonly board?: Grimoire
-  readonly contentMismatch?: ContentMismatch // the open game was played on other content
   readonly open: (id: GameId) => Promise<boolean>
   readonly close: () => void
   readonly setPlaying: (id: GameId | undefined) => void
@@ -388,10 +387,6 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
     if (live.current) replace(cursor.returnToPresent(live.current))
   }, [replace])
 
-  // Present for as long as the game is open and gone with it. The pin never changes while a
-  // game is open, so this is one report per open, on the game's own content record.
-  const gameContent = session?.game.content
-  const mismatch = useMemo(() => (gameContent ? contentMismatch({ content: gameContent }) : undefined), [gameContent])
   const locale: Locale = settings.locale
   const sessionScript = session?.game.script
   const sessionLog = session?.game.log
@@ -425,7 +420,6 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       setSettings,
       ...(session ? { session } : {}),
       ...(board ? { board } : {}),
-      ...(mismatch ? { contentMismatch: mismatch } : {}),
       open,
       close,
       setPlaying,
@@ -461,7 +455,6 @@ export const StoreProvider = ({ children, page }: { readonly children: ReactNode
       setPlaying,
       playStartedAt,
       board,
-      mismatch,
       open,
       close,
       create,

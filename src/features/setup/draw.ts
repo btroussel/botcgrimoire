@@ -113,9 +113,9 @@ export const bagContents = (g: Grimoire, draw: Draw) => {
 }
 
 // The bag as the board leaves it. A character put on a seat by hand takes the place of its own
-// token, or of another from its team, else of a Townsfolk, so the bag never holds more than the seats left and a deal
-// never leaves the Demon out by chance. Clearing the seat brings the token back, until a player
-// draws.
+// token, or of another from its team, else of a Townsfolk. Whatever is still over, as when a seat was
+// removed, comes off the Townsfolk, then off anyone but the Demon, so a deal never leaves the Demon
+// out by chance. Clearing the seat brings the token back, until a player draws.
 export const bagFor = (g: Grimoire, draw: Draw | undefined, roles: readonly BagRole[] = []): Draw | undefined => {
   const open = emptySeats(g).size
   if (!draw || open === 0) return undefined
@@ -128,7 +128,10 @@ export const bagFor = (g: Grimoire, draw: Draw | undefined, roles: readonly BagR
     return at >= 0
   }
   const others = g.seats.filter(seat => !isEmptySeat(seat.character)).map(roleOf).filter(role => !takeOut(id => id === role))
-  for (const role of others) if (!takeOut(id => team(id) === team(role))) takeOut(id => team(id) === 'townsfolk')
+  const townsfolk = (id: CharacterId) => team(id) === 'townsfolk'
+  // A Marionette never had a token here, so its seat leaves the other Minions alone.
+  for (const role of others) if (isLoose(role) || !takeOut(id => team(id) === team(role))) takeOut(townsfolk)
+  while (takeOut(townsfolk) || takeOut(id => team(id) !== 'demon')) { /* one token at a time */ }
   return { tokens }
 }
 

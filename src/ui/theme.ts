@@ -31,8 +31,6 @@ export interface Palette {
   readonly onDanger: string // the label on wax
   readonly teamOnPaper: TeamColors // team words on paper
   readonly teamOnFelt: TeamColors // team words on felt: the same hues raised until each passes 4.5:1 on the felt
-  readonly aliveOnPaper: string // life status stays separate from good and evil alignment
-  readonly deadOnPaper: string
   readonly goodOnPaper: string
   readonly evilOnPaper: string
   readonly goodOnFelt: string
@@ -85,8 +83,6 @@ export const palette: Palette = {
     fabled: '#c9a86c',
     loric: '#8fb04a',
   },
-  aliveOnPaper: '#356735',
-  deadOnPaper: '#963e35',
   goodOnPaper: '#0064ac',
   evilOnPaper: '#760a0d',
   goodOnFelt: '#5fa3e6',

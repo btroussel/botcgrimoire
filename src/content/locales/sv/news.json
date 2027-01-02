@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "Demonen stannar i påsen när du tar bort en plats eller placerar en karaktär för hand före utdelningen.",
+  "2027-01-02.fix.townToken": "Efter Spela igen visar mobilen hos en spelare som varit borta inte längre brickan från förra spelet.",
   "2026-12-31.fix.olderIpad": "På en iPad eller iPhone äldre än iOS 17 öppnas grimoaren igen i stället för att förbli tom.",
   "2026-12-27.fix.cancelBlock": "När en nominering avbryts är det åter samma spelare som är dömd som före den omröstningen.",
   "2026-12-27.fix.townAwake": "Mobilen hos en spelare som följer en delad by håller skärmen tänd även efter ett besök i en annan app.",

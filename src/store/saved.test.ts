@@ -1,5 +1,6 @@
 import type { CustomScript } from '../content'
-import { reduce } from '../engine'
+import { asCharacterId } from '../content'
+import { asSeatId, reduce } from '../engine'
 import { deserialize, InvalidSavedGame, migrate, newGame, SAVED_VERSION, serialize } from './saved'
 
 // One fixture for each of the first four formats, written by the app of that version and never edited: a small
@@ -78,6 +79,34 @@ describe('migrate', () => {
     expect(game.playTime.map((span) => [span.start, span.end])).toEqual(played)
   })
 
+  // Before version 13 the app resolved a few edits itself, and before 5 a reminder could lie off the seats.
+  test('a guided game keeps the board it was played with', () => {
+    const played = { id: 'gfixture005', createdAt: 1000, updatedAt: 8000, content: { release: 'aaaaaaa', translations: 'bbbbbbb' }, script: 'tb', playTime: [] }
+    const log = [
+      { kind: 'addSeat', seat: 'sa1', name: 'Ann', at: 0, character: 'poisoner', alignment: 'evil' },
+      { kind: 'addSeat', seat: 'sb2', name: 'Bob', at: 1, character: 'chef', alignment: 'good' },
+      { kind: 'phase', to: 'night', night: 1 },
+      { kind: 'placeToken', token: ['poisoner', 'Poisoned'], source: 'sa1', seat: 'sb2' },
+      { kind: 'placeToken', token: ['minstrel', 'Everyone Is Drunk'], source: 'sb2' },
+      { kind: 'placeToken', token: ['spy', 'Gone'] },
+      { kind: 'removeToken', placedBy: 5 },
+      { kind: 'setCharacter', seat: 'sa1', to: 'imp' },
+      { kind: 'phase', to: 'day' },
+      { kind: 'kill', seat: 'sb2', cause: 'demon' },
+      { kind: 'nominate', by: 'sb2', of: 'sa1' },
+      { kind: 'vote', nomination: 10, seat: 'sb2', weight: 1 },
+      { kind: 'resolveDecision', key: 'scarletwoman' },
+    ].map((event, id) => ({ id, audience: 'storyteller', ...event }))
+    const game = migrate({ ...played, version: 4, log })
+    expect(game.mode).toBe('storyteller')
+    expect(game.log).toHaveLength(log.length)
+    const board = reduce(game.script, game.log)
+    // The old character took its Poisoned with it, and the dead hand spent its ghost vote.
+    expect(board.seats.map(seat => [seat.character, seat.ghostVote, seat.tokens.map(token => token.def[1])]))
+      .toEqual([['imp', true, []], ['chef', false, ['Everyone Is Drunk']]])
+    expect(board.days[0]!.nominations).toMatchObject([{ opened: 10, votes: ['sb2'], weight: 1 }])
+  })
+
   test('a newer version is refused', () => {
     expect(() => migrate({ ...newGame('tb', 1), version: SAVED_VERSION + 1 })).toThrow(InvalidSavedGame)
   })
@@ -99,7 +128,9 @@ describe('serialize and deserialize', () => {
   }
 
   test('a game round-trips through its file form, custom script embedded whole', () => {
-    const game = newGame(script, 1)
+    // With a bag still to deal, one of its tokens drawn.
+    const draw = { tokens: [{ character: asCharacterId('drunk'), shown: asCharacterId('chef'), seat: asSeatId('sa1') }, { character: asCharacterId('imp') }] }
+    const game = { ...newGame(script, 1), draw }
     const back = deserialize(serialize(game))
     expect(back).toEqual(game)
     expect(back.script).toEqual(script)

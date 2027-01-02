@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "Demonen blir i posen når du fjerner et sete eller plasserer en karakter for hånd før utdelingen.",
+  "2027-01-02.fix.townToken": "Etter Spill igjen viser mobilen til en spiller som var borte, ikke lenger brikken fra forrige spill.",
   "2026-12-31.fix.olderIpad": "På en iPad eller iPhone eldre enn iOS 17 åpnes Grimoire igjen i stedet for å bli stående tom.",
   "2026-12-27.fix.cancelBlock": "Når en nominasjon avbrytes, blir skafottet igjen som det var før den avstemningen.",
   "2026-12-27.fix.townAwake": "Mobilen til en spiller som følger en delt landsby, holder skjermen på også etter en tur innom en annen app.",

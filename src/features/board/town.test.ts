@@ -29,4 +29,12 @@ describe('the town a shared game sends', () => {
     const text = JSON.stringify(view)
     for (const secret of ['imp', 'poisoner', 'drunk', 'empath', 'Poisoned', 'Saw the Imp', 'evil', 'mayor']) expect(text).not.toContain(secret)
   })
+
+  test('keeps the Demon\'s bluffs until they are turned up after the ending', () => {
+    const game = table().add(() => ({ kind: 'setBluffs', characters: ['mayor', 'saint', 'slayer'].map(asCharacterId) })).night(1)
+    expect(townView(input(game.build(), { bluffsRevealed: true })).bluffs ?? []).toEqual([])
+    const over = game.add(() => ({ kind: 'endGame', winner: 'good' })).build()
+    expect(townView(input(over)).bluffs ?? []).toEqual([])
+    expect(townView(input(over, { bluffsRevealed: true })).bluffs).toEqual(['mayor', 'saint', 'slayer'])
+  })
 })
