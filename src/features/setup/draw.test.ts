@@ -77,6 +77,18 @@ describe('the players draw from the bag', () => {
     expect(left('chef', 'imp', 'empath')).toHaveLength(3)
   })
 
+  test('the Demon stays in a bag that holds more tokens than the seats left', () => {
+    const seats = (...characters: string[]) => characters.reduce((b, character, i) => b.seat(`P${i}`, character), game()).build().g
+    const left = (g: ReturnType<typeof seats>, ...characters: string[]) => bagFor(g, bag(...characters))!.tokens.map(token => token.character)
+    // A seat removed before the deal.
+    expect(left(seats('_empty', '_empty', '_empty', '_empty'), 'imp', 'chef', 'monk', 'poisoner', 'mayor')).toEqual(['imp', 'monk', 'poisoner', 'mayor'])
+    // The Mayor and the Chef seated, with one Townsfolk in the bag.
+    expect(left(seats('mayor', 'chef', '_empty', '_empty', '_empty', '_empty'), 'imp', 'chef', 'drunk', 'recluse', 'saint', 'baron'))
+      .toEqual(['imp', 'recluse', 'saint', 'baron'])
+    // The Marionette has no token in the bag, so the Poisoner stays.
+    expect(left(seats('marionette', '_empty', '_empty', '_empty'), 'poisoner', 'chef', 'monk', 'imp')).toEqual(['poisoner', 'monk', 'imp'])
+  })
+
   test('a Traveller already seated keeps the seat whatever is picked again', () => {
     const { g, id } = game().seat('Ann', '_empty').seat('Bob', 'beggar').build()
     expect(settledTokens(g, undefined)).toEqual([])
