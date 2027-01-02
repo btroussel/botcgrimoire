@@ -42,7 +42,11 @@ const createGameText = (locale: Locale, tr: RawTranslation | undefined) => ({
       otherNight: tx?.other ?? en?.otherNightReminder ?? '',
     }
   },
-  reminder: (name: string) => tr?.reminders[reminderKey(name)] ?? name,
+  // A homebrew reminder can have any name, "Constructor" included, which every object already answers to.
+  reminder: (name: string) => {
+    const key = reminderKey(name)
+    return tr && Object.hasOwn(tr.reminders, key) ? tr.reminders[key]! : name
+  },
   jinx: (a: CharacterId, b: CharacterId) => tr?.jinxes[`${a}-${b}`] ?? tr?.jinxes[`${b}-${a}`] ?? englishJinx(a, b),
   edition: (id: string) => {
     const en = editions.find((e) => e.id === id)

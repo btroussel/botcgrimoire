@@ -1,5 +1,5 @@
 import { bundles, locales } from './i18n'
-import { characters, jinxes } from './index'
+import { characters, gameText, jinxes, loadLocale } from './index'
 
 test('all bundled characters and jinxes remain available as reference', () => {
   const count = (edition: string) => [...characters.values()].filter(c => c.edition === edition && c.team !== 'traveller').length
@@ -7,6 +7,11 @@ test('all bundled characters and jinxes remain available as reference', () => {
   // The other sets only grow, so a sync that loses characters or jinxes shows here.
   expect(characters.size).toBeGreaterThanOrEqual(181)
   expect(jinxes.length).toBeGreaterThanOrEqual(131)
+})
+
+test('a homebrew reminder named like something every object has keeps its name', async () => {
+  await loadLocale('fr')
+  expect(gameText('fr').reminder('Constructor')).toBe('Constructor')
 })
 
 describe('locales', () => {
