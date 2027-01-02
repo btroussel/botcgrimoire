@@ -1,8 +1,8 @@
-import { asCharacterId } from '../../content'
-import { asEventId, reduce } from '../../engine'
+import { asCharacterId, character } from '../../content'
+import { asEventId, playerIdentity, reduce } from '../../engine'
 import { game } from '../../engine/testing/board'
 import type { Draw } from '../../store'
-import { bagDisguises, bagFor, chosenTokens, dealDraw, nextDrawer, recast, settledTokens, takeToken } from './draw'
+import { bagDisguises, bagFor, chosenTokens, dealDraw, drawPlayer, fillBag, nextDrawer, recast, settledTokens, takeToken } from './draw'
 
 const ids = (...names: string[]) => names.map(asCharacterId)
 // Four seats, the third already given a character by hand.
@@ -32,6 +32,28 @@ describe('the players draw from the bag', () => {
     // This random source swaps the two tokens left, so Ann gets the second.
     expect(dealt.seats.map(seat => seat.character)).toEqual(['monk', 'imp', 'chef', 'empath'])
   })
+
+  test('a Drunk and a Lunatic draw the character they believe in, and the deal keeps the secret', () => {
+    const { g, id, log } = game('bmr').seat('Ann', '_empty').seat('Bob', '_empty').seat('Cat', '_empty').build()
+    const pool = ids('drunk', 'lunatic', 'chef', 'monk', 'zombuul').map(role => ({ id: role, team: character(role).team }))
+    let draw = fillBag(ids('chef', 'drunk', 'lunatic'), pool, () => 0)!
+    for (const name of ['Ann', 'Bob', 'Cat']) {
+      draw = takeToken(g, draw, id(name), draw.tokens.findIndex(token => !token.seat))!
+    }
+    const drawn = g.seats.map(seat => {
+      const seen = drawPlayer(g, draw, seat.id, 'en')
+      expect(JSON.stringify(seen)).not.toMatch(/drunk|lunatic/i)
+      return seen && 'character' in seen ? { character: seen.character, alignment: seen.alignment } : undefined
+    })
+    expect(drawn.map(each => `${each?.character} ${each?.alignment}`).sort()).toEqual(['chef good', 'monk good', 'zombuul evil'])
+    const board = reduce(g.script, [...log, ...dealDraw(g, draw).map((event, i) => ({ ...event, id: asEventId(log.length + i), audience: 'storyteller' as const, manual: true as const }))])
+    // A card or a shared town still tells each player what they drew.
+    expect(board.seats.map(seat => playerIdentity(board, seat.id))).toEqual(drawn)
+    // Only the Storyteller's board says who they are.
+    expect(board.seats.flatMap(seat => seat.tokens.map(token => token.def[1]))).toEqual(['Is The Drunk'])
+    expect(board.seats.map(seat => seat.character)).toContain('lunatic')
+  })
+
   const roles = [{ id: asCharacterId('drunk'), team: 'outsider' as const }, ...ids('monk', 'empath', 'mayor', 'chef').map(role => ({ id: role, team: 'townsfolk' as const }))]
 
   test('characters picked again leave the players who still have theirs, and keep the disguise chosen', () => {

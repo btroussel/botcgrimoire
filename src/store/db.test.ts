@@ -3,6 +3,7 @@ import { IDBFactory } from 'fake-indexeddb'
 
 import {
   closeDb,
+  deleteGame,
   getGame,
   importGame,
   listGames,
@@ -11,7 +12,7 @@ import {
   putGameOn,
 } from './db'
 import { asCharacterId } from '../content'
-import { InvalidSavedGame, newGame, serialize } from './saved'
+import { InvalidSavedGame, newGame, SAVED_VERSION, serialize } from './saved'
 import type { SavedGame } from './saved'
 import { append, openSession } from './session'
 
@@ -36,6 +37,19 @@ describe('two windows writing one game', () => {
     const b = edited(start, ['chef', 'monk', 'soldier'], 3)
     expect(await putGameOn(b, start)).toEqual({ written: false, stored: a })
     expect(await getGame(start.id)).toEqual(a)
+  })
+
+  test('a window left open never brings back a deleted game, nor writes over one from a newer app', async () => {
+    const start = newGame('tb', 1)
+    await putGame(start)
+    await deleteGame(start.id)
+    expect(await putGameOn(edited(start, ['chef'], 2), start)).toEqual({ written: false })
+    expect(await listGames()).toEqual([])
+    const newer = { ...start, version: SAVED_VERSION + 1 }
+    await putGame(newer)
+    expect(await putGameOn(edited(start, ['chef'], 3), start)).toEqual({ written: false })
+    await putGame(start)
+    expect(await putGameOn(newer, start)).toEqual({ written: true })
   })
 })
 

@@ -1,6 +1,6 @@
 import { game, kill, nominate, token } from '../../engine/testing/board'
 import { boardView } from './board'
-import { spectatorSeats } from './spectator'
+import { playerTokens, spectatorSeats } from './spectator'
 
 const table = () =>
   game()
@@ -41,4 +41,33 @@ describe('the spectator view of the seats', () => {
     expect(shown.map(seat => seat.character)).toEqual(['imp', '', '', '', ''])
     expect(shown[0]).toMatchObject({ faceDown: false, alignment: 'evil', chips: [] })
   })
+})
+
+test('each player\'s own token is the one they believe in, and nothing on it says otherwise', () => {
+  const { g, log, id } = game()
+    .seat('Ann', 'imp')
+    .seat('Cat', 'empath')
+    .seat('Lou', 'lunatic', { shown: 'zombuul' })
+    .seat('Max', 'chef', { alignment: 'evil' })
+    .seat('Gus', 'gunslinger', { alignment: 'evil' })
+    .night(1, [
+      token('storyteller', 'drunk/Is The Drunk', 'Cat'),
+      token('storyteller', 'marionette/Is The Marionette', 'Max'),
+      token('storyteller', 'note/', 'Lou', 'Saw the Imp'),
+      kill('Cat'),
+    ]).build()
+  const seats = boardView(g, log, 'en').seats
+  const own = playerTokens(g, log, seats, [])
+  expect([...own].map(([seat, token]) => [seat, token.id, token.character, token.characterName, token.alignment])).toEqual([
+    [id('Ann'), id('Ann'), 'imp', 'Imp', 'evil'],
+    [id('Cat'), id('Cat'), 'empath', 'Empath', 'good'],
+    [id('Lou'), id('Lou'), 'zombuul', 'Zombuul', 'evil'],
+    [id('Max'), id('Max'), 'chef', 'Chef', 'good'],
+    [id('Gus'), id('Gus'), 'gunslinger', 'Gunslinger', 'evil'],
+  ])
+  // Cat learns of her death in the morning, with everyone.
+  for (const token of own.values()) expect(token).toMatchObject({ chips: [], dead: false })
+  // A Traveller's side is for that player alone.
+  const gus = spectatorSeats(g, log, seats, []).find(seat => seat.id === id('Gus'))
+  expect(gus).toMatchObject({ character: 'gunslinger', alignment: 'good', veiled: true })
 })

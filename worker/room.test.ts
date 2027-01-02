@@ -94,4 +94,36 @@ describe('shared town relay', () => {
     expect(store.get('town')).toMatchObject({ text: '{"real":true}' })
     expect(store.has('own:s1')).toBe(false)
   })
+
+  it('refuses a second device that hosts without the secret', async () => {
+    const { room, connect, store, host } = await hosted()
+    await send(room, host, { t: 'town', view: { real: true } })
+    const other = connect()
+    await send(room, other, { t: 'host', secret: 'secret-two' })
+    expect(other.open).toBe(false)
+    await send(room, other, { t: 'town', view: { real: false } })
+    expect(store.get('town')).toMatchObject({ text: '{"real":true}' })
+  })
+
+  it('never lets a screen look at a second seat\'s token', async () => {
+    const { room, connect, host } = await hosted()
+    for (const [seat, character] of [['s1', 'chef'], ['s2', 'imp']]) await send(room, host, { t: 'own', seat, token: { character } })
+    const claim = async (seat: string) => {
+      const screen = connect()
+      await send(room, screen, { t: 'watch' })
+      await send(room, screen, { t: 'claim', seat, key: 'ana-key' })
+      return screen
+    }
+    const ana = await claim('s1')
+    await send(room, ana, { t: 'claim', seat: 's2', key: 'ana-key' })
+    const again = await claim('s2')
+    for (const screen of [ana, again]) {
+      expect(screen.last('seat')).toEqual({ t: 'seat', seat: 's1' })
+      expect(JSON.stringify(screen.heard)).not.toContain('imp')
+    }
+    // Freed by the Storyteller, the screen hears nothing more of the seat it held.
+    await send(room, host, { t: 'release', seat: 's1' })
+    await send(room, host, { t: 'own', seat: 's1', token: { character: 'imp' } })
+    expect(JSON.stringify(ana.heard)).not.toContain('imp')
+  })
 })
