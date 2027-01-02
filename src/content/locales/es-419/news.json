@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "El Demonio se queda en la bolsa cuando quitas un asiento o colocas un personaje a mano antes del reparto.",
+  "2027-01-02.fix.townToken": "Tras Volver a jugar, el celular de un jugador que se había desconectado ya no muestra su ficha de la partida anterior.",
   "2026-12-31.fix.olderIpad": "En un iPad o iPhone anterior a iOS 17, el Grimorio vuelve a abrirse en lugar de quedarse en blanco.",
   "2026-12-27.fix.cancelBlock": "Al cancelar una nominación, el patíbulo vuelve a quedar como estaba antes de esa votación.",
   "2026-12-27.fix.townAwake": "El celular de un jugador que sigue un pueblo compartido vuelve a mantener la pantalla encendida después de pasar por otra aplicación.",

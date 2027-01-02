@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "The Demon stays in the bag when you remove a seat or seat a character by hand before the deal.",
+  "2027-01-02.fix.townToken": "After Play again, a player's phone that was away no longer shows its token from the last game.",
   "2026-12-31.fix.olderIpad": "On an iPad or iPhone older than iOS 17, the grimoire opens again instead of staying blank.",
   "2026-12-27.fix.cancelBlock": "Cancelling a nomination puts the block back as it was before that vote.",
   "2026-12-27.fix.townAwake": "A player's phone following a shared town stays awake again after a trip to another app.",

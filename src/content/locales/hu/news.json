@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "A démon a zsákban marad, ha osztás előtt eltávolítasz egy helyet, vagy kézzel ültetsz le egy karaktert.",
+  "2027-01-02.fix.townToken": "A Még egy játék után a közben távol lévő játékos telefonja már nem az előző játék jelölőjét mutatja.",
   "2026-12-31.fix.olderIpad": "iOS 17-nél régebbi iPaden vagy iPhone-on a grimoár újra megnyílik, és nem marad üres.",
   "2026-12-27.fix.cancelBlock": "Egy gyanúsítás törlésekor újra az vár kivégzésre, aki az a szavazás előtt várt rá.",
   "2026-12-27.fix.townAwake": "A megosztott falut követő játékos telefonja egy másik alkalmazásból visszatérve is ébren marad.",

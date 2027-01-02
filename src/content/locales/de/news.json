@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "Der Dämon bleibt im Beutel, wenn du vor dem Austeilen einen Sitz entfernst oder einen Charakter von Hand setzt.",
+  "2027-01-02.fix.townToken": "Nach Noch einmal spielen zeigt das Handy eines Spielers, das nicht verbunden war, nicht mehr das Plättchen aus dem letzten Spiel.",
   "2026-12-31.fix.olderIpad": "Auf einem iPad oder iPhone mit einer Version vor iOS 17 öffnet sich das Grimoire wieder, statt leer zu bleiben.",
   "2026-12-27.fix.cancelBlock": "Wird eine Nominierung aufgehoben, ist der Richtblock wieder so besetzt wie vor dieser Abstimmung.",
   "2026-12-27.fix.townAwake": "Das Handy eines Spielers, das einem geteilten Dorf folgt, bleibt auch nach einem Wechsel in eine andere App wieder an.",

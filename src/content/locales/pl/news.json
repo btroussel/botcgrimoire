@@ -1,4 +1,6 @@
 {
+  "2027-01-02.fix.bagDemon": "Demon zostaje w worku, gdy przed rozdaniem usuniesz miejsce lub ręcznie posadzisz postać.",
+  "2027-01-02.fix.townToken": "Po Zagraj ponownie telefon gracza, który był rozłączony, nie pokazuje już żetonu z poprzedniej gry.",
   "2026-12-31.fix.olderIpad": "Na iPadzie lub iPhonie z systemem starszym niż iOS 17 Grymuar znów się otwiera, zamiast pozostawać pusty.",
   "2026-12-27.fix.cancelBlock": "Po anulowaniu nominacji szafot wraca do stanu sprzed tego głosowania.",
   "2026-12-27.fix.townAwake": "Telefon gracza, który śledzi udostępnione miasteczko, nie wygasza ekranu także po powrocie z innej aplikacji.",
